@@ -1,0 +1,2189 @@
+[
+  {
+    "id": "handwritten.prelude.01",
+    "label": "Hand-written prelude: extension and app_current_org() used by policies (1/2)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.prelude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written prelude: extension and app_current_org() used by policies",
+        "sql": "CREATE EXTENSION IF NOT EXISTS btree_gist;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.prelude.02",
+    "label": "Hand-written prelude: extension and app_current_org() used by policies (2/2)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.prelude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written prelude: extension and app_current_org() used by policies",
+        "sql": "CREATE FUNCTION app_current_org() RETURNS uuid\n  LANGUAGE sql STABLE\n  AS $$ SELECT nullif(current_setting('app.org_id', true), '')::uuid $$;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.deal_registration",
+    "label": "Create table \"deal_registration\"",
+    "summary": "Creates table \"deal_registration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "deal_registration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"deal_registration\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"deal_registration\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"deal_registration\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"deal_registration\"",
+        "sql": "CREATE TABLE \"public\".\"deal_registration\" (\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"customer_name\" text NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"organization_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"deal_registration\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"deal_registration\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"deal_registration\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.journal_entry",
+    "label": "Create table \"journal_entry\"",
+    "summary": "Creates table \"journal_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "journal_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"journal_entry\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"journal_entry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"journal_entry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"journal_entry\"",
+        "sql": "CREATE TABLE \"public\".\"journal_entry\" (\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"posted_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"source_event\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"journal_entry\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"journal_entry\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"journal_entry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ledger_account",
+    "label": "Create table \"ledger_account\"",
+    "summary": "Creates table \"ledger_account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ledger_account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ledger_account\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ledger_account\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ledger_account\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ledger_account\"",
+        "sql": "CREATE TABLE \"public\".\"ledger_account\" (\n  \"code\" text NOT NULL,\n  \"currency\" character(3) NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"organization_id\" uuid,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"currency_is_iso_code_c6d8a335\" CHECK (currency ~ '^[A-Z]{3}$')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ledger_account\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ledger_account\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ledger_account\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.organization",
+    "label": "Create table \"organization\"",
+    "summary": "Creates table \"organization\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "organization"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"organization\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"organization\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"organization\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"organization\"",
+        "sql": "CREATE TABLE \"public\".\"organization\" (\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"organization\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"organization\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"organization\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.posting",
+    "label": "Create table \"posting\"",
+    "summary": "Creates table \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"posting\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"posting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"posting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"posting\"",
+        "sql": "CREATE TABLE \"public\".\"posting\" (\n  \"account_id\" uuid NOT NULL,\n  \"amount_minor\" int8 NOT NULL,\n  \"currency\" character(3) NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"journal_entry_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"amount_not_zero_96d0eb71\" CHECK (amount_minor <> 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"posting\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"posting\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"posting\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.rule_set",
+    "label": "Create table \"rule_set\"",
+    "summary": "Creates table \"rule_set\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "rule_set"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"rule_set\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"rule_set\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"rule_set\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"rule_set\"",
+        "sql": "CREATE TABLE \"public\".\"rule_set\" (\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"kind\" text NOT NULL,\n  \"scope_key\" text NOT NULL,\n  \"scope_level\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"scope_level_allowed_61ed10e5\" CHECK (scope_level IN ('program', 'track', 'tier', 'partner', 'deal'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"rule_set\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"rule_set\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"rule_set\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.rule_version",
+    "label": "Create table \"rule_version\"",
+    "summary": "Creates table \"rule_version\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "rule_version"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"rule_version\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"rule_version\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"rule_version\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"rule_version\"",
+        "sql": "CREATE TABLE \"public\".\"rule_version\" (\n  \"approved_at\" timestamptz(6),\n  \"approved_by\" uuid,\n  \"created_by\" uuid NOT NULL,\n  \"effective\" tstzrange,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"payload\" jsonb NOT NULL,\n  \"rule_set_id\" uuid NOT NULL,\n  \"schema_version\" int4 NOT NULL,\n  \"status\" text NOT NULL,\n  \"version\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"approved_is_complete_5ed6c5cb\" CHECK (status NOT IN ('approved', 'withdrawn') OR (approved_by IS NOT NULL AND approved_at IS NOT NULL AND effective IS NOT NULL)),\n  CONSTRAINT \"approver_is_not_author_b1842c2e\" CHECK (approved_by IS NULL OR approved_by <> created_by),\n  CONSTRAINT \"effective_is_half_open_afc8d8a3\" CHECK (effective IS NULL OR (lower_inc(effective) AND NOT upper_inc(effective) AND NOT lower_inf(effective))),\n  CONSTRAINT \"no_backdating_cbaff428\" CHECK (status <> 'approved' OR lower(effective) >= approved_at),\n  CONSTRAINT \"status_allowed_b58f314f\" CHECK (status IN ('draft', 'in_review', 'approved', 'rejected', 'withdrawn'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"rule_version\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"rule_version\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"rule_version\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.journal_entry.journal_entry_source_event_key",
+    "label": "Add unique constraint on \"journal_entry\" (source_event)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "journal_entry_source_event_key",
+        "table": "journal_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"journal_entry_source_event_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "journal_entry_source_event_key",
+          "public",
+          "\"public\".\"journal_entry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"journal_entry_source_event_key\" on \"journal_entry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"journal_entry_source_event_key\"",
+        "sql": "ALTER TABLE \"public\".\"journal_entry\" ADD CONSTRAINT \"journal_entry_source_event_key\" UNIQUE (\"source_event\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"journal_entry_source_event_key\" exists on (source_event)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "journal_entry_source_event_key",
+          "public",
+          "\"public\".\"journal_entry\"",
+          "u",
+          "[\"source_event\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ledger_account.ledger_account_id_currency_key",
+    "label": "Add unique constraint on \"ledger_account\" (id, currency)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ledger_account_id_currency_key",
+        "table": "ledger_account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ledger_account_id_currency_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ledger_account_id_currency_key",
+          "public",
+          "\"public\".\"ledger_account\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ledger_account_id_currency_key\" on \"ledger_account\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ledger_account_id_currency_key\"",
+        "sql": "ALTER TABLE \"public\".\"ledger_account\" ADD CONSTRAINT \"ledger_account_id_currency_key\" UNIQUE (\"id\", \"currency\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ledger_account_id_currency_key\" exists on (id, currency)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ledger_account_id_currency_key",
+          "public",
+          "\"public\".\"ledger_account\"",
+          "u",
+          "[\"id\",\"currency\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.rule_set.rule_set_kind_scope_level_scope_key_key",
+    "label": "Add unique constraint on \"rule_set\" (kind, scope_level, scope_key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "rule_set_kind_scope_level_scope_key_key",
+        "table": "rule_set"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"rule_set_kind_scope_level_scope_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "rule_set_kind_scope_level_scope_key_key",
+          "public",
+          "\"public\".\"rule_set\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"rule_set_kind_scope_level_scope_key_key\" on \"rule_set\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"rule_set_kind_scope_level_scope_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"rule_set\" ADD CONSTRAINT \"rule_set_kind_scope_level_scope_key_key\" UNIQUE (\"kind\", \"scope_level\", \"scope_key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"rule_set_kind_scope_level_scope_key_key\" exists on (kind, scope_level, scope_key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "rule_set_kind_scope_level_scope_key_key",
+          "public",
+          "\"public\".\"rule_set\"",
+          "u",
+          "[\"kind\",\"scope_level\",\"scope_key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.rule_version.rule_version_rule_set_id_version_key",
+    "label": "Add unique constraint on \"rule_version\" (rule_set_id, version)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "rule_version_rule_set_id_version_key",
+        "table": "rule_version"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"rule_version_rule_set_id_version_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "rule_version_rule_set_id_version_key",
+          "public",
+          "\"public\".\"rule_version\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"rule_version_rule_set_id_version_key\" on \"rule_version\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"rule_version_rule_set_id_version_key\"",
+        "sql": "ALTER TABLE \"public\".\"rule_version\" ADD CONSTRAINT \"rule_version_rule_set_id_version_key\" UNIQUE (\"rule_set_id\", \"version\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"rule_version_rule_set_id_version_key\" exists on (rule_set_id, version)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "rule_version_rule_set_id_version_key",
+          "public",
+          "\"public\".\"rule_version\"",
+          "u",
+          "[\"rule_set_id\",\"version\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.deal_registration.deal_registration_organization_id_idx_1a5cd3f5",
+    "label": "Create index \"deal_registration_organization_id_idx_1a5cd3f5\" on \"deal_registration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "deal_registration_organization_id_idx_1a5cd3f5",
+        "table": "deal_registration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"deal_registration_organization_id_idx_1a5cd3f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"deal_registration_organization_id_idx_1a5cd3f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"deal_registration_organization_id_idx_1a5cd3f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"deal_registration_organization_id_idx_1a5cd3f5\"",
+        "sql": "CREATE INDEX \"deal_registration_organization_id_idx_1a5cd3f5\" ON \"public\".\"deal_registration\" (\"organization_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"deal_registration_organization_id_idx_1a5cd3f5\" exists on \"deal_registration\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"deal_registration_organization_id_idx_1a5cd3f5\"",
+          "i",
+          "I",
+          "\"public\".\"deal_registration\"",
+          "btree",
+          "[\"organization_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ledger_account.ledger_account_organization_id_idx_1a5cd3f5",
+    "label": "Create index \"ledger_account_organization_id_idx_1a5cd3f5\" on \"ledger_account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ledger_account_organization_id_idx_1a5cd3f5",
+        "table": "ledger_account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ledger_account_organization_id_idx_1a5cd3f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ledger_account_organization_id_idx_1a5cd3f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ledger_account_organization_id_idx_1a5cd3f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ledger_account_organization_id_idx_1a5cd3f5\"",
+        "sql": "CREATE INDEX \"ledger_account_organization_id_idx_1a5cd3f5\" ON \"public\".\"ledger_account\" (\"organization_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ledger_account_organization_id_idx_1a5cd3f5\" exists on \"ledger_account\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ledger_account_organization_id_idx_1a5cd3f5\"",
+          "i",
+          "I",
+          "\"public\".\"ledger_account\"",
+          "btree",
+          "[\"organization_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.posting.posting_account_id_currency_idx_cb54b3c0",
+    "label": "Create index \"posting_account_id_currency_idx_cb54b3c0\" on \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "posting_account_id_currency_idx_cb54b3c0",
+        "table": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"posting_account_id_currency_idx_cb54b3c0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"posting_account_id_currency_idx_cb54b3c0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"posting_account_id_currency_idx_cb54b3c0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"posting_account_id_currency_idx_cb54b3c0\"",
+        "sql": "CREATE INDEX \"posting_account_id_currency_idx_cb54b3c0\" ON \"public\".\"posting\" (\"account_id\", \"currency\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"posting_account_id_currency_idx_cb54b3c0\" exists on \"posting\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"posting_account_id_currency_idx_cb54b3c0\"",
+          "i",
+          "I",
+          "\"public\".\"posting\"",
+          "btree",
+          "[\"account_id\",\"currency\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.posting.posting_journal_idx_ddb2f4f3",
+    "label": "Create index \"posting_journal_idx_ddb2f4f3\" on \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "posting_journal_idx_ddb2f4f3",
+        "table": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"posting_journal_idx_ddb2f4f3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"posting_journal_idx_ddb2f4f3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"posting_journal_idx_ddb2f4f3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"posting_journal_idx_ddb2f4f3\"",
+        "sql": "CREATE INDEX \"posting_journal_idx_ddb2f4f3\" ON \"public\".\"posting\" (\"journal_entry_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"posting_journal_idx_ddb2f4f3\" exists on \"posting\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"posting_journal_idx_ddb2f4f3\"",
+          "i",
+          "I",
+          "\"public\".\"posting\"",
+          "btree",
+          "[\"journal_entry_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.rule_version.rule_version_rule_set_id_idx_720f5572",
+    "label": "Create index \"rule_version_rule_set_id_idx_720f5572\" on \"rule_version\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "rule_version_rule_set_id_idx_720f5572",
+        "table": "rule_version"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"rule_version_rule_set_id_idx_720f5572\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"rule_version_rule_set_id_idx_720f5572\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"rule_version_rule_set_id_idx_720f5572\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"rule_version_rule_set_id_idx_720f5572\"",
+        "sql": "CREATE INDEX \"rule_version_rule_set_id_idx_720f5572\" ON \"public\".\"rule_version\" (\"rule_set_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"rule_version_rule_set_id_idx_720f5572\" exists on \"rule_version\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"rule_version_rule_set_id_idx_720f5572\"",
+          "i",
+          "I",
+          "\"public\".\"rule_version\"",
+          "btree",
+          "[\"rule_set_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.deal_registration.deal_registration_organization_id_fkey",
+    "label": "Add foreign key \"deal_registration_organization_id_fkey\" on \"deal_registration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "deal_registration_organization_id_fkey",
+        "table": "deal_registration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"deal_registration_organization_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "deal_registration_organization_id_fkey",
+          "public",
+          "\"public\".\"deal_registration\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"deal_registration_organization_id_fkey\" on \"deal_registration\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"deal_registration_organization_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"deal_registration\"\nADD CONSTRAINT \"deal_registration_organization_id_fkey\"\nFOREIGN KEY (\"organization_id\")\nREFERENCES \"public\".\"organization\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"deal_registration_organization_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "deal_registration_organization_id_fkey",
+          "public",
+          "\"public\".\"deal_registration\"",
+          "f",
+          "[\"organization_id\"]",
+          "\"public\".\"organization\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ledger_account.ledger_account_organization_id_fkey",
+    "label": "Add foreign key \"ledger_account_organization_id_fkey\" on \"ledger_account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ledger_account_organization_id_fkey",
+        "table": "ledger_account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ledger_account_organization_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ledger_account_organization_id_fkey",
+          "public",
+          "\"public\".\"ledger_account\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ledger_account_organization_id_fkey\" on \"ledger_account\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ledger_account_organization_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ledger_account\"\nADD CONSTRAINT \"ledger_account_organization_id_fkey\"\nFOREIGN KEY (\"organization_id\")\nREFERENCES \"public\".\"organization\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ledger_account_organization_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ledger_account_organization_id_fkey",
+          "public",
+          "\"public\".\"ledger_account\"",
+          "f",
+          "[\"organization_id\"]",
+          "\"public\".\"organization\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.posting.posting_account_id_currency_fkey",
+    "label": "Add foreign key \"posting_account_id_currency_fkey\" on \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "posting_account_id_currency_fkey",
+        "table": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"posting_account_id_currency_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "posting_account_id_currency_fkey",
+          "public",
+          "\"public\".\"posting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"posting_account_id_currency_fkey\" on \"posting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"posting_account_id_currency_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"posting\"\nADD CONSTRAINT \"posting_account_id_currency_fkey\"\nFOREIGN KEY (\"account_id\", \"currency\")\nREFERENCES \"public\".\"ledger_account\" (\"id\", \"currency\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"posting_account_id_currency_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "posting_account_id_currency_fkey",
+          "public",
+          "\"public\".\"posting\"",
+          "f",
+          "[\"account_id\",\"currency\"]",
+          "\"public\".\"ledger_account\"",
+          "[\"id\",\"currency\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.posting.posting_journal_entry_id_fkey",
+    "label": "Add foreign key \"posting_journal_entry_id_fkey\" on \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "posting_journal_entry_id_fkey",
+        "table": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"posting_journal_entry_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "posting_journal_entry_id_fkey",
+          "public",
+          "\"public\".\"posting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"posting_journal_entry_id_fkey\" on \"posting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"posting_journal_entry_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"posting\"\nADD CONSTRAINT \"posting_journal_entry_id_fkey\"\nFOREIGN KEY (\"journal_entry_id\")\nREFERENCES \"public\".\"journal_entry\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"posting_journal_entry_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "posting_journal_entry_id_fkey",
+          "public",
+          "\"public\".\"posting\"",
+          "f",
+          "[\"journal_entry_id\"]",
+          "\"public\".\"journal_entry\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.rule_version.rule_version_rule_set_id_fkey",
+    "label": "Add foreign key \"rule_version_rule_set_id_fkey\" on \"rule_version\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "rule_version_rule_set_id_fkey",
+        "table": "rule_version"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"rule_version_rule_set_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "rule_version_rule_set_id_fkey",
+          "public",
+          "\"public\".\"rule_version\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"rule_version_rule_set_id_fkey\" on \"rule_version\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"rule_version_rule_set_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"rule_version\"\nADD CONSTRAINT \"rule_version_rule_set_id_fkey\"\nFOREIGN KEY (\"rule_set_id\")\nREFERENCES \"public\".\"rule_set\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"rule_version_rule_set_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "rule_version_rule_set_id_fkey",
+          "public",
+          "\"public\".\"rule_version\"",
+          "f",
+          "[\"rule_set_id\"]",
+          "\"public\".\"rule_set\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.deal_registration",
+    "label": "Enable row-level security on \"deal_registration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "deal_registration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"deal_registration\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "deal_registration"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"deal_registration\"",
+        "sql": "ALTER TABLE \"public\".\"deal_registration\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"deal_registration\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "deal_registration"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.journal_entry",
+    "label": "Enable row-level security on \"journal_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "journal_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"journal_entry\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "journal_entry"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"journal_entry\"",
+        "sql": "ALTER TABLE \"public\".\"journal_entry\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"journal_entry\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "journal_entry"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.ledger_account",
+    "label": "Enable row-level security on \"ledger_account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "ledger_account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"ledger_account\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_account"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"ledger_account\"",
+        "sql": "ALTER TABLE \"public\".\"ledger_account\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"ledger_account\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_account"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.organization",
+    "label": "Enable row-level security on \"organization\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "organization"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"organization\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "organization"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"organization\"",
+        "sql": "ALTER TABLE \"public\".\"organization\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"organization\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "organization"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.posting",
+    "label": "Enable row-level security on \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"posting\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "posting"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"posting\"",
+        "sql": "ALTER TABLE \"public\".\"posting\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"posting\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "posting"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.deal_registration.tenant_isolation_2485e298",
+    "label": "Create RLS policy \"tenant_isolation_2485e298\" on \"deal_registration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "tenant_isolation_2485e298",
+        "table": "deal_registration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"tenant_isolation_2485e298\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "deal_registration",
+          "tenant_isolation_2485e298"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"tenant_isolation_2485e298\" on \"deal_registration\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"tenant_isolation_2485e298\"",
+        "sql": "CREATE POLICY \"tenant_isolation_2485e298\" ON \"public\".\"deal_registration\" AS PERMISSIVE FOR ALL TO melp_app USING (organization_id = app_current_org()) WITH CHECK (organization_id = app_current_org())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"tenant_isolation_2485e298\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "deal_registration",
+          "tenant_isolation_2485e298",
+          "ALL",
+          "PERMISSIVE",
+          "[\"melp_app\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.journal_entry.ledger_service_posts_journals_e3af208d",
+    "label": "Create RLS policy \"ledger_service_posts_journals_e3af208d\" on \"journal_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "ledger_service_posts_journals_e3af208d",
+        "table": "journal_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"ledger_service_posts_journals_e3af208d\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "journal_entry",
+          "ledger_service_posts_journals_e3af208d"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"ledger_service_posts_journals_e3af208d\" on \"journal_entry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"ledger_service_posts_journals_e3af208d\"",
+        "sql": "CREATE POLICY \"ledger_service_posts_journals_e3af208d\" ON \"public\".\"journal_entry\" AS PERMISSIVE FOR INSERT TO melp_ledger WITH CHECK (true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"ledger_service_posts_journals_e3af208d\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "journal_entry",
+          "ledger_service_posts_journals_e3af208d",
+          "INSERT",
+          "PERMISSIVE",
+          "[\"melp_ledger\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.journal_entry.ledger_service_reads_journals_0e9a91c4",
+    "label": "Create RLS policy \"ledger_service_reads_journals_0e9a91c4\" on \"journal_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "ledger_service_reads_journals_0e9a91c4",
+        "table": "journal_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"ledger_service_reads_journals_0e9a91c4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "journal_entry",
+          "ledger_service_reads_journals_0e9a91c4"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"ledger_service_reads_journals_0e9a91c4\" on \"journal_entry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"ledger_service_reads_journals_0e9a91c4\"",
+        "sql": "CREATE POLICY \"ledger_service_reads_journals_0e9a91c4\" ON \"public\".\"journal_entry\" AS PERMISSIVE FOR SELECT TO melp_ledger USING (true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"ledger_service_reads_journals_0e9a91c4\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "journal_entry",
+          "ledger_service_reads_journals_0e9a91c4",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"melp_ledger\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.journal_entry.partner_reads_own_journals_830e5d1f",
+    "label": "Create RLS policy \"partner_reads_own_journals_830e5d1f\" on \"journal_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "partner_reads_own_journals_830e5d1f",
+        "table": "journal_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"partner_reads_own_journals_830e5d1f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "journal_entry",
+          "partner_reads_own_journals_830e5d1f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"partner_reads_own_journals_830e5d1f\" on \"journal_entry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"partner_reads_own_journals_830e5d1f\"",
+        "sql": "CREATE POLICY \"partner_reads_own_journals_830e5d1f\" ON \"public\".\"journal_entry\" AS PERMISSIVE FOR SELECT TO melp_app USING (EXISTS (SELECT 1 FROM public.posting p JOIN public.ledger_account a ON a.id = p.account_id WHERE p.journal_entry_id = journal_entry.id AND a.organization_id = app_current_org()))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"partner_reads_own_journals_830e5d1f\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "journal_entry",
+          "partner_reads_own_journals_830e5d1f",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"melp_app\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.ledger_account.ledger_service_all_accounts_0e9a91c4",
+    "label": "Create RLS policy \"ledger_service_all_accounts_0e9a91c4\" on \"ledger_account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "ledger_service_all_accounts_0e9a91c4",
+        "table": "ledger_account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"ledger_service_all_accounts_0e9a91c4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_account",
+          "ledger_service_all_accounts_0e9a91c4"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"ledger_service_all_accounts_0e9a91c4\" on \"ledger_account\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"ledger_service_all_accounts_0e9a91c4\"",
+        "sql": "CREATE POLICY \"ledger_service_all_accounts_0e9a91c4\" ON \"public\".\"ledger_account\" AS PERMISSIVE FOR SELECT TO melp_ledger USING (true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"ledger_service_all_accounts_0e9a91c4\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_account",
+          "ledger_service_all_accounts_0e9a91c4",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"melp_ledger\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.ledger_account.partner_reads_own_accounts_a220270e",
+    "label": "Create RLS policy \"partner_reads_own_accounts_a220270e\" on \"ledger_account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "partner_reads_own_accounts_a220270e",
+        "table": "ledger_account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"partner_reads_own_accounts_a220270e\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_account",
+          "partner_reads_own_accounts_a220270e"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"partner_reads_own_accounts_a220270e\" on \"ledger_account\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"partner_reads_own_accounts_a220270e\"",
+        "sql": "CREATE POLICY \"partner_reads_own_accounts_a220270e\" ON \"public\".\"ledger_account\" AS PERMISSIVE FOR SELECT TO melp_app USING (organization_id = app_current_org())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"partner_reads_own_accounts_a220270e\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_account",
+          "partner_reads_own_accounts_a220270e",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"melp_app\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.organization.organization_reads_self_19abe085",
+    "label": "Create RLS policy \"organization_reads_self_19abe085\" on \"organization\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "organization_reads_self_19abe085",
+        "table": "organization"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"organization_reads_self_19abe085\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "organization",
+          "organization_reads_self_19abe085"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"organization_reads_self_19abe085\" on \"organization\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"organization_reads_self_19abe085\"",
+        "sql": "CREATE POLICY \"organization_reads_self_19abe085\" ON \"public\".\"organization\" AS PERMISSIVE FOR SELECT TO melp_app, melp_ledger USING (id = app_current_org())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"organization_reads_self_19abe085\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "organization",
+          "organization_reads_self_19abe085",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"melp_app\",\"melp_ledger\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.posting.ledger_service_posts_e3af208d",
+    "label": "Create RLS policy \"ledger_service_posts_e3af208d\" on \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "ledger_service_posts_e3af208d",
+        "table": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"ledger_service_posts_e3af208d\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "posting",
+          "ledger_service_posts_e3af208d"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"ledger_service_posts_e3af208d\" on \"posting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"ledger_service_posts_e3af208d\"",
+        "sql": "CREATE POLICY \"ledger_service_posts_e3af208d\" ON \"public\".\"posting\" AS PERMISSIVE FOR INSERT TO melp_ledger WITH CHECK (true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"ledger_service_posts_e3af208d\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "posting",
+          "ledger_service_posts_e3af208d",
+          "INSERT",
+          "PERMISSIVE",
+          "[\"melp_ledger\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.posting.ledger_service_reads_postings_0e9a91c4",
+    "label": "Create RLS policy \"ledger_service_reads_postings_0e9a91c4\" on \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "ledger_service_reads_postings_0e9a91c4",
+        "table": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"ledger_service_reads_postings_0e9a91c4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "posting",
+          "ledger_service_reads_postings_0e9a91c4"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"ledger_service_reads_postings_0e9a91c4\" on \"posting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"ledger_service_reads_postings_0e9a91c4\"",
+        "sql": "CREATE POLICY \"ledger_service_reads_postings_0e9a91c4\" ON \"public\".\"posting\" AS PERMISSIVE FOR SELECT TO melp_ledger USING (true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"ledger_service_reads_postings_0e9a91c4\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "posting",
+          "ledger_service_reads_postings_0e9a91c4",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"melp_ledger\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.posting.partner_reads_own_postings_d26cb38d",
+    "label": "Create RLS policy \"partner_reads_own_postings_d26cb38d\" on \"posting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "partner_reads_own_postings_d26cb38d",
+        "table": "posting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"partner_reads_own_postings_d26cb38d\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "posting",
+          "partner_reads_own_postings_d26cb38d"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"partner_reads_own_postings_d26cb38d\" on \"posting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"partner_reads_own_postings_d26cb38d\"",
+        "sql": "CREATE POLICY \"partner_reads_own_postings_d26cb38d\" ON \"public\".\"posting\" AS PERMISSIVE FOR SELECT TO melp_app USING (EXISTS (SELECT 1 FROM public.ledger_account a WHERE a.id = posting.account_id AND a.organization_id = app_current_org()))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"partner_reads_own_postings_d26cb38d\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "posting",
+          "partner_reads_own_postings_d26cb38d",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"melp_app\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "handwritten.postlude.01",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (1/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [
+      {
+        "description": "organization exists",
+        "sql": "SELECT to_regclass('public.organization') IS NOT NULL AS result"
+      }
+    ],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "ALTER TABLE \"organization\" FORCE ROW LEVEL SECURITY;"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "organization forces RLS",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relname = 'organization' AND c.relforcerowsecurity) AS result"
+      }
+    ]
+  },
+  {
+    "id": "handwritten.postlude.02",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (2/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "ALTER TABLE \"deal_registration\" FORCE ROW LEVEL SECURITY;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.03",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (3/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "ALTER TABLE \"ledger_account\" FORCE ROW LEVEL SECURITY;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.04",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (4/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "ALTER TABLE \"journal_entry\" FORCE ROW LEVEL SECURITY;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.05",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (5/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "ALTER TABLE \"posting\" FORCE ROW LEVEL SECURITY;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.06",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (6/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [
+      {
+        "description": "rule_version exists",
+        "sql": "SELECT to_regclass('public.rule_version') IS NOT NULL AS result"
+      }
+    ],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "ALTER TABLE \"rule_version\" ADD CONSTRAINT \"no_overlapping_approved_versions\"\n  EXCLUDE USING gist (rule_set_id WITH =, effective WITH &&) WHERE (status = 'approved')\n  DEFERRABLE INITIALLY DEFERRED;"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "deferred exclusion constraint present",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = to_regclass('public.rule_version') AND conname = 'no_overlapping_approved_versions' AND contype = 'x' AND condeferrable AND condeferred) AS result"
+      }
+    ]
+  },
+  {
+    "id": "handwritten.postlude.07",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (7/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE FUNCTION rule_version_guard() RETURNS trigger\n  LANGUAGE plpgsql AS $$\nBEGIN\n  IF TG_OP = 'INSERT' THEN\n    IF NEW.status <> 'draft' OR NEW.approved_by IS NOT NULL OR NEW.approved_at IS NOT NULL\n       OR NEW.effective IS NOT NULL THEN\n      RAISE EXCEPTION 'a rule version must be created as a draft with no approval or period'\n        USING ERRCODE = 'integrity_constraint_violation';\n    END IF;\n    RETURN NEW;\n  END IF;\n\n  IF NEW.id IS DISTINCT FROM OLD.id\n     OR NEW.rule_set_id IS DISTINCT FROM OLD.rule_set_id\n     OR NEW.version IS DISTINCT FROM OLD.version\n     OR NEW.created_by IS DISTINCT FROM OLD.created_by THEN\n    RAISE EXCEPTION 'rule_version % identity is immutable', OLD.id\n      USING ERRCODE = 'integrity_constraint_violation';\n  END IF;\n\n  IF NOT (\n       (OLD.status = 'draft'     AND NEW.status IN ('draft', 'in_review'))\n    OR (OLD.status = 'in_review' AND NEW.status IN ('in_review', 'approved', 'rejected'))\n    OR (OLD.status = 'approved'  AND NEW.status IN ('approved', 'withdrawn'))\n  ) THEN\n    RAISE EXCEPTION 'rule_version % cannot move from % to %', OLD.id, OLD.status, NEW.status\n      USING ERRCODE = 'integrity_constraint_violation';\n  END IF;\n\n  IF OLD.status <> 'draft'\n     AND (NEW.payload IS DISTINCT FROM OLD.payload\n          OR NEW.schema_version IS DISTINCT FROM OLD.schema_version) THEN\n    RAISE EXCEPTION 'rule_version % was submitted; its content is immutable', OLD.id\n      USING ERRCODE = 'integrity_constraint_violation';\n  END IF;\n\n  IF NEW.status IN ('draft', 'in_review', 'rejected')\n     AND (NEW.approved_by IS NOT NULL OR NEW.approved_at IS NOT NULL OR NEW.effective IS NOT NULL) THEN\n    RAISE EXCEPTION 'rule_version % has no approval or period until it is approved', OLD.id\n      USING ERRCODE = 'integrity_constraint_violation';\n  END IF;\n\n  IF OLD.status = 'in_review' AND NEW.status = 'approved' THEN\n    NEW.approved_at := clock_timestamp();\n    IF NEW.effective IS NULL THEN\n      NEW.effective := tstzrange(NEW.approved_at, NULL, '[)');\n    END IF;\n    RETURN NEW;\n  END IF;\n\n  IF OLD.status = 'approved'\n     AND (NEW.approved_by IS DISTINCT FROM OLD.approved_by\n          OR NEW.approved_at IS DISTINCT FROM OLD.approved_at\n          OR lower(NEW.effective) IS DISTINCT FROM lower(OLD.effective)) THEN\n    RAISE EXCEPTION 'rule_version % approval and start are immutable', OLD.id\n      USING ERRCODE = 'integrity_constraint_violation';\n  END IF;\n\n  IF OLD.status = 'approved' AND NEW.status = 'withdrawn' AND lower(OLD.effective) <= clock_timestamp() THEN\n    RAISE EXCEPTION 'rule_version % has already started and cannot be withdrawn', OLD.id\n      USING ERRCODE = 'integrity_constraint_violation';\n  END IF;\n\n  RETURN NEW;\nEND $$;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.08",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (8/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE TRIGGER rule_version_guard\n  BEFORE INSERT OR UPDATE ON rule_version\n  FOR EACH ROW EXECUTE FUNCTION rule_version_guard();"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.09",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (9/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE FUNCTION forbid_delete() RETURNS trigger\n  LANGUAGE plpgsql AS $$\nBEGIN\n  RAISE EXCEPTION '% rows are never deleted', TG_TABLE_NAME\n    USING ERRCODE = 'integrity_constraint_violation';\nEND $$;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.10",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (10/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE TRIGGER rule_version_no_delete\n  BEFORE DELETE ON rule_version\n  FOR EACH ROW EXECUTE FUNCTION forbid_delete();"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.11",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (11/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [
+      {
+        "description": "posting exists",
+        "sql": "SELECT to_regclass('public.posting') IS NOT NULL AS result"
+      }
+    ],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE FUNCTION journal_must_balance() RETURNS trigger\n  LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$\nDECLARE\n  checked_journal_id uuid;\n  posting_count      integer;\n  unbalanced         text;\nBEGIN\n  IF TG_TABLE_NAME = 'journal_entry' THEN\n    checked_journal_id := NEW.id;\n  ELSE\n    checked_journal_id := NEW.journal_entry_id;\n  END IF;\n  SELECT count(*) INTO posting_count\n    FROM public.posting WHERE journal_entry_id = checked_journal_id;\n  IF posting_count < 2 THEN\n    RAISE EXCEPTION 'journal % has % posting(s); at least 2 are required',\n      checked_journal_id, posting_count USING ERRCODE = 'check_violation';\n  END IF;\n  SELECT string_agg(currency || ' ' || total, ', ') INTO unbalanced FROM (\n    SELECT currency, sum(amount_minor) AS total\n    FROM public.posting WHERE journal_entry_id = checked_journal_id\n    GROUP BY currency HAVING sum(amount_minor) <> 0\n  ) t;\n  IF unbalanced IS NOT NULL THEN\n    RAISE EXCEPTION 'journal % does not balance: %', checked_journal_id, unbalanced\n      USING ERRCODE = 'check_violation';\n  END IF;\n  RETURN NULL;\nEND $$;"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "balance function present with this exact body, SECURITY DEFINER, safe search_path",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'journal_must_balance' AND p.prosecdef AND 'search_path=pg_catalog, public, pg_temp' = ANY (p.proconfig) AND md5(p.prosrc) = 'b5ec30b1f7120ed50c071999eab17878') AS result"
+      }
+    ]
+  },
+  {
+    "id": "handwritten.postlude.12",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (12/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE CONSTRAINT TRIGGER journal_must_balance\n  AFTER INSERT ON posting\n  DEFERRABLE INITIALLY DEFERRED\n  FOR EACH ROW EXECUTE FUNCTION journal_must_balance();"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.13",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (13/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE CONSTRAINT TRIGGER journal_entry_must_balance\n  AFTER INSERT ON journal_entry\n  DEFERRABLE INITIALLY DEFERRED\n  FOR EACH ROW EXECUTE FUNCTION journal_must_balance();"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.14",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (14/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE FUNCTION forbid_change() RETURNS trigger\n  LANGUAGE plpgsql AS $$\nBEGIN\n  RAISE EXCEPTION '% rows are append-only; post a reversing journal instead', TG_TABLE_NAME\n    USING ERRCODE = 'integrity_constraint_violation';\nEND $$;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.15",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (15/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE TRIGGER posting_append_only BEFORE UPDATE OR DELETE ON posting\n  FOR EACH ROW EXECUTE FUNCTION forbid_change();"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.16",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (16/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "CREATE TRIGGER journal_append_only BEFORE UPDATE OR DELETE ON journal_entry\n  FOR EACH ROW EXECUTE FUNCTION forbid_change();"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.17",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (17/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [
+      {
+        "description": "organization exists",
+        "sql": "SELECT to_regclass('public.organization') IS NOT NULL AS result"
+      }
+    ],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "GRANT SELECT ON organization TO melp_app, melp_ledger;"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "both logins can read organization",
+        "sql": "SELECT has_table_privilege('melp_app', 'public.organization', 'SELECT') AND has_table_privilege('melp_ledger', 'public.organization', 'SELECT') AS result"
+      }
+    ]
+  },
+  {
+    "id": "handwritten.postlude.18",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (18/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "GRANT SELECT, INSERT, UPDATE ON deal_registration TO melp_app;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.19",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (19/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "GRANT SELECT, INSERT ON rule_set TO melp_app;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.20",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (20/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "GRANT SELECT, INSERT, UPDATE ON rule_version TO melp_app;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.21",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (21/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "GRANT SELECT ON ledger_account, journal_entry, posting TO melp_app;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.22",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (22/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "GRANT SELECT ON ledger_account TO melp_ledger;"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "handwritten.postlude.23",
+    "label": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants (23/23)",
+    "operationClass": "additive",
+    "target": {
+      "id": "handwritten.postlude"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Hand-written postlude: FORCE RLS, exclusion constraint, functions, triggers, grants",
+        "sql": "GRANT SELECT, INSERT ON journal_entry, posting TO melp_ledger;"
+      }
+    ],
+    "postcheck": []
+  }
+]

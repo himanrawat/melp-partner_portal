@@ -16,6 +16,27 @@ export const LEDGER_ROLE = "melp_ledger";
 export const LEDGER_PASSWORD = process.env.DATABASE_LEDGER_TEST_PASSWORD ?? "melp_ledger_test";
 const REFERENCE_DIR = join(import.meta.dirname, "..", "reference");
 
+/**
+ * Builds the schema in a fresh database. By default it runs the reference
+ * SQL. An ORM spike sets DB_SCHEMA_APPLIER to the absolute path of a module
+ * whose default export applies that ORM's migrations instead, so the same
+ * acceptance tests judge every candidate (ADR 0004).
+ */
+export type SchemaApplier = (ownerConnectionString: string) => Promise<void>;
+
+async function applySchema(ownerUrl: string, owner: pg.Pool): Promise<void> {
+  const applierPath = process.env.DB_SCHEMA_APPLIER;
+  if (applierPath) {
+    const applier = (await import(applierPath)) as { default: SchemaApplier };
+    await applier.default(ownerUrl);
+    return;
+  }
+  const files = (await readdir(REFERENCE_DIR)).filter((f) => f.endsWith(".sql")).sort();
+  for (const file of files) {
+    await owner.query(await readFile(join(REFERENCE_DIR, file), "utf8"));
+  }
+}
+
 export interface TestDatabase {
   /** Connected as the schema owner (a superuser locally). Use only for fixtures. */
   owner: pg.Pool;
@@ -45,10 +66,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   }
 
   const owner = new pg.Pool({ connectionString: withDatabase(ADMIN_URL, name), max: 2 });
-  const files = (await readdir(REFERENCE_DIR)).filter((f) => f.endsWith(".sql")).sort();
-  for (const file of files) {
-    await owner.query(await readFile(join(REFERENCE_DIR, file), "utf8"));
-  }
+  await applySchema(withDatabase(ADMIN_URL, name), owner);
 
   const app = new pg.Pool({
     connectionString: withDatabase(ADMIN_URL, name, APP_ROLE, APP_PASSWORD),

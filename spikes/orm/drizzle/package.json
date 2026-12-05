@@ -1,0 +1,22 @@
+{
+  "name": "@melp/spike-drizzle",
+  "private": true,
+  "type": "module",
+  "description": "ORM spike: the reference schema built with Drizzle, judged by packages/db acceptance tests.",
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "typecheck": "tsc --noEmit",
+    "test:integration": "vitest run"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "0.31.11",
+    "pg": "^8.23.1",
+    "typescript": "^5.9.0",
+    "vitest": "^4"
+  }
+}

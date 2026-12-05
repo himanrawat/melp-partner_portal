@@ -1,0 +1,29 @@
+{
+  "name": "@melp/spike-prisma",
+  "private": true,
+  "type": "module",
+  "description": "ORM spike: the reference schema built with Prisma 8 (release candidate), judged by packages/db acceptance tests.",
+  "dependencies": {
+    "@prisma/orm-extension-pgvector": "8.0.0-rc.28",
+    "@prisma/orm-family-sql": "8.0.0-rc.28",
+    "@prisma/orm-framework": "8.0.0-rc.28",
+    "@prisma/orm-postgres": "8.0.0-rc.28",
+    "@prisma/orm-target-postgres": "8.0.0-rc.28",
+    "@prisma/orm-toolchain": "8.0.0-rc.28",
+    "@types/pg": "^8.20.0",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.8"
+  },
+  "scripts": {
+    "contract:emit": "prisma contract emit",
+    "typecheck": "tsc --noEmit",
+    "test:integration": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "prisma": "8.0.0-rc.40",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}
