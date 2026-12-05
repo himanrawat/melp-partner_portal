@@ -1,0 +1,167 @@
+Source: https://docs.google.com/document/d/1sxMTZ0mFJnC2w_bBkt82f25ssowY2Dv4G2U9mMGCBuU/edit?usp=sharing
+Snapshot: 2026-12-05
+
+Melp Partner Portal — Tech Stack & AI Readiness
+Dec 5, 2026 · @Himanshu Rawat
+Summary
+The partner portal is built as one TypeScript monorepo with three separately deployed apps: a Next.js partner portal, a Next.js admin console for Melp's channel team, and a NestJS API. All three run on PostgreSQL, with Tailwind CSS v4 carrying Melp's brand tokens. AI search and AI actions come in a later phase, on pgvector inside the same Postgres; there is no dedicated vector database for now.
+Claude and Codex CLI verified every claim on this page against current documentation, in four review rounds. Both signed off.
+Decisions still open:
+* ORM: Drizzle or Prisma 8, chosen after a 2–3 day spike.
+* Hosting: Vercel plus AWS ECS Fargate, or Render, or Fly.io, chosen by region, cost, networking and compliance.
+* Payout provider: Tipalti or Stripe Connect, chosen after finance confirms tax treatment by country.
+* Sign-in: whether partners need enterprise SSO per organisation (WorkOS) or only Google/Microsoft sign-in, and how Melp identity works with OIDC.
+Architecture
+The portal lives in one TypeScript monorepo (Turborepo + pnpm), but each app builds and deploys on its own.
+ architecture · 3 apps, 2 stores, 5 external services 
+
+architecture · 3 apps, 2 stores, 5 external services
+The partner portal and the admin console never touch the database directly. Every read, export, file and action goes through the API, which authorizes it again; Postgres row-level security backs that up. Workers run scheduled and queued jobs such as deal expiry, payout runs and email.
+Three shared packages are used by all three apps at build time:
+* packages/ui: the Tailwind v4 theme with Melp brand tokens, plus shared components.
+* packages/contracts: Zod schemas and API types, shared by client and server.
+* packages/db: the database schema and migrations.
+Keeping the admin console as a separate app reduces what partners can reach, but it is not the security boundary; the API and the database are. A monorepo suits one team that shares types; separate repos become worth it when ownership, compliance or tooling diverge. NestJS is the recommended API structure, not a requirement.
+Data and services
+PostgreSQL is the single source of truth. Every other service either feeds it or reads from it.
+Area
+	Decision
+	Notes
+	Database
+	PostgreSQL (managed, highly available)
+	Choose a provider that offers pgvector 0.8 or newer for the AI phase.
+	ORM
+	Drizzle or Prisma 8
+	Chosen after the spike below. Both declare row-level security policies, roles and vector columns in a reviewed schema.
+	Jobs
+	BullMQ + Redis
+	For async work. Deadlines live as stored timestamps and are re-checked on a schedule. The queue delivers at least once and is never the record of money.
+	Sign-in
+	Better Auth for Google/Microsoft sign-in; WorkOS only if partners need enterprise SSO
+	Directory sync (SCIM) only if partners need automatic user provisioning. Confirm how Melp identity works with OIDC.
+	Validation
+	Zod schemas shared by client and server
+	Authorization always happens again on the server.
+	Languages
+	next-intl
+	Set dir explicitly, test Arabic layout, and format dates and numbers per locale.
+	Payouts and tax
+	Tipalti or Stripe Connect
+	Capability depends on Melp's country, the partner's country and the flow. Partner companies generally file W-8BEN-E; W-8BEN is for individuals. Finance validates.
+	E-signature
+	Dropbox Sign or DocuSign
+	Chosen after data-residency and retention needs are known.
+	Email
+	Resend or Amazon SES
+	
+
+	Files
+	Amazon S3 with scoped, signed access
+	
+
+	Monitoring
+	Sentry + OpenTelemetry; PostHog for product analytics and feature flags
+	
+
+	Testing
+	Vitest for code; Playwright for the browser
+	
+
+	ORM spike (2–3 days)
+Build the same four things with each ORM, then pick:
+1. One partner-scoped table with row-level security, tested while connected as the real app's database role, with the user set per request.
+2. One expand-and-contract migration.
+3. One filtered vector query.
+4. The team's preferred day-to-day workflow.
+Read the generated SQL either way. The app must never connect as the table owner, because the owner bypasses row-level security.
+Money rules
+* Store amounts as whole numbers in the smallest unit (cents) or as fixed decimals, never floats.
+* Keep an append-only ledger (double-entry or equivalent). Correct mistakes with reversing entries, never edits.
+* Write down a currency and FX policy, refund holds, and payout approval steps.
+* Reconcile every payment-provider webhook against the ledger.
+* Give each payout a unique key, and use the provider's idempotency, so a retry never pays twice.
+Zero-downtime deploys
+Deploys never take the portal offline if all seven practices below are in place. High availability lowers the risk of outages between deploys, but nothing guarantees zero downtime.
+1. Never rebuild in place. Deploy a new, immutable version and keep the old version's assets available. Self-hosted Next.js sets a deploymentId. Vercel's Skew Protection (Pro and Enterprise) keeps each user on the version they loaded. In-place rebuilds break users mid-session with chunk-load errors. (Next.js self-hosting, Vercel Skew Protection, chunk-load errors)
+2. Roll out gradually with health checks, as a rolling or blue-green deploy. On ECS, minimum healthy percent defaults to 100% for rolling deploys. Also set maximumPercent and leave spare capacity. Blue-green on Fargate treats these settings differently. (ECS rolling deploys, ECS parameters)
+3. Shut down gracefully. The API stops taking new requests and finishes those in flight. Its shutdown time must fit within the load balancer's deregistration delay and the task's stop timeout. (ECS connection draining)
+4. Change the database in safe steps. Use expand and contract: add, deploy code that works with both shapes, backfill, and remove only in a later release. Handle renames explicitly. (Prisma expand/contract, pattern)
+5. Make jobs idempotent, so a worker restarted mid-deploy repeats nothing harmful. (BullMQ idempotent jobs)
+6. Separate deploying from releasing. Ship features behind PostHog feature flags and keep instant rollback. A rolled-back frontend must still work with the current API and schema. Vercel Hobby plans roll back one deployment; Pro and Enterprise can roll back to any earlier production deployment. (PostHog flags, Vercel Instant Rollback)
+7. Stay up between deploys. Run at least 2 replicas across availability zones. Use RDS Multi-AZ and highly available Redis. Make apps reconnect after a database failover, and practise restoring backups. (RDS Multi-AZ)
+Hosting options are Vercel for the Next.js apps with ECS Fargate for the API and workers, or Render, or Fly.io. Assess region, cost, networking and compliance before splitting across providers. If Melp already runs on AWS for its SOC 2 and ISO controls, keeping everything there may be simpler. (Render deploys, Fly.io)
+AI readiness
+The portal gets AI search and AI actions on pgvector inside the existing Postgres. A dedicated vector database such as Milvus waits until measurements justify it.
+pgvector vs Milvus
+
+
+	pgvector
+	Milvus 2.6
+	What it is
+	An extension inside PostgreSQL (0.8.x; 0.8.7 by October 2026)
+	A standalone, distributed vector database; managed as Zilliz Cloud
+	Filtered search
+	0.8 added iterative index scans, so filtered queries keep searching until enough rows match
+	Scalar and JSON-path filters; JSON path index added in 2.6
+	Keeping partners apart
+	Postgres row-level security and SQL in the same query as similarity search
+	Database, collection, partition or partition-key tenancy. No access control (RBAC) at partition-key level
+	Business data
+	Joins to deals, partners and tiers in one transaction
+	No joins. Fetch IDs, then query Postgres; a sync process keeps the two aligned
+	Keyword search
+	Postgres full-text and trigram, combined with vectors in SQL
+	Built-in BM25 (since 2.5, faster in 2.6) and native hybrid search
+	Storage savings
+	halfvec and bit types (0.7+)
+	RaBitQ 1-bit quantization, tiered storage
+	Extra infrastructure
+	None
+	A cluster, or a Zilliz subscription. Kafka no longer needed since 2.6
+	When to add a dedicated vector database
+Only when measured cost, search quality, latency or operational limits justify it, never by a vector count alone. Route all vector reads and writes through one search module in the API. A later move then means backfilling or syncing the data, re-checking permissions and retuning relevance, without touching the rest of the code.
+What to do now
+* Pick a managed Postgres with pgvector 0.8 or newer, and confirm its upgrade policy.
+* Store each document's owner, partner, visibility, version and deletion status, plus a full audit log.
+* Design every API action as a typed, permission-checked command (OpenAPI with Zod). These same commands become the AI's tools.
+What to do when the AI phase starts
+* Create the pgvector extension, the chunk and embedding tables, and their indexes.
+* Benchmark search quality and speed with results limited to one partner, plus write load and index memory, before going live.
+* Combine Postgres full-text and trigram search with vectors. Measure real queries before tuning the ranking.
+The permission rule for AI
+* Check the user's live permissions on each document before its text enters the model's context.
+* Check again before showing a citation or passage, and again immediately before any action.
+* Run actions with the user's own scoped rights, validate their arguments, ask for confirmation on consequential writes, and record them in the audit log.
+* Revoking access or deleting a document invalidates stale search results.
+* The model never receives text the user could not open directly.
+* Keep prompt-injection defences, because documents the user is allowed to see can still contain hostile instructions. Test answer grounding and cross-partner leakage against the OWASP Top 10 for LLM applications.
+Sources: pgvector, pgvector 0.8.0 release, pgvector release notes, Milvus 2.6, Milvus multi-tenancy, Milvus consistency, Postgres row-level security.
+Operations and open questions
+* ☐ Define the business-day calendar behind the 2-day deal acceptance deadline (which holidays, which time zone).
+* ☐ Set backup and restore targets, and schedule a restore drill.
+* ☐ Decide data-residency regions. melp.us does not state where Melp hosts data.
+* ☐ Choose how secrets are stored and rotated.
+* ☐ Plan accessibility tests in all 8 locales, including right-to-left Arabic.
+* ☐ Test that partners stay separated, including distributor access to sub-reseller deals and Melp admins acting on a partner's behalf.
+* ☐ Confirm how Melp identity works with OIDC for partner sign-in.
+* ☐ Finance confirms tax-form handling and payout countries before choosing Tipalti or Stripe Connect.
+How this was verified
+Claude drafted 30 claims about the stack, deploys and AI readiness. Codex CLI then checked each one against current documentation. Each side had to back every disagreement with a source, and both signed off after four rounds.
+Claim
+	Correction agreed
+	Drizzle was preferred for its reviewable migrations
+	Prisma 8 also detects renames and declares row-level security policies and pgvector columns in its schema. The ORM is now chosen by a spike.
+	pgvector handles "tens to hundreds of thousands" of vectors comfortably
+	Removed as unproven; replaced by a benchmark before going live.
+	Move to Milvus at 10–50 million vectors
+	Removed as an invented threshold; move only on measured limits.
+	Install pgvector from day one
+	Choose a pgvector-capable host now; create the extension when the AI phase starts.
+	Partners file W-8BEN
+	Partner companies generally file W-8BEN-E.
+	A separate admin app keeps partners out
+	It reduces exposure; authorization in the API and database is what enforces it.
+	High availability guarantees uptime
+	It lowers risk; failover, Redis availability and restore drills are added.
+	Claude also checked three claims it had made from memory: pgvector 0.8 iterative scans, Vercel Skew Protection, and Milvus lacking access control at partition-key level. All three held. Codex added four areas Claude had missed: ledger design, tenant-isolation testing, AI security, and operations.
+

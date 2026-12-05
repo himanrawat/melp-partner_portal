@@ -1,0 +1,615 @@
+# Melp App Partner Portal — delivery phases
+
+**Plan date:** 5 December 2026. This plan takes the existing repository from foundations through the agreed partner program, then adds automation and the later Build and AI capabilities. The next decision is to reconcile the stack status in `docs/PRODUCT.md` and approve the Phase 0 architecture and visual direction before feature screens are built.
+
+## Source conflicts and planning assumptions
+
+- **Stack status:** [PRODUCT.md §Stack](PRODUCT.md#stack) calls the monorepo, API and PostgreSQL a proposal awaiting a decision. The explicit request for this plan and the later [tech stack review](TECH_STACK_AI_READINESS.txt) call for the Turborepo/pnpm, Next.js, NestJS and PostgreSQL structure already scaffolded here. This plan uses that structure as its working direction; the product owner must update `PRODUCT.md` or record a contrary decision at the Phase 0 review. Drizzle versus Prisma 8 and hosting are still open.
+- **Deal response:** [PRODUCT.md §Operating Context](PRODUCT.md#operating-context) says Melp *aims* to respond within 2 business days; this request says Melp *accepts or rejects* within that period. Plan a tracked 2-business-day service target, and have the channel owner approve its calendar, time zone, holiday policy and escalation before it becomes a published promise.
+- **Exploratory mockup:** The [Home mockup](mockups/partner-home.html) shows an AI entry point in the shell and an individual tax form. AI is Phase 3, and partner companies generally use W-8BEN-E. The mockup supplies content and state ideas only; it does not approve a screen, contract term, metric or customer example.
+- **Locale wording:** [PRODUCT.md §Accessibility & Inclusion](PRODUCT.md#accessibility--inclusion) says “the site already ships” in 8 locales. The current portal repository has only setup placeholders. This plan treats 8-locale support as a portal release requirement, not as completed portal work.
+
+**Scope rule:** Phase 1 is Refer, Deliver and pilot resellers. Distributor, service provider automation, technology alliance and Build capabilities stay in their stated later phases. All rates and discounts cited below are **proposed, pending finance**. Every commercial value in this plan (rates, discounts, prices, payout minimum and cadence, refund hold, deal response, protection and extension periods, attribution window, tier thresholds, MDF budgets) is **admin-configurable data**, not code: Melp admins draft it, a different finance approver approves it, and it takes effect as a dated, versioned rule ([ARCHITECTURE.md §7](ARCHITECTURE.md#7-commercial-rules-how-admins-change-commission-and-pricing)). Numbers written here are starting values for the first approved rule versions. Redington and Tata Tele are described only as *working with Melp*, subject to contract and operating-model checks. [Source: PRODUCT.md §§Operating Context, Capabilities and Constraints](PRODUCT.md#operating-context); [phase-plan request §Decisions already made](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).
+
+## Phase 0 — Foundations
+
+### Goal
+
+Create a deployable, secure and accessible foundation and obtain UI approval before building partner workflows.
+
+### In scope / Out of scope
+
+**In:** repository and CI/CD; development, test, staging and production environments; Drizzle/Prisma 8 spike; Google/Microsoft sign-in and Melp OIDC discovery; organization roles and PostgreSQL row-level security; audit log; an approved visual direction and key-screen designs; `packages/ui` tokens and components after sign-off; OpenAPI/Zod contracts; the commercial-rules data model and approval design (rule sets, effective-dated versions, maker-checker approval, calculation records), reviewed by finance with no rule values entered; observability; 8-locale and Arabic right-to-left scaffolding; safe deployment and rollback pipeline. **Out:** live partner deals, onboarding, earnings, payouts, AI, distributor access and provider-specific integrations. The existing scaffold does not count as a completed foundation. [Sources: phase-plan request §Phase 0](prompts/phase-plan.prompt.md#3-write-docsphasesmd-with-this-structure); [tech stack review §§Architecture, Zero-downtime deploys](TECH_STACK_AI_READINESS.txt); [PRODUCT.md §Brand Commitments](PRODUCT.md#brand-commitments).]
+
+### User stories
+
+| Role | Story | Acceptance criteria |
+| --- | --- | --- |
+| Partner admin | As a partner admin, I can review a sign-in and role-aware shell prototype, so that I know where my team's work will live. | Design covers invite, first sign-in, account context, denied access and session expiry; product and channel owners approve it before implementation. |
+| Partner sales | As a partner sales rep, I can review proposed Home and deal states, so that status and next actions are understandable. | Prototype shows new, active, waiting and error states without real customer data. |
+| Partner finance | As a partner finance user, I can review an earnings and verification prototype, so that amounts and holds are clear. | Design distinguishes accrued, eligible, held and paid; no unapproved rate appears as a published term. |
+| Partner marketing | As a partner marketing user, I can review a brand-request prototype, so that the approval path is clear. | Preview includes submitted, changes requested, approved and revoked states. |
+| Melp channel manager | As a Melp channel manager, I can inspect role boundaries and an admin queue prototype, so that I can plan review work. | Prototype identifies owner, deadline and audit trail for each item. |
+| Melp finance approver | As a Melp finance approver, I can review ledger, payout and commercial-rule controls, so that financial decisions and rate changes are traceable. | Architecture review specifies integer minor units, basis-point rates, append-only entries, versioned and effective-dated rules, approval separation, no backdating and reconciliation. |
+| Melp brand approver | As a Melp brand approver, I can review brand tokens and request states, so that later screens follow the guidelines. | Design review checks supplied logo use, contrast and approval/revocation rules. |
+| Melp program admin | As a Melp program admin, I can assign organization roles and inspect audit events in a test environment, so that access changes can be verified. | Cross-partner access is denied in API and RLS tests; actor, scope and timestamp are recorded. |
+
+### Screens
+
+These are **design and technical prototypes**, not approved feature screens. Every row needs responsive and keyboard states before sign-off. [Sources: PRODUCT.md §§Brand Commitments, Product Principles](PRODUCT.md#brand-commitments); [brand guidelines, logo and governance](melp-brand_guidelines/index.html#logo).]
+
+| Prototype | Empty | Error | Loading |
+| --- | --- | --- | --- |
+| Sign-in and invitation | No invitation explains how to request access. | Invalid invite or identity mismatch offers a safe recovery path. | Provider handoff and return show progress. |
+| Role-aware shell and account picker | No assigned workspace explains who can grant access. | Forbidden organization returns a clear denial. | Account and role resolution has a visible placeholder. |
+| Home, deal and earnings key-screen concepts | New partner gets a next step rather than zero metrics. | Data failure does not imply zero deals or money. | Each widget has its own progress state. |
+| Melp admin review queue concept | No pending work states that explicitly. | Failed fetch keeps last known state labelled stale. | Queue and detail load separately. |
+| Brand request concept | No submissions explains how to start. | Upload or decision failure retains the draft. | Submission and review show progress. |
+| Commercial rules editor concept (admin) | No rule set explains which values must be entered before launch. | Validation or guardrail failure keeps the draft and names the field. | Version history, impact preview and approval status load separately. |
+
+### Data model
+
+Define `organization`, `organization_membership`, `user`, `role`, `permission_grant`, `identity_link`, `invite`, `audit_event` and `document_access_metadata` (owner, partner, visibility, version, deleted state). Use UUID identifiers, actor and organization scope on every mutable record. Write tenant policies and a non-owner application database role in the ORM spike; choose the ORM only after comparing RLS, expand-and-contract migration SQL, filtered vector query and team workflow. Design `rule_set`, `rule_version` (status, half-open `tstzrange` effective period, schema version, typed payload), `rule_approval`, `calculation` and `calculation_rule`; the ORM spike also proves a `tstzrange` exclusion constraint and a deferred constraint trigger. No business ledger or rule table is populated yet. [Source: tech stack review §§ORM spike, AI readiness](TECH_STACK_AI_READINESS.txt).]
+
+### API
+
+Every command and query is typed in `packages/contracts`, authenticated, authorized server-side and audited when it changes access. [Source: tech stack review §§Architecture, AI readiness](TECH_STACK_AI_READINESS.txt).]
+
+| Command or query | Permission rule |
+| --- | --- |
+| `POST /identity/session`, `POST /identity/invite/accept` | Provider identity must match a valid invite or existing membership; no arbitrary organization selection. |
+| `GET /me`, `GET /me/organizations` | Authenticated user sees only active memberships. |
+| `GET /organizations/:id/members`, `POST /organizations/:id/invites`, `PATCH /memberships/:id/role` | Partner admin can manage only its own organization and cannot grant Melp roles; Melp program admin uses a separately audited route. |
+| `GET /audit-events` | Melp program admin or a partner admin for its own scoped events; sensitive payloads are redacted. |
+
+### Background jobs
+
+| Job | Trigger | Idempotency key |
+| --- | --- | --- |
+| Invite delivery | Committed invitation event | `invite:{inviteId}:version:{version}` |
+| Audit retention/export probe | Scheduled compliance check | `audit-probe:{period}` |
+| Restore drill reminder | Scheduled operations calendar | `restore-drill:{period}` |
+
+Jobs use BullMQ/Redis only for delivery; the database stores durable state. A worker may retry without duplicating an invite or audit record. [Source: tech stack review §§Data and services, Zero-downtime deploys](TECH_STACK_AI_READINESS.txt).]
+
+### Integrations
+
+Connect Better Auth to Google and Microsoft only after identity and consent configuration is reviewed. Determine Melp OIDC compatibility; add WorkOS only if enterprise SSO is required. Select managed PostgreSQL with a pgvector 0.8+ upgrade path, highly available Redis and a hosting region after compliance review. Set up Sentry, OpenTelemetry and PostHog flags with data minimization. Do not connect payout, e-signature or email providers before their owners choose them. [Source: tech stack review §§Data and services, Operations and open questions](TECH_STACK_AI_READINESS.txt).]
+
+### Non-functional requirements
+
+All requests use server-side authorization plus RLS under the real non-owner app role. CI checks schema changes, security tests and build artifacts; staging mirrors production controls. Design meets WCAG 2.1 AA, keyboard and screen-reader use, Inter and approved Melp tokens, with `dir` set explicitly for Arabic and locale-aware dates and numbers in EN, AR, DE, ES, FR, HI, PT and VI. Set performance budgets after measuring a baseline. Deploy immutable versions with health checks, graceful shutdown, compatible database changes, at least 2 replicas across availability zones, rollback flags, Multi-AZ Postgres, available Redis and a tested restore path. [Sources: PRODUCT.md §§Brand Commitments, Accessibility & Inclusion](PRODUCT.md#brand-commitments); [tech stack review §Zero-downtime deploys](TECH_STACK_AI_READINESS.txt).]
+
+### Testing
+
+Unit-test permission decisions, locale and currency formatting and idempotency helpers. Integrate against PostgreSQL as the real app role to prove partner A cannot read or mutate partner B, including guessed IDs and admin acting on behalf; test the selected ORM's migrations and rollback compatibility. Use Playwright for sign-in, invite, keyboard navigation, Arabic layout and visible empty/error/loading states. Run a restore drill and a staged rolling-deploy/rollback exercise. [Source: tech stack review §§ORM spike, Operations and open questions](TECH_STACK_AI_READINESS.txt).]
+
+### Metrics
+
+Track build and deployment success, failed restores, access-denial test coverage, authentication failures, accessibility findings and page response baselines. Review actual observations before setting targets; no success threshold is assumed.
+
+### Risks and mitigations
+
+The unresolved identity path may block sign-in: test Melp OIDC early. Database owner access may bypass RLS: use a separate application role and automated isolation tests. Visual rework may waste implementation effort: obtain product, channel and brand sign-off before building screens. Unknown regions or restore targets may block launch: assign owners during this phase.
+
+### Dependencies
+
+Product owner confirmation of stack status; identity-provider access; Melp brand files (the approved logo files are absent); security and data-residency requirements; a representative partner/role matrix; and access to finance and channel reviewers.
+
+### Exit checklist
+
+- [ ] Product owner records the architecture decision and ORM spike result, including reviewed SQL.
+- [ ] Visual direction and key-screen states have product, channel and brand approval; approved tokens/components enter `packages/ui` afterward.
+- [ ] Environment, CI/CD, observability, feature flags, rollback and restore drill work in staging.
+- [ ] Google/Microsoft sign-in, Melp OIDC decision, roles, audit log and RLS pass tenant-isolation tests.
+- [ ] Finance reviews the commercial-rules model, its approval flow and the list of rule kinds needed for Phase 1.
+- [ ] Eight-locale shell and Arabic layout pass keyboard, screen-reader and WCAG 2.1 AA review.
+
+## Launch gate — before Phase 1
+
+The launch gate checks program authority as well as Phase 0 readiness. The proposed economics remain **proposed, pending finance** until approved schedules and the price book replace them. [Sources: phase-plan request §Phases already agreed](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them); [PRODUCT.md §Capabilities and Constraints](PRODUCT.md#capabilities-and-constraints).]
+
+- [ ] Signed schedules exist for the Phase 1 tracks, with final terms and deal-protection rules. **Sign-off:** program admin and legal owner.
+- [ ] Finance resolves the public pricing contradiction, and the first price book, commission and discount schedules, payout policy, deal policy, attribution policy and rounding policy exist as **approved rule versions** in production, each approved by someone other than its author. **Sign-off:** finance approver.
+- [ ] Named owners are assigned for CRM conflict review, billing, brand approval and access review. **Sign-off:** program admin and channel manager.
+- [ ] Phase 0 exit checklist is complete, including approved UI design and tenant-isolation evidence. **Sign-off:** product owner, security owner and brand approver.
+- [ ] The business calendar (time zone, holidays) and deal-response escalation exist as approved rule versions before any response promise is published. **Sign-off:** channel manager.
+- [ ] Lock points per track, draft and approve rights per rule kind, and the FX policy are decided. **Sign-off:** finance approver and legal owner.
+
+## Phase 1 — MVP
+
+### Goal
+
+Let Refer, Deliver and pilot reseller partners onboard, register work, see status and earnings, and collaborate on accepted joint deals with Melp App.
+
+### In scope / Out of scope
+
+**In:** role-aware Home; the existing 4-step application, approval, e-signature, tax/bank verification and training; deals and referrals with manual CRM conflict checks; read-only Customers for pilots; manual finance-approved Quotes & Orders; append-only Earnings ledger; Enablement and certification; Marketing kit and brand requests; Affiliate links; Support; Team & settings; a Melp-side admin console for these records; and **commercial-rules management** in that console (draft, impact preview, approval by a second person, effective dating, withdrawal and audited corrections). Redington and Tata Tele, working with Melp, receive manual accounts only after contracts and operating models are checked. **Out:** distributor hierarchy, MSP provisioning, automated payouts/invoices, MDF, CRM sync, API keys/webhooks, technology alliances, marketplace and AI. Accepted reseller/services joint deals can open a Melp shared workspace; referrals receive status only, and affiliates receive neither workspace nor customer data. [Sources: PRODUCT.md §§Product Purpose, Capabilities and Constraints](PRODUCT.md#product-purpose); [phase-plan request §Phase 1](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
+
+### User stories
+
+| Role | Story | Acceptance criteria |
+| --- | --- | --- |
+| Partner admin | As a partner admin, I can finish onboarding and invite my team, so that our organization can work under the right agreement. | Application, approval, signed agreement, verification and training have visible status; access starts only after the required gates. |
+| Partner sales | As a partner sales rep, I can submit a pre-sale deal or referral and see who acts next, so that I do not need to email for status. | Manual CRM review records accept/reject and reason within the tracked business-day target; a protected deal starts its protection term on acceptance and permits the extensions allowed by the active deal policy (starting values: 90 days, one 30-day extension). |
+| Partner sales | As a pilot reseller rep, I can see read-only customers and request a manual quote, so that Melp can review a proposed order. | Customers are scoped to the pilot partner; only a finance-approved quote can become a manual order. |
+| Partner finance | As a partner finance user, I can inspect accrued, eligible, held and paid entries, so that I can reconcile what is due. | Entries have source, currency, minor-unit amount, status and next eligibility reason; partner cannot edit ledger entries. |
+| Partner marketing | As a partner marketing user, I can request use of a Melp asset, so that our materials are approved before publication. | Request records asset, intended use, approver, decision and revocation; the partnership lockup is limited to approved partnerships, and use of “Melp” in ads needs written approval. |
+| Melp channel manager | As a Melp channel manager, I can review applications, registrations and workspace requests, so that I can resolve conflicts and deadlines. | Queue identifies owner, due time, decision reason and audit history; a partner cannot review its own submission. |
+| Melp finance approver | As a Melp finance approver, I can approve manual quotes and reconcile payout eligibility, so that money follows signed terms. | Amounts use integer minor units; approval is separate from submission; eligibility waits for collected net cash, refund window and verified tax/bank details. |
+| Melp brand approver | As a Melp brand approver, I can approve, request changes to or revoke a marketing request, so that partners use current assets. | Decision and notice are audited; partner use stops within 7 days of a stop request. |
+| Melp program admin | As a Melp program admin, I can configure approved tracks, roles and partner records, so that the pilot runs under signed schedules. | Changes are versioned and audited; draft economics are never exposed as published terms. |
+| Melp program admin | As a Melp program admin, I can draft a new rate, price or policy version with an effective date and see its impact preview, so that finance can approve a change without engineering work. | Payload validates against its rule kind and finance guardrails; effective start cannot be in the past; impact preview posts nothing; partner override cites a signed agreement version. |
+| Melp finance approver | As a Melp finance approver, I can approve, reject or withdraw a rule version drafted by someone else, and run an approved correction for past amounts, so that money always follows approved terms. | Author cannot approve; approving a successor closes its predecessor; withdrawal restores it; corrections post reversals and new entries linked to both versions; all transitions are audited. |
+
+### Screens
+
+Every screen includes a role-aware navigation path and a visible owner, next action and timestamp where applicable. The Home mockup informs content and state coverage only. [Sources: PRODUCT.md §Product Principles](PRODUCT.md#product-principles); [Home mockup, data and new-partner states](mockups/partner-home.html); [Partner Center PDF pp. 7–8, workspaces](partner-center.pdf#page=7).]
+
+| Screen | Empty | Error | Loading |
+| --- | --- | --- | --- |
+| Home and Action Center | New partner sees setup actions; no zero-filled dashboard. | A failed widget says data is unavailable and shows its last refresh. | Independent cards and action list skeletons. |
+| Apply and onboard | No application starts the existing 4-step form. | Save/e-sign/verification failure retains progress. | Each step and approval wait show progress. |
+| Deals & referrals list | No records explains registration and track eligibility. | Failed filter/search preserves controls. | List, count and refresh time load together. |
+| Deal/referral detail and registration | No activity prompts the next permitted action. | Conflict or permission failure shows reason. | Submission, review and workspace creation progress are distinct. |
+| Customers, pilot read-only | No assigned customers explains pilot scope. | Denied or unavailable read shows no customer data. | Scoped list and detail placeholders. |
+| Quotes & orders | No quote explains the manual request path. | Approval or document failure retains request. | Request and finance decision progress. |
+| Earnings | No entries explains when money can accrue. | Reconciliation failure does not show a false zero. | Totals and ledger rows load separately. |
+| Enablement & certification | No assigned course shows the required next step. | Course/certificate failure keeps completion state. | Content and progress placeholders. |
+| Marketing kit and brand requests | No approved assets explains request flow. | Download/approval failure is explicit. | Assets and review status placeholders. |
+| Affiliate links | No link explains eligibility and creation. | Attribution or copy failure is visible. | Link and performance data placeholders. |
+| Support | No cases gives a clear contact path. | Failed submission retains draft. | Case history and creation progress. |
+| Team & settings | No team members offers an invite action. | Invite/role save failure restores prior state. | Membership and account context placeholders. |
+| Melp admin queues and record detail | No work says which filters are active. | Failed decision keeps item open. | Queue and record load separately. |
+| Commercial rules (admin) | No version for a required rule kind is flagged as a launch blocker. | Validation, guardrail or overlap failure keeps the draft with the reason. | Version history, impact preview and approval status load separately. |
+| Calculations awaiting rules (admin) | No unresolved calculations states that explicitly. | A calculation with no matching rule shows the missing kind and scope. | Queue and calculation detail load separately. |
+
+### Data model
+
+Add `partner_application`, `track_enrollment`, `agreement` (version/signature), `verification`, `training_completion`, `deal_registration`, `deal_activity`, `deal_decision`, `deal_protection`, `referral`, `customer_visibility`, `quote`, `manual_order`, `workspace_link`, `brand_asset`, `brand_request`, `affiliate_link`, `support_case`, `notification` and `audit_event` references. Every record carries organization scope, state, actor and timestamps. Deal protection starts on acceptance; store deadlines as timestamps derived from the active deal policy and business-calendar rule versions, and record which versions were used. One compensation owner is enforced per deal. Brand requests store written ad approval and stop-request deadlines. Document metadata includes owner, partner, visibility, version and deletion state for later AI permissions. [Sources: PRODUCT.md §Operating Context](PRODUCT.md#operating-context); [brand guidelines, partnership lockup and termination](melp-brand_guidelines/index.html#partner); [tech stack review §§Money rules, AI readiness](TECH_STACK_AI_READINESS.txt).]
+
+Use `ledger_entry` as append-only postings with source event, account, currency, signed integer minor units, posting time and reversal link; never edit a posted amount. Derive accrued, eligible, held and paid views from postings and eligibility decisions. Record collected cash, refund hold, tax/bank verification, payout batch and minimum-payout carry-forward in separate auditable records, with hold length, cadence and minimum taken from the active payout policy (starting values: 60-day hold, monthly, USD 100). Final rates are **proposed, pending finance**, never hard-coded from the planning proposal.
+
+Build the Phase 0 commercial-rules tables: `rule_set`, `rule_version`, `rule_approval`, `calculation` and `calculation_rule`. Rule kinds in Phase 1: commission, discount, price book, payout policy, deal policy, business calendar, attribution, rounding and guardrails. Each kind resolves at its own lock event, with fixed precedence (deal exception, partner override, tier, track, program). Every calculation stores every rule version it used, its inputs and ordered steps. No match fails loudly into a finance review queue. [Source: ARCHITECTURE.md §7](ARCHITECTURE.md#7-commercial-rules-how-admins-change-commission-and-pricing). [Source: PRODUCT.md §§Operating Context, Capabilities and Constraints](PRODUCT.md#operating-context); [tech stack review §Money rules](TECH_STACK_AI_READINESS.txt).]
+
+### API
+
+All queries are tenant-scoped and all writes re-check permission in the API and database. Melp acting on behalf records both the Melp actor and target partner. [Source: tech stack review §Architecture](TECH_STACK_AI_READINESS.txt).]
+
+| Command or query | Permission rule |
+| --- | --- |
+| `POST/GET /applications`, `POST /applications/:id/submit`, `POST /applications/:id/decide` | Applicant sees its draft; only Melp channel manager decides; signed schedules gate activation. |
+| `POST /agreements/:id/sign`, `GET /verifications`, `POST /verifications` | Partner admin signs or submits its own details; only designated Melp verifier marks verified; sensitive values are masked. |
+| `GET /home`, `GET /actions` | Authenticated member sees only actions for its memberships and role. |
+| `POST/GET /deals`, `GET /deals/:id`, `POST /deals/:id/activity`, `POST /deals/:id/extension` | Authorized partner sales/admin sees own deals; Melp channel reviews; no distributor exception in Phase 1. |
+| `POST /deals/:id/decision`, `POST /deals/:id/workspace` | Melp channel manager decides; workspace creation only for an accepted eligible joint deal and approved participants. |
+| `POST/GET /referrals`, `GET /customers` | Referrals show status only; Customers requires pilot reseller grant and is read-only. Affiliates cannot query customer data. |
+| `POST/GET /quotes`, `POST /quotes/:id/approve`, `POST/GET /orders` | Partner sales requests; Melp finance approves; order creation needs approved quote and authorized Melp operator. |
+| `GET /earnings`, `GET /ledger`, `GET /payouts` | Partner finance/admin sees own ledger and payout status; Melp finance sees authorized reconciliation scope; no client ledger edits. |
+| `GET/POST /rule-sets`, `POST /rule-versions`, `POST /rule-versions/:id/submit`, `GET /rule-versions/:id/preview` | Melp program admin or finance drafts; preview is read-only; partners have no access. |
+| `POST /rule-versions/:id/approve`, `POST /rule-versions/:id/withdraw`, `POST /corrections` | Melp finance approver only, never the author; withdrawal only before effective start; corrections need a second approver. |
+| `GET /my-terms` | Partner admin and finance see only approved versions that apply to their organization and have started. |
+| `GET /courses`, `POST /courses/:id/complete`, `GET /certifications` | Member sees assigned content and own completion; Melp program admin manages published material. |
+| `GET /brand-assets`, `POST/GET /brand-requests`, `POST /brand-requests/:id/decision` | Partner marketing sees approved assets and own requests; only Melp brand approver decides or revokes. |
+| `POST/GET /affiliate-links`, `POST/GET /support-cases`, `GET/PATCH /team` | Track eligibility and own-org roles apply; Melp support/program admins have separate audited scopes. |
+
+### Background jobs
+
+| Job | Trigger | Idempotency key |
+| --- | --- | --- |
+| Deal response reminder/escalation | Stored business-day due timestamp, rechecked by schedule | `deal:{id}:decision-due:{deadline}` |
+| Protection expiry/extension notice | Accepted protection timestamp and one approved extension | `deal:{id}:protection:{version}:{event}` |
+| Earnings eligibility | Collected cash plus the refund hold from the active payout policy and verified tax/bank state | `earning:{sourceEventId}:eligibility:{version}` |
+| Payout preparation | Due runs derived from the active payout policy's cadence and minimum carry-forward | `payout-batch:{period}:{partnerId}:{currency}` |
+| Rule change notice and cache refresh | Rule version approved, withdrawn or corrected | `rule-version:{id}:{transition}` |
+| E-signature/brand/support notification | Committed state change | `{eventType}:{recordId}:{version}` |
+| Brand stop-use follow-up | Brand revocation request and its 7-day deadline | `brand-stop:{requestId}:{version}` |
+| Provider webhook reconciliation | Verified provider event | `provider:{provider}:{eventId}` |
+
+The ledger is the record of money; BullMQ delivers work at least once. Payout execution needs provider idempotency and a unique payout key even when it is still handled manually. [Source: tech stack review §§Data and services, Money rules](TECH_STACK_AI_READINESS.txt).]
+
+### Integrations
+
+Use CRM through a named human conflict-review process; no automatic sync yet. Choose e-signature after residency/retention review, email after deliverability and compliance review, and S3 with scoped signed access after document classification. Connect the Melp shared-workspace creation flow only after identity and participant permissions are defined. Select Tipalti or Stripe Connect only after finance confirms payout countries, tax treatment, currencies and operating flow; Phase 1 payout remains manual and finance-approved. Better Auth and observability continue from Phase 0. [Source: tech stack review §§Data and services, Operations and open questions](TECH_STACK_AI_READINESS.txt).]
+
+### Non-functional requirements
+
+RLS and API checks isolate partners; a distributor has no inherited visibility in this phase. Signed links expire and document access is audited. Every consequential action records actor, organization, decision and reason. WCAG 2.1 AA applies to all states and all 8 locales, with tested Arabic right-to-left layout. Set measured budgets for Home, deal lists, uploads and ledger queries, show per-widget freshness, and preserve backward-compatible API/schema behavior during immutable, health-checked deployments with rollback. Use approved Inter, colors, logo files and brand-request rules; never reproduce the exploratory mockup as an approved design. [Sources: PRODUCT.md §§Brand Commitments, Product Principles, Accessibility & Inclusion](PRODUCT.md#brand-commitments); [brand guidelines, logo and trademarks](melp-brand_guidelines/index.html#logo); [Partner Center PDF pp. 620–622, role-targeted actions](partner-center.pdf#page=620).]
+
+### Testing
+
+Unit-test deal calendars, protection boundaries, eligibility, integer-money arithmetic, every calculation type and every rounding mode. Test rule resolution precedence, effective-boundary lookups, no overlap, no backdating, supersession and withdrawal coverage, author-cannot-approve, missing-rule failure, that each calculation records its complete rule set, and that a correction reverses and reposts without editing history. Integration-test concurrent registrations, one compensation owner, manual decision audit, double-entry/reversal balance, webhook deduplication and cross-partner RLS for every API route, including customer and file access. Playwright covers application to training, deal acceptance/rejection, joint workspace access, finance approval, earnings states, brand revocation, empty/error/loading states, keyboard use and Arabic layout. Test a denied affiliate customer/workspace request and a denied partner A read of partner B's deal and ledger.
+
+### Metrics
+
+Record application completion, time to partner activation, deal submission and decision time, manual CRM conflicts, protected deal follow-through, support cases, training completion, brand-review time, ledger reconciliation exceptions and partner use of status pages. Use Phase 1 to collect one quarter of baseline metrics; set targets only after that baseline. [Source: phase-plan request §Gate 2](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
+
+### Risks and mitigations
+
+Unapproved price/rates or partner contracts could make offers invalid: block publication behind signed schedules and finance approval. An admin may enter a wrong rate or price: guardrail bounds, a second approver, impact preview, no backdating and audited corrections. Manual CRM checks may miss a duplicate: require a recorded reviewer and conflict evidence before acceptance. Financial retries may duplicate payouts: keep unique keys, ledger reconciliation and a second approver. Missing approved logo files block final visual sign-off: acquire them before release.
+
+### Dependencies
+
+Launch gate; signed track schedules and price book entered as approved rule versions; final finance policy, lock points per track, rule approval rights and FX policy; named CRM, billing, brand and access owners; verified Redington and Tata Tele contracts before their manual accounts; provider and identity decisions; approved visual direction and brand assets.
+
+### Exit checklist
+
+- [ ] All Phase 1 workspaces and Melp admin paths meet approved designs and accessibility review.
+- [ ] Onboarding, manual deal review, joint workspace rules and manual finance approvals work end to end.
+- [ ] Ledger and payout eligibility reconcile; retries do not create duplicate money movements.
+- [ ] Finance has changed at least one rate and one policy in staging through the admin console, with no deploy, and the change applied only to events after its effective start.
+- [ ] Cross-partner, affiliate and role-denial tests pass at API, RLS and browser levels.
+- [ ] One quarter of baseline metrics is collected and named-partner contracts are verified for the next gate.
+
+## Gate 2 — before Phase 2
+
+- [ ] A full quarter of baseline metrics has been reviewed; automation priorities are backed by observed work. **Sign-off:** product owner and channel manager.
+- [ ] Redington and Tata Tele contracts and operating models are verified before any hierarchy or credit automation. **Sign-off:** program admin, legal owner and finance approver.
+- [ ] Demand for each proposed automation is documented, with security and financial controls. **Sign-off:** product owner, channel manager and finance approver.
+- [ ] Phase 1 tenant-isolation, reconciliation and restore evidence is current. **Sign-off:** security owner and operations owner.
+
+## Phase 2 — Scale and automation
+
+### Goal
+
+Automate proven partner operations and extend the program to distributors, managed service providers and the technology alliance track.
+
+### In scope / Out of scope
+
+**In:** distributor hierarchy and explicitly assigned sub-reseller deal credit; provisioning and a multi-tenant MSP console for service providers; self-serve ordering, automated invoices and payouts; MDF requests and claims; CRM sync and automatic conflict detection; tier auto-evaluation; API keys and webhooks; technology alliance enrollment. **Out:** integration marketplace, public partner directory, self-serve developer sandbox, AI assistant and automatic access to unassigned sub-reseller records. Each workflow is enabled only after Gate 2 evidence and relevant contracts. [Source: phase-plan request §Phase 2](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
+
+### User stories
+
+| Role | Story | Acceptance criteria |
+| --- | --- | --- |
+| Partner admin | As a distributor admin, I can view sub-reseller work assigned to my organization, so that I can manage agreed credit. | Assignment requires recorded sub-reseller consent; removal ends visibility immediately; access and credit are audited. |
+| Partner sales | As a partner sales rep, I can place an approved self-serve order, so that I know its provisioned and invoice status. | Price book and agreement determine eligibility; duplicate submission creates one order. |
+| Partner finance | As a partner finance user, I can download invoice and payout reconciliation records, so that I can match them to my ledger. | Each line traces to source order, cash event, currency and ledger posting; corrections use reversals. |
+| Partner marketing | As a partner marketing user, I can submit an MDF request and claim, so that Melp can approve spend and evidence. | Approval precedes commitment; claim needs evidence and finance review; no budget is inferred. |
+| Melp channel manager | As a Melp channel manager, I can review CRM conflict flags and tier changes, so that automated decisions remain explainable. | Conflicts include matched source and reviewer override; tier change has rule version and appeal path. |
+| Melp finance approver | As a Melp finance approver, I can approve payout batches and reconcile provider results, so that retries cannot pay twice. | Unique payout key, provider idempotency, dual approval, webhook reconciliation and reversal path are demonstrated. |
+| Melp brand approver | As a Melp brand approver, I can review MDF creative alongside brand requests, so that funded material follows approved terms. | Creative cannot move to claim approval without brand decision where required. |
+| Melp program admin | As a Melp program admin, I can issue scoped API access and manage technology alliance eligibility, so that integrations stay within contract and role boundaries. | Key scopes, rotation, revocation, rate limits and audit log are enforced. |
+
+### Screens
+
+| Screen | Empty | Error | Loading |
+| --- | --- | --- | --- |
+| Distributor hierarchy and assignment | No sub-reseller explains consent and invitation. | Revoked/invalid consent hides data and explains next step. | Hierarchy and credit load by scope. |
+| MSP tenant console and provisioning | No customer tenant offers an authorized start path. | Partial provision shows retry/support state without duplicate tenant. | Step-by-step provisioning progress. |
+| Self-serve order and invoice | No eligible product explains contract/price-book gate. | Price change or duplicate request retains draft and clear reason. | Price validation, submit and invoice status separately. |
+| Automated payouts and reconciliation | No eligible balance explains hold/carry-forward. | Provider failure shows held status, never paid. | Batch, transfer and reconciliation progress. |
+| MDF requests and claims | No allocation explains program eligibility. | Missing evidence or denied claim retains submission. | Upload and decision progress. |
+| CRM conflicts and tier review | No conflicts or changes states that explicitly. | Stale CRM sync blocks automatic acceptance. | Sync freshness and evaluation progress. |
+| API keys and webhooks | No key or subscription offers scoped setup. | Delivery/revocation failure is visible. | Key creation and delivery history progress. |
+| Technology alliance enrollment | No applications explains track rules. | Missing contract or security review blocks activation. | Review status and next owner shown. |
+
+### Data model
+
+Add `partner_relationship`, `assignment_consent` (grantor, grantee, scope, expiry, revocation), `credit_allocation`, `customer_tenant`, `provisioning_request`, price book rule versions for self-serve catalog prices (existing `commercial-rules`), `order`, `invoice`, `payout_batch`, `payout_attempt`, `provider_event`, `mdf_request`, `mdf_claim`, `crm_link`, `conflict_match`, tier policy rule versions, `tier_evaluation`, `api_key` (hash and scope), `webhook_subscription` and `webhook_delivery`. Distributor pool splits, service-provider wholesale margins and MDF budgets are new rule kinds in `commercial-rules`, not new tables of numbers. Preserve organization scope and immutable audit history. Monetary values remain integer minor units in append-only ledger postings; provider outcomes reconcile to postings, not to mutable balance fields. [Sources: phase-plan request §Phase 2](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them); [tech stack review §Money rules](TECH_STACK_AI_READINESS.txt).]
+
+### API
+
+| Command or query | Permission rule |
+| --- | --- |
+| `POST/DELETE /assignments`, `GET /hierarchy`, `GET /credit` | Sub-reseller admin grants/revokes explicit scope; distributor sees only active assigned records; Melp program admin reviews with audit. |
+| `POST /provisioning`, `GET /tenants` | Authorized service-provider admin sees only customer tenants under its contract; Melp operator approves privileged transitions. |
+| `POST/GET /orders`, `GET /invoices` | Eligible partner buyer orders under signed price book; partner finance sees own invoices; Melp finance can reconcile. |
+| `GET /payout-batches`, `POST /payout-batches/:id/approve` | Melp finance approver with separation of duties; partner finance sees only its payout status. |
+| `POST/GET /mdf-requests`, `POST/GET /mdf-claims`, `POST /mdf-claims/:id/decide` | Eligible partner marketing submits; Melp brand/finance approve their own stages; no self-approval. |
+| `GET /crm-conflicts`, `POST /crm-conflicts/:id/resolve`, `POST /tiers/evaluate` | Melp channel manager resolves conflicts; program admin controls versioned rules; partner sees only its result and appeal path. |
+| `POST/GET/DELETE /api-keys`, `POST/GET /webhooks` | Partner admin creates only contract-enabled scopes; secret is shown once; Melp security/program admin can revoke. |
+| `POST/GET /alliance-applications` | Eligible technology alliance applicant sees own records; Melp program admin decides after required reviews. |
+
+### Background jobs
+
+| Job | Trigger | Idempotency key |
+| --- | --- | --- |
+| CRM sync and conflict scan | Provider change feed plus scheduled backfill | `crm:{source}:{recordId}:{version}` |
+| Provisioning | Approved order/provisioning request | `provision:{requestId}:{stepVersion}` |
+| Invoice issue | Fulfilled order and approved billing policy | `invoice:{orderId}:{priceVersion}` |
+| Payout execution/reconciliation | Dual-approved batch; verified provider webhook | `payout:{batchId}:{partnerId}:{currency}` and `provider:{eventId}` |
+| Tier evaluation | Review cycle or qualifying event | `tier:{partnerId}:{ruleVersion}:{period}` |
+| Webhook delivery | Committed domain event | `delivery:{subscriptionId}:{eventId}` |
+| Consent expiry/revocation cleanup | Consent timestamp or revocation event | `assignment:{id}:{version}` |
+
+### Integrations
+
+CRM sync requires an agreed field map, conflict authority and recovery procedure. Billing/provisioning needs contract and data-flow approval. Payout automation starts only after finance chooses Tipalti or Stripe Connect by country, tax and flow, then validates provider idempotency and reconciliation. API/webhook exposure needs security review, key storage/rotation and rate limits. Do not infer MDF budgets, provider countries or service-provider wholesale terms; all economic values remain **proposed, pending finance** until signed. [Sources: PRODUCT.md §Capabilities and Constraints](PRODUCT.md#capabilities-and-constraints); [tech stack review §§Data and services, Money rules](TECH_STACK_AI_READINESS.txt).]
+
+### Non-functional requirements
+
+Assignment consent narrows both API and RLS visibility and is revoked without stale cache access. Provisioning cannot cross tenants; financial jobs are safe on retry. Apply WCAG 2.1 AA and all 8 locales including Arabic right-to-left to new consoles and documents; measure and budget hierarchy, order, invoice and reconciliation response times from real usage. Versioned APIs and expand-and-contract migrations support health-checked rolling deployment, feature-flagged release and rollback. [Sources: PRODUCT.md §Accessibility & Inclusion](PRODUCT.md#accessibility--inclusion); [tech stack review §§Architecture, Zero-downtime deploys](TECH_STACK_AI_READINESS.txt).]
+
+### Testing
+
+Unit-test consent, tier rules, pricing versions, MDF gates and payout state transitions. Integrate CRM duplicates, webhook retries/out-of-order events, provider reconciliation, provisioning rollback, RLS for assigned and revoked sub-resellers, and simultaneous orders. Playwright checks distributor consent/revocation, MSP tenant switching, order-to-invoice, finance approval, MDF and key rotation in all required layouts. Verify that unassigned distributor and service-provider users cannot see another partner's records.
+
+### Metrics
+
+Compare manual effort, CRM conflict accuracy, order completion, provisioning failures, invoice correction, payout reconciliation exceptions, MDF decision time, API errors and tier appeals with Phase 1 baselines. Set targets after the baseline and contract reviews; do not assign invented thresholds.
+
+### Risks and mitigations
+
+Hierarchy may expose another partner's deals: enforce explicit, revocable consent in RLS and API tests. Automated money movement raises duplicate and tax risk: dual approval, ledger reconciliation and provider idempotency gate rollout. CRM data may be stale: show freshness and fall back to manual review. API keys widen exposure: scoped keys, rotation, expiry and audit.
+
+### Dependencies
+
+Gate 2 evidence; verified distributor and service-provider contracts; finance-approved rates/price book; CRM and billing owners; payout provider and country/tax decision; security review for API/webhooks; Phase 1 ledger and tenant controls.
+
+### Exit checklist
+
+- [ ] Distributor consent, revocation and credit are demonstrated with cross-partner denial tests.
+- [ ] MSP provisioning and ordering recover safely from retries and partial failure.
+- [ ] Automated invoices/payouts reconcile to append-only ledger entries and provider events.
+- [ ] MDF, CRM, tiers and API/webhooks are enabled only for approved partners and contracts.
+- [ ] Build-tier thresholds and API security review are ready for Gate 3.
+
+## Gate 3 — before Phase 3
+
+- [ ] Build-tier thresholds are set from observed results and approved agreements; proposal economics remain labelled **proposed, pending finance** until final. **Sign-off:** program admin, channel manager and finance approver.
+- [ ] An API security review process is running, with owners, entry criteria, threat model and evidence retention. **Sign-off:** security owner and program admin.
+- [ ] Phase 2 consent, tenant, money and rollback controls pass review. **Sign-off:** security owner, finance approver and operations owner.
+
+## Phase 3 — Ecosystem
+
+### Goal
+
+Give approved Build partners a governed way to publish integrations, develop safely, be discovered and co-sell with Melp.
+
+### In scope / Out of scope
+
+**In:** integration marketplace, self-serve developer portal and sandbox, partner directory, technology-partner co-sell and the separate AI phase below. **Out:** unreviewed public listings, production customer data in sandboxes and default cash for Build partners. Build economics are **proposed, pending finance**; co-sell compensation follows the signed schedule and one owner per deal. [Source: phase-plan request §§Program, Phase 3](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
+
+### User stories
+
+| Role | Story | Acceptance criteria |
+| --- | --- | --- |
+| Partner admin | As a Build partner admin, I can manage our listing and developer access, so that approved staff maintain our integration. | Publication needs security, brand and program approval; removed staff lose access. |
+| Partner sales | As a technology partner sales rep, I can submit a co-sell opportunity, so that Melp and our team know the next action. | Customer consent and one compensation owner are recorded; only accepted joint deals open a shared workspace. |
+| Partner finance | As a partner finance user, I can see whether a co-sell deal has an approved financial schedule, so that I do not assume a default commission. | Unapproved economics display no payable amount; approved entries trace to signed terms. |
+| Partner marketing | As a partner marketing user, I can request directory copy and assets, so that public claims are reviewed. | Listing stays draft until brand approval and can be revoked with an audit trail. |
+| Melp channel manager | As a Melp channel manager, I can review co-sell ownership and follow-up, so that conflicts are resolved before acceptance. | Decision includes reason, owner and due action; cross-partner visibility is denied. |
+| Melp finance approver | As a Melp finance approver, I can approve any exceptional co-sell economics, so that the ledger follows the signed schedule. | No default Build payout is created; approved postings use integer minor units and reversals. |
+| Melp brand approver | As a Melp brand approver, I can approve or revoke directory and integration copy, so that partner claims remain current. | Publication workflow records version, approval and removal notice. |
+| Melp program admin | As a Melp program admin, I can review integration security and partner-directory eligibility, so that only qualified partners publish. | API review evidence, Build thresholds and contract state are required. |
+
+### Screens
+
+| Screen | Empty | Error | Loading |
+| --- | --- | --- | --- |
+| Integration marketplace | No approved integrations explains submission path. | Unavailable listing is hidden or labelled withdrawn. | Catalog cards and filters load independently. |
+| Developer portal | No app offers an approved create flow. | Invalid scope or expired key shows recovery. | Docs and app status placeholders. |
+| Sandbox | No sandbox shows prerequisites. | Expired or failed environment shows reset path. | Provisioning status with owner and expiry. |
+| Partner directory | No result explains filter scope. | Withdrawn listing cannot be opened. | Search and profile loading states. |
+| Listing and integration review | No submissions states review criteria. | Rejected package preserves feedback and draft. | Scan, brand and program review progress. |
+| Co-sell list and detail | No opportunities explains eligibility. | Conflict/consent denial hides customer details. | Status, next owner and workspace link progress. |
+
+### Data model
+
+Add `integration`, `integration_version`, `security_review`, `developer_app`, `sandbox_instance`, `listing`, `listing_approval`, `directory_profile`, `co_sell_opportunity`, `customer_consent` and `co_sell_owner`. Preserve document ownership, partner visibility, version and deleted state. A co-sell deal links to the existing ledger only when signed terms create a payable event; all money remains integer minor units and append-only. [Sources: phase-plan request §Phase 3](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them); [tech stack review §§Money rules, AI readiness](TECH_STACK_AI_READINESS.txt).]
+
+### API
+
+| Command or query | Permission rule |
+| --- | --- |
+| `POST/GET /developer-apps`, `POST /sandboxes`, `DELETE /sandboxes/:id` | Build partner admin/developer under active contract and approved API scopes; sandbox has no production customer access. |
+| `POST/GET /integrations`, `POST /integrations/:id/submit`, `POST /integrations/:id/approve` | Partner author sees own drafts; Melp security/program reviewers approve separate stages; public sees only published versions. |
+| `POST/GET /directory-profiles`, `POST /directory-profiles/:id/publish` | Partner admin edits own draft; Melp brand and program admins approve; public query returns approved profiles only. |
+| `POST/GET /co-sell`, `POST /co-sell/:id/decide`, `POST /co-sell/:id/workspace` | Named partner/Melp participants with customer consent; only Melp channel decides; accepted joint deal only for shared workspace. |
+
+### Background jobs
+
+| Job | Trigger | Idempotency key |
+| --- | --- | --- |
+| Integration scan and review notice | New package version | `integration:{id}:version:{version}:scan` |
+| Sandbox provision/expiry | Approved request and expiry timestamp | `sandbox:{id}:generation:{version}` |
+| Listing publication/withdrawal | Final approval or revocation | `listing:{id}:version:{version}:publish-state` |
+| Co-sell reminder | Agreed next-action timestamp | `co-sell:{id}:action:{version}` |
+
+### Integrations
+
+Marketplace publication needs a security review process, package scanning, support owner and takedown path. Sandbox resources need isolation, quotas and expiry policy. Directory publication needs brand approval and partner consent. Melp shared workspaces require participant mapping and revocation behavior. Any financial integration reuses the approved Phase 2 payout flow, never a new default Build payout.
+
+### Non-functional requirements
+
+Public catalog and directory data is separated from private partner records; sandbox access cannot reach production customer or ledger data. Apply WCAG 2.1 AA and 8-locale/right-to-left review to developer, directory and marketplace screens. Measure catalog search and sandbox startup before setting budgets. Versioned APIs, immutable artifacts, safe migrations, health checks and feature flags keep deployments compatible. [Sources: PRODUCT.md §§Brand Commitments, Accessibility & Inclusion](PRODUCT.md#brand-commitments); [tech stack review §Zero-downtime deploys](TECH_STACK_AI_READINESS.txt).]
+
+### Testing
+
+Unit-test eligibility, listing state and co-sell owner rules. Integration-test package review, sandbox isolation, access revocation, public/private directory boundaries and cross-partner co-sell denial. Playwright covers submit-to-publish, takedown, sandbox expiry, directory search, consent and accepted joint workspace in keyboard and Arabic layouts. Security review runs against API keys, package input and sandbox escapes.
+
+### Metrics
+
+Track approved and withdrawn integrations, developer onboarding, sandbox failures, directory engagement, co-sell review time, accepted opportunities and security findings. Set targets only after Phase 2 and early Phase 3 baselines; do not infer a payout target for Build partners.
+
+### Risks and mitigations
+
+Unsafe integration packages or sandboxes can expose data: scan, isolate, review and provide takedown. Directory claims can imply unapproved endorsement: brand approval and revocation. Co-sell can create ownership disputes: record consent, one compensation owner and a Melp decision before a workspace or ledger entry.
+
+### Dependencies
+
+Gate 3; Build-tier thresholds; API security review; signed technology-partner agreements; brand and legal publication rules; sandbox infrastructure and support owner; Phase 2 keys/webhooks and Phase 1 shared-workspace controls.
+
+### Exit checklist
+
+- [ ] Marketplace, developer portal, sandbox, directory and co-sell pass security, brand and accessibility review.
+- [ ] Public listings require approval and can be withdrawn without stale public exposure.
+- [ ] Sandbox and co-sell cross-partner/customer access tests pass.
+- [ ] AI phase below is independently gated before any partner data reaches a model.
+
+### AI phase within Phase 3 — conditional workstream
+
+#### Goal
+
+Add permission-bound search and assisted actions over partner data only after the core access model and evaluation evidence support it.
+
+#### In scope / Out of scope
+
+**In:** pgvector 0.8+ inside the existing PostgreSQL, chunk/embedding tables, hybrid full-text/trigram/vector search, cited answers and typed actions with confirmation on consequential writes. **Out:** a dedicated vector database by default, cross-partner retrieval, model access to hidden documents and autonomous high-impact writes. A move to Milvus or another store requires measured quality, latency, cost or operational limits rather than a vector-count threshold. [Source: tech stack review §AI readiness](TECH_STACK_AI_READINESS.txt).]
+
+#### User stories
+
+| Role | Story | Acceptance criteria |
+| --- | --- | --- |
+| Partner admin | As a partner admin, I can ask about my organization's agreements and status, so that I can find an answer with a source. | Only live permitted passages appear; revoked document access removes later results. |
+| Partner sales | As a partner sales rep, I can find my permitted deal guidance, so that I can act on the current rule. | Answer cites accessible versioned documents and never another partner's deal. |
+| Partner finance | As a partner finance user, I can ask why an earning is held, so that I can inspect the underlying ledger status. | Response uses current authorized entries; no invented amount or eligibility date. |
+| Partner marketing | As a partner marketing user, I can find approved brand assets, so that I use current copy. | Revoked asset is absent; citation rechecks live permission. |
+| Melp channel manager | As a Melp channel manager, I can propose a typed follow-up action, so that routine work is faster. | Command arguments are validated; consequential write needs confirmation and an audit event. |
+| Melp finance approver | As a Melp finance approver, I can inspect a suggested reconciliation step, so that I can decide safely. | Assistant cannot approve or release money without my live permission and explicit confirmation. |
+| Melp brand approver | As a Melp brand approver, I can compare current approved copy with a request, so that I can review it faster. | Sources are versioned and scoped; model cannot publish an approval by itself. |
+| Melp program admin | As a Melp program admin, I can review AI audit and grounding results, so that unsafe behavior is found before rollout. | Evaluation reports answer grounding, prompt injection and cross-partner leakage. |
+
+#### Screens
+
+| Screen | Empty | Error | Loading |
+| --- | --- | --- | --- |
+| Search and answer | No permitted result says so without revealing hidden titles. | Model/search failure offers ordinary navigation. | Retrieval and answer progress are distinct. |
+| Citation preview | No current access hides passage and offers access request path. | Revoked/deleted document closes preview. | Live permission check shown before passage. |
+| Action review and confirmation | No eligible command explains role limit. | Failed or denied command leaves source state unchanged. | Validation, confirmation and execution states are separate. |
+| Melp evaluation/audit view | No evaluation run says deployment is blocked. | Incomplete run is labelled invalid. | Test and metric progress shown. |
+
+#### Data model
+
+Create `document_chunk`, `embedding` (model/version), `search_index_version`, `ai_query_audit`, `ai_citation_audit`, `ai_action_proposal` and `ai_evaluation_run`; each links to document owner, partner, visibility, version and deleted state from Phase 1. Do not duplicate access truth in the index. Existing money remains integer minor units and append-only; AI cannot mutate ledger entries directly. [Source: tech stack review §§AI readiness, Money rules](TECH_STACK_AI_READINESS.txt).]
+
+#### API
+
+| Command or query | Permission rule |
+| --- | --- |
+| `POST /ai/search`, `POST /ai/answers` | Authenticated user; each candidate is checked against live document permission before text enters model context, and citations are checked again before display. |
+| `POST /ai/actions/propose`, `POST /ai/actions/:id/confirm` | Typed command from existing API contract; confirm uses the user's live scoped rights, validates arguments again and audits consequential writes. |
+| `GET /ai/audit`, `POST /ai/evaluations` | Authorized Melp security/program admin only, with redaction of private content in reports. |
+
+#### Background jobs
+
+| Job | Trigger | Idempotency key |
+| --- | --- | --- |
+| Chunk/index update | Published document version | `document:{id}:version:{version}:embedding:{model}` |
+| Deletion/revocation invalidation | Access or deletion event | `document:{id}:access-version:{version}:invalidate` |
+| Grounding/leakage evaluation | Candidate release or periodic review | `ai-eval:{releaseId}:{datasetVersion}` |
+
+#### Integrations
+
+Choose model provider, region, retention and logging only after data-residency and privacy review. Confirm the managed PostgreSQL version supports pgvector 0.8+; create the extension only when this phase starts. Route search through one API module so a later store change does not alter callers. AI uses existing typed commands, audit and observability; no separate vector service is assumed. [Source: tech stack review §AI readiness](TECH_STACK_AI_READINESS.txt).]
+
+#### Non-functional requirements
+
+Live permission checks occur before model context, before citation display and immediately before actions. Deletion and revocation invalidate stale results. Prompt injection defenses treat retrieved documents as untrusted. WCAG 2.1 AA and all 8 locales, including Arabic right-to-left, apply to answer, citation and confirmation UI; evaluate language quality per locale. Benchmark partner-scoped relevance, latency, write load and index memory before setting targets. Use feature flags and rollback to withdraw AI without changing core workflows. [Source: tech stack review §The permission rule for AI](TECH_STACK_AI_READINESS.txt).]
+
+#### Testing
+
+Unit-test permission filtering, citation rechecks, typed argument validation and prompt-injection handling. Integration-test deleted/revoked documents, cross-partner retrieval, concurrent permission changes and action reauthorization. Playwright covers search, citations, denial, confirmation and failure recovery in all required layouts. Evaluate grounding and cross-partner leakage against the OWASP Top 10 for LLM applications before rollout. [Source: tech stack review §The permission rule for AI](TECH_STACK_AI_READINESS.txt).]
+
+#### Metrics
+
+Measure answer grounding, citation validity, permission denials, cross-partner leakage attempts, user corrections, action confirmation rate, latency, index size and cost on a representative approved dataset. Set go-live thresholds after the evaluation baseline and security review; no invented quality score or vector-count threshold is used.
+
+#### Risks and mitigations
+
+Stale permissions may leak data: re-check at retrieval, citation and action time, and invalidate on revocation. Retrieved text may carry hostile instructions: isolate it from command policy and test adversarial cases. AI may fabricate money or policy: cite current source records and require human confirmation on writes. Model cost may grow: benchmark with real partner-scoped queries before selecting infrastructure.
+
+#### Dependencies
+
+Phase 1 document metadata and audit, Phase 2 API controls, Gate 3 security review, approved data region and model contract, current permissions, representative evaluation data and measured search requirements.
+
+#### Exit checklist
+
+- [ ] Partner-scoped hybrid search passes quality, latency, load and memory benchmarks.
+- [ ] Revocation/deletion and cross-partner leakage tests pass at retrieval, citation and action time.
+- [ ] Consequential actions require live authorization, typed validation, explicit confirmation and audit.
+- [ ] Security, privacy, accessibility and locale reviews approve a feature-flagged rollout and rollback.
+
+## Relative timeline
+
+These are **effort estimates, not launch dates**. The diagram uses Unix time zero only as a plotting origin; `W` means elapsed week from kickoff, not a calendar week. Bars show the upper end of each estimated range and gates may move if evidence or contracts are missing. AI is a conditional Phase 3 workstream and can be delayed independently. Mermaid supports `w` durations, `after` dependencies and milestones. [Mermaid Gantt syntax](https://mermaid.js.org/syntax/gantt); [phase-plan request §Cross-phase sections](prompts/phase-plan.prompt.md#3-write-docsphasesmd-with-this-structure).
+
+| Work | Effort or wait | Illustrative relative weeks at upper bound | Gate |
+| --- | --- | --- | --- |
+| Phase 0 | **Estimate: 4–6 weeks** | W1–W6 | Launch gate after approval and program prerequisites |
+| Phase 1 | **Estimate: 10–16 weeks** | W7–W22 | Start baseline observation after MVP release |
+| Baseline observation | One quarter, required by Gate 2; not an effort estimate | W23–W35 in the illustration | Gate 2 after review and contracts |
+| Phase 2 | **Estimate: 12–20 weeks** | W36–W55 | Gate 3 after security process and thresholds |
+| Phase 3 core | **Estimate: 12–20 weeks** | W56–W75 | Ecosystem release review |
+| AI phase within Phase 3 | **Estimate: 6–12 weeks**, conditional | W56–W67 if authorized at Gate 3 | Separate AI security and evaluation review |
+
+```mermaid
+gantt
+    title Relative delivery weeks (upper estimate; zero is a plotting origin)
+    dateFormat X
+    axisFormat " "
+    tickInterval 1w
+    section Foundations
+    Phase 0 estimate 4 to 6 weeks :p0, 0, 6w
+    Launch gate :milestone, g1, after p0, 0d
+    section MVP
+    Phase 1 estimate 10 to 16 weeks :p1, after g1, 16w
+    One quarter baseline observation :base, after p1, 13w
+    Gate 2 :milestone, g2, after base, 0d
+    section Automation
+    Phase 2 estimate 12 to 20 weeks :p2, after g2, 20w
+    Gate 3 :milestone, g3, after p2, 0d
+    section Ecosystem
+    Phase 3 core estimate 12 to 20 weeks :p3, after g3, 20w
+    AI conditional estimate 6 to 12 weeks :ai, after g3, 12w
+```
+
+## Responsibility map (RACI)
+
+`A` owns the decision; `R` does the work; `C` is consulted; `I` is informed. “Security owner” and “operations owner” are roles to assign, not named people. Partner representatives are consulted when their role is affected. [Sources: phase-plan request §Cross-phase sections](prompts/phase-plan.prompt.md#3-write-docsphasesmd-with-this-structure); [PRODUCT.md §§Users, Capabilities and Constraints](PRODUCT.md#users).]
+
+| Decision or delivery | Product owner | Partner admin | Partner sales | Partner finance | Partner marketing | Melp channel manager | Melp finance approver | Melp brand approver | Melp program admin | Engineering owner | Security owner | Operations owner |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Architecture, ORM and environments | A | I | I | I | I | C | C | I | C | R | C | R |
+| UI direction and accessibility approval | A | C | C | C | C | C | I | R | C | R | C | C |
+| Signed track schedules and price book | C | I | I | C | I | R | A | C | R | I | I | I |
+| Partner onboarding and role access | A | C | I | I | I | R | I | I | R | R | C | C |
+| Deal review and shared workspace rules | A | C | C | I | I | R | C | I | C | R | C | I |
+| Commercial rule changes (rates, prices, policies) | C | I | I | I | I | C | A | I | R | R | C | I |
+| Ledger, payouts and reconciliation | C | I | I | C | I | C | A | I | C | R | C | R |
+| Brand asset approval and revocation | C | I | I | I | C | C | I | A | R | R | I | I |
+| Distributor consent and MSP isolation | A | C | C | I | I | R | C | I | R | R | C | C |
+| API, integration and sandbox security | C | C | I | I | I | C | I | I | R | R | A | R |
+| AI permission and rollout review | A | C | C | C | C | C | C | C | R | R | R | C |
+
+## Open questions and decision owners
+
+The first four rows are explicit open questions in [PRODUCT.md §Capabilities and Constraints](PRODUCT.md#capabilities-and-constraints). The others come from its identity, brand and accessibility requirements or the [tech stack review §Operations and open questions](TECH_STACK_AI_READINESS.txt). The owner role must record the answer and evidence before the listed phase or gate.
+
+| Open question | Owner role | Blocks |
+| --- | --- | --- |
+| What are the final commission/discount rates and signed track schedules? All figures in the request are **proposed, pending finance**. | Melp finance approver with program admin | Launch gate, Phase 1 publication |
+| What are Redington and Tata Tele's contract and operating models? They are only described as working with Melp. | Melp program admin with legal owner | Their Phase 1 accounts; Gate 2 automation |
+| Which data-hosting and data-residency regions are approved? | Security owner with operations owner | Phase 0 production environment; provider choices |
+| What is the finance-approved price book, given the current public-pricing contradiction? It is entered as approved rule versions. | Melp finance approver | Launch gate, quotes and orders |
+| At which event is each track's rate locked (for example quote approval or cash collection)? | Melp finance approver with legal owner | Launch gate, Phase 1 calculations |
+| Who may draft and who may approve each rule kind? | Melp finance approver with program admin | Launch gate, Phase 1 commercial rules |
+| What is the FX policy and which payout currencies are supported? | Melp finance approver | Launch gate, Phase 1 ledger |
+| Does Melp identity support the required OIDC flow, and do partner organizations need enterprise SSO/SCIM? | Melp program admin with security owner | Phase 0 sign-in; Launch gate |
+| Which ORM wins the RLS, migration, vector and workflow spike: Drizzle or Prisma 8? | Engineering owner with security owner | Phase 0 database implementation |
+| Which hosting option meets region, cost, networking, availability and compliance needs? | Operations owner with security owner | Phase 0 deployment pipeline |
+| Which holidays and time zone define the 2-business-day deal target? | Melp channel manager | Launch gate and Phase 1 deadline behavior |
+| What are backup/restore targets, secret storage and rotation policies? | Operations owner with security owner | Phase 0 production readiness |
+| Where are the supplied official logo files, and who signs the visual direction? | Melp brand approver with product owner | Phase 0 design approval; Phase 1 UI |
+| Which e-signature, email and S3 configuration satisfies retention, residency and scoped access? | Operations owner with security owner and program admin | Phase 1 onboarding, notices and files |
+| Which payout countries, tax forms, currencies and cash flow are approved, and does Tipalti or Stripe Connect fit? | Melp finance approver | Phase 1 manual eligibility rules; Phase 2 automation |
+| What consent language and contracts govern distributor sub-reseller access and service-provider tenants? | Melp program admin with legal and security owners | Phase 2 hierarchy and MSP console |
+| What are the Build-tier thresholds and API security review criteria? | Melp program admin with security owner | Gate 3 |
+| Which model region, retention terms and evaluation thresholds permit AI over partner data? | Security owner with product owner | Conditional AI phase rollout |
+
+## Decision log
+
+Dates below are when the supplied project sources record the choice; they are not invented contract or release dates. An unresolved option is explicitly labelled open. [Sources: PRODUCT.md §§Stack, Brand Commitments](PRODUCT.md#stack); [tech stack review](TECH_STACK_AI_READINESS.txt); [phase-plan request §Decisions already made](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
+
+| Recorded | Decision or status | Evidence / next action |
+| --- | --- | --- |
+| 2026-12-05 | Tailwind CSS v4 with Melp tokens; Astryx reversed and excluded. | `PRODUCT.md` §Stack. |
+| 2026-12-05 | Partner Center is a functional reference only; Melp's own brand leads the visual design. | `PRODUCT.md` §Brand Commitments. |
+| 2026-12-05 | Familiar CRM craft and simplicity is the bar; no mockup or feature UI is approved. | `PRODUCT.md` §Brand Commitments; Home mockup is exploratory. |
+| 2026-12-05 | Four motions and three tiers govern the program; proposed economics await finance. | This request §Program; signed schedules remain a launch prerequisite. |
+| 2026-12-05 | Phase order and gates: Phase 0, Launch, Phase 1, Gate 2, Phase 2, Gate 3, Phase 3 with later AI. | This request §§Phases, Structure. |
+| 2026-12-05 | Working architecture is one TypeScript monorepo with portal, admin and API; PostgreSQL is the source of truth. | Tech stack review; reconcile the stale proposal wording in `PRODUCT.md`. |
+| 2026-12-05 | AI search starts later on pgvector in PostgreSQL; a dedicated vector store requires measured need. | Tech stack review §AI readiness. |
+| 2026-12-05 | Commercial values are admin-configurable, versioned, effective-dated data with two-person approval; calculation types and scope precedence stay in code. | [ARCHITECTURE.md §7](ARCHITECTURE.md#7-commercial-rules-how-admins-change-commission-and-pricing), agreed by Claude and Codex CLI. |
+| Open | Lock points per track; rule approval rights; FX policy; Drizzle or Prisma 8; hosting; payout provider; enterprise SSO; e-signature/email choices. | Phase 0 spike and named owner decisions before their dependent releases. |

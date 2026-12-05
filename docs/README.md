@@ -1,0 +1,11 @@
+# Project documents
+
+- [Phase-wise delivery plan](PHASES.md)
+- [System design](ARCHITECTURE.md), including admin-configurable commission and pricing
+- [Code structure and maintainability guide](CODE_STRUCTURE.md), for new developers
+- [Product source of truth](PRODUCT.md)
+- [Tech stack and AI readiness snapshot](TECH_STACK_AI_READINESS.txt) — copied from the [Google Doc](https://docs.google.com/document/d/1sxMTZ0mFJnC2w_bBkt82f25ssowY2Dv4G2U9mMGCBuU/edit?usp=sharing) on 2026-12-05. Check the live document for later edits.
+- [Melp brand guidelines](melp-brand_guidelines/index.html), with its image assets
+- [Exploratory partner Home mockup](mockups/partner-home.html) — no UI is approved
+- [Phase plan prompt](prompts/phase-plan.prompt.md)
+- `partner-center.pdf` — Microsoft Partner Center functional reference. This 315 MB local file is excluded from Git because it exceeds GitHub's regular file limit.
