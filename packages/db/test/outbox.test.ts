@@ -211,35 +211,102 @@ describe("the relay (melp_worker)", () => {
   });
 });
 
-// The agreed grants, copied from migrations/0004_outbox_security.sql. Every
-// column of both tables is listed, so a new column cannot pass unnoticed.
+describe("a consumer login (melp_ledger)", () => {
+  const publishedEvent = async () => {
+    const id = await asTenant(db.app, { orgId: orgA, actorKind: "partner_member" }, (c) => insertEvent(c, "current"));
+    return id;
+  };
+
+  it("reads the event it handles, but not the relay's columns", async () => {
+    const id = await publishedEvent();
+    const row = await db.ledger.query("SELECT topic, schema_version, organization_id FROM outbox_event WHERE id = $1", [id]);
+    expect(row.rows[0]).toEqual({ topic: "deal.accepted", schema_version: 1, organization_id: orgA });
+    await expect(db.ledger.query("SELECT claim_token FROM outbox_event")).rejects.toThrow(/permission denied/);
+    await expect(db.ledger.query("UPDATE outbox_event SET topic = 'x.y'")).rejects.toThrow(/permission denied/);
+  });
+
+  it("writes a ledger.* receipt once: the second insert conflicts and returns nothing", async () => {
+    const id = await publishedEvent();
+    const insert = "INSERT INTO outbox_receipt (event_id, consumer) VALUES ($1, 'ledger.test') ON CONFLICT (event_id, consumer) DO NOTHING RETURNING event_id";
+    expect((await db.ledger.query(insert, [id])).rowCount).toBe(1);
+    expect((await db.ledger.query(insert, [id])).rowCount).toBe(0);
+  });
+
+  it("cannot write or read another area's receipts or blocks", async () => {
+    const id = await publishedEvent();
+    await db.owner.query("INSERT INTO outbox_receipt (event_id, consumer) VALUES ($1, 'notify.email')", [id]);
+    await expect(
+      db.ledger.query("INSERT INTO outbox_receipt (event_id, consumer) VALUES ($1, 'notify.sms')", [id]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      db.ledger.query("INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'notify.sms', 'Bad')", [id]),
+    ).rejects.toThrow(/row-level security/);
+    expect((await db.ledger.query("SELECT 1 FROM outbox_receipt WHERE event_id = $1", [id])).rowCount).toBe(0);
+  });
+
+  it("records a permanent failure, which nobody but the owner can remove", async () => {
+    const id = await publishedEvent();
+    await db.ledger.query("INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'ledger.test', 'InvalidPayload')", [id]);
+    await expect(
+      db.ledger.query("INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'ledger.other', 'boom: secret')", [id]),
+    ).rejects.toThrow(/outbox_consumer_block_error_type_format/);
+    for (const pool of [db.ledger, db.worker, db.app]) {
+      await expect(pool.query("DELETE FROM outbox_consumer_block")).rejects.toThrow(/permission denied/);
+      await expect(pool.query("DELETE FROM outbox_receipt")).rejects.toThrow(/permission denied/);
+    }
+    const seen = await db.worker.query("SELECT consumer, error_type FROM outbox_consumer_block WHERE event_id = $1", [id]);
+    expect(seen.rows).toEqual([{ consumer: "ledger.test", error_type: "InvalidPayload" }]);
+  });
+
+  it("keeps receipt-tracking columns null until the event is published", async () => {
+    const id = await publishedEvent();
+    await expect(
+      db.worker.query("UPDATE outbox_event SET next_receipt_check_at = now() WHERE id = $1", [id]),
+    ).rejects.toThrow(/outbox_event_receipt_columns_published/);
+  });
+});
+
+// The agreed grants, copied from migrations 0004 and 0006. Every column of
+// every outbox table is listed, so a new column cannot pass unnoticed.
 const ROLES = ["melp_app", "melp_worker", "melp_ledger"] as const;
 const COLUMNS: Record<string, string[]> = {
   outbox_event: [
     "id", "topic", "schema_version", "organization_id", "payload", "occurred_at", "status",
     "published_at", "attempts", "last_error_type", "next_attempt_at", "claimed_until", "claim_token",
+    "receipts_complete_at", "next_receipt_check_at",
   ],
   outbox_receipt: ["event_id", "consumer", "received_at"],
+  outbox_consumer_block: ["event_id", "consumer", "error_type", "blocked_at"],
 };
 const RELAY_STATUS = ["status", "published_at", "attempts", "last_error_type", "next_attempt_at", "claimed_until", "claim_token"];
+const REPAIR_TRACKING = ["receipts_complete_at", "next_receipt_check_at"];
 const GRANTED: Record<string, Partial<Record<(typeof ROLES)[number], Record<string, string[]>>>> = {
   outbox_event: {
     melp_app: { INSERT: ["id", "topic", "schema_version", "organization_id", "payload"] },
     melp_worker: {
-      SELECT: ["id", "topic", "schema_version", "occurred_at", ...RELAY_STATUS],
-      UPDATE: RELAY_STATUS,
+      SELECT: ["id", "topic", "schema_version", "occurred_at", ...RELAY_STATUS, ...REPAIR_TRACKING],
+      UPDATE: [...RELAY_STATUS, ...REPAIR_TRACKING],
     },
+    melp_ledger: { SELECT: ["id", "topic", "schema_version", "organization_id", "payload"] },
   },
-  outbox_receipt: { melp_worker: { SELECT: ["event_id", "consumer"] } },
+  outbox_receipt: {
+    melp_worker: { SELECT: ["event_id", "consumer"] },
+    melp_ledger: { SELECT: ["event_id", "consumer"], INSERT: ["event_id", "consumer"] },
+  },
+  outbox_consumer_block: {
+    melp_worker: { SELECT: ["event_id", "consumer", "error_type", "blocked_at"] },
+    melp_ledger: { SELECT: ["event_id", "consumer"], INSERT: ["event_id", "consumer", "error_type"] },
+  },
 };
 
 describe("catalog", () => {
-  it("enables and forces row-level security on both outbox tables", async () => {
+  it("enables and forces row-level security on every outbox table", async () => {
     const result = await db.owner.query<{ relname: string; enabled: boolean; forced: boolean }>(
       `SELECT relname, relrowsecurity AS enabled, relforcerowsecurity AS forced FROM pg_class
-        WHERE relname IN ('outbox_event', 'outbox_receipt') ORDER BY relname`,
+        WHERE relname IN ('outbox_event', 'outbox_receipt', 'outbox_consumer_block') ORDER BY relname`,
     );
     expect(result.rows).toEqual([
+      { relname: "outbox_consumer_block", enabled: true, forced: true },
       { relname: "outbox_event", enabled: true, forced: true },
       { relname: "outbox_receipt", enabled: true, forced: true },
     ]);

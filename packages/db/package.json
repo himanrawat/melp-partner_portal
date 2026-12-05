@@ -29,7 +29,7 @@
     "lint": "eslint src test",
     "generate": "drizzle-kit generate",
     "generate:custom": "drizzle-kit generate --custom",
-    "migrate": "pnpm run build && node dist/cli/migrate.js",
+    "migrate": "pnpm run build && node --env-file-if-exists=../../.env dist/cli/migrate.js",
     "test:integration": "vitest run"
   },
   "dependencies": {

@@ -55,7 +55,7 @@ This follows the Turborepo convention of `apps/` for deployables and `packages/`
 ```text
 apps/api/src/
 ├─ main.ts                    HTTP entry point
-├─ worker.ts                  (to add) Worker entry point (queues, schedules, outbox relay)
+├─ worker.ts                  Worker entry point: outbox relay, repair, consumers (no public HTTP)
 ├─ app.module.ts              Wires modules together
 ├─ platform/                  Cross-cutting technical concerns, no business rules
 │  ├─ config/                 Environment variables, validated at startup
@@ -66,9 +66,10 @@ apps/api/src/
 │  ├─ validation/             ZodValidationPipe for contract schemas
 │  ├─ auth/                   (to add) Session guard, current-user resolution
 │  ├─ authorization/          (to add) Permission guard and policy helpers
-│  ├─ database/               melp_app pool, Database.withTenant() transaction helper, startup login check
-│  ├─ outbox/                 OutboxWriter (events in the business transaction); the relay runs in the worker (to add)
-│  └─ queue/                  (to add) BullMQ setup, idempotent job base
+│  ├─ database/               melp_app pool, Database.withTenant() transaction helper, startup login checks
+│  ├─ outbox/                 OutboxWriter (API); relay, repair, consumer host, ReceiptConsumer base, signals (worker)
+│  ├─ queue/                  Redis connections: fail-fast producer, BullMQ consumer
+│  └─ worker/                 Worker config, melp_worker login check, internal health server, runtime
 └─ modules/
    ├─ deals/
    ├─ commercial-rules/
@@ -157,6 +158,8 @@ The Melp admin app is not in this repository ([ADR 0007](adr/0007-admin-app-is-e
 - Request interception lives in **`apps/portal/src/proxy.ts`** (Next 16's name for what was `middleware.ts`; with a `src` folder it must sit inside `src`), for example locale detection for `[locale]`.
 - `next-env.d.ts` is generated and not tracked by git.
 - Next.js reads `.env*` files from the app's own folder (`apps/portal/`), not the repository root. Only variables prefixed `NEXT_PUBLIC_` reach the browser, so never give a secret that prefix.
+- Site icons use Next's file conventions in **`apps/portal/src/app/`**: `favicon.ico` (16, 32 and 48 px), `icon.png` (512 px) and `apple-icon.png` (180 px, white background). Next adds the `<link>` tags itself; do not add them by hand. All three are rendered from the logo mark.
+- Brand artwork the UI displays lives in **`apps/portal/public/brand/`**: `melp-app-logo.svg` (full logo with tagline) and `melp-app-mark.svg` (the square mark). The wordmark uses `currentColor`, so inline it to follow the text colour; as an `<img>` it renders black. Replace these files only with official artwork from Melp.
 
 ## 5. Shared contracts (`packages/contracts`)
 
@@ -214,7 +217,7 @@ Contracts describe what crosses the network. They are not database models. Chang
 | Kind | Tool | Lives in | What it proves |
 | --- | --- | --- | --- |
 | Unit | Vitest | Next to the file: `deal.test.ts` | Domain rules, calculations, formatting. Fast, no database. |
-| Integration | Vitest + real PostgreSQL (`@melp/db/testing`) | `*.integration.test.ts`, run by `pnpm --filter <app> test:integration`; also `packages/db/test/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. |
+| Integration | Vitest + real PostgreSQL (`@melp/db/testing`) and real Redis | `*.integration.test.ts`, run by `pnpm --filter <app> test:integration`; also `packages/db/test/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. Worker tests inject Redis failures with a freezable proxy, never by stopping the shared Redis. |
 | Contract | Vitest | `packages/contracts` | Schemas accept and reject the right shapes. |
 | End-to-end | Playwright | `apps/*/e2e/` | Key journeys, keyboard use, Arabic layout, empty/error/loading states. |
 

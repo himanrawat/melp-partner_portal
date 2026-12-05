@@ -4,10 +4,14 @@
  * (melp_worker) delivers it. Rows are kept: deleting them needs a later,
  * explicit retention decision.
  *
- * Hand-written in migrations/0004_outbox_security.sql: FORCE RLS and the
- * column-level grants (melp_app may only INSERT; melp_worker may read the
- * relay's columns, never the payload or organization, and update only its
- * status columns).
+ * Hand-written in migrations/0004_outbox_security.sql and
+ * 0006_outbox_consumers.sql: FORCE RLS and the column-level grants (melp_app
+ * may only INSERT; melp_worker may read the relay's columns, never the payload
+ * or organization, and update only its status columns; a consumer login such as
+ * melp_ledger reads events and writes its own receipts and blocks).
+ *
+ * Consumer names start with their login's area: `ledger.*` consumers run as
+ * melp_ledger, and RLS lets that login write only `ledger.*` receipts.
  */
 import { sql } from "drizzle-orm";
 import {
@@ -23,7 +27,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { melpApp, melpWorker } from "./roles.js";
+import { melpApp, melpLedger, melpWorker } from "./roles.js";
 import { organization } from "./tenancy.js";
 import { currentOrg } from "./types.js";
 
@@ -51,6 +55,10 @@ export const outboxEvent = pgTable(
     nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
     claimedUntil: timestamp("claimed_until", { withTimezone: true }),
     claimToken: uuid("claim_token"),
+    /** Set by repair once every declared consumer has a receipt; repair then ignores the event. */
+    receiptsCompleteAt: timestamp("receipts_complete_at", { withTimezone: true }),
+    /** When repair next checks this published event's receipts (bounded pages, ADR 0006 amendment). */
+    nextReceiptCheckAt: timestamp("next_receipt_check_at", { withTimezone: true }),
   },
   (t) => [
     check("outbox_event_topic_format", sql`${t.topic} ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'`),
@@ -66,8 +74,18 @@ export const outboxEvent = pgTable(
       sql`octet_length(${t.payload}::text) <= ${sql.raw(String(MAX_OUTBOX_PAYLOAD_BYTES))}`,
     ),
     check("outbox_event_error_type_format", sql`${t.lastErrorType} IS NULL OR ${t.lastErrorType} ~ '^[A-Za-z][A-Za-z0-9_]{0,99}$'`),
+    check(
+      "outbox_event_receipt_columns_published",
+      sql`(${t.receiptsCompleteAt} IS NULL AND ${t.nextReceiptCheckAt} IS NULL) OR ${t.status} = 'published'`,
+    ),
     // The relay's work queue: due, unpublished events, oldest first.
     index("outbox_event_due_idx").on(t.nextAttemptAt, t.id).where(sql`${t.status} = 'pending'`),
+    // Repair's work queue: published events still awaiting a receipt, by next check.
+    index("outbox_event_receipt_check_idx")
+      .on(t.nextReceiptCheckAt, t.id)
+      .where(sql`${t.status} = 'published' AND ${t.receiptsCompleteAt} IS NULL`),
+    // The blocked count in the worker's progress signals.
+    index("outbox_event_blocked_idx").on(t.id).where(sql`${t.status} = 'blocked'`),
     pgPolicy("outbox_app_inserts", {
       for: "insert",
       to: melpApp,
@@ -76,13 +94,14 @@ export const outboxEvent = pgTable(
     }),
     pgPolicy("outbox_worker_reads", { for: "select", to: melpWorker, using: sql`true` }),
     pgPolicy("outbox_worker_updates", { for: "update", to: melpWorker, using: sql`true`, withCheck: sql`true` }),
+    // A consumer reads the event it handles; its topic may belong to another area.
+    pgPolicy("outbox_ledger_reads", { for: "select", to: melpLedger, using: sql`true` }),
   ],
 ).enableRLS();
 
 /**
  * One row per (event, consumer) that handled it: the consumer's idempotency
- * key and the delivery evidence the repair scan reads. Consumer logins get
- * their INSERT/SELECT policies when the first consumer is built (4a-2/4b).
+ * key and the delivery evidence the repair scan reads. Never updated or deleted.
  */
 export const outboxReceipt = pgTable(
   "outbox_receipt",
@@ -98,5 +117,34 @@ export const outboxReceipt = pgTable(
     primaryKey({ columns: [t.eventId, t.consumer] }),
     check("outbox_receipt_consumer_format", sql`${t.consumer} ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'`),
     pgPolicy("receipt_worker_reads", { for: "select", to: melpWorker, using: sql`true` }),
+    pgPolicy("receipt_ledger_inserts", { for: "insert", to: melpLedger, withCheck: sql`${t.consumer} LIKE 'ledger.%'` }),
+    pgPolicy("receipt_ledger_reads", { for: "select", to: melpLedger, using: sql`${t.consumer} LIKE 'ledger.%'` }),
+  ],
+).enableRLS();
+
+/**
+ * A consumer's permanent failure on one event (invalid payload, a business
+ * rule that can never pass). Repair skips these pairs; an operator re-drives
+ * one by deleting its row as the schema owner after fixing the cause
+ * (docs/adr/0006, amendment). Never updated or deleted by the services.
+ */
+export const outboxConsumerBlock = pgTable(
+  "outbox_consumer_block",
+  {
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => outboxEvent.id),
+    consumer: text("consumer").notNull(),
+    /** An error class name only; never a message. */
+    errorType: text("error_type").notNull(),
+    blockedAt: timestamp("blocked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.consumer] }),
+    check("outbox_consumer_block_consumer_format", sql`${t.consumer} ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'`),
+    check("outbox_consumer_block_error_type_format", sql`${t.errorType} ~ '^[A-Za-z][A-Za-z0-9_]{0,99}$'`),
+    pgPolicy("block_worker_reads", { for: "select", to: melpWorker, using: sql`true` }),
+    pgPolicy("block_ledger_inserts", { for: "insert", to: melpLedger, withCheck: sql`${t.consumer} LIKE 'ledger.%'` }),
+    pgPolicy("block_ledger_reads", { for: "select", to: melpLedger, using: sql`${t.consumer} LIKE 'ledger.%'` }),
   ],
 ).enableRLS();

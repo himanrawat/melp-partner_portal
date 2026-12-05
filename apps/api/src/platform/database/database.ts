@@ -11,6 +11,13 @@ import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { APP_CONFIG, type AppConfig } from "../config/config.js";
+import {
+  assertBaselineSafety,
+  inspectLogin,
+  LEDGER_TABLES,
+  missingTable,
+  UnsafeDatabaseLoginError,
+} from "./login-inspection.js";
 import { assertTenantContext, type TenantContext } from "./tenant-context.js";
 
 export type Orm = NodePgDatabase<typeof schema>;
@@ -20,25 +27,15 @@ export type Tx = Parameters<Parameters<Orm["transaction"]>[0]>[0];
 /** Injection token for the API's pg.Pool (melp_app). Tests may override it. */
 export const PG_POOL = Symbol("PG_POOL");
 
-/** Builds the API's pool. Exported so tests can create one the same way. */
-export function createPool(config: AppConfig["database"]): pg.Pool {
+/** Builds a service's pool (the API's by default). Exported so tests and the worker create one the same way. */
+export function createPool(config: AppConfig["database"], applicationName = "melp-api"): pg.Pool {
   return new pg.Pool({
     connectionString: config.url,
     max: config.poolMax,
     connectionTimeoutMillis: config.connectTimeoutMs,
     statement_timeout: config.statementTimeoutMs,
-    application_name: "melp-api",
+    application_name: applicationName,
   });
-}
-
-export class UnsafeDatabaseLoginError extends Error {
-  constructor(login: string, reason: string) {
-    super(
-      `Refusing to start: database login "${login}" ${reason}. The API's login must read partner data ` +
-        "only through row-level security and must not be able to change the ledger (locally: melp_app).",
-    );
-    this.name = "UnsafeDatabaseLoginError";
-  }
 }
 
 /** A withTenant() call inside another: it would take a second connection outside the transaction. */
@@ -49,18 +46,10 @@ export class NestedTransactionError extends Error {
   }
 }
 
-/** Ledger tables only melp_ledger (the worker) may change (ARCHITECTURE.md §8). */
-const LEDGER_TABLES = ["public.posting", "public.journal_entry", "public.ledger_account"];
+export { UnsafeDatabaseLoginError };
 
-/**
- * SQL that is true when role `$role` can change any ledger table: table-level
- * INSERT/UPDATE/DELETE/TRUNCATE (including privileges inherited through
- * memberships), or column-level INSERT/UPDATE, which the table check misses.
- */
-const canWriteLedger = (roleExpr: string) => `EXISTS (
-  SELECT 1 FROM unnest($1::text[]) AS t(name)
-  WHERE has_table_privilege(${roleExpr}, t.name, 'INSERT, UPDATE, DELETE, TRUNCATE')
-     OR has_any_column_privilege(${roleExpr}, t.name, 'INSERT, UPDATE'))`;
+const API_LOGIN_REQUIREMENT =
+  "The API's login must read partner data only through row-level security and must not be able to change the ledger (locally: melp_app).";
 
 /**
  * Runs `text` with a client-side read timeout as well as the outer timer:
@@ -115,58 +104,11 @@ export class Database implements OnModuleInit, OnApplicationShutdown {
    * the login's name, so a stray GRANT is caught too.
    */
   async onModuleInit(): Promise<void> {
-    const missing = await this.pool.query<{ name: string }>(
-      "SELECT t.name FROM unnest($1::text[]) AS t(name) WHERE to_regclass(t.name) IS NULL",
-      [LEDGER_TABLES],
-    );
-    if (missing.rows.length > 0) {
-      throw new UnsafeDatabaseLoginError("unknown", `cannot be checked: the database is not migrated (missing ${missing.rows[0]!.name})`);
+    const missing = await missingTable(this.pool, LEDGER_TABLES);
+    if (missing) {
+      throw new UnsafeDatabaseLoginError("unknown", `cannot be checked: the database is not migrated (missing ${missing})`, API_LOGIN_REQUIREMENT);
     }
-
-    const self = await this.pool.query<{
-      login: string;
-      sessionLogin: string;
-      superuser: boolean;
-      bypassrls: boolean;
-      ownedTables: number;
-      canWriteLedger: boolean;
-    }>(
-      `SELECT current_user AS login, session_user AS "sessionLogin",
-              r.rolsuper AS superuser, r.rolbypassrls AS bypassrls,
-              (SELECT count(*)::int FROM pg_tables WHERE tableowner = current_user) AS "ownedTables",
-              ${canWriteLedger("current_user")} AS "canWriteLedger"
-         FROM pg_roles r WHERE r.rolname = current_user`,
-      [LEDGER_TABLES],
-    );
-    const role = self.rows[0];
-    if (!role) throw new UnsafeDatabaseLoginError("unknown", "could not be inspected");
-    // An equality check only: it catches a session running as another role.
-    if (role.login !== role.sessionLogin) {
-      throw new UnsafeDatabaseLoginError(role.sessionLogin, `is running as another role (${role.login})`);
-    }
-    if (role.superuser) throw new UnsafeDatabaseLoginError(role.login, "is a superuser and bypasses row-level security");
-    if (role.bypassrls) throw new UnsafeDatabaseLoginError(role.login, "has BYPASSRLS");
-    if (role.ownedTables > 0) {
-      throw new UnsafeDatabaseLoginError(role.login, "owns tables, and owners can bypass row-level security");
-    }
-    if (role.canWriteLedger) throw new UnsafeDatabaseLoginError(role.login, "can change ledger tables");
-
-    // Any role it belongs to, directly or indirectly, even without inheriting
-    // its privileges: membership can allow SET ROLE.
-    const unsafeMembership = await this.pool.query<{ role: string }>(
-      `SELECT r.rolname AS role
-         FROM pg_roles r
-        WHERE r.rolname <> session_user
-          AND pg_has_role(session_user, r.oid, 'MEMBER')
-          AND (r.rolsuper OR r.rolbypassrls
-               OR EXISTS (SELECT 1 FROM pg_tables t WHERE t.tableowner = r.rolname)
-               OR ${canWriteLedger("r.oid")})
-        LIMIT 1`,
-      [LEDGER_TABLES],
-    );
-    if (unsafeMembership.rows[0]) {
-      throw new UnsafeDatabaseLoginError(role.login, `belongs to role "${unsafeMembership.rows[0].role}", which is unsafe for the API`);
-    }
+    assertBaselineSafety(await inspectLogin(this.pool), API_LOGIN_REQUIREMENT);
   }
 
   /**

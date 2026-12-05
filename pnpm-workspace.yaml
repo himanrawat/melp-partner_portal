@@ -5,3 +5,5 @@ packages:
 allowBuilds:
   '@swc/core': true
   esbuild: true
+  # Optional native speed-up for BullMQ's msgpack; the pure-JS fallback is used.
+  msgpackr-extract: false

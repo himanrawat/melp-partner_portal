@@ -7,6 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history, so the registry lock can be compared with main's.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 11.0.9
@@ -17,6 +20,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Type checks, lint, import boundaries, tests and production builds.
       - run: pnpm check
+      - name: Outbox registry lock keeps every pair on main unchanged (ADR 0006 amendment)
+        run: |
+          lock=packages/contracts/src/outbox-registry.lock.json
+          if git cat-file -e "origin/main:$lock" 2>/dev/null; then
+            git show "origin/main:$lock" > "$RUNNER_TEMP/registry-lock-main.json"
+            node packages/contracts/scripts/check-registry-lock.mjs "$RUNNER_TEMP/registry-lock-main.json" "$lock"
+          else
+            echo "No registry lock on main yet: nothing to compare against."
+          fi
 
   database:
     # packages/db: migration drift gate, the real migrate command on a fresh
@@ -25,7 +37,15 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_ADMIN_URL: postgresql://melp:melp@localhost:5432/melp_partner_portal
+      REDIS_URL: redis://localhost:6379
     services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
       postgres:
         image: postgres:17-alpine
         env:
@@ -76,7 +96,7 @@ jobs:
           pnpm --filter @melp/db migrate
       - name: Acceptance tests against the migrations
         run: pnpm --filter @melp/db test:integration
-      - name: API integration tests (database platform)
+      - name: API integration tests (database platform, outbox worker on real Redis)
         run: |
           pnpm turbo run build --filter=@melp/api^...
           pnpm --filter @melp/api test:integration

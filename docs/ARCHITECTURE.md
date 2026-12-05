@@ -308,7 +308,8 @@ Rule lookup is a small indexed query. Financial decisions (quotes, calculations,
 ## 9. Background work and events
 
 - **Transactional outbox** ([ADR 0006](adr/0006-transactional-outbox-and-worker.md)). A business change and its `outbox_event` row are written in the same transaction, through `OutboxWriter` inside `withTenant()`. A relay in the worker publishes them to BullMQ. This avoids the classic failure where the database commits but the message is lost, or the reverse.
-- **At-least-once delivery.** Every job has an idempotency key (see the job tables in [PHASES.md](PHASES.md)) and must be safe to run twice.
+- **At-least-once delivery.** Every job has an idempotency key (see the job tables in [PHASES.md](PHASES.md)) and must be safe to run twice. Database consumers get exactly one effect from the receipt table (`ReceiptConsumer`); a periodic repair scan recreates jobs lost from Redis, and permanent consumer failures are recorded durably and left for an operator.
+- **Worker process.** `apps/api/src/worker.ts` runs the relay, repair and consumers as `melp_worker` (consumers under their own login, e.g. `melp_ledger`), with an internal health endpoint reporting liveness and progress (ADR 0006 and its step 4a-2 amendment).
 - **Deadlines live in the database.** Deal response and protection deadlines are stored timestamps computed with the active business calendar, and a scheduled job re-checks them. The queue is never the only record of a deadline.
 
 ## 10. Data architecture

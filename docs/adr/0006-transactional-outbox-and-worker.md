@@ -1,6 +1,6 @@
 # 0006. Transactional outbox and worker
 
-- **Status:** Accepted (design). Implementation: step 4a-1, then 4a-2.
+- **Status:** Accepted. Implemented in step 4a-1 (tables, writer) and step 4a-2 (worker), with the amendment below.
 - **Date:** 2026-12-05
 - **Deciders:** Engineering owner; design reviewed by Claude and Codex CLI over two rounds before any code
 
@@ -36,3 +36,16 @@ A crash between steps 2 and 3 lets the lease expire; the row is re-claimed and r
 - Delivery is at least once. Every consumer must be idempotent; database consumers get that from receipts.
 - Exporting the progress signals as OpenTelemetry metrics and alerting on them belong to the Phase 0 observability item, which is a dependency for production.
 - Implementation is split for review: **4a-1** covers the migration (tables, `melp_worker`, RLS, grants, catalog tests) and `OutboxWriter` with the payload registry, with no Redis. **4a-2** covers the worker process, relay, BullMQ, the receipt handler base, repair, health and signals, with failure-injection tests: Redis loss after publish, replay of a removed job, permanent handler failure, Redis down during enqueue, and stale fenced outcomes. Receipt conflict and duplicate-effect tests run under **each actual consumer login**; repair tests include a completed, retained job with a missing receipt. **4b**, the ledger service, comes after.
+
+## Amendment (step 4a-2)
+
+- **Date:** 2026-12-06
+- **Why:** the implementation design was reviewed by Claude and Codex CLI over four rounds before code, then the implementation over three verification rounds. These rules refine the decision above; where they differ, they win.
+
+1. **Permanent consumer failures are not re-driven.** A consumer that fails permanently (invalid payload, a rule that can never pass) records `(event_id, consumer, error_type)` in `outbox_consumer_block`, then fails the job without retries. The worker ends retries only after it has read that committed row itself; if the row is missing or cannot be read, the job is retried. Error types stored anywhere are class-name shaped, never messages. Repair skips blocked pairs and the progress signals report their count and age. An operator re-drives a pair by fixing the cause and deleting its row as the schema owner. Jobs that failed only after exhausting transient retries are still re-driven by repair.
+2. **Repair works in bounded pages over all history.** Each published event carries `next_receipt_check_at` (set at publication) and `receipts_complete_at` (set once every declared consumer has a receipt). Each repair cycle claims a bounded page of events due for a check with `FOR UPDATE SKIP LOCKED`, moves their next check forward, then checks receipts and blocks for those events only. A cycle's work does not grow with retained history, and no event is ever excluded by age.
+3. **A published pair's consumers never change.** Once a `(topic, schema_version)` has been published, its consumer list is fixed and its registry entry and handlers stay while its events are retained. Adding a consumer means a new schema version. `packages/contracts/src/outbox-registry.lock.json` records every pair; a test keeps it equal to `OUTBOX_REGISTRY`, and CI fails if the branch's lock removes or changes a pair present in the lock on `main`. `main` must be a protected branch for this check to hold.
+4. **Timing fits inside the lease.** The relay enqueues a claimed batch concurrently under one batch deadline and writes every outcome in one fenced statement. The worker refuses to start unless enqueue timeout + database connect timeout + statement timeout + 5 s is shorter than the lease. The producer uses ioredis `commandTimeout` as well: a hung Redis keeps its connection "ready", so a readiness check alone cannot detect it (measured against Redis 7.4).
+5. **The relay claims nothing while Redis is known to be unreachable**, so an outage does not spend every event's attempts.
+6. **Shutdown has a hard deadline.** After `WORKER_SHUTDOWN_TIMEOUT_MS` the process exits without closing pools under an active handler; the job's lock expires and its receipt transaction commits or rolls back. The supervisor's grace period must be longer.
+7. **Consumer logins.** A consumer's name starts with its login's area (`ledger.*` runs as `melp_ledger`); RLS lets that login write and read only its own area's receipts and blocks. `melp_ledger` may read an event's `id, topic, schema_version, organization_id, payload`, never the relay's columns.

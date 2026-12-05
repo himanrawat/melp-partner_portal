@@ -80,5 +80,11 @@ export function defineOutboxRegistry(registrations: readonly OutboxRegistration[
 /**
  * The production registry. Empty until the first real producer and consumer
  * exist; each business module adds its events here.
+ *
+ * Rules (ADR 0006, amendment):
+ * - Add every new pair to src/outbox-registry.lock.json in the same change.
+ * - Never change a published pair's consumers or remove the pair while its
+ *   events are retained: add a consumer by publishing a new schema version.
+ *   CI compares the lock with the one on `main`.
  */
 export const OUTBOX_REGISTRY = defineOutboxRegistry([]);
