@@ -20,7 +20,7 @@ Use **Drizzle** (`drizzle-orm` 0.45, `drizzle-kit` 0.31) for `packages/db`.
 
 ## Consequences
 
-- Hand-written SQL migrations hold FORCE RLS, the exclusion constraint, functions, triggers and grants. The catalog tests guard the migrated schema when run with the migration applier. Phase 0 step 2 switches the harness default and CI from reference SQL to these migrations.
+- Hand-written SQL migrations hold FORCE RLS, the exclusion constraint, functions, triggers and grants. The acceptance and catalog tests run against these migrations by default, locally and in CI. CI rejects schema changes when `drizzle-kit generate` would write a new migration (see ADR 0004's update).
 - Backfills are reviewed SQL migrations that are safe to re-run; renames are written as expand-and-contract steps, never as interactive drizzle-kit renames.
 - We forgo Prisma 8's typed data transforms with automatic checks, per-step live-schema checks, CI consent flags and structured errors.
 - Revisit when Prisma 8.0 is generally available or when Drizzle 1.0 ships (its migration format changes).

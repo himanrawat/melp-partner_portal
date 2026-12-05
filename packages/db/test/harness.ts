@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
 import pg from "pg";
+import { runMigrations } from "../src/migrate.js";
 
 /**
- * Creates a throwaway database, applies the reference SQL as the owner,
- * and returns a pool connected as the non-owner application role.
- * The role itself is created once, in global-setup.ts.
+ * Creates a throwaway database, applies packages/db's migrations as the
+ * owner, and returns pools connected as the non-owner logins.
+ * The logins themselves are created once, in global-setup.ts.
  */
 export const ADMIN_URL =
   process.env.DATABASE_ADMIN_URL ?? "postgresql://melp:melp@localhost:5432/melp_partner_portal";
@@ -14,27 +13,22 @@ export const APP_ROLE = "melp_app";
 export const APP_PASSWORD = process.env.DATABASE_APP_TEST_PASSWORD ?? "melp_app_test";
 export const LEDGER_ROLE = "melp_ledger";
 export const LEDGER_PASSWORD = process.env.DATABASE_LEDGER_TEST_PASSWORD ?? "melp_ledger_test";
-const REFERENCE_DIR = join(import.meta.dirname, "..", "reference");
 
 /**
- * Builds the schema in a fresh database. By default it runs the reference
- * SQL. An ORM spike sets DB_SCHEMA_APPLIER to the absolute path of a module
- * whose default export applies that ORM's migrations instead, so the same
- * acceptance tests judge every candidate (ADR 0004).
+ * Builds the schema in a fresh database with packages/db's own migrations,
+ * through the same runMigrations() the `migrate` command uses (ADR 0004, 0005).
+ * DB_SCHEMA_APPLIER, the absolute path of a module whose default export
+ * applies a schema, overrides it: the ORM spikes (spikes/orm) use it to run
+ * these same tests against their own migrations.
  */
 export type SchemaApplier = (ownerConnectionString: string) => Promise<void>;
 
-async function applySchema(ownerUrl: string, owner: pg.Pool): Promise<void> {
+async function applySchema(ownerUrl: string): Promise<void> {
   const applierPath = process.env.DB_SCHEMA_APPLIER;
-  if (applierPath) {
-    const applier = (await import(applierPath)) as { default: SchemaApplier };
-    await applier.default(ownerUrl);
-    return;
-  }
-  const files = (await readdir(REFERENCE_DIR)).filter((f) => f.endsWith(".sql")).sort();
-  for (const file of files) {
-    await owner.query(await readFile(join(REFERENCE_DIR, file), "utf8"));
-  }
+  const applier: SchemaApplier = applierPath
+    ? ((await import(applierPath)) as { default: SchemaApplier }).default
+    : (url) => runMigrations(url);
+  await applier(ownerUrl);
 }
 
 export interface TestDatabase {
@@ -66,7 +60,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   }
 
   const owner = new pg.Pool({ connectionString: withDatabase(ADMIN_URL, name), max: 2 });
-  await applySchema(withDatabase(ADMIN_URL, name), owner);
+  await applySchema(withDatabase(ADMIN_URL, name));
 
   const app = new pg.Pool({
     connectionString: withDatabase(ADMIN_URL, name, APP_ROLE, APP_PASSWORD),

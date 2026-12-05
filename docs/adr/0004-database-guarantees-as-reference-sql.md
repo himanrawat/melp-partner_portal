@@ -19,6 +19,10 @@ State those guarantees once as plain SQL in `packages/db/reference/`, with Vites
 - The schema owner role in production needs `BYPASSRLS` for the ledger balance trigger; the app role never has it.
 - The worker's ledger service connects as its own login, `melp_ledger`, the only role that can post money; the API's `melp_app` cannot (agreed in review, below).
 
+## Update (2026-12-05): reference SQL retired
+
+As this ADR planned, the acceptance tests now run against `packages/db`'s own Drizzle migrations ([ADR 0005](0005-orm-drizzle.md)) by default, locally and in CI, and `packages/db/reference/` was removed; it remains in git history. The decision above is unchanged: the guarantees are still judged by these tests, now applied to the real migrations. `DB_SCHEMA_APPLIER` stays as an override, which the ORM spikes use. CI also runs a drift gate (`drizzle-kit generate` must confirm a clean schema and write no new migration; it compares the schema with drizzle-kit's snapshot, not with the migration SQL) and applies the migrations with the real `migrate` command on a fresh database.
+
 ## Review
 
 Codex CLI reviewed this code in read-only mode over four rounds (5 December 2026). Each finding was reproduced against the original schema before any change. The fixes were agreed with evidence first, then implemented, and the original attacks were rerun to confirm each one now fails:

@@ -19,9 +19,12 @@ jobs:
       - run: pnpm check
 
   database:
-    # Reference SQL acceptance tests (packages/db/reference): tenancy, RLS,
-    # commercial-rule versioning and ledger guarantees, on real PostgreSQL.
+    # packages/db: migration drift gate, the real migrate command on a fresh
+    # database, and the acceptance tests (tenancy, RLS, commercial rules,
+    # ledger, schema objects) against those migrations on real PostgreSQL.
     runs-on: ubuntu-latest
+    env:
+      DATABASE_ADMIN_URL: postgresql://melp:melp@localhost:5432/melp_partner_portal
     services:
       postgres:
         image: postgres:17-alpine
@@ -44,6 +47,32 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @melp/db test:integration
+      - name: Migrations match the schema (drift gate)
+        # A schema change committed without its generated migration makes
+        # drizzle-kit write a new file here, and this step fails.
+        # drizzle-kit 0.31 exits 0 even when it cannot read the schema or a
+        # snapshot, so the step also requires its explicit clean message
+        # (drizzle-kit is pinned; a reworded message fails closed).
+        run: |
+          generate_output="$(pnpm --filter @melp/db generate 2>&1)"
+          printf '%s\n' "$generate_output"
+          if [ -n "$(git status --porcelain -- packages/db/migrations)" ]; then
+            git status --porcelain -- packages/db/migrations
+            echo "::error::packages/db/src/schema changed without a committed migration. Run: pnpm --filter @melp/db generate"
+            exit 1
+          fi
+          case "$generate_output" in
+            *"No schema changes, nothing to migrate"*) ;;
+            *) echo "::error::drizzle-kit generate did not confirm a clean schema"; exit 1 ;;
+          esac
+      - name: Provision database logins (infrastructure does this in production)
+        run: psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -f docker/postgres/init/01-roles.sql
+      - name: Migrate a fresh database with the real command, twice
         env:
-          DATABASE_ADMIN_URL: postgresql://melp:melp@localhost:5432/melp_partner_portal
+          DATABASE_MIGRATION_URL: postgresql://melp:melp@localhost:5432/ci_migrate
+        run: |
+          psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE ci_migrate"
+          pnpm --filter @melp/db migrate
+          pnpm --filter @melp/db migrate
+      - name: Acceptance tests against the migrations
+        run: pnpm --filter @melp/db test:integration
