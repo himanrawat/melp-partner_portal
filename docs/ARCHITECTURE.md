@@ -27,7 +27,7 @@ Who and what the portal talks to.
 ```mermaid
 flowchart LR
   partner["Partner staff<br/>(admin, sales, finance, marketing)"]
-  melp["Melp staff<br/>(channel, finance, brand, program admin)"]
+  melp["Melp staff<br/>(channel, finance, brand, program admin)<br/>via the existing Melp admin app"]
   system["Melp App Partner Portal"]
   idp["Identity providers<br/>Google, Microsoft, Melp OIDC"]
   crm["Melp CRM<br/>(manual in Phase 1, sync in Phase 2)"]
@@ -57,7 +57,7 @@ flowchart TB
     mb["Melp staff browser"]
   end
   portal["apps/portal<br/>Next.js — partner UI"]
-  admin["apps/admin<br/>Next.js — Melp admin console"]
+  admin["Melp admin app<br/>existing, separate project (ADR 0007)"]
   api["apps/api (HTTP process)<br/>NestJS — all business logic"]
   worker["apps/api (worker process)<br/>same code, runs queued and scheduled jobs"]
   pg[("PostgreSQL<br/>source of truth")]
@@ -79,7 +79,7 @@ flowchart TB
 | Container | Responsibility | Must not |
 | --- | --- | --- |
 | `apps/portal` | Partner screens, rendering, i18n, form UX. | Read the database, hold business rules, or decide permissions. |
-| `apps/admin` | Melp staff screens, including commercial-rules management. | Same as portal. Being a separate app reduces exposure; it is **not** the security boundary. |
+| Melp admin app (external) | Melp staff work, including commercial-rules management, and checking that the API and portal behave correctly. An existing application outside this repository ([ADR 0007](adr/0007-admin-app-is-external.md)). | Be trusted by the API. It is one more API client; staff endpoints are authorized in the API and database like any other. |
 | `apps/api` HTTP | Authentication, authorization, validation, business rules, transactions, audit. | Trust anything the browser says about role or organization. |
 | `apps/api` worker | Outbox relay, notifications, deadline checks, eligibility, payout preparation, processing of stored provider events. | Be the record of anything; it only acts on database state. Expose a public HTTP endpoint. |
 | PostgreSQL | All durable state: records, ledger, rule versions, audit, outbox. | — |

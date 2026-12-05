@@ -15,3 +15,4 @@ what was decided, why, and what it costs. Format: [Michael Nygard's ADR](https:/
 | [0004](0004-database-guarantees-as-reference-sql.md) | Database guarantees as reference SQL (reviewed with Codex) | Accepted |
 | [0005](0005-orm-drizzle.md) | Use Drizzle as the ORM | Accepted |
 | [0006](0006-transactional-outbox-and-worker.md) | Transactional outbox and worker (design reviewed with Codex) | Accepted |
+| [0007](0007-admin-app-is-external.md) | The admin app is external | Accepted |

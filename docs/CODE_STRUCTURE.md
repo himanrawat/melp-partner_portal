@@ -20,7 +20,6 @@ This guide says where code goes, which code may depend on which, and the convent
 melp-partner-portal/
 ├─ apps/
 │  ├─ portal/            Partner-facing Next.js app
-│  ├─ admin/             Melp admin console (Next.js)
 │  └─ api/               NestJS API: HTTP process (main.ts) and worker process (worker.ts)
 ├─ packages/
 │  ├─ contracts/         Zod schemas and types shared by apps (the API's public shape)
@@ -46,7 +45,7 @@ This follows the Turborepo convention of `apps/` for deployables and `packages/`
 | `contracts` | `kernel`, `zod` | `db`, `ui`, any app |
 | `db` | `kernel`, ORM | `contracts`, `ui`, any app |
 | `ui` | `kernel`, React, Tailwind | `db`, `api` |
-| `apps/portal`, `apps/admin` | `contracts`, `ui`, `kernel` | `db`, `apps/api` |
+| `apps/portal` | `contracts`, `ui`, `kernel` | `db`, `apps/api` |
 | `apps/api` | `contracts`, `db`, `kernel` | `ui`, frontend apps |
 
 `kernel` and `contracts` are compiled packages: they build to `dist/`, and Turborepo builds them before anything that depends on them ([ADR 0003](adr/0003-es-modules-and-compiled-shared-packages.md)). `packages/kernel` stays small on purpose. If something needs a framework or is used by only one module, it does not belong there. There is no `utils` or `common` dumping ground.
@@ -120,7 +119,7 @@ This is the layered "ports and adapters" approach applied pragmatically. We do n
 - **Never:** import another module's repository, query its tables, or import from its internal folders. The boundary lint rule *(to add)* fails the build.
 - **No barrel files in the API.** NestJS warns that barrel files re-exporting module and provider classes can cause circular dependencies, so the API does not use `index.ts` re-exports. ([NestJS: modules](https://docs.nestjs.com/modules), [circular dependency](https://docs.nestjs.com/fundamentals/circular-dependency))
 
-## 4. Frontend structure (`apps/portal`, `apps/admin`)
+## 4. Frontend structure (`apps/portal`)
 
 ```text
 apps/portal/src/
@@ -150,7 +149,14 @@ apps/portal/src/
 - All user-facing text goes through `next-intl` messages. No hard-coded English in components.
 - Use logical CSS properties (`ms-*`, `me-*`, `start`, `end`) so right-to-left Arabic works without special cases.
 
-The admin console uses the same layout. Its commercial-rules screens live in `features/commercial-rules/`.
+The Melp admin app is not in this repository ([ADR 0007](adr/0007-admin-app-is-external.md)); it reaches everything through the API.
+
+**Next.js 16 conventions to keep** (from the docs bundled with the installed `next`, `node_modules/next/dist/docs/app/getting-started/project-structure.md`):
+
+- Next.js is unopinionated about organisation; this layout uses its supported patterns: the optional `src/` folder, project files outside `app/` (`features/`), colocated private folders (`_components`), and route groups (`(workspace)`).
+- Request interception lives in **`apps/portal/src/proxy.ts`** (Next 16's name for what was `middleware.ts`; with a `src` folder it must sit inside `src`), for example locale detection for `[locale]`.
+- `next-env.d.ts` is generated and not tracked by git.
+- Next.js reads `.env*` files from the app's own folder (`apps/portal/`), not the repository root. Only variables prefixed `NEXT_PUBLIC_` reach the browser, so never give a secret that prefix.
 
 ## 5. Shared contracts (`packages/contracts`)
 

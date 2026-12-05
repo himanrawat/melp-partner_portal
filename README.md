@@ -17,9 +17,9 @@ docker compose up -d
 pnpm dev
 ```
 
-Portal: http://localhost:3000 · Admin: http://localhost:3001 · API: http://localhost:3002 (health: `/health/live`, `/health/ready`)
+Portal: http://localhost:3000 · API: http://localhost:3002 (health: `/health/live`, `/health/ready`)
 
-Run one app with `pnpm --filter @melp/portal dev`, `pnpm --filter @melp/admin dev`, or `pnpm --filter @melp/api dev`.
+Run one app with `pnpm --filter @melp/portal dev` or `pnpm --filter @melp/api dev`.
 
 ## Checks
 
@@ -39,10 +39,13 @@ A fresh local volume gets the two non-owner logins, `melp_app` and `melp_ledger`
 
 Treat deployed migration SQL and journal entries as immutable. Add a new migration for changes to policies, CHECKs, FORCE RLS, exclusion constraints, functions, triggers, or grants. After changing `packages/db/src/schema`, generate and review the SQL against the hand-written objects.
 
+## Admin
+
+Melp's admin app is a separate, existing application outside this repository ([ADR 0007](docs/adr/0007-admin-app-is-external.md)). It calls this API over HTTPS, like any other client, and is used to check that the API and the partner portal behave correctly. Nothing here depends on it.
+
 ## Workspace
 
 - `apps/portal`: partner-facing Next.js app
-- `apps/admin`: Melp admin console (Next.js)
 - `apps/api`: NestJS API. Has its platform layer (config, errors, validation, request IDs, health, graceful shutdown, database access through `Database.withTenant()`); no business modules yet. It refuses to start with a database login that can bypass row-level security.
 - `packages/kernel`: money, basis points and rounding primitives
 - `packages/contracts`: shared Zod schemas (error responses, health)
