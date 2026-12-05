@@ -3,6 +3,7 @@
 - [Phase-wise delivery plan](PHASES.md)
 - [System design](ARCHITECTURE.md), including admin-configurable commission and pricing
 - [Code structure and maintainability guide](CODE_STRUCTURE.md), for new developers
+- [Architecture decision records](adr/README.md)
 - [Product source of truth](PRODUCT.md)
 - [Tech stack and AI readiness snapshot](TECH_STACK_AI_READINESS.txt) — copied from the [Google Doc](https://docs.google.com/document/d/1sxMTZ0mFJnC2w_bBkt82f25ssowY2Dv4G2U9mMGCBuU/edit?usp=sharing) on 2026-12-05. Check the live document for later edits.
 - [Melp brand guidelines](melp-brand_guidelines/index.html), with its image assets

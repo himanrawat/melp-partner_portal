@@ -4,7 +4,7 @@
 
 This guide says where code goes, which code may depend on which, and the conventions that keep the codebase easy to change. For how the system works as a whole, read [ARCHITECTURE.md](ARCHITECTURE.md) first.
 
-> **Target, not yet built.** This guide describes the structure we are building toward. Today the repository is a scaffold: `apps/portal`, `apps/admin`, `apps/api`, and empty `packages/contracts`, `packages/db` and `packages/ui`. `pnpm check` runs type checks, lint and build only. Items marked *(to add)* below do not exist yet; Phase 0 adds them, and each is wired into `pnpm check` when it lands.
+> **Partly built.** This guide describes the structure we are building toward. Phase 0 has added `packages/kernel`, the API `platform/` layer, the shared error contract, Vitest, import-boundary checks and the database reference tests. `pnpm check` runs type checks, lint, boundaries, tests and builds. Items marked *(to add)* below do not exist yet.
 
 ## 1. Five rules to remember
 
@@ -26,11 +26,12 @@ melp-partner-portal/
 │  ├─ contracts/         Zod schemas and types shared by apps (the API's public shape)
 │  ├─ db/                Database schema, migrations, RLS policies, seed data
 │  ├─ ui/                Melp tokens and approved shared components
-│  ├─ kernel/            (to add) Small pure primitives: Money, BasisPoints, ids, Result, business-day math
-│  ├─ eslint-config/     (to add) Shared lint rules, including dependency boundaries
-│  └─ tsconfig/          (to add) Shared TypeScript settings
+│  └─ kernel/            Small pure primitives: Money, BasisPoints, rounding, Result
 ├─ docs/                 Product, architecture, plans, decisions (docs/adr/)
-├─ .github/              CI workflows; CODEOWNERS and PR template (to add)
+├─ .github/              CI workflows and PR template; CODEOWNERS (to add, once owners are named)
+├─ .dependency-cruiser.cjs  Import-boundary rules (§9)
+├─ .nvmrc                Node version (22), same as CI
+├─ tsconfig.base.json    Shared TypeScript settings
 ├─ compose.yaml          Local PostgreSQL and Redis
 └─ turbo.json            Task pipeline
 ```
@@ -48,25 +49,28 @@ This follows the Turborepo convention of `apps/` for deployables and `packages/`
 | `apps/portal`, `apps/admin` | `contracts`, `ui`, `kernel` | `db`, `apps/api` |
 | `apps/api` | `contracts`, `db`, `kernel` | `ui`, frontend apps |
 
-`packages/kernel` stays small on purpose. If something needs a framework or is used by only one module, it does not belong there. There is no `utils` or `common` dumping ground.
+`kernel` and `contracts` are compiled packages: they build to `dist/`, and Turborepo builds them before anything that depends on them ([ADR 0003](adr/0003-es-modules-and-compiled-shared-packages.md)). `packages/kernel` stays small on purpose. If something needs a framework or is used by only one module, it does not belong there. There is no `utils` or `common` dumping ground.
 
 ## 3. API structure (`apps/api`)
 
 ```text
 apps/api/src/
 ├─ main.ts                    HTTP entry point
-├─ worker.ts                  Worker entry point (queues, schedules, outbox relay)
+├─ worker.ts                  (to add) Worker entry point (queues, schedules, outbox relay)
 ├─ app.module.ts              Wires modules together
 ├─ platform/                  Cross-cutting technical concerns, no business rules
-│  ├─ auth/                   Session guard, current-user resolution
-│  ├─ tenancy/                Request context, SET LOCAL, transaction helper
-│  ├─ authorization/          Permission guard and policy helpers
-│  ├─ database/               Connection, app role, unit of work
-│  ├─ outbox/                 Outbox writer and relay
-│  ├─ queue/                  BullMQ setup, idempotent job base
-│  ├─ observability/          Logging, tracing, error reporting
-│  ├─ errors/                 Error types and HTTP mapping
-│  └─ config/                 Environment variables, validated at startup
+│  ├─ config/                 Environment variables, validated at startup
+│  ├─ errors/                 ApiError and the global error filter
+│  ├─ health/                 Liveness, readiness, graceful-shutdown drain
+│  ├─ http/                   configure-app.ts: middleware and filters shared by main and tests
+│  ├─ observability/          Request IDs, access log, logger
+│  ├─ validation/             ZodValidationPipe for contract schemas
+│  ├─ auth/                   (to add) Session guard, current-user resolution
+│  ├─ tenancy/                (to add, after the ORM spike) Request context, SET LOCAL, transaction helper
+│  ├─ authorization/          (to add) Permission guard and policy helpers
+│  ├─ database/               (to add, after the ORM spike) Connection, app role, unit of work
+│  ├─ outbox/                 (to add) Outbox writer and relay
+│  └─ queue/                  (to add) BullMQ setup, idempotent job base
 └─ modules/
    ├─ deals/
    ├─ commercial-rules/
@@ -205,7 +209,7 @@ Contracts describe what crosses the network. They are not database models. Chang
 | Kind | Tool | Lives in | What it proves |
 | --- | --- | --- | --- |
 | Unit | Vitest | Next to the file: `deal.test.ts` | Domain rules, calculations, formatting. Fast, no database. |
-| Integration | Vitest + real PostgreSQL | `modules/*/__tests__/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. |
+| Integration | Vitest + real PostgreSQL | `modules/*/__tests__/`; today `packages/db/test/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. |
 | Contract | Vitest | `packages/contracts` | Schemas accept and reject the right shapes. |
 | End-to-end | Playwright | `apps/*/e2e/` | Key journeys, keyboard use, Arabic layout, empty/error/loading states. |
 
@@ -213,17 +217,17 @@ Every new API route needs a test that partner A cannot read or change partner B'
 
 ## 9. Enforcing the rules
 
-All of these are *(to add)* in Phase 0 except TypeScript and ESLint, which run today. A dependency rule only fails CI if it is configured with error severity.
+A dependency rule only fails CI if it is configured with error severity; every rule in `.dependency-cruiser.cjs` is. Run them alone with `pnpm boundaries`.
 
 | Rule | Tool |
 | --- | --- |
-| Package import rules (§2) | `eslint-plugin-boundaries` or dependency-cruiser, in `packages/eslint-config` |
+| Package import rules (§2) | dependency-cruiser (`.dependency-cruiser.cjs`) |
 | Module front-door rule (§3) | Same tool, at error severity. API: cross-module imports may target only `*.module.ts` and `*.public.ts`. Frontends: cross-feature imports only through `index.ts`. |
 | Types | TypeScript `strict`, no `any` without a comment explaining why |
-| Formatting | Prettier, run in CI |
+| Formatting | Prettier, run in CI *(to add)* |
 | No business literals | Review checklist; a lint rule can flag suspicious numeric literals in `domain/` but cannot catch every case |
-| Ownership | `CODEOWNERS`: `commercial-rules`, `ledger`, `payouts` and `db` migrations need a second reviewer |
-| All checks | `pnpm check` in CI on every pull request |
+| Ownership | `CODEOWNERS` *(to add, once owners are named)*: `commercial-rules`, `ledger`, `payouts` and `db` migrations need a second reviewer |
+| All checks | `pnpm check` in CI on every push and pull request, plus the database job (`pnpm --filter @melp/db test:integration` against PostgreSQL) |
 
 ## 10. How we work
 
@@ -248,7 +252,7 @@ All of these are *(to add)* in Phase 0 except TypeScript and ESLint, which run t
 ## 12. Checklist for new developers
 
 - [ ] Read [PRODUCT.md](PRODUCT.md), [ARCHITECTURE.md](ARCHITECTURE.md) and this guide.
-- [ ] Run `pnpm install`, `docker compose up -d`, `pnpm dev` and `pnpm check`.
+- [ ] Run `nvm use`, `pnpm install`, `docker compose up -d`, `pnpm dev`, `pnpm check` and `pnpm --filter @melp/db test:integration`.
 - [ ] Read one complete module end to end, from controller to domain to tests.
 - [ ] Find where a commission rate comes from, and confirm it is not in code.
 - [ ] Ship a small change through the full PR process.

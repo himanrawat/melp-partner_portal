@@ -12,7 +12,38 @@ jobs:
           version: 11.0.9
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Type checks, lint, import boundaries, tests and production builds.
       - run: pnpm check
+
+  database:
+    # Reference SQL acceptance tests (packages/db/reference): tenancy, RLS,
+    # commercial-rule versioning and ledger guarantees, on real PostgreSQL.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: melp_partner_portal
+          POSTGRES_USER: melp
+          POSTGRES_PASSWORD: melp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U melp -d melp_partner_portal"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @melp/db test:integration
+        env:
+          DATABASE_ADMIN_URL: postgresql://melp:melp@localhost:5432/melp_partner_portal

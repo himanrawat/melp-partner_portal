@@ -10,9 +10,12 @@
     "build": "turbo build",
     "typecheck": "turbo typecheck",
     "lint": "turbo lint",
-    "check": "pnpm typecheck && pnpm lint && pnpm build"
+    "test": "turbo test",
+    "boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm build"
   },
   "devDependencies": {
+    "dependency-cruiser": "^18.9.0",
     "turbo": "^2.11.13",
     "typescript": "^5.9.0"
   }

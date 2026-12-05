@@ -112,7 +112,7 @@ The API is a **modular monolith**: one deployable, split into NestJS feature mod
 | `hierarchy`, `provisioning`, `mdf`, `crm-sync`, `tiers`, `api-access` | Phase 2 capabilities. | 2 |
 | `marketplace`, `developer`, `directory`, `co-sell`, `search` | Phase 3 capabilities. | 3 |
 
-Dependency direction is one-way: a module may depend on `commercial-rules`, `organizations` and `audit`, but those never depend back on business modules. `ledger` depends on nothing except shared primitives; business modules post to it through its public service.
+Dependency direction is one-way: a module may depend on `commercial-rules`, `organizations` and `audit`, but those never depend back on business modules. `ledger` depends on nothing except shared primitives. Business modules never post to it directly: they write an outbox event, and the worker's ledger service posts the journal (§8).
 
 ## 5. How a request flows
 
@@ -161,6 +161,8 @@ Key rules:
 **Session and request bodies (Phase 0 task).** Better Auth's NestJS integration turns off Nest's built-in body parser, while provider webhooks need the exact raw bytes to verify signatures. Phase 0 chooses and tests route-specific body parsing: Better Auth's routes get the format its adapter needs, webhook routes keep the raw signed bytes, and all other routes get parsed JSON validated by Zod. Phase 0 also documents how the Next.js server forwards the session cookie to the API. ([Better Auth: NestJS](https://better-auth.com/docs/integrations/nestjs), [NestJS: raw body](https://docs.nestjs.com/faq/raw-body))
 
 Separation of duties is enforced in code and in the database: the person who submits a quote, payout batch or rule change cannot approve it.
+
+**What the database can and cannot protect.** The API sets `app.org_id` and supplies user IDs such as `created_by` and `approved_by`. So RLS and database checks protect against **application bugs** (a missing filter, a guessed ID, a skipped check), not against a fully compromised API process; authentication and the audit log defend against forged identities. Money gets one more layer: the API's login cannot post to the ledger at all (§8).
 
 ## 7. Commercial rules: how admins change commission and pricing
 
@@ -211,7 +213,7 @@ erDiagram
   RULE_VERSION {
     uuid id
     int version
-    text status "draft | in_review | approved | withdrawn"
+    text status "draft | in_review | approved | rejected | withdrawn"
     tstzrange effective "half-open [from, to); upper bound null = open-ended"
     int schema_version "payload shape version"
     jsonb payload "validated by Zod per kind"
@@ -240,10 +242,10 @@ erDiagram
 ```
 
 - **Submitted content never changes.** Once a version is submitted, its payload and effective start are fixed. To change a rate, create a new version. This mirrors how payment platforms treat prices: Stripe does not let you change a price's amount; you create a new price and archive the old one. ([Stripe: manage prices](https://docs.stripe.com/products-prices/manage-prices))
-- **Supersession.** Approving a successor, in one transaction, closes the predecessor's effective period at the successor's start, activates the successor, and audits both. Superseded versions stay `approved` and remain available for historical lookup; only an un-started version can be `withdrawn`.
+- **Supersession.** In one transaction, approve the successor, then close the predecessor's effective period at the successor's start, and audit both. The no-overlap constraint is checked at commit, so this order works even when the successor's start is set by the database. Superseded versions stay `approved` and remain available for historical lookup; only an un-started version can be `withdrawn`.
 - **Withdrawal.** Withdrawing an approved successor that has not started, in one transaction, restores its predecessor's effective end to the next approved version's start (or open-ended if there is none), and audits the change. A test verifies there is never a gap in coverage for a rule set that had continuous coverage before.
 - **No overlaps.** A half-open `tstzrange` exclusion constraint per rule set stops two approved versions from covering the same moment. ([PostgreSQL range constraints](https://www.postgresql.org/docs/17/rangetypes.html#RANGETYPES-CONSTRAINT))
-- **No backdating.** An ordinary approval cannot set an effective start earlier than the approval time. Changing terms for the past is a separate correction (§7.5).
+- **No backdating.** The database records the approval time itself (`clock_timestamp()`, the real time, not the transaction's start), ignoring any value the caller sends. An approval cannot set an effective start earlier than that time; leaving the start empty means "effective immediately", from the approval time. Changing terms for the past is a separate correction (§7.5).
 - **Future changes need no activation job.** Lookup uses the event's time, so a future-dated version applies automatically when its time comes.
 - **Typed payloads.** `payload` is JSON for flexibility, but every kind has a Zod schema in `packages/contracts` with a `schema_version`. Invalid payloads are rejected at save time. Rates are stored in **basis points** (1% = 100 bps) and amounts in **integer minor units**, never floats.
 - **Guardrails.** Finance-set bounds (for example, a maximum discount cap) are themselves a rule kind. Validation rejects a draft that exceeds them.
@@ -254,11 +256,14 @@ erDiagram
 stateDiagram-v2
   [*] --> draft: admin creates or copies
   draft --> in_review: submit (payload validated, impact preview attached)
-  in_review --> draft: changes requested
+  in_review --> rejected: changes requested
   in_review --> approved: finance approver (≠ author) approves
   approved --> withdrawn: withdrawn before its effective start
+  rejected --> [*]
   withdrawn --> [*]
 ```
+
+Only a draft's content can change. "Changes requested" makes the version `rejected`, which is final; the author copies it into a new draft. So every payload an approver ever reviewed is kept exactly as they saw it. The database enforces these transitions.
 
 An approved version is never deleted. When a successor starts, the predecessor's effective period is closed, and it stays approved for history.
 
@@ -293,10 +298,11 @@ Rule lookup is a small indexed query. Financial decisions (quotes, calculations,
 
 - **Double-entry, append-only.** Every financial event is a journal entry with two or more postings that sum to zero per currency. Postings are never updated or deleted; mistakes are fixed with reversing entries.
 - **Amounts** are signed `bigint` minor units plus an ISO 4217 currency code. Conversion between currencies follows a written FX policy (**Open**) and records the rate used.
-- **Immutability in the database.** Posted journals and postings cannot be updated or deleted: the application role has no `UPDATE` or `DELETE` grant on them, and a trigger rejects such changes.
+- **Only the ledger service posts.** The internet-facing API's database login (`melp_app`) has no write access to ledger tables, so no bug or setting in the API can post money. Posting is done only by the worker's ledger service, under its own login (`melp_ledger`), from outbox events (§9). Each journal is idempotent by its unique source event. Partners read their own postings and journals through RLS.
+- **Immutability in the database.** Posted journals and postings cannot be updated or deleted: no login has an `UPDATE` or `DELETE` grant on them, and a trigger rejects such changes even from the owner.
 - **Partner-facing states** (accrued, eligible, held, paid) are **derived** from postings and eligibility decisions, not stored as an editable balance.
 - **Eligibility** requires collected net cash, the refund hold from the active payout policy, and verified tax and bank details. All three come from records, not assumptions.
-- **Database-enforced integrity.** A journal is posted atomically in one transaction. The database rejects a journal whose signed postings do not sum to zero per currency (a `DEFERRABLE INITIALLY DEFERRED` constraint trigger that checks each journal's per-currency sum and posting count at commit; a plain `CHECK` constraint cannot sum other rows) ([PostgreSQL CREATE TRIGGER](https://www.postgresql.org/docs/17/sql-createtrigger.html)), rejects a posting whose currency or organization does not match its account, and allows only one journal per source event (unique key). Partner-facing ledger reads go through RLS. Tests cover concurrent and duplicate posting. ([Modern Treasury: ledger guarantees](https://docs.moderntreasury.com/ledgers/docs/ledgers-guarantees))
+- **Database-enforced integrity.** A journal is posted atomically in one transaction. The database rejects a journal whose signed postings do not sum to zero per currency (a `DEFERRABLE INITIALLY DEFERRED` constraint trigger, fired for new journals and new postings, that checks each journal's per-currency sum and posting count at commit, so an empty journal also fails; a plain `CHECK` constraint cannot sum other rows. The trigger function is `SECURITY DEFINER` with `pg_temp` last on its search path and schema-qualified tables, so a caller's temporary table cannot stand in for the real one) ([PostgreSQL CREATE TRIGGER](https://www.postgresql.org/docs/17/sql-createtrigger.html)), rejects a posting whose currency or organization does not match its account, and allows only one journal per source event (unique key). Partner-facing ledger reads go through RLS. Tests cover concurrent and duplicate posting. ([Modern Treasury: ledger guarantees](https://docs.moderntreasury.com/ledgers/docs/ledgers-guarantees))
 - **Payouts.** Each payout has a durable, unique **payout intent** per partner, currency, period and obligation, created before any money moves. Provider request and response IDs are stored on it, and an uncertain outcome (timeout, unknown status) is reconciled with the provider before any retry. The provider's idempotency key is an extra, short-term safeguard only: Stripe, for example, may prune keys after 24 hours. Phase 1 manual payouts use the same intent, approval and reconciliation records. ([Stripe: idempotent requests](https://docs.stripe.com/api/idempotent_requests))
 
 ## 9. Background work and events

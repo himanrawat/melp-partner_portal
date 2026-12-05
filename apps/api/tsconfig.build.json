@@ -3,5 +3,6 @@
   "compilerOptions": {
     "noEmit": false,
     "declaration": true
-  }
+  },
+  "exclude": ["node_modules", "dist", "src/**/*.test.ts"]
 }

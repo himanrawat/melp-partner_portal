@@ -1,17 +1,26 @@
 {
   "name": "@melp/db",
   "private": true,
+  "type": "module",
+  "description": "Database schema, migrations and RLS policies. Until the ORM spike, holds the reference SQL and its acceptance tests.",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src"
+    "lint": "eslint src test",
+    "test:integration": "vitest run"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "eslint": "^9.0.0",
     "typescript": "^5.9.0",
-    "typescript-eslint": "^8.0.0"
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
