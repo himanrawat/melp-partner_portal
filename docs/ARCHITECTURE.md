@@ -307,7 +307,7 @@ Rule lookup is a small indexed query. Financial decisions (quotes, calculations,
 
 ## 9. Background work and events
 
-- **Transactional outbox.** A business change and its `outbox_event` row are written in the same transaction. A relay in the worker publishes them to BullMQ. This avoids the classic failure where the database commits but the message is lost, or the reverse.
+- **Transactional outbox** ([ADR 0006](adr/0006-transactional-outbox-and-worker.md)). A business change and its `outbox_event` row are written in the same transaction, through `OutboxWriter` inside `withTenant()`. A relay in the worker publishes them to BullMQ. This avoids the classic failure where the database commits but the message is lost, or the reverse.
 - **At-least-once delivery.** Every job has an idempotency key (see the job tables in [PHASES.md](PHASES.md)) and must be safe to run twice.
 - **Deadlines live in the database.** Deal response and protection deadlines are stored timestamps computed with the active business calendar, and a scheduled job re-checks them. The queue is never the only record of a deadline.
 

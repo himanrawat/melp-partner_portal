@@ -16,6 +16,8 @@ export const APP_ROLE = "melp_app";
 export const APP_PASSWORD = process.env.DATABASE_APP_TEST_PASSWORD ?? "melp_app_test";
 export const LEDGER_ROLE = "melp_ledger";
 export const LEDGER_PASSWORD = process.env.DATABASE_LEDGER_TEST_PASSWORD ?? "melp_ledger_test";
+export const WORKER_ROLE = "melp_worker";
+export const WORKER_PASSWORD = process.env.DATABASE_WORKER_TEST_PASSWORD ?? "melp_worker_test";
 
 /**
  * Builds the schema in a fresh database with packages/db's own migrations,
@@ -41,8 +43,10 @@ export interface TestDatabase {
   app: pg.Pool;
   /** Connected as melp_ledger, exactly like the worker's posting service. */
   ledger: pg.Pool;
+  /** Connected as melp_worker, exactly like the worker's outbox relay. */
+  worker: pg.Pool;
   /** Connection strings for code under test that must open its own pool. */
-  urls: { owner: string; app: string; ledger: string };
+  urls: { owner: string; app: string; ledger: string; worker: string };
   drop(): Promise<void>;
 }
 
@@ -71,19 +75,23 @@ export async function createTestDatabase(): Promise<TestDatabase> {
     owner: withDatabase(ADMIN_URL, name),
     app: withDatabase(ADMIN_URL, name, APP_ROLE, APP_PASSWORD),
     ledger: withDatabase(ADMIN_URL, name, LEDGER_ROLE, LEDGER_PASSWORD),
+    worker: withDatabase(ADMIN_URL, name, WORKER_ROLE, WORKER_PASSWORD),
   };
   const app = new pg.Pool({ connectionString: urls.app, max: 4 });
 
   const ledger = new pg.Pool({ connectionString: urls.ledger, max: 4 });
+  const worker = new pg.Pool({ connectionString: urls.worker, max: 4 });
 
   return {
     owner,
     app,
     ledger,
+    worker,
     urls,
     async drop() {
       await app.end();
       await ledger.end();
+      await worker.end();
       await owner.end();
       const cleanup = new pg.Client({ connectionString: ADMIN_URL });
       await cleanup.connect();

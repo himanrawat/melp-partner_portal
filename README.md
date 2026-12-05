@@ -35,7 +35,7 @@ Run one app with `pnpm --filter @melp/portal dev` or `pnpm --filter @melp/api de
 
 Migrations live in `packages/db/migrations`. Generate them from the schema with `pnpm --filter @melp/db generate`; write SQL Drizzle cannot express with `pnpm --filter @melp/db generate:custom`; apply them with `pnpm --filter @melp/db migrate` (needs `DATABASE_MIGRATION_URL`, the schema owner's URL).
 
-A fresh local volume gets the two non-owner logins, `melp_app` and `melp_ledger`, from `docker/postgres/init/01-roles.sql`. A local volume created before that script existed does not: run its two `CREATE ROLE` statements once (`docker compose exec -T postgres psql -U melp -d melp_partner_portal < docker/postgres/init/01-roles.sql`). `docker compose down -v` also works, but it is a deliberate reset that deletes all local PostgreSQL **and Redis** data. Production infrastructure must provision both roles, with separate owner and application credentials, before migrating. `MIGRATION_LOCK_TIMEOUT` (default `5min`) bounds how long a deploy waits for another deploy's migration lock.
+A fresh local volume gets the three non-owner logins, `melp_app` (API), `melp_ledger` (ledger posting) and `melp_worker` (outbox relay), from `docker/postgres/init/01-roles.sql`. An older local volume may lack some: run the script once; it creates only the missing logins (`docker compose exec -T postgres psql -U melp -d melp_partner_portal < docker/postgres/init/01-roles.sql`). `docker compose down -v` also works, but it is a deliberate reset that deletes all local PostgreSQL **and Redis** data. Production infrastructure must provision both roles, with separate owner and application credentials, before migrating. `MIGRATION_LOCK_TIMEOUT` (default `5min`) bounds how long a deploy waits for another deploy's migration lock.
 
 Treat deployed migration SQL and journal entries as immutable. Add a new migration for changes to policies, CHECKs, FORCE RLS, exclusion constraints, functions, triggers, or grants. After changing `packages/db/src/schema`, generate and review the SQL against the hand-written objects.
 
@@ -46,7 +46,7 @@ Melp's admin app is a separate, existing application outside this repository ([A
 ## Workspace
 
 - `apps/portal`: partner-facing Next.js app
-- `apps/api`: NestJS API. Has its platform layer (config, errors, validation, request IDs, health, graceful shutdown, database access through `Database.withTenant()`); no business modules yet. It refuses to start with a database login that can bypass row-level security.
+- `apps/api`: NestJS API. Has its platform layer (config, errors, validation, request IDs, health, graceful shutdown, database access through `Database.withTenant()`, outbox events through `OutboxWriter`); no business modules yet. It refuses to start with a database login that can bypass row-level security.
 - `packages/kernel`: money, basis points and rounding primitives
 - `packages/contracts`: shared Zod schemas (error responses, health)
 - `packages/db`: Drizzle schema (one file per owning module), migrations, `migrate` command, and the database acceptance tests ([ADR 0005](docs/adr/0005-orm-drizzle.md))

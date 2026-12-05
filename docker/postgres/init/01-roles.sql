@@ -3,6 +3,22 @@
 -- these logins itself, with real secrets, before migrating.
 --   melp_app     the API's login: owns nothing, cannot bypass RLS
 --   melp_ledger  the worker's ledger service: the only login that can post money
+--   melp_worker  the worker's outbox relay and generic jobs: no partner data, no money
 -- Names and passwords match packages/db/test (global-setup.ts, harness.ts).
-CREATE ROLE melp_app LOGIN PASSWORD 'melp_app_test' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
-CREATE ROLE melp_ledger LOGIN PASSWORD 'melp_ledger_test' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+-- Safe to re-run on an existing local volume: it creates only missing logins.
+DO $$
+DECLARE
+  login record;
+BEGIN
+  FOR login IN SELECT * FROM (VALUES
+    ('melp_app', 'melp_app_test'),
+    ('melp_ledger', 'melp_ledger_test'),
+    ('melp_worker', 'melp_worker_test')
+  ) AS l(name, password) LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = login.name) THEN
+      EXECUTE format(
+        'CREATE ROLE %I LOGIN PASSWORD %L NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE',
+        login.name, login.password);
+    END IF;
+  END LOOP;
+END $$;

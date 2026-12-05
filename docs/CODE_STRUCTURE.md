@@ -67,7 +67,7 @@ apps/api/src/
 │  ├─ auth/                   (to add) Session guard, current-user resolution
 │  ├─ authorization/          (to add) Permission guard and policy helpers
 │  ├─ database/               melp_app pool, Database.withTenant() transaction helper, startup login check
-│  ├─ outbox/                 (to add) Outbox writer and relay
+│  ├─ outbox/                 OutboxWriter (events in the business transaction); the relay runs in the worker (to add)
 │  └─ queue/                  (to add) BullMQ setup, idempotent job base
 └─ modules/
    ├─ deals/

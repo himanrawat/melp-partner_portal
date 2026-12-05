@@ -22,6 +22,20 @@
       "when": 1796476978633,
       "tag": "0002_postlude",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796492977280,
+      "tag": "0003_outbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796492991267,
+      "tag": "0004_outbox_security",
+      "breakpoints": true
     }
   ]
 }

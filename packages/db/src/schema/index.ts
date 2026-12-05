@@ -4,6 +4,7 @@
  */
 export * from "./commercial-rules.js";
 export * from "./ledger.js";
+export * from "./outbox.js";
 export * from "./roles.js";
 export * from "./tenancy.js";
 export { tstzrange } from "./types.js";
