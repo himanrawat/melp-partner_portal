@@ -14,6 +14,17 @@ const EnvSchema = z.object({
    * Set it below the load balancer's deregistration delay.
    */
   SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(120_000).default(0),
+  /**
+   * The API's database login: melp_app, which owns nothing and cannot bypass
+   * row-level security. Never the schema owner, never melp_ledger (only the
+   * worker posts money). The API checks this at startup.
+   */
+  DATABASE_URL: z.string().url(),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  /** Cancels any single statement running longer than this. */
+  DATABASE_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).max(600_000).default(15_000),
+  /** How long to wait for a free connection or a new one before failing. */
+  DATABASE_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(100).max(60_000).default(5_000),
 });
 
 export interface AppConfig {
@@ -21,6 +32,12 @@ export interface AppConfig {
   readonly port: number;
   readonly logFormat: "json" | "pretty";
   readonly shutdownDrainMs: number;
+  readonly database: {
+    readonly url: string;
+    readonly poolMax: number;
+    readonly statementTimeoutMs: number;
+    readonly connectTimeoutMs: number;
+  };
 }
 
 export const APP_CONFIG = Symbol("APP_CONFIG");
@@ -43,5 +60,11 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     port: e.PORT,
     logFormat: e.LOG_FORMAT ?? (e.NODE_ENV === "production" ? "json" : "pretty"),
     shutdownDrainMs: e.SHUTDOWN_DRAIN_MS,
+    database: Object.freeze({
+      url: e.DATABASE_URL,
+      poolMax: e.DATABASE_POOL_MAX,
+      statementTimeoutMs: e.DATABASE_STATEMENT_TIMEOUT_MS,
+      connectTimeoutMs: e.DATABASE_CONNECT_TIMEOUT_MS,
+    }),
   });
 }

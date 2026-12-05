@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-const dbTests = fileURLToPath(new URL("../../../packages/db/test", import.meta.url));
+const dbTests = fileURLToPath(new URL("../../../packages/db/src/testing", import.meta.url));
 
 // Runs the shared acceptance tests (packages/db/test) against Drizzle's
 // migrations, plus this spike's ORM-level tests.

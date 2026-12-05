@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
-import { runMigrations } from "../src/migrate.js";
+import { runMigrations } from "../migrate.js";
 
 /**
  * Creates a throwaway database, applies packages/db's migrations as the
  * owner, and returns pools connected as the non-owner logins.
  * The logins themselves are created once, in global-setup.ts.
+ *
+ * Exported as `@melp/db/testing` for integration tests anywhere in the repo.
+ * Test-only: never import it from application code.
  */
 export const ADMIN_URL =
   process.env.DATABASE_ADMIN_URL ?? "postgresql://melp:melp@localhost:5432/melp_partner_portal";
@@ -38,6 +41,8 @@ export interface TestDatabase {
   app: pg.Pool;
   /** Connected as melp_ledger, exactly like the worker's posting service. */
   ledger: pg.Pool;
+  /** Connection strings for code under test that must open its own pool. */
+  urls: { owner: string; app: string; ledger: string };
   drop(): Promise<void>;
 }
 
@@ -62,20 +67,20 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   const owner = new pg.Pool({ connectionString: withDatabase(ADMIN_URL, name), max: 2 });
   await applySchema(withDatabase(ADMIN_URL, name));
 
-  const app = new pg.Pool({
-    connectionString: withDatabase(ADMIN_URL, name, APP_ROLE, APP_PASSWORD),
-    max: 4,
-  });
+  const urls = {
+    owner: withDatabase(ADMIN_URL, name),
+    app: withDatabase(ADMIN_URL, name, APP_ROLE, APP_PASSWORD),
+    ledger: withDatabase(ADMIN_URL, name, LEDGER_ROLE, LEDGER_PASSWORD),
+  };
+  const app = new pg.Pool({ connectionString: urls.app, max: 4 });
 
-  const ledger = new pg.Pool({
-    connectionString: withDatabase(ADMIN_URL, name, LEDGER_ROLE, LEDGER_PASSWORD),
-    max: 4,
-  });
+  const ledger = new pg.Pool({ connectionString: urls.ledger, max: 4 });
 
   return {
     owner,
     app,
     ledger,
+    urls,
     async drop() {
       await app.end();
       await ledger.end();

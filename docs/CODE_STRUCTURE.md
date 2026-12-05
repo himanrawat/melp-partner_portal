@@ -66,9 +66,8 @@ apps/api/src/
 │  ├─ observability/          Request IDs, access log, logger
 │  ├─ validation/             ZodValidationPipe for contract schemas
 │  ├─ auth/                   (to add) Session guard, current-user resolution
-│  ├─ tenancy/                (to add, after the ORM spike) Request context, SET LOCAL, transaction helper
 │  ├─ authorization/          (to add) Permission guard and policy helpers
-│  ├─ database/               (to add, after the ORM spike) Connection, app role, unit of work
+│  ├─ database/               melp_app pool, Database.withTenant() transaction helper, startup login check
 │  ├─ outbox/                 (to add) Outbox writer and relay
 │  └─ queue/                  (to add) BullMQ setup, idempotent job base
 └─ modules/
@@ -209,7 +208,7 @@ Contracts describe what crosses the network. They are not database models. Chang
 | Kind | Tool | Lives in | What it proves |
 | --- | --- | --- | --- |
 | Unit | Vitest | Next to the file: `deal.test.ts` | Domain rules, calculations, formatting. Fast, no database. |
-| Integration | Vitest + real PostgreSQL | `modules/*/__tests__/`; today `packages/db/test/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. |
+| Integration | Vitest + real PostgreSQL (`@melp/db/testing`) | `*.integration.test.ts`, run by `pnpm --filter <app> test:integration`; also `packages/db/test/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. |
 | Contract | Vitest | `packages/contracts` | Schemas accept and reject the right shapes. |
 | End-to-end | Playwright | `apps/*/e2e/` | Key journeys, keyboard use, Arabic layout, empty/error/loading states. |
 

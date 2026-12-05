@@ -76,3 +76,7 @@ jobs:
           pnpm --filter @melp/db migrate
       - name: Acceptance tests against the migrations
         run: pnpm --filter @melp/db test:integration
+      - name: API integration tests (database platform)
+        run: |
+          pnpm turbo run build --filter=@melp/api^...
+          pnpm --filter @melp/api test:integration

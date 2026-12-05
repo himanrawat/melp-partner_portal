@@ -5,6 +5,7 @@ import { ErrorResponseSchema } from "@melp/contracts";
 import { z } from "zod";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../../app.module.js";
+import { Database, PG_POOL } from "../database/database.js";
 import { ApiError } from "../errors/api-error.js";
 import { ZodValidationPipe } from "../validation/zod-validation.pipe.js";
 import { configureApp } from "./configure-app.js";
@@ -66,7 +67,15 @@ const logsFor = async (requestId: string) => {
 
 beforeAll(async () => {
   process.env.NODE_ENV = "test";
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule, TestModule] }).compile();
+  process.env.DATABASE_URL = "postgresql://unused@localhost/unused";
+  // Unit tests run without PostgreSQL; database behaviour is covered by
+  // database.integration.test.ts against a real, migrated database.
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule, TestModule] })
+    .overrideProvider(PG_POOL)
+    .useValue({})
+    .overrideProvider(Database)
+    .useValue({ ping: async () => true })
+    .compile();
   app = moduleRef.createNestApplication({ logger: logs });
   configureApp(app);
   await app.listen(0);
@@ -82,7 +91,7 @@ describe("health", () => {
     const live = await fetch(`${base}/health/live`);
     expect(live.status).toBe(200);
     const ready = await fetch(`${base}/health/ready`);
-    expect(await ready.json()).toEqual({ status: "ok", checks: {} });
+    expect(await ready.json()).toEqual({ status: "ok", checks: { database: "ok" } });
   });
 });
 

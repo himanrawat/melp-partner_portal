@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "./platform/config/config.module.js";
+import { DatabaseModule } from "./platform/database/database.module.js";
 import { HealthModule } from "./platform/health/health.module.js";
 
 /**
@@ -7,6 +8,6 @@ import { HealthModule } from "./platform/health/health.module.js";
  * they are built; see docs/CODE_STRUCTURE.md §3.
  */
 @Module({
-  imports: [ConfigModule, HealthModule],
+  imports: [ConfigModule, DatabaseModule, HealthModule],
 })
 export class AppModule {}

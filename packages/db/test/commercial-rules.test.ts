@@ -1,6 +1,6 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createTestDatabase, inTransaction, type TestDatabase } from "./harness.js";
+import { createTestDatabase, inTransaction, type TestDatabase } from "../src/testing/index.js";
 
 const AUTHOR = "00000000-0000-4000-8000-000000000001";
 const APPROVER = "00000000-0000-4000-8000-000000000002";

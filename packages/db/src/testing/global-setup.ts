@@ -2,8 +2,9 @@ import pg from "pg";
 import { ADMIN_URL, APP_PASSWORD, APP_ROLE, LEDGER_PASSWORD, LEDGER_ROLE } from "./harness.js";
 
 /**
- * Roles are cluster-wide, so create the logins once, before the test files
- * (which run in parallel) create their own databases.
+ * Vitest globalSetup: roles are cluster-wide, so create the logins once,
+ * before the test files (which run in parallel) create their own databases.
+ * Use it as `globalSetup: [fileURLToPath(import.meta.resolve("@melp/db/testing/global-setup"))]`.
  */
 export default async function setup(): Promise<void> {
   const admin = new pg.Client({ connectionString: ADMIN_URL });

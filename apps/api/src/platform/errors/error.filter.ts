@@ -26,6 +26,7 @@ const LOGGABLE_ERROR_TYPES = new Set([
   "ReferenceError",
   "SyntaxError",
   "DatabaseError",
+  "DrizzleQueryError",
 ]);
 const SQLSTATE = /^[0-9A-Z]{5}$/;
 
@@ -42,11 +43,16 @@ export interface ErrorFilterOptions {
 export function describeError(exception: unknown, options: ErrorFilterOptions): Record<string, unknown> {
   if (!(exception instanceof Error)) return { errorType: typeof exception };
   const className = exception.constructor.name;
-  const code: unknown = (exception as { code?: unknown }).code;
+  // Drizzle wraps the driver's error and keeps it in `cause`, with the SQLSTATE.
+  const cause: unknown = (exception as { cause?: unknown }).cause;
+  const code: unknown =
+    (exception as { code?: unknown }).code ?? (cause instanceof Error ? (cause as { code?: unknown }).code : undefined);
   return {
     errorType: LOGGABLE_ERROR_TYPES.has(className) ? className : "Error",
     ...(typeof code === "string" && SQLSTATE.test(code) ? { sqlState: code } : {}),
-    ...(options.logStacks ? { stack: exception.stack } : {}),
+    // A DrizzleQueryError's message, and so its stack, holds the SQL and its
+    // parameters: never log it, even in development.
+    ...(options.logStacks && className !== "DrizzleQueryError" ? { stack: exception.stack } : {}),
   };
 }
 

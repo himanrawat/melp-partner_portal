@@ -29,6 +29,7 @@ Run one app with `pnpm --filter @melp/portal dev`, `pnpm --filter @melp/admin de
 | `pnpm test` | Unit and API tests (Vitest). |
 | `pnpm boundaries` | Import rules from CODE_STRUCTURE.md, via dependency-cruiser. |
 | `pnpm --filter @melp/db test:integration` | Database guarantees against real PostgreSQL (needs `docker compose up -d postgres`). CI runs it in a separate job. |
+| `pnpm --filter @melp/api test:integration` | API database platform against real PostgreSQL (build first: `pnpm turbo run build --filter=@melp/api^...`). |
 
 ## Database migrations
 
@@ -42,7 +43,7 @@ Treat deployed migration SQL and journal entries as immutable. Add a new migrati
 
 - `apps/portal`: partner-facing Next.js app
 - `apps/admin`: Melp admin console (Next.js)
-- `apps/api`: NestJS API. Has its platform layer (config, errors, validation, request IDs, health, graceful shutdown); no business modules yet.
+- `apps/api`: NestJS API. Has its platform layer (config, errors, validation, request IDs, health, graceful shutdown, database access through `Database.withTenant()`); no business modules yet. It refuses to start with a database login that can bypass row-level security.
 - `packages/kernel`: money, basis points and rounding primitives
 - `packages/contracts`: shared Zod schemas (error responses, health)
 - `packages/db`: Drizzle schema (one file per owning module), migrations, `migrate` command, and the database acceptance tests ([ADR 0005](docs/adr/0005-orm-drizzle.md))
