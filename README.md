@@ -30,6 +30,14 @@ Run one app with `pnpm --filter @melp/portal dev`, `pnpm --filter @melp/admin de
 | `pnpm boundaries` | Import rules from CODE_STRUCTURE.md, via dependency-cruiser. |
 | `pnpm --filter @melp/db test:integration` | Database guarantees against real PostgreSQL (needs `docker compose up -d postgres`). CI runs it in a separate job. |
 
+## Database migrations
+
+Migrations live in `packages/db/migrations`. Generate them from the schema with `pnpm --filter @melp/db generate`; write SQL Drizzle cannot express with `pnpm --filter @melp/db generate:custom`; apply them with `pnpm --filter @melp/db migrate` (needs `DATABASE_MIGRATION_URL`, the schema owner's URL).
+
+A fresh local volume gets the two non-owner logins, `melp_app` and `melp_ledger`, from `docker/postgres/init/01-roles.sql`. A local volume created before that script existed does not: run its two `CREATE ROLE` statements once (`docker compose exec -T postgres psql -U melp -d melp_partner_portal < docker/postgres/init/01-roles.sql`). `docker compose down -v` also works, but it is a deliberate reset that deletes all local PostgreSQL **and Redis** data. Production infrastructure must provision both roles, with separate owner and application credentials, before migrating. `MIGRATION_LOCK_TIMEOUT` (default `5min`) bounds how long a deploy waits for another deploy's migration lock.
+
+Treat deployed migration SQL and journal entries as immutable. Add a new migration for changes to policies, CHECKs, FORCE RLS, exclusion constraints, functions, triggers, or grants. After changing `packages/db/src/schema`, generate and review the SQL against the hand-written objects.
+
 ## Workspace
 
 - `apps/portal`: partner-facing Next.js app
@@ -37,7 +45,7 @@ Run one app with `pnpm --filter @melp/portal dev`, `pnpm --filter @melp/admin de
 - `apps/api`: NestJS API. Has its platform layer (config, errors, validation, request IDs, health, graceful shutdown); no business modules yet.
 - `packages/kernel`: money, basis points and rounding primitives
 - `packages/contracts`: shared Zod schemas (error responses, health)
-- `packages/db`: reference SQL and acceptance tests for tenancy, commercial rules and the ledger; the ORM is chosen in the Phase 0 spike
+- `packages/db`: Drizzle schema (one file per owning module), migrations, `migrate` command, and the database acceptance tests ([ADR 0005](docs/adr/0005-orm-drizzle.md))
 - `packages/ui`: shared styling entry point and future approved components
 
 No partner features, sign-in, business schema or visual design have been built. Decisions are recorded in [docs/adr/](docs/adr/).

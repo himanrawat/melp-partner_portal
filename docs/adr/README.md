@@ -13,4 +13,4 @@ what was decided, why, and what it costs. Format: [Michael Nygard's ADR](https:/
 | [0002](0002-commercial-terms-are-versioned-data.md) | Commercial terms are versioned data | Accepted |
 | [0003](0003-es-modules-and-compiled-shared-packages.md) | ES modules and compiled shared packages | Accepted |
 | [0004](0004-database-guarantees-as-reference-sql.md) | Database guarantees as reference SQL (reviewed with Codex) | Accepted |
-| [0005](0005-orm-drizzle.md) | Use Drizzle as the ORM | Proposed |
+| [0005](0005-orm-drizzle.md) | Use Drizzle as the ORM | Accepted |

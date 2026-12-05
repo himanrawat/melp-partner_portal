@@ -1,6 +1,6 @@
 # 0005. Use Drizzle as the ORM
 
-- **Status:** Proposed — awaiting the engineering owner and security owner
+- **Status:** Accepted (2026-12-05)
 - **Date:** 2026-12-05
 - **Deciders:** Engineering owner with security owner; spike reviewed by Claude and Codex CLI
 
@@ -20,7 +20,7 @@ Use **Drizzle** (`drizzle-orm` 0.45, `drizzle-kit` 0.31) for `packages/db`.
 
 ## Consequences
 
-- Hand-written SQL migrations hold FORCE RLS, the exclusion constraint, functions, triggers and grants. The catalog tests in `packages/db/test/schema-objects.test.ts` guard them, and CI runs the acceptance tests against the migrated schema.
+- Hand-written SQL migrations hold FORCE RLS, the exclusion constraint, functions, triggers and grants. The catalog tests guard the migrated schema when run with the migration applier. Phase 0 step 2 switches the harness default and CI from reference SQL to these migrations.
 - Backfills are reviewed SQL migrations that are safe to re-run; renames are written as expand-and-contract steps, never as interactive drizzle-kit renames.
 - We forgo Prisma 8's typed data transforms with automatic checks, per-step live-schema checks, CI consent flags and structured errors.
 - Revisit when Prisma 8.0 is generally available or when Drizzle 1.0 ships (its migration format changes).

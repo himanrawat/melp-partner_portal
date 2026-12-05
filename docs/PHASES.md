@@ -4,7 +4,7 @@
 
 ## Source conflicts and planning assumptions
 
-- **Stack status:** [PRODUCT.md §Stack](PRODUCT.md#stack) calls the monorepo, API and PostgreSQL a proposal awaiting a decision. The explicit request for this plan and the later [tech stack review](TECH_STACK_AI_READINESS.txt) call for the Turborepo/pnpm, Next.js, NestJS and PostgreSQL structure already scaffolded here. This plan uses that structure as its working direction; the product owner must update `PRODUCT.md` or record a contrary decision at the Phase 0 review. Drizzle versus Prisma 8 and hosting are still open.
+- **Stack status:** [PRODUCT.md §Stack](PRODUCT.md#stack) calls the monorepo, API and PostgreSQL a proposal awaiting a decision. The explicit request for this plan and the later [tech stack review](TECH_STACK_AI_READINESS.txt) call for the Turborepo/pnpm, Next.js, NestJS and PostgreSQL structure already scaffolded here. This plan uses that structure as its working direction; the product owner must update `PRODUCT.md` or record a contrary decision at the Phase 0 review. Drizzle is chosen in [ADR 0005](adr/0005-orm-drizzle.md); hosting is still open.
 - **Deal response:** [PRODUCT.md §Operating Context](PRODUCT.md#operating-context) says Melp *aims* to respond within 2 business days; this request says Melp *accepts or rejects* within that period. Plan a tracked 2-business-day service target, and have the channel owner approve its calendar, time zone, holiday policy and escalation before it becomes a published promise.
 - **Exploratory mockup:** The [Home mockup](mockups/partner-home.html) shows an AI entry point in the shell and an individual tax form. AI is Phase 3, and partner companies generally use W-8BEN-E. The mockup supplies content and state ideas only; it does not approve a screen, contract term, metric or customer example.
 - **Locale wording:** [PRODUCT.md §Accessibility & Inclusion](PRODUCT.md#accessibility--inclusion) says “the site already ships” in 8 locales. The current portal repository has only setup placeholders. This plan treats 8-locale support as a portal release requirement, not as completed portal work.
@@ -587,7 +587,6 @@ The first four rows are explicit open questions in [PRODUCT.md §Capabilities an
 | Who may draft and who may approve each rule kind? | Melp finance approver with program admin | Launch gate, Phase 1 commercial rules |
 | What is the FX policy and which payout currencies are supported? | Melp finance approver | Launch gate, Phase 1 ledger |
 | Does Melp identity support the required OIDC flow, and do partner organizations need enterprise SSO/SCIM? | Melp program admin with security owner | Phase 0 sign-in; Launch gate |
-| Which ORM wins the RLS, migration, vector and workflow spike: Drizzle or Prisma 8? | Engineering owner with security owner | Phase 0 database implementation |
 | Which hosting option meets region, cost, networking, availability and compliance needs? | Operations owner with security owner | Phase 0 deployment pipeline |
 | Which holidays and time zone define the 2-business-day deal target? | Melp channel manager | Launch gate and Phase 1 deadline behavior |
 | What are backup/restore targets, secret storage and rotation policies? | Operations owner with security owner | Phase 0 production readiness |
@@ -612,4 +611,4 @@ Dates below are when the supplied project sources record the choice; they are no
 | 2026-12-05 | Working architecture is one TypeScript monorepo with portal, admin and API; PostgreSQL is the source of truth. | Tech stack review; reconcile the stale proposal wording in `PRODUCT.md`. |
 | 2026-12-05 | AI search starts later on pgvector in PostgreSQL; a dedicated vector store requires measured need. | Tech stack review §AI readiness. |
 | 2026-12-05 | Commercial values are admin-configurable, versioned, effective-dated data with two-person approval; calculation types and scope precedence stay in code. | [ARCHITECTURE.md §7](ARCHITECTURE.md#7-commercial-rules-how-admins-change-commission-and-pricing), agreed by Claude and Codex CLI. |
-| Open | Lock points per track; rule approval rights; FX policy; Drizzle or Prisma 8; hosting; payout provider; enterprise SSO; e-signature/email choices. | Phase 0 spike and named owner decisions before their dependent releases. |
+| Open | Lock points per track; rule approval rights; FX policy; hosting; payout provider; enterprise SSO; e-signature/email choices. | Named owner decisions before their dependent releases. |

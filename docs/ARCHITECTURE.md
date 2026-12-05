@@ -317,7 +317,7 @@ Rule lookup is a small indexed query. Financial decisions (quotes, calculations,
 - **Table ownership.** Each table belongs to one module. Another module reads it only through that module's exported service, or through a read-only view the owner publishes. Views over partner data must be created `WITH (security_invoker = true)` so the querying role's RLS applies, not the view owner's; they are granted only to intended roles and covered by cross-partner tests. ([PostgreSQL CREATE VIEW](https://www.postgresql.org/docs/17/sql-createview.html))
 - **Identifiers.** UUIDs. PostgreSQL 17 (used locally) generates only UUIDv4 natively; `uuidv7()` arrives in PostgreSQL 18. If we choose v7, the application generates it, and migrations never call `uuidv7()` until production runs 18 or later. ([PG17 UUID functions](https://www.postgresql.org/docs/17/functions-uuid.html), [PG18](https://www.postgresql.org/docs/18/functions-uuid.html)) **Timestamps** are `timestamptz` stored in UTC; display converts to the user's locale and time zone.
 - **Common columns** on mutable records: `organization_id` where partner-owned, `created_at`, `created_by`, `updated_at`, `updated_by`, and `version` for optimistic locking.
-- **Migrations** follow expand and contract: add, deploy code that handles both shapes, backfill, and remove in a later release. ORM: Drizzle or Prisma 8 (**Open**, decided by the Phase 0 spike).
+- **Migrations** follow expand and contract: add, deploy code that handles both shapes, backfill, and remove in a later release. ORM: Drizzle ([ADR 0005](adr/0005-orm-drizzle.md)).
 - **Documents** carry owner, partner, visibility, version and deleted state from Phase 1, so Phase 3 AI search can enforce the same permissions.
 - **Sensitive data** (tax and bank details) is stored encrypted, shown masked, and accessed only by designated roles, with every read audited.
 
@@ -362,7 +362,6 @@ Every API action is a typed, permission-checked command, so the AI phase reuses 
 
 | Decision | Owner | Blocks |
 | --- | --- | --- |
-| ORM: Drizzle or Prisma 8 | Engineering owner with security owner | Phase 0 database work |
 | Hosting and regions | Operations owner with security owner | Phase 0 production |
 | Melp OIDC compatibility; enterprise SSO need | Program admin with security owner | Phase 0 sign-in |
 | Lock point per track for commission and discount | Finance approver with legal owner | Phase 1 calculations |

@@ -24,7 +24,7 @@ melp-partner-portal/
 │  └─ api/               NestJS API: HTTP process (main.ts) and worker process (worker.ts)
 ├─ packages/
 │  ├─ contracts/         Zod schemas and types shared by apps (the API's public shape)
-│  ├─ db/                Database schema, migrations, RLS policies, seed data
+│  ├─ db/                Drizzle schema (src/schema/, one file per owning module), migrations/, migrate command
 │  ├─ ui/                Melp tokens and approved shared components
 │  └─ kernel/            Small pure primitives: Money, BasisPoints, rounding, Result
 ├─ docs/                 Product, architecture, plans, decisions (docs/adr/)
