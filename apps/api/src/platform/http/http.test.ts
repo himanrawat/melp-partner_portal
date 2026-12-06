@@ -5,6 +5,9 @@ import { ErrorResponseSchema } from "@melp/contracts";
 import { z } from "zod";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../../app.module.js";
+import { AUTH_POOL } from "../auth/auth.js";
+import { AuthPoolLifecycle } from "../auth/auth.module.js";
+import { Public } from "../auth/public.decorator.js";
 import { Database, PG_POOL } from "../database/database.js";
 import { ApiError } from "../errors/api-error.js";
 import { ZodValidationPipe } from "../validation/zod-validation.pipe.js";
@@ -12,6 +15,7 @@ import { configureApp } from "./configure-app.js";
 
 const EchoSchema = z.object({ name: z.string().min(1) });
 
+@Public()
 @Controller("test")
 class TestController {
   @Get("conflict")
@@ -68,6 +72,8 @@ const logsFor = async (requestId: string) => {
 beforeAll(async () => {
   process.env.NODE_ENV = "test";
   process.env.DATABASE_URL = "postgresql://unused@localhost/unused";
+  process.env.AUTH_DATABASE_URL = "postgresql://unused@localhost/unused";
+  process.env.BETTER_AUTH_SECRET = "unit-test-secret-at-least-32-characters";
   // Unit tests run without PostgreSQL; database behaviour is covered by
   // database.integration.test.ts against a real, migrated database.
   const moduleRef = await Test.createTestingModule({ imports: [AppModule, TestModule] })
@@ -75,6 +81,10 @@ beforeAll(async () => {
     .useValue({})
     .overrideProvider(Database)
     .useValue({ ping: async () => true })
+    .overrideProvider(AUTH_POOL)
+    .useValue({})
+    .overrideProvider(AuthPoolLifecycle)
+    .useValue({})
     .compile();
   app = moduleRef.createNestApplication({ logger: logs });
   configureApp(app);

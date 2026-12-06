@@ -2,24 +2,56 @@ import { describe, expect, it } from "vitest";
 import { ConfigError, loadConfig } from "./config.js";
 
 const DATABASE_URL = "postgresql://melp_app:secret@localhost:5432/melp_partner_portal";
+const AUTH_DATABASE_URL = "postgresql://melp_auth:secret@localhost:5432/melp_partner_portal";
+const BETTER_AUTH_SECRET = "a-local-development-secret-of-32+chars";
+const REQUIRED = { DATABASE_URL, AUTH_DATABASE_URL, BETTER_AUTH_SECRET };
 
 describe("loadConfig", () => {
   it("applies defaults for local development", () => {
-    expect(loadConfig({ DATABASE_URL })).toEqual({
+    expect(loadConfig(REQUIRED)).toEqual({
       env: "development",
       port: 3002,
       logFormat: "pretty",
       shutdownDrainMs: 0,
       database: { url: DATABASE_URL, poolMax: 10, statementTimeoutMs: 15_000, connectTimeoutMs: 5_000 },
+      auth: {
+        databaseUrl: AUTH_DATABASE_URL,
+        secret: BETTER_AUTH_SECRET,
+        portalOrigin: "http://localhost:3000",
+        apiPublicUrl: "http://localhost:3002",
+      },
     });
   });
 
-  it("requires DATABASE_URL", () => {
+  it("requires DATABASE_URL, AUTH_DATABASE_URL and BETTER_AUTH_SECRET", () => {
     expect(() => loadConfig({})).toThrow(/DATABASE_URL/);
+    expect(() => loadConfig({ DATABASE_URL, BETTER_AUTH_SECRET })).toThrow(/AUTH_DATABASE_URL/);
+    expect(() => loadConfig({ DATABASE_URL, AUTH_DATABASE_URL })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it("refuses a short auth secret", () => {
+    expect(() => loadConfig({ ...REQUIRED, BETTER_AUTH_SECRET: "short" })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it("keeps only the origin of PORTAL_ORIGIN", () => {
+    expect(loadConfig({ ...REQUIRED, PORTAL_ORIGIN: "https://partners.example/" }).auth.portalOrigin).toBe(
+      "https://partners.example",
+    );
+  });
+
+  it("requires PORTAL_ORIGIN and API_PUBLIC_URL in production", () => {
+    expect(() => loadConfig({ ...REQUIRED, NODE_ENV: "production" })).toThrow(/PORTAL_ORIGIN[\s\S]*API_PUBLIC_URL/);
   });
 
   it("uses JSON logs in production unless told otherwise", () => {
-    expect(loadConfig({ NODE_ENV: "production", DATABASE_URL }).logFormat).toBe("json");
+    expect(
+      loadConfig({
+        ...REQUIRED,
+        NODE_ENV: "production",
+        PORTAL_ORIGIN: "https://partners.example",
+        API_PUBLIC_URL: "https://api.partners.example",
+      }).logFormat,
+    ).toBe("json");
   });
 
   it("fails fast with every problem listed", () => {

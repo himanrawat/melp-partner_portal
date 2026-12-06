@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { IdentityModule } from "./modules/identity/identity.module.js";
+import { AuthModule } from "./platform/auth/auth.module.js";
 import { ConfigModule } from "./platform/config/config.module.js";
 import { DatabaseModule } from "./platform/database/database.module.js";
 import { HealthModule } from "./platform/health/health.module.js";
@@ -9,6 +11,6 @@ import { OutboxModule } from "./platform/outbox/outbox.module.js";
  * they are built; see docs/CODE_STRUCTURE.md §3.
  */
 @Module({
-  imports: [ConfigModule, DatabaseModule, OutboxModule, HealthModule],
+  imports: [ConfigModule, DatabaseModule, AuthModule, OutboxModule, HealthModule, IdentityModule],
 })
 export class AppModule {}

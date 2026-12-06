@@ -35,3 +35,8 @@ export function assertTenantContext(ctx: TenantContext): void {
   if (!UUID.test(ctx.userId)) throw new InvalidTenantContextError("userId");
   if (!ACTOR_KINDS.includes(ctx.actorKind)) throw new InvalidTenantContextError("actorKind");
 }
+
+/** Rejects a user id that is not a UUID (an empty one would read as "no user"). */
+export function assertUserId(userId: string): void {
+  if (!UUID.test(userId)) throw new InvalidTenantContextError("userId");
+}

@@ -16,3 +16,4 @@ what was decided, why, and what it costs. Format: [Michael Nygard's ADR](https:/
 | [0005](0005-orm-drizzle.md) | Use Drizzle as the ORM | Accepted |
 | [0006](0006-transactional-outbox-and-worker.md) | Transactional outbox and worker (design reviewed with Codex) | Accepted |
 | [0007](0007-admin-app-is-external.md) | The admin app is external | Accepted |
+| [0008](0008-phase-0-email-password-login.md) | Phase 0 login is email and password; hardening comes later | Accepted |

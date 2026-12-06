@@ -101,7 +101,7 @@ Product owner confirmation of stack status; identity-provider access; Melp brand
 - [ ] Product owner records the architecture decision and ORM spike result, including reviewed SQL.
 - [ ] Visual direction and key-screen states have product, channel and brand approval; approved tokens/components enter `packages/ui` afterward.
 - [ ] Environment, CI/CD, observability, feature flags, rollback and restore drill work in staging.
-- [ ] Google/Microsoft sign-in, Melp OIDC decision, roles, audit log and RLS pass tenant-isolation tests.
+- [ ] Google/Microsoft sign-in, Melp OIDC decision, roles, audit log and RLS pass tenant-isolation tests. *(Update 2026-12-06: Phase 0 uses email + password first; OAuth, OIDC, invitations and hardening are deferred — see [ADR 0008](adr/0008-phase-0-email-password-login.md).)*
 - [ ] Finance reviews the commercial-rules model, its approval flow and the list of rule kinds needed for Phase 1.
 - [ ] Eight-locale shell and Arabic layout pass keyboard, screen-reader and WCAG 2.1 AA review.
 - [ ] The existing admin app authenticates Melp staff and calls a staff endpoint in staging from its deployed origin, with CORS configured if it calls the API from a browser.

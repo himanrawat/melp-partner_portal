@@ -1,7 +1,8 @@
 /** Tables owned by the organizations module (and its sample tenant table). */
 import { sql } from "drizzle-orm";
 import { pgPolicy, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { currentOrg } from "./types.js";
+import { melpApp } from "./roles.js";
+import { currentOrg, currentUser } from "./types.js";
 
 export const organization = pgTable(
   "organization",
@@ -9,7 +10,16 @@ export const organization = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
   },
-  (t) => [pgPolicy("organization_reads_self", { for: "select", using: sql`${t.id} = ${currentOrg}` })],
+  (t) => [
+    pgPolicy("organization_reads_self", { for: "select", using: sql`${t.id} = ${currentOrg}` }),
+    // Lets a signed-in user list the partner accounts they belong to (GET /me/organizations).
+    pgPolicy("organization_app_reads_member_orgs", {
+      for: "select",
+      to: melpApp,
+      using: sql`${t.id} IN (SELECT m.organization_id FROM organization_membership m
+        WHERE m.user_id = ${currentUser} AND m.status = 'active')`,
+    }),
+  ],
 ).enableRLS();
 
 /**

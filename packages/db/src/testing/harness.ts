@@ -18,6 +18,8 @@ export const LEDGER_ROLE = "melp_ledger";
 export const LEDGER_PASSWORD = process.env.DATABASE_LEDGER_TEST_PASSWORD ?? "melp_ledger_test";
 export const WORKER_ROLE = "melp_worker";
 export const WORKER_PASSWORD = process.env.DATABASE_WORKER_TEST_PASSWORD ?? "melp_worker_test";
+export const AUTH_ROLE = "melp_auth";
+export const AUTH_PASSWORD = process.env.DATABASE_AUTH_TEST_PASSWORD ?? "melp_auth_test";
 
 /**
  * Builds the schema in a fresh database with packages/db's own migrations,
@@ -45,8 +47,10 @@ export interface TestDatabase {
   ledger: pg.Pool;
   /** Connected as melp_worker, exactly like the worker's outbox relay. */
   worker: pg.Pool;
+  /** Connected as melp_auth, exactly like the API's Better Auth pool. */
+  auth: pg.Pool;
   /** Connection strings for code under test that must open its own pool. */
-  urls: { owner: string; app: string; ledger: string; worker: string };
+  urls: { owner: string; app: string; ledger: string; worker: string; auth: string };
   drop(): Promise<void>;
 }
 
@@ -76,22 +80,26 @@ export async function createTestDatabase(): Promise<TestDatabase> {
     app: withDatabase(ADMIN_URL, name, APP_ROLE, APP_PASSWORD),
     ledger: withDatabase(ADMIN_URL, name, LEDGER_ROLE, LEDGER_PASSWORD),
     worker: withDatabase(ADMIN_URL, name, WORKER_ROLE, WORKER_PASSWORD),
+    auth: withDatabase(ADMIN_URL, name, AUTH_ROLE, AUTH_PASSWORD),
   };
   const app = new pg.Pool({ connectionString: urls.app, max: 4 });
 
   const ledger = new pg.Pool({ connectionString: urls.ledger, max: 4 });
   const worker = new pg.Pool({ connectionString: urls.worker, max: 4 });
+  const auth = new pg.Pool({ connectionString: urls.auth, max: 4 });
 
   return {
     owner,
     app,
     ledger,
     worker,
+    auth,
     urls,
     async drop() {
       await app.end();
       await ledger.end();
       await worker.end();
+      await auth.end();
       await owner.end();
       const cleanup = new pg.Client({ connectionString: ADMIN_URL });
       await cleanup.connect();
@@ -103,6 +111,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
 
 export interface TxContext {
   orgId?: string;
+  userId?: string;
   actorKind?: string;
 }
 
@@ -119,6 +128,7 @@ export async function inTransaction<T>(
   try {
     await client.query("BEGIN");
     if (ctx.orgId) await client.query("SELECT set_config('app.org_id', $1, true)", [ctx.orgId]);
+    if (ctx.userId) await client.query("SELECT set_config('app.user_id', $1, true)", [ctx.userId]);
     if (ctx.actorKind) {
       await client.query("SELECT set_config('app.actor_kind', $1, true)", [ctx.actorKind]);
     }

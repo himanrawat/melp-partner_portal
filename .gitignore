@@ -11,3 +11,6 @@ next-env.d.ts
 !.env.example
 .DS_Store
 partner-center.pdf
+
+# Playwright MCP browser snapshots (may contain third-party account data)
+.playwright-mcp/

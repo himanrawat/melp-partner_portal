@@ -1,6 +1,7 @@
 import { Controller, Get, HttpCode, Res } from "@nestjs/common";
 import type { HealthResponse } from "@melp/contracts";
 import type { Response } from "express";
+import { Public } from "../auth/public.decorator.js";
 import { Database } from "../database/database.js";
 import { ShutdownState } from "./shutdown-state.js";
 
@@ -13,6 +14,7 @@ const DATABASE_PING_TIMEOUT_MS = 2_000;
  * ready: this instance should receive traffic: not draining, and the
  *        database answers.
  */
+@Public()
 @Controller("health")
 export class HealthController {
   constructor(

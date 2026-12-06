@@ -37,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_ADMIN_URL: postgresql://melp:melp@localhost:5432/melp_partner_portal
+      AUTH_DATABASE_URL: postgresql://melp_auth:melp_auth_test@localhost:5432/melp_partner_portal
       REDIS_URL: redis://localhost:6379
     services:
       redis:

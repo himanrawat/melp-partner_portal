@@ -149,7 +149,7 @@ Key rules:
 
 ## 6. Identity, tenancy and permissions
 
-**Sign-in.** Better Auth handles Google and Microsoft. Melp identity is used through OIDC if compatible (**Open**). WorkOS is added only if partners need enterprise SSO.
+**Sign-in.** Phase 0 starts with email and password through Better Auth, on its own database login `melp_auth`; the API adds `/me` and the active-organization switch ([ADR 0008](adr/0008-phase-0-email-password-login.md)). Better Auth later handles Google and Microsoft. Melp identity is used through OIDC if compatible (**Open**). WorkOS is added only if partners need enterprise SSO.
 
 **Tenancy model.** Every partner-owned row has an `organization_id`. RLS policies compare it with `current_setting('app.org_id')`. Melp staff use separate policies tied to their Melp role and an audited reason.
 

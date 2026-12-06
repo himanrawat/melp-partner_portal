@@ -18,7 +18,7 @@ import {
   missingTable,
   UnsafeDatabaseLoginError,
 } from "./login-inspection.js";
-import { assertTenantContext, type TenantContext } from "./tenant-context.js";
+import { assertTenantContext, assertUserId, type TenantContext } from "./tenant-context.js";
 
 export type Orm = NodePgDatabase<typeof schema>;
 /** The transaction handle a use case receives: run every query through it. */
@@ -121,13 +121,29 @@ export class Database implements OnModuleInit, OnApplicationShutdown {
    * withTenant() inside fn: it throws NestedTransactionError.
    */
   withTenant<T>(ctx: TenantContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
-    if (this.inTransaction.getStore()) throw new NestedTransactionError();
     assertTenantContext(ctx);
+    return this.run(ctx.organizationId, ctx.userId, ctx.actorKind, fn);
+  }
+
+  /**
+   * Like withTenant, but for a signed-in user before any organization is
+   * chosen (GET /me, choosing the active organization). app.org_id is empty,
+   * so tenant-owned rows stay hidden; the identity policies show only this
+   * user's own profile, sessions, memberships and member organizations.
+   * Same contract as withTenant.
+   */
+  withUser<T>(userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    assertUserId(userId);
+    return this.run("", userId, "partner_member", fn);
+  }
+
+  private run<T>(orgId: string, userId: string, actorKind: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    if (this.inTransaction.getStore()) throw new NestedTransactionError();
     return this.inTransaction.run(true, () => this.orm.transaction(async (tx) => {
       await tx.execute(sql`
-        SELECT set_config('app.org_id', ${ctx.organizationId}, true),
-               set_config('app.user_id', ${ctx.userId}, true),
-               set_config('app.actor_kind', ${ctx.actorKind}, true)`);
+        SELECT set_config('app.org_id', ${orgId}, true),
+               set_config('app.user_id', ${userId}, true),
+               set_config('app.actor_kind', ${actorKind}, true)`);
       return fn(tx);
     }));
   }

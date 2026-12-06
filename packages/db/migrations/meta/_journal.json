@@ -50,6 +50,27 @@
       "when": 1796501601948,
       "tag": "0006_outbox_consumer_security",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796546254375,
+      "tag": "0007_identity_prelude",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796547672375,
+      "tag": "0008_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796547948468,
+      "tag": "0009_identity_security",
+      "breakpoints": true
     }
   ]
 }

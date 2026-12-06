@@ -12,3 +12,6 @@ export const tstzrange = customType<{ data: string; driverData: string }>({
 
 /** The organization set for the current transaction (0000_prelude.sql). */
 export const currentOrg = sql`app_current_org()`;
+
+/** The signed-in user set for the current transaction (migration 0007_identity_prelude.sql). */
+export const currentUser = sql`app_current_user()`;

@@ -25,6 +25,17 @@ const EnvSchema = z.object({
   DATABASE_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).max(600_000).default(15_000),
   /** How long to wait for a free connection or a new one before failing. */
   DATABASE_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(100).max(60_000).default(5_000),
+  /**
+   * Better Auth's own login: melp_auth, which reaches only the four identity
+   * tables (ADR 0008). Checked at startup like DATABASE_URL.
+   */
+  AUTH_DATABASE_URL: z.string().url(),
+  /** Signs session cookies. At least 32 characters; Better Auth refuses its default in production. */
+  BETTER_AUTH_SECRET: z.string().min(32),
+  /** The portal's origin: allowed for CORS with credentials and trusted by Better Auth. */
+  PORTAL_ORIGIN: z.string().url().default("http://localhost:3000"),
+  /** This API's public base URL, used by Better Auth for its routes and cookies. */
+  API_PUBLIC_URL: z.string().url().optional(),
 });
 
 export interface AppConfig {
@@ -37,6 +48,12 @@ export interface AppConfig {
     readonly poolMax: number;
     readonly statementTimeoutMs: number;
     readonly connectTimeoutMs: number;
+  };
+  readonly auth: {
+    readonly databaseUrl: string;
+    readonly secret: string;
+    readonly portalOrigin: string;
+    readonly apiPublicUrl: string;
   };
 }
 
@@ -55,6 +72,13 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     throw new ConfigError(parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`));
   }
   const e = parsed.data;
+  // The localhost defaults are for development only.
+  if (e.NODE_ENV === "production") {
+    const missing = (["PORTAL_ORIGIN", "API_PUBLIC_URL"] as const)
+      .filter((key) => !env[key])
+      .map((key) => `${key}: required in production`);
+    if (missing.length) throw new ConfigError(missing);
+  }
   return Object.freeze({
     env: e.NODE_ENV,
     port: e.PORT,
@@ -65,6 +89,12 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
       poolMax: e.DATABASE_POOL_MAX,
       statementTimeoutMs: e.DATABASE_STATEMENT_TIMEOUT_MS,
       connectTimeoutMs: e.DATABASE_CONNECT_TIMEOUT_MS,
+    }),
+    auth: Object.freeze({
+      databaseUrl: e.AUTH_DATABASE_URL,
+      secret: e.BETTER_AUTH_SECRET,
+      portalOrigin: new URL(e.PORTAL_ORIGIN).origin,
+      apiPublicUrl: e.API_PUBLIC_URL ?? `http://localhost:${e.PORT}`,
     }),
   });
 }

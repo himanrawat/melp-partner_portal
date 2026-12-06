@@ -30,10 +30,12 @@
     "generate": "drizzle-kit generate",
     "generate:custom": "drizzle-kit generate --custom",
     "migrate": "pnpm run build && node --env-file-if-exists=../../.env dist/cli/migrate.js",
+    "add-dev-member": "pnpm run build && node --env-file-if-exists=../../.env dist/cli/add-dev-member.js",
     "test:integration": "vitest run"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
+    "kysely": "0.29.9",
     "pg": "^8.23.1"
   },
   "devDependencies": {

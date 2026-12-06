@@ -272,6 +272,8 @@ describe("in the running API", () => {
   it("reports ready with the database, and closes the pool on shutdown", async () => {
     process.env.NODE_ENV = "test";
     process.env.DATABASE_URL = db.urls.app;
+    process.env.AUTH_DATABASE_URL = db.urls.auth;
+    process.env.BETTER_AUTH_SECRET = "integration-test-secret-at-least-32-chars";
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     const app = moduleRef.createNestApplication({ logger: false });
     configureApp(app);
