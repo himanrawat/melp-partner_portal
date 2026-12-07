@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { Body, Controller, Get, type INestApplication, type LoggerService, Module, Param, Post } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { ErrorResponseSchema } from "@melp/contracts";
+import { ErrorResponseSchema, OPENAPI_DOCUMENT } from "@melp/contracts";
 import { z } from "zod";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../../app.module.js";
@@ -102,6 +102,14 @@ describe("health", () => {
     expect(live.status).toBe(200);
     const ready = await fetch(`${base}/health/ready`);
     expect(await ready.json()).toEqual({ status: "ok", checks: { database: "ok" } });
+  });
+});
+
+describe("published API contract", () => {
+  it("serves the versioned OpenAPI document without a session", async () => {
+    const res = await fetch(`${base}/openapi.json`);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(OPENAPI_DOCUMENT);
   });
 });
 

@@ -20,6 +20,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Type checks, lint, import boundaries, tests and production builds.
       - run: pnpm check
+      - name: OpenAPI matches the shared Zod contracts
+        run: pnpm --filter @melp/contracts openapi:check
       - name: Outbox registry lock keeps every pair on main unchanged (ADR 0006 amendment)
         run: |
           lock=packages/contracts/src/outbox-registry.lock.json

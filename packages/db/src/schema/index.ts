@@ -3,10 +3,13 @@
  * A module reads another module's tables only through that module's service.
  */
 export * from "./commercial-rules.js";
+export * from "./audit.js";
+export * from "./documents.js";
 export * from "./identity.js";
 export * from "./ledger.js";
 export * from "./membership.js";
 export * from "./outbox.js";
+export * from "./permissions.js";
 export * from "./roles.js";
 export * from "./tenancy.js";
 export { tstzrange } from "./types.js";

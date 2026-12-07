@@ -1,5 +1,6 @@
 import { Inject, Injectable, Module, type OnApplicationBootstrap, type OnApplicationShutdown } from "@nestjs/common";
 import { OUTBOX_REGISTRY, type OutboxRegistry } from "@melp/contracts";
+import type pg from "pg";
 import { createPool } from "../database/database.js";
 import { blockVerifier, ConsumerHost, OUTBOX_CONSUMERS, type OutboxConsumer } from "../outbox/consumer-host.js";
 import { OUTBOX_REGISTRY_TOKEN } from "../outbox/outbox-writer.js";
@@ -11,6 +12,8 @@ import { createConsumerConnection, createProducerConnection } from "../queue/red
 import { WORKER_CONFIG, type WorkerConfig } from "./worker-config.js";
 import { WorkerRuntime } from "./worker-runtime.js";
 
+const LEDGER_POOL = Symbol("LEDGER_POOL");
+
 /** Builds every part from config; runs start() after Nest has wired the module. */
 @Injectable()
 export class WorkerLifecycle implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -20,6 +23,7 @@ export class WorkerLifecycle implements OnApplicationBootstrap, OnApplicationShu
     @Inject(WORKER_CONFIG) config: WorkerConfig,
     @Inject(OUTBOX_REGISTRY_TOKEN) registry: OutboxRegistry,
     @Inject(OUTBOX_CONSUMERS) consumers: readonly OutboxConsumer[],
+    @Inject(LEDGER_POOL) private readonly ledgerPool: pg.Pool | null,
   ) {
     const pool = createPool(config.database, "melp-worker");
     const producer = createProducerConnection(config.redis.url, config.relay.enqueueTimeoutMs);
@@ -46,8 +50,9 @@ export class WorkerLifecycle implements OnApplicationBootstrap, OnApplicationShu
     return this.runtime.start();
   }
 
-  onApplicationShutdown(): Promise<void> {
-    return this.runtime.stop();
+  async onApplicationShutdown(): Promise<void> {
+    await this.runtime.stop();
+    await this.ledgerPool?.end();
   }
 }
 
@@ -58,13 +63,14 @@ export class WorkerLifecycle implements OnApplicationBootstrap, OnApplicationShu
  */
 @Module({})
 export class WorkerModule {
-  static forRoot(config: WorkerConfig, consumers: readonly OutboxConsumer[] = []) {
+  static forRoot(config: WorkerConfig, consumers: readonly OutboxConsumer[] = [], ledgerPool: pg.Pool | null = null) {
     return {
       module: WorkerModule,
       providers: [
         { provide: WORKER_CONFIG, useValue: config },
         { provide: OUTBOX_REGISTRY_TOKEN, useValue: OUTBOX_REGISTRY },
         { provide: OUTBOX_CONSUMERS, useValue: consumers },
+        { provide: LEDGER_POOL, useValue: ledgerPool },
         WorkerLifecycle,
       ],
     };

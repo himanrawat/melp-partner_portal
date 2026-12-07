@@ -140,6 +140,7 @@ apps/portal/src/
 │  └─ earnings/
 ├─ components/                App-specific shared components (shell, navigation)
 ├─ lib/                       API client, session, formatting helpers
+├─ templates/                 Reference UI templates (21st.dev), split into components; previews at /templates in dev. Not product code: move a piece into features/ when a screen adopts it (see templates/README.md)
 └─ i18n/                      next-intl configuration and message files
 ```
 
@@ -149,6 +150,8 @@ apps/portal/src/
 - Every data view handles **empty, error and loading** states (`loading.tsx`, `error.tsx`, explicit empty components). PHASES.md lists the required states per screen.
 - All user-facing text goes through `next-intl` messages. No hard-coded English in components.
 - Use logical CSS properties (`ms-*`, `me-*`, `start`, `end`) so right-to-left Arabic works without special cases.
+- **Resolve the signed-in account in pages, not layouts.** Layouts are not re-rendered on client navigation, so a removed membership would stay on screen. Every workspace page renders through `components/shell/workspace-shell.tsx`, which calls the request-cached `resolveAccount()` (`lib/account.ts`). Loading and error boundaries sit at `(workspace)/`, above it. Browser Back may re-show an earlier page; the API still checks access on every request.
+- Use the locale-aware `Link`, `redirect` and `useRouter` from `src/i18n/navigation.ts`, never `next/link` or `next/navigation`'s versions, inside `[locale]`.
 
 The Melp admin app is not in this repository ([ADR 0007](adr/0007-admin-app-is-external.md)); it reaches everything through the API.
 

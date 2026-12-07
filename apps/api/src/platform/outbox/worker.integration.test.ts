@@ -521,6 +521,7 @@ describe("permanent failures (Codex 4a-2 v1)", () => {
       config: {
         env: "test", logFormat: "json",
         database: { url: db.urls.worker, poolMax: 2, statementTimeoutMs: 15_000, connectTimeoutMs: 2_000 },
+        ledgerDatabaseUrl: db.urls.ledger,
         redis: { url: REDIS_URL, prefix }, relay: relayConfig, repair: repairConfig,
         consumers: { ...jobOptions, concurrency: 1 }, health: { host: "127.0.0.1", port: 0 }, shutdownTimeoutMs: 1_000,
       },
@@ -558,6 +559,7 @@ describe("worker process", () => {
     const config = {
       env: "test", logFormat: "json",
       database: { url: db.urls.worker, poolMax: 2, statementTimeoutMs: 15_000, connectTimeoutMs: 2_000 },
+      ledgerDatabaseUrl: db.urls.ledger,
       redis: { url: REDIS_URL, prefix },
       relay: relayConfig, repair: repairConfig,
       consumers: { ...jobOptions, concurrency: 1 },

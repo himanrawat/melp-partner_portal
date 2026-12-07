@@ -1,0 +1,324 @@
+/*
+ * Adapted from Corbel by Code and Chill (21st.dev: codeandchill/corbel-sales-dashboard,
+ * MIT licence). The portal's look, adopted from the Corbel template's black-and-white
+ * ("mono") palette and mapped to Melp's brand (PRODUCT.md §Brand Commitments):
+ * Ink #222020 and white lead; Melp Red only for the one primary action
+ * (Red 600 #D42F25 carries white text below 18px bold); accents for status.
+ * Logical properties throughout so Arabic mirrors without special cases.
+ */
+.m {
+  --m-bg: #f2f2f2;
+  --m-glass: rgba(255, 255, 255, 0.72);
+  --m-glass-2: rgba(255, 255, 255, 0.86);
+  --m-glass-3: #ffffff;
+  --m-rim: rgba(255, 255, 255, 0.92);
+  --m-float: #ffffff;
+  --m-well: rgba(34, 32, 32, 0.06);
+  --m-line: #e5e3e3;
+  --m-line-2: #d1cece;
+  --m-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 44px -30px rgba(34, 32, 32, 0.22);
+  --m-shadow-pop: 0 24px 60px -18px rgba(34, 32, 32, 0.3), 0 2px 6px rgba(34, 32, 32, 0.08);
+  --m-text: #222020;
+  --m-muted: #4a4646;
+  --m-faint: #625d5d;
+  --m-ink: #222020;
+  --m-on-ink: #ffffff;
+  --m-red: #ee4136;
+  --m-red-600: #d42f25;
+  --m-red-700: #b0241b;
+  --m-blue: #1f5fbf;
+  --m-green: #176e45;
+  --m-amber: #f5a524;
+  --m-focus: #1f5fbf;
+
+  color-scheme: light;
+  color: var(--m-text);
+  background: var(--m-bg);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .m *,
+  .m *::before,
+  .m *::after {
+    box-sizing: border-box;
+  }
+  .m button {
+    cursor: pointer;
+  }
+  .m :focus-visible {
+    outline: 2px solid var(--m-focus);
+    outline-offset: 2px;
+  }
+  .m ::selection {
+    background: rgba(31, 95, 191, 0.2);
+    color: var(--m-text);
+  }
+  .m-muted {
+    color: var(--m-muted);
+  }
+  .m-faint {
+    color: var(--m-faint);
+  }
+
+  /* surfaces */
+  .m-pane {
+    position: relative;
+    min-width: 0;
+    border-radius: 22px;
+    background: var(--m-glass);
+    box-shadow: inset 0 0 0 1px var(--m-rim), var(--m-shadow);
+  }
+  .m-float {
+    background: var(--m-float);
+    box-shadow: var(--m-shadow-pop), inset 0 0 0 1px var(--m-line);
+  }
+  .m-well {
+    background: var(--m-well);
+  }
+
+  /* buttons: one red primary per view; ink and quiet for the rest */
+  .m-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    padding-inline: 16px;
+    border-radius: 999px;
+    background: var(--m-glass-2);
+    box-shadow: inset 0 0 0 1px var(--m-line-2);
+    font-weight: 600;
+    font-size: 13.5px;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .m-btn:hover {
+    background: var(--m-glass-3);
+  }
+  .m-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .m-btn-primary {
+    background: var(--m-red-600);
+    color: #ffffff;
+    box-shadow: none;
+  }
+  .m-btn-primary:hover {
+    background: var(--m-red-700);
+  }
+  .m-btn-ink {
+    background: var(--m-ink);
+    color: var(--m-on-ink);
+    box-shadow: none;
+  }
+  .m-btn-ink:hover {
+    background: #3a3737;
+  }
+  .m-btn-quiet {
+    background: transparent;
+    box-shadow: none;
+    color: var(--m-muted);
+  }
+  .m-btn-quiet:hover {
+    background: var(--m-well);
+    color: var(--m-text);
+  }
+
+  /* form fields */
+  .m-label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .m-input {
+    width: 100%;
+    height: 44px;
+    padding-inline: 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--m-glass-3);
+    box-shadow: inset 0 0 0 1px var(--m-line-2);
+    color: var(--m-text);
+    font: inherit;
+    font-weight: 500;
+    transition: box-shadow 0.2s;
+  }
+  .m-input:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 1.5px var(--m-ink);
+  }
+  .m-input[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--m-red-700);
+  }
+
+  /* messages: a full border; the leading icon's colour carries the tone (no tinted fills, brand rule) */
+  .m-alert {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--m-float);
+    box-shadow: inset 0 0 0 1px var(--m-line-2);
+    font-weight: 500;
+  }
+  /* avatar initials */
+  .m-av {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    background: var(--m-ink);
+    color: var(--m-on-ink);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  /* the dock: a dark pill fixed at the start edge (lg+), a bar at the bottom below */
+  .m-dock {
+    position: fixed;
+    inset-inline: 0;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+  }
+  @media (min-width: 1024px) {
+    .m-dock {
+      inset-inline: auto;
+      inset-inline-start: 20px;
+      top: 0;
+      bottom: 0;
+      align-items: center;
+    }
+  }
+  .m-dock-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--m-on-ink);
+    opacity: 0.74;
+    transition: opacity 0.2s, background-color 0.2s;
+  }
+  .m-dock-btn:hover,
+  .m-dock-btn:focus-visible,
+  .m-dock-btn[aria-current="page"],
+  .m-dock-btn[aria-expanded="true"] {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.13);
+  }
+  .m-dock-btn:focus-visible {
+    outline-color: #ffffff;
+  }
+  .m-dock-btn[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 3px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+  .m-tip {
+    position: absolute;
+    inset-inline-start: calc(100% + 14px);
+    top: 50%;
+    translate: 0 -50%;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--m-float);
+    color: var(--m-text);
+    box-shadow: var(--m-shadow-pop);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  .m-dock-btn:hover .m-tip,
+  .m-dock-btn:focus-visible .m-tip {
+    opacity: 1;
+  }
+  @media (max-width: 1023.98px) {
+    .m-dock-btn[aria-current="page"]::after {
+      inset-inline-end: auto;
+      inset-inline-start: 50%;
+      top: auto;
+      bottom: 3px;
+      margin: 0;
+      margin-inline-start: -2.5px;
+    }
+    .m-tip {
+      display: none;
+    }
+  }
+
+  /* menus that drop from the top bar */
+  .m-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    z-index: 60;
+    min-width: 260px;
+    max-width: min(340px, calc(100vw - 24px));
+    padding: 8px;
+    border-radius: 20px;
+  }
+  .m-menu-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 14px;
+    text-align: start;
+    font-weight: 600;
+    transition: background-color 0.15s;
+  }
+  .m-menu-item:hover,
+  .m-menu-item:focus-visible {
+    background: var(--m-well);
+  }
+
+  .m-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--m-line-2) transparent;
+  }
+  .m-noscroll {
+    scrollbar-width: none;
+  }
+  .m-noscroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* loading placeholders */
+  .m-skel {
+    border-radius: 14px;
+    background: linear-gradient(90deg, var(--m-well), rgba(34, 32, 32, 0.1), var(--m-well));
+    background-size: 200% 100%;
+    animation: m-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes m-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-skel {
+      animation: none;
+    }
+  }
+}

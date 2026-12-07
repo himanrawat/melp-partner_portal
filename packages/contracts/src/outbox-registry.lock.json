@@ -1,1 +1,3 @@
-{}
+{
+  "ledger.journal_requested@1": ["ledger.post_journal"]
+}

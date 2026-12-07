@@ -4,7 +4,10 @@
  * migrations/0002_postlude.sql: Drizzle cannot declare them.
  */
 import { sql } from "drizzle-orm";
-import { check, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, char, check, integer, jsonb, pgPolicy, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { melpApp } from "./roles.js";
+import { organization } from "./tenancy.js";
+import { currentOrg, currentUser } from "./types.js";
 import { tstzrange } from "./types.js";
 
 export const ruleSet = pgTable(
@@ -57,3 +60,66 @@ export const ruleVersion = pgTable(
     check("no_backdating", sql`${t.status} <> 'approved' OR lower(${t.effective}) >= ${t.approvedAt}`),
   ],
 );
+
+/** Decision history is separate from the current state on rule_version. Staff writes are added with staff auth. */
+export const ruleApproval = pgTable(
+  "rule_approval",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ruleVersionId: uuid("rule_version_id").notNull().references(() => ruleVersion.id),
+    approverId: uuid("approver_id").notNull(),
+    decision: text("decision").notNull(),
+    reasonCode: text("reason_code").notNull(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("rule_approval_decision_check", sql`${t.decision} IN ('approved', 'rejected', 'withdrawn')`),
+    check("rule_approval_reason_code_check", sql`${t.reasonCode} ~ '^[a-z][a-z0-9_]*$'`),
+  ],
+).enableRLS();
+
+/** Immutable evidence of one resolved calculation. No commercial values are seeded here. */
+export const calculation = pgTable(
+  "calculation",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id").notNull().references(() => organization.id),
+    sourceEvent: text("source_event").notNull().unique(),
+    lockEvent: text("lock_event").notNull(),
+    lockedAt: timestamp("locked_at", { withTimezone: true }).notNull(),
+    inputs: jsonb("inputs").notNull(),
+    steps: jsonb("steps").notNull(),
+    resultMinor: bigint("result_minor", { mode: "bigint" }).notNull(),
+    currency: char("currency", { length: 3 }).notNull(),
+    createdBy: uuid("created_by").notNull(),
+  },
+  (t) => [
+    check("calculation_currency_check", sql`${t.currency} ~ '^[A-Z]{3}$'`),
+    pgPolicy("calculation_partner_reads_own", { for: "select", to: melpApp, using: sql`${t.organizationId} = ${currentOrg}` }),
+    pgPolicy("calculation_partner_inserts_own", {
+      for: "insert", to: melpApp,
+      withCheck: sql`${t.organizationId} = ${currentOrg} AND ${t.createdBy} = ${currentUser}`,
+    }),
+  ],
+).enableRLS();
+
+/** The complete set of rule versions a calculation used, with each role named. */
+export const calculationRule = pgTable(
+  "calculation_rule",
+  {
+    calculationId: uuid("calculation_id").notNull().references(() => calculation.id),
+    ruleVersionId: uuid("rule_version_id").notNull().references(() => ruleVersion.id),
+    role: text("role").notNull(),
+  },
+  (t) => [
+    unique().on(t.calculationId, t.ruleVersionId, t.role),
+    pgPolicy("calculation_rule_partner_reads_own", {
+      for: "select", to: melpApp,
+      using: sql`EXISTS (SELECT 1 FROM calculation c WHERE c.id = ${t.calculationId} AND c.organization_id = ${currentOrg})`,
+    }),
+    pgPolicy("calculation_rule_partner_inserts_own", {
+      for: "insert", to: melpApp,
+      withCheck: sql`EXISTS (SELECT 1 FROM calculation c WHERE c.id = ${t.calculationId} AND c.organization_id = ${currentOrg})`,
+    }),
+  ],
+).enableRLS();

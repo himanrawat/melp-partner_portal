@@ -16,6 +16,8 @@ const WorkerEnvSchema = z
     LOG_FORMAT: z.enum(["json", "pretty"]).optional(),
     /** melp_worker: reads relay columns only; no partner data, no money. Checked at startup. */
     WORKER_DATABASE_URL: z.string().url(),
+    /** melp_ledger: the only login allowed to post journal rows. */
+    LEDGER_DATABASE_URL: z.string().url(),
     WORKER_DATABASE_POOL_MAX: int(1, 50, 5),
     WORKER_DATABASE_STATEMENT_TIMEOUT_MS: int(100, 600_000, 15_000),
     WORKER_DATABASE_CONNECT_TIMEOUT_MS: int(100, 60_000, 5_000),
@@ -70,6 +72,7 @@ export interface WorkerConfig {
     readonly statementTimeoutMs: number;
     readonly connectTimeoutMs: number;
   };
+  readonly ledgerDatabaseUrl: string;
   readonly redis: { readonly url: string; readonly prefix: string };
   readonly relay: {
     readonly pollIntervalMs: number;
@@ -108,6 +111,7 @@ export function loadWorkerConfig(env: Record<string, string | undefined>): Worke
       statementTimeoutMs: e.WORKER_DATABASE_STATEMENT_TIMEOUT_MS,
       connectTimeoutMs: e.WORKER_DATABASE_CONNECT_TIMEOUT_MS,
     }),
+    ledgerDatabaseUrl: e.LEDGER_DATABASE_URL,
     redis: Object.freeze({ url: e.REDIS_URL, prefix: e.QUEUE_PREFIX }),
     relay: Object.freeze({
       pollIntervalMs: e.OUTBOX_POLL_INTERVAL_MS,

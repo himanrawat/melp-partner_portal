@@ -78,8 +78,8 @@ export function defineOutboxRegistry(registrations: readonly OutboxRegistration[
 }
 
 /**
- * The production registry. Empty until the first real producer and consumer
- * exist; each business module adds its events here.
+ * The production registry. Every pair has a worker consumer before a business
+ * producer emits it; no Phase 1 producer exists yet.
  *
  * Rules (ADR 0006, amendment):
  * - Add every new pair to src/outbox-registry.lock.json in the same change.
@@ -87,4 +87,18 @@ export function defineOutboxRegistry(registrations: readonly OutboxRegistration[
  *   events are retained: add a consumer by publishing a new schema version.
  *   CI compares the lock with the one on `main`.
  */
-export const OUTBOX_REGISTRY = defineOutboxRegistry([]);
+/** Request for one balanced, same-currency journal. Only a tenant-scoped business producer may emit it. */
+export const LedgerJournalRequested = defineOutboxEvent({
+  topic: "ledger.journal_requested",
+  schemaVersion: 1,
+  payload: z.object({
+    debitAccountId: z.uuid(),
+    creditAccountId: z.uuid(),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    amountMinor: z.string().regex(/^[1-9][0-9]*$/).refine((v) => BigInt(v) <= 9_223_372_036_854_775_807n),
+  }).refine((v) => v.debitAccountId !== v.creditAccountId),
+});
+
+export const OUTBOX_REGISTRY = defineOutboxRegistry([
+  { event: LedgerJournalRequested, consumers: ["ledger.post_journal"] },
+]);

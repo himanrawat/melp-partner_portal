@@ -3,6 +3,8 @@ packages:
   - packages/*
   - spikes/orm/*
 allowBuilds:
+  # next-intl's file watcher; the prebuilt platform binary is used, no compile needed.
+  '@parcel/watcher': false
   '@swc/core': true
   esbuild: true
   # Optional native speed-up for BullMQ's msgpack; the pure-JS fallback is used.

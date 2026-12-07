@@ -22,6 +22,8 @@ PHASES.md planned Google and Microsoft sign-in, Melp OIDC and invitations for Ph
 
 Google/Microsoft OAuth, Melp OIDC and enterprise SSO; invitations; password reset and email verification (needs an email provider); enforcing admin approval; staff sign-in; identity audit events; password policy beyond defaults, breached-password checks, Argon2id, custom per-account throttling; hardened cookie names and attributes. The reviewed design notes for OAuth (verify provider ID tokens ourselves, never trust Microsoft email claims, check the Microsoft tenant on every sign-in) are to be reused when OAuth is added.
 
+*Update 2026-12-06:* the portal's sign-in and sign-up pages show "Continue with Google", "Continue with Microsoft" and "Continue with SSO" buttons for the visual design only (`apps/portal/src/app/[locale]/(auth)/_components/sso-options.tsx`). They make no request; a click says the option isn't available yet and points to email and password. Nothing above changes: OAuth and SSO stay deferred.
+
 ## Consequences
 
 - Anyone who can reach the API can create an account. Accounts see no partner data until a membership exists, and partner data stays behind row-level security as before.

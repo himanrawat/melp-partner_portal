@@ -15,7 +15,9 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "openapi:generate": "pnpm build && node scripts/generate-openapi.mjs",
+    "openapi:check": "pnpm build && node scripts/generate-openapi.mjs --check"
   },
   "dependencies": {
     "zod": "^4.6.7"

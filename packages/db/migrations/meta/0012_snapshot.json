@@ -1,0 +1,2182 @@
+{
+  "id": "e9b132f3-b1f1-448a-a0a4-f38f0293ce76",
+  "prevId": "40c0b030-740a-48eb-bda6-8b6f229e7cd3",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.calculation": {
+      "name": "calculation",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_event": {
+          "name": "source_event",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lock_event": {
+          "name": "lock_event",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locked_at": {
+          "name": "locked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "inputs": {
+          "name": "inputs",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "steps": {
+          "name": "steps",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "result_minor": {
+          "name": "result_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "calculation_organization_id_organization_id_fk": {
+          "name": "calculation_organization_id_organization_id_fk",
+          "tableFrom": "calculation",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "calculation_source_event_unique": {
+          "name": "calculation_source_event_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "source_event"
+          ]
+        }
+      },
+      "policies": {
+        "calculation_partner_reads_own": {
+          "name": "calculation_partner_reads_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"calculation\".\"organization_id\" = app_current_org()"
+        },
+        "calculation_partner_inserts_own": {
+          "name": "calculation_partner_inserts_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_app"
+          ],
+          "withCheck": "\"calculation\".\"organization_id\" = app_current_org() AND \"calculation\".\"created_by\" = app_current_user()"
+        }
+      },
+      "checkConstraints": {
+        "calculation_currency_check": {
+          "name": "calculation_currency_check",
+          "value": "\"calculation\".\"currency\" ~ '^[A-Z]{3}$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.calculation_rule": {
+      "name": "calculation_rule",
+      "schema": "",
+      "columns": {
+        "calculation_id": {
+          "name": "calculation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rule_version_id": {
+          "name": "rule_version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "calculation_rule_calculation_id_calculation_id_fk": {
+          "name": "calculation_rule_calculation_id_calculation_id_fk",
+          "tableFrom": "calculation_rule",
+          "tableTo": "calculation",
+          "columnsFrom": [
+            "calculation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "calculation_rule_rule_version_id_rule_version_id_fk": {
+          "name": "calculation_rule_rule_version_id_rule_version_id_fk",
+          "tableFrom": "calculation_rule",
+          "tableTo": "rule_version",
+          "columnsFrom": [
+            "rule_version_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "calculation_rule_calculation_id_rule_version_id_role_unique": {
+          "name": "calculation_rule_calculation_id_rule_version_id_role_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "calculation_id",
+            "rule_version_id",
+            "role"
+          ]
+        }
+      },
+      "policies": {
+        "calculation_rule_partner_reads_own": {
+          "name": "calculation_rule_partner_reads_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "EXISTS (SELECT 1 FROM calculation c WHERE c.id = \"calculation_rule\".\"calculation_id\" AND c.organization_id = app_current_org())"
+        },
+        "calculation_rule_partner_inserts_own": {
+          "name": "calculation_rule_partner_inserts_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_app"
+          ],
+          "withCheck": "EXISTS (SELECT 1 FROM calculation c WHERE c.id = \"calculation_rule\".\"calculation_id\" AND c.organization_id = app_current_org())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.rule_approval": {
+      "name": "rule_approval",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "rule_version_id": {
+          "name": "rule_version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "approver_id": {
+          "name": "approver_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "decision": {
+          "name": "decision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason_code": {
+          "name": "reason_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rule_approval_rule_version_id_rule_version_id_fk": {
+          "name": "rule_approval_rule_version_id_rule_version_id_fk",
+          "tableFrom": "rule_approval",
+          "tableTo": "rule_version",
+          "columnsFrom": [
+            "rule_version_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "rule_approval_decision_check": {
+          "name": "rule_approval_decision_check",
+          "value": "\"rule_approval\".\"decision\" IN ('approved', 'rejected', 'withdrawn')"
+        },
+        "rule_approval_reason_code_check": {
+          "name": "rule_approval_reason_code_check",
+          "value": "\"rule_approval\".\"reason_code\" ~ '^[a-z][a-z0-9_]*$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.rule_set": {
+      "name": "rule_set",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_level": {
+          "name": "scope_level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_key": {
+          "name": "scope_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rule_set_kind_scope_level_scope_key_unique": {
+          "name": "rule_set_kind_scope_level_scope_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kind",
+            "scope_level",
+            "scope_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "rule_set_scope_level_check": {
+          "name": "rule_set_scope_level_check",
+          "value": "\"rule_set\".\"scope_level\" IN ('program', 'track', 'tier', 'partner', 'deal')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.rule_version": {
+      "name": "rule_version",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "rule_set_id": {
+          "name": "rule_set_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "effective": {
+          "name": "effective",
+          "type": "tstzrange",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "approved_by": {
+          "name": "approved_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approved_at": {
+          "name": "approved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rule_version_rule_set_id_rule_set_id_fk": {
+          "name": "rule_version_rule_set_id_rule_set_id_fk",
+          "tableFrom": "rule_version",
+          "tableTo": "rule_set",
+          "columnsFrom": [
+            "rule_set_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rule_version_rule_set_id_version_unique": {
+          "name": "rule_version_rule_set_id_version_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "rule_set_id",
+            "version"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "rule_version_status_check": {
+          "name": "rule_version_status_check",
+          "value": "\"rule_version\".\"status\" IN ('draft', 'in_review', 'approved', 'rejected', 'withdrawn')"
+        },
+        "approver_is_not_author": {
+          "name": "approver_is_not_author",
+          "value": "\"rule_version\".\"approved_by\" IS NULL OR \"rule_version\".\"approved_by\" <> \"rule_version\".\"created_by\""
+        },
+        "approved_is_complete": {
+          "name": "approved_is_complete",
+          "value": "\"rule_version\".\"status\" NOT IN ('approved', 'withdrawn') OR (\"rule_version\".\"approved_by\" IS NOT NULL AND \"rule_version\".\"approved_at\" IS NOT NULL AND \"rule_version\".\"effective\" IS NOT NULL)"
+        },
+        "effective_is_half_open": {
+          "name": "effective_is_half_open",
+          "value": "\"rule_version\".\"effective\" IS NULL OR (lower_inc(\"rule_version\".\"effective\") AND NOT upper_inc(\"rule_version\".\"effective\") AND NOT lower_inf(\"rule_version\".\"effective\"))"
+        },
+        "no_backdating": {
+          "name": "no_backdating",
+          "value": "\"rule_version\".\"status\" <> 'approved' OR lower(\"rule_version\".\"effective\") >= \"rule_version\".\"approved_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.audit_event": {
+      "name": "audit_event",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_type": {
+          "name": "target_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_id": {
+          "name": "target_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason_code": {
+          "name": "reason_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "audit_event_organization_id_organization_id_fk": {
+          "name": "audit_event_organization_id_organization_id_fk",
+          "tableFrom": "audit_event",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "audit_event_actor_user_id_auth_user_id_fk": {
+          "name": "audit_event_actor_user_id_auth_user_id_fk",
+          "tableFrom": "audit_event",
+          "tableTo": "auth_user",
+          "columnsFrom": [
+            "actor_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "audit_partner_inserts_own": {
+          "name": "audit_partner_inserts_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_app"
+          ],
+          "withCheck": "\"audit_event\".\"organization_id\" = app_current_org() AND \"audit_event\".\"actor_user_id\" = app_current_user()"
+        },
+        "audit_partner_admin_reads_own": {
+          "name": "audit_partner_admin_reads_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"audit_event\".\"organization_id\" = app_current_org() AND EXISTS (\n        SELECT 1 FROM organization_membership m\n        WHERE m.organization_id = \"audit_event\".\"organization_id\" AND m.user_id = app_current_user()\n          AND m.status = 'active' AND EXISTS (\n            SELECT 1 FROM permission_grant p WHERE p.role_name = m.role AND p.permission = 'audit.read'))"
+        }
+      },
+      "checkConstraints": {
+        "audit_action_format": {
+          "name": "audit_action_format",
+          "value": "\"audit_event\".\"action\" ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'"
+        },
+        "audit_target_type_format": {
+          "name": "audit_target_type_format",
+          "value": "\"audit_event\".\"target_type\" ~ '^[a-z][a-z0-9_]*$'"
+        },
+        "audit_reason_code_format": {
+          "name": "audit_reason_code_format",
+          "value": "\"audit_event\".\"reason_code\" IS NULL OR \"audit_event\".\"reason_code\" ~ '^[a-z][a-z0-9_]*$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.document_access_metadata": {
+      "name": "document_access_metadata",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner_user_id": {
+          "name": "owner_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visibility": {
+          "name": "visibility",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'private'"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "document_access_metadata_organization_id_organization_id_fk": {
+          "name": "document_access_metadata_organization_id_organization_id_fk",
+          "tableFrom": "document_access_metadata",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "document_access_metadata_owner_user_id_auth_user_id_fk": {
+          "name": "document_access_metadata_owner_user_id_auth_user_id_fk",
+          "tableFrom": "document_access_metadata",
+          "tableTo": "auth_user",
+          "columnsFrom": [
+            "owner_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "document_app_reads_permitted": {
+          "name": "document_app_reads_permitted",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"document_access_metadata\".\"organization_id\" = app_current_org() AND \"document_access_metadata\".\"deleted_at\" IS NULL\n        AND (\"document_access_metadata\".\"owner_user_id\" = app_current_user() OR \"document_access_metadata\".\"visibility\" = 'organization')"
+        },
+        "document_app_inserts_owned": {
+          "name": "document_app_inserts_owned",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_app"
+          ],
+          "withCheck": "\"document_access_metadata\".\"organization_id\" = app_current_org() AND \"document_access_metadata\".\"owner_user_id\" = app_current_user()\n        AND \"document_access_metadata\".\"deleted_at\" IS NULL AND \"document_access_metadata\".\"version\" = 1"
+        }
+      },
+      "checkConstraints": {
+        "document_visibility_check": {
+          "name": "document_visibility_check",
+          "value": "\"document_access_metadata\".\"visibility\" IN ('private', 'organization')"
+        },
+        "document_version_positive": {
+          "name": "document_version_positive",
+          "value": "\"document_access_metadata\".\"version\" > 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.auth_session": {
+      "name": "auth_session",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active_organization_id": {
+          "name": "active_organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "auth_session_user_id_idx": {
+          "name": "auth_session_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "auth_session_user_id_auth_user_id_fk": {
+          "name": "auth_session_user_id_auth_user_id_fk",
+          "tableFrom": "auth_session",
+          "tableTo": "auth_user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "auth_session_active_organization_id_organization_id_fk": {
+          "name": "auth_session_active_organization_id_organization_id_fk",
+          "tableFrom": "auth_session",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "active_organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "auth_session_token_unique": {
+          "name": "auth_session_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token"
+          ]
+        }
+      },
+      "policies": {
+        "auth_full_access": {
+          "name": "auth_full_access",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "melp_auth"
+          ],
+          "using": "true",
+          "withCheck": "true"
+        },
+        "auth_session_app_reads_own": {
+          "name": "auth_session_app_reads_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"auth_session\".\"user_id\" = app_current_user()"
+        },
+        "auth_session_app_updates_own": {
+          "name": "auth_session_app_updates_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"auth_session\".\"user_id\" = app_current_user()",
+          "withCheck": "\"auth_session\".\"user_id\" = app_current_user()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.auth_user": {
+      "name": "auth_user",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_verified": {
+          "name": "email_verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approval_status": {
+          "name": "approval_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "auth_user_email_unique": {
+          "name": "auth_user_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {
+        "auth_full_access": {
+          "name": "auth_full_access",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "melp_auth"
+          ],
+          "using": "true",
+          "withCheck": "true"
+        },
+        "auth_user_app_reads_self": {
+          "name": "auth_user_app_reads_self",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"auth_user\".\"id\" = app_current_user()"
+        }
+      },
+      "checkConstraints": {
+        "auth_user_approval_status_values": {
+          "name": "auth_user_approval_status_values",
+          "value": "\"auth_user\".\"approval_status\" IN ('pending', 'approved', 'rejected')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.auth_verification": {
+      "name": "auth_verification",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "auth_verification_identifier_idx": {
+          "name": "auth_verification_identifier_idx",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "auth_full_access": {
+          "name": "auth_full_access",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "melp_auth"
+          ],
+          "using": "true",
+          "withCheck": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.identity_link": {
+      "name": "identity_link",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "identity_link_user_id_idx": {
+          "name": "identity_link_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "identity_link_user_id_auth_user_id_fk": {
+          "name": "identity_link_user_id_auth_user_id_fk",
+          "tableFrom": "identity_link",
+          "tableTo": "auth_user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "auth_full_access": {
+          "name": "auth_full_access",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "melp_auth"
+          ],
+          "using": "true",
+          "withCheck": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.journal_entry": {
+      "name": "journal_entry",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "source_event": {
+          "name": "source_event",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "posted_at": {
+          "name": "posted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "journal_entry_source_event_unique": {
+          "name": "journal_entry_source_event_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "source_event"
+          ]
+        }
+      },
+      "policies": {
+        "partner_reads_own_journals": {
+          "name": "partner_reads_own_journals",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "EXISTS (\n        SELECT 1 FROM public.posting p JOIN public.ledger_account a ON a.id = p.account_id\n        WHERE p.journal_entry_id = \"journal_entry\".\"id\" AND a.organization_id = app_current_org())"
+        },
+        "ledger_service_reads_journals": {
+          "name": "ledger_service_reads_journals",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "true"
+        },
+        "ledger_service_posts_journals": {
+          "name": "ledger_service_posts_journals",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_ledger"
+          ],
+          "withCheck": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.ledger_account": {
+      "name": "ledger_account",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ledger_account_organization_id_organization_id_fk": {
+          "name": "ledger_account_organization_id_organization_id_fk",
+          "tableFrom": "ledger_account",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ledger_account_id_currency_unique": {
+          "name": "ledger_account_id_currency_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "currency"
+          ]
+        }
+      },
+      "policies": {
+        "partner_reads_own_accounts": {
+          "name": "partner_reads_own_accounts",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"ledger_account\".\"organization_id\" = app_current_org()"
+        },
+        "ledger_service_all_accounts": {
+          "name": "ledger_service_all_accounts",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {
+        "ledger_account_currency_check": {
+          "name": "ledger_account_currency_check",
+          "value": "\"ledger_account\".\"currency\" ~ '^[A-Z]{3}$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.posting": {
+      "name": "posting",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "journal_entry_id": {
+          "name": "journal_entry_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_minor": {
+          "name": "amount_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "posting_journal_idx": {
+          "name": "posting_journal_idx",
+          "columns": [
+            {
+              "expression": "journal_entry_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "posting_journal_entry_id_journal_entry_id_fk": {
+          "name": "posting_journal_entry_id_journal_entry_id_fk",
+          "tableFrom": "posting",
+          "tableTo": "journal_entry",
+          "columnsFrom": [
+            "journal_entry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "posting_account_id_currency_ledger_account_id_currency_fk": {
+          "name": "posting_account_id_currency_ledger_account_id_currency_fk",
+          "tableFrom": "posting",
+          "tableTo": "ledger_account",
+          "columnsFrom": [
+            "account_id",
+            "currency"
+          ],
+          "columnsTo": [
+            "id",
+            "currency"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "partner_reads_own_postings": {
+          "name": "partner_reads_own_postings",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "EXISTS (\n        SELECT 1 FROM public.ledger_account a\n        WHERE a.id = \"posting\".\"account_id\" AND a.organization_id = app_current_org())"
+        },
+        "ledger_service_reads_postings": {
+          "name": "ledger_service_reads_postings",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "true"
+        },
+        "ledger_service_posts": {
+          "name": "ledger_service_posts",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_ledger"
+          ],
+          "withCheck": "true"
+        }
+      },
+      "checkConstraints": {
+        "posting_amount_minor_check": {
+          "name": "posting_amount_minor_check",
+          "value": "\"posting\".\"amount_minor\" <> 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.organization_membership": {
+      "name": "organization_membership",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "organization_membership_organization_id_organization_id_fk": {
+          "name": "organization_membership_organization_id_organization_id_fk",
+          "tableFrom": "organization_membership",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "organization_membership_user_id_auth_user_id_fk": {
+          "name": "organization_membership_user_id_auth_user_id_fk",
+          "tableFrom": "organization_membership",
+          "tableTo": "auth_user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "organization_membership_org_user": {
+          "name": "organization_membership_org_user",
+          "nullsNotDistinct": false,
+          "columns": [
+            "organization_id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "membership_app_reads_own": {
+          "name": "membership_app_reads_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"organization_membership\".\"user_id\" = app_current_user()"
+        }
+      },
+      "checkConstraints": {
+        "organization_membership_role_values": {
+          "name": "organization_membership_role_values",
+          "value": "\"organization_membership\".\"role\" IN ('partner_admin', 'partner_sales', 'partner_finance', 'partner_marketing')"
+        },
+        "organization_membership_status_values": {
+          "name": "organization_membership_status_values",
+          "value": "\"organization_membership\".\"status\" IN ('active', 'removed')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.outbox_consumer_block": {
+      "name": "outbox_consumer_block",
+      "schema": "",
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consumer": {
+          "name": "consumer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "error_type": {
+          "name": "error_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "blocked_at": {
+          "name": "blocked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "outbox_consumer_block_event_id_outbox_event_id_fk": {
+          "name": "outbox_consumer_block_event_id_outbox_event_id_fk",
+          "tableFrom": "outbox_consumer_block",
+          "tableTo": "outbox_event",
+          "columnsFrom": [
+            "event_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "outbox_consumer_block_event_id_consumer_pk": {
+          "name": "outbox_consumer_block_event_id_consumer_pk",
+          "columns": [
+            "event_id",
+            "consumer"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "block_worker_reads": {
+          "name": "block_worker_reads",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_worker"
+          ],
+          "using": "true"
+        },
+        "block_ledger_inserts": {
+          "name": "block_ledger_inserts",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_ledger"
+          ],
+          "withCheck": "\"outbox_consumer_block\".\"consumer\" LIKE 'ledger.%'"
+        },
+        "block_ledger_reads": {
+          "name": "block_ledger_reads",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "\"outbox_consumer_block\".\"consumer\" LIKE 'ledger.%'"
+        }
+      },
+      "checkConstraints": {
+        "outbox_consumer_block_consumer_format": {
+          "name": "outbox_consumer_block_consumer_format",
+          "value": "\"outbox_consumer_block\".\"consumer\" ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'"
+        },
+        "outbox_consumer_block_error_type_format": {
+          "name": "outbox_consumer_block_error_type_format",
+          "value": "\"outbox_consumer_block\".\"error_type\" ~ '^[A-Za-z][A-Za-z0-9_]{0,99}$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.outbox_event": {
+      "name": "outbox_event",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "topic": {
+          "name": "topic",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "last_error_type": {
+          "name": "last_error_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "next_attempt_at": {
+          "name": "next_attempt_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "claimed_until": {
+          "name": "claimed_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "claim_token": {
+          "name": "claim_token",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "receipts_complete_at": {
+          "name": "receipts_complete_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "next_receipt_check_at": {
+          "name": "next_receipt_check_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "outbox_event_due_idx": {
+          "name": "outbox_event_due_idx",
+          "columns": [
+            {
+              "expression": "next_attempt_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"outbox_event\".\"status\" = 'pending'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "outbox_event_receipt_check_idx": {
+          "name": "outbox_event_receipt_check_idx",
+          "columns": [
+            {
+              "expression": "next_receipt_check_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"outbox_event\".\"status\" = 'published' AND \"outbox_event\".\"receipts_complete_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "outbox_event_blocked_idx": {
+          "name": "outbox_event_blocked_idx",
+          "columns": [
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"outbox_event\".\"status\" = 'blocked'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "outbox_event_organization_id_organization_id_fk": {
+          "name": "outbox_event_organization_id_organization_id_fk",
+          "tableFrom": "outbox_event",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "outbox_app_inserts": {
+          "name": "outbox_app_inserts",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_app"
+          ],
+          "withCheck": "\"outbox_event\".\"organization_id\" = app_current_org()\n        OR (\"outbox_event\".\"organization_id\" IS NULL AND current_setting('app.actor_kind', true) = 'melp_staff')"
+        },
+        "outbox_worker_reads": {
+          "name": "outbox_worker_reads",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_worker"
+          ],
+          "using": "true"
+        },
+        "outbox_worker_updates": {
+          "name": "outbox_worker_updates",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "melp_worker"
+          ],
+          "using": "true",
+          "withCheck": "true"
+        },
+        "outbox_ledger_reads": {
+          "name": "outbox_ledger_reads",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {
+        "outbox_event_topic_format": {
+          "name": "outbox_event_topic_format",
+          "value": "\"outbox_event\".\"topic\" ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'"
+        },
+        "outbox_event_schema_version_positive": {
+          "name": "outbox_event_schema_version_positive",
+          "value": "\"outbox_event\".\"schema_version\" >= 1"
+        },
+        "outbox_event_status_values": {
+          "name": "outbox_event_status_values",
+          "value": "\"outbox_event\".\"status\" IN ('pending', 'published', 'blocked')"
+        },
+        "outbox_event_published_has_time": {
+          "name": "outbox_event_published_has_time",
+          "value": "(\"outbox_event\".\"status\" = 'published') = (\"outbox_event\".\"published_at\" IS NOT NULL)"
+        },
+        "outbox_event_attempts_non_negative": {
+          "name": "outbox_event_attempts_non_negative",
+          "value": "\"outbox_event\".\"attempts\" >= 0"
+        },
+        "outbox_event_payload_size": {
+          "name": "outbox_event_payload_size",
+          "value": "octet_length(\"outbox_event\".\"payload\"::text) <= 8192"
+        },
+        "outbox_event_error_type_format": {
+          "name": "outbox_event_error_type_format",
+          "value": "\"outbox_event\".\"last_error_type\" IS NULL OR \"outbox_event\".\"last_error_type\" ~ '^[A-Za-z][A-Za-z0-9_]{0,99}$'"
+        },
+        "outbox_event_receipt_columns_published": {
+          "name": "outbox_event_receipt_columns_published",
+          "value": "(\"outbox_event\".\"receipts_complete_at\" IS NULL AND \"outbox_event\".\"next_receipt_check_at\" IS NULL) OR \"outbox_event\".\"status\" = 'published'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.outbox_receipt": {
+      "name": "outbox_receipt",
+      "schema": "",
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consumer": {
+          "name": "consumer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "received_at": {
+          "name": "received_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "outbox_receipt_event_id_outbox_event_id_fk": {
+          "name": "outbox_receipt_event_id_outbox_event_id_fk",
+          "tableFrom": "outbox_receipt",
+          "tableTo": "outbox_event",
+          "columnsFrom": [
+            "event_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "outbox_receipt_event_id_consumer_pk": {
+          "name": "outbox_receipt_event_id_consumer_pk",
+          "columns": [
+            "event_id",
+            "consumer"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "receipt_worker_reads": {
+          "name": "receipt_worker_reads",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_worker"
+          ],
+          "using": "true"
+        },
+        "receipt_ledger_inserts": {
+          "name": "receipt_ledger_inserts",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_ledger"
+          ],
+          "withCheck": "\"outbox_receipt\".\"consumer\" LIKE 'ledger.%'"
+        },
+        "receipt_ledger_reads": {
+          "name": "receipt_ledger_reads",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "\"outbox_receipt\".\"consumer\" LIKE 'ledger.%'"
+        }
+      },
+      "checkConstraints": {
+        "outbox_receipt_consumer_format": {
+          "name": "outbox_receipt_consumer_format",
+          "value": "\"outbox_receipt\".\"consumer\" ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.role": {
+      "name": "role",
+      "schema": "",
+      "columns": {
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "app_role_name_format": {
+          "name": "app_role_name_format",
+          "value": "\"role\".\"name\" ~ '^[a-z][a-z0-9_]*$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.permission_grant": {
+      "name": "permission_grant",
+      "schema": "",
+      "columns": {
+        "role_name": {
+          "name": "role_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "permission": {
+          "name": "permission",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "permission_grant_role_name_role_name_fk": {
+          "name": "permission_grant_role_name_role_name_fk",
+          "tableFrom": "permission_grant",
+          "tableTo": "role",
+          "columnsFrom": [
+            "role_name"
+          ],
+          "columnsTo": [
+            "name"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "permission_grant_role_name_permission_pk": {
+          "name": "permission_grant_role_name_permission_pk",
+          "columns": [
+            "role_name",
+            "permission"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "permission_name_format": {
+          "name": "permission_name_format",
+          "value": "\"permission_grant\".\"permission\" ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.deal_registration": {
+      "name": "deal_registration",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_name": {
+          "name": "customer_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "deal_registration_organization_id_organization_id_fk": {
+          "name": "deal_registration_organization_id_organization_id_fk",
+          "tableFrom": "deal_registration",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "tenant_isolation": {
+          "name": "tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"deal_registration\".\"organization_id\" = app_current_org()",
+          "withCheck": "\"deal_registration\".\"organization_id\" = app_current_org()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.organization": {
+      "name": "organization",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "organization_reads_self": {
+          "name": "organization_reads_self",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "\"organization\".\"id\" = app_current_org()"
+        },
+        "organization_app_reads_member_orgs": {
+          "name": "organization_app_reads_member_orgs",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"organization\".\"id\" IN (SELECT m.organization_id FROM organization_membership m\n        WHERE m.user_id = app_current_user() AND m.status = 'active')"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

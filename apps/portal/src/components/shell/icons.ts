@@ -1,0 +1,12 @@
+import { Handshake, House, Palette, Settings, Users, Wallet, type LucideIcon } from "lucide-react";
+import type { PageId } from "./nav";
+
+/** One icon per workspace page (ink or white, 1.6px stroke per brand). */
+export const PAGE_ICON: Record<PageId, LucideIcon> = {
+  home: House,
+  deals: Handshake,
+  earnings: Wallet,
+  brand: Palette,
+  team: Users,
+  settings: Settings,
+};

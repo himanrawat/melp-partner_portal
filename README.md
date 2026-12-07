@@ -21,7 +21,9 @@ Portal: http://localhost:3000 · API: http://localhost:3002 (health: `/health/li
 
 Run one app with `pnpm --filter @melp/portal dev` or `pnpm --filter @melp/api dev`.
 
-The worker (outbox relay, repair, consumers) is a separate process from the same code: `pnpm --filter @melp/api dev:worker` (built: `start:worker`). It logs in as `melp_worker` through `WORKER_DATABASE_URL` and needs `REDIS_URL` (see `.env.example`). Its internal health endpoint is on port 3003 (`/health/live`, `/health/ready`, `/health/progress`); never expose it publicly.
+The portal has 8 locales under `/{locale}/…` (`/` redirects to `/en`). Sign up at http://localhost:3000/en/sign-up; a new account has no workspace until it is given one (locally: `pnpm --filter @melp/db add-dev-member <email> "<org name>" [role]`). The portal reads `apps/portal/.env` (see `apps/portal/.env.example`); its defaults match the local API.
+
+The worker (outbox relay, repair, consumers) is a separate process from the same code: `pnpm --filter @melp/api dev:worker` (built: `start:worker`). It logs in as `melp_worker` through `WORKER_DATABASE_URL`, uses `melp_ledger` through `LEDGER_DATABASE_URL` for journal posting, and needs `REDIS_URL` (see `.env.example`). Its internal health endpoint is on port 3003 (`/health/live`, `/health/ready`, `/health/progress`); never expose it publicly.
 
 ## Checks
 
