@@ -112,7 +112,7 @@ Complete the local development checks first. The remaining accessibility review 
 
 **Final accessibility review, after the application is usable**
 
-- [ ] The eight-locale application, including Arabic layout, passes keyboard, screen-reader and WCAG 2.1 AA review. *(Progress 2026-12-07: a one-off keyboard check and a zero-violation axe scan of nine screens were done during development. Full review waits for the usable application.)*
+- [ ] The eight-locale application, including Arabic layout, passes keyboard, screen-reader and WCAG 2.1 AA review. *(Progress 2026-12-08: 176 authenticated page/state/viewport combinations passed axe, language, direction, overflow, landmark and accessibility-tree checks; focused keyboard/error and 320px reflow checks passed. A Home tile contrast issue was fixed. Real VoiceOver/NVDA listening and native-language wording review remain; see [accessibility evidence](phase-0-accessibility.md).)*
 
 ### After local development: UAT, staging and live validation
 

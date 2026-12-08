@@ -69,7 +69,7 @@ export default async function HomePage() {
                       <span className="cb-well flex h-10 w-10 items-center justify-center rounded-xl"><Icon size={19} aria-hidden="true" /></span>
                       <h3 className="mt-5 text-[17px] font-semibold tracking-[-0.02em]">{tNav(id)}</h3>
                       <p className="cb-muted mt-2 flex-1 text-[12.5px] leading-relaxed">{tPlanned(id)}</p>
-                      <span className="cb-faint mt-4 inline-flex items-center gap-1 text-xs font-semibold">{t("inDevelopment")}<ArrowUpRight size={14} aria-hidden="true" /></span>
+                      <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--cb-text)]">{t("inDevelopment")}<ArrowUpRight size={14} aria-hidden="true" /></span>
                     </Link>
                   </Land>;
                 })}
