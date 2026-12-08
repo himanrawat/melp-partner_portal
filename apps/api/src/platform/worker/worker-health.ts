@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { WorkerProgress } from "../outbox/signals.js";
+import { renderWorkerMetrics } from "./worker-metrics.js";
 
 export interface WorkerHealthChecks {
   /** True while the relay loop's heartbeat is fresh. */
@@ -15,6 +16,7 @@ export interface WorkerHealthChecks {
  *   GET /health/live      200 while the relay loop runs (restart on failure)
  *   GET /health/ready     200 when PostgreSQL and Redis answer
  *   GET /health/progress  counts and ages, never ids, payloads or messages
+ *   GET /metrics          internal scrape of those counts and ages
  */
 export function createWorkerHealthServer(checks: WorkerHealthChecks): Server {
   return createServer((req, res) => {
@@ -36,6 +38,12 @@ export function createWorkerHealthServer(checks: WorkerHealthChecks): Server {
         }
         case "/health/progress":
           return send(200, await checks.progress());
+        case "/metrics": {
+          const body = renderWorkerMetrics(await checks.progress());
+          res.writeHead(200, { "content-type": "text/plain; version=0.0.4", "cache-control": "no-store" });
+          res.end(body);
+          return;
+        }
         default:
           return send(404, { status: "not_found" });
       }

@@ -14,4 +14,9 @@ describe("navFor", () => {
       expect(navFor(role)).not.toContain("team");
     }
   });
+
+  it("hides the optional Team preview when its flag is off", () => {
+    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "deals", "earnings", "brand"]);
+    expect(navFor("partner_admin", { teamPreviewEnabled: true })).toContain("team");
+  });
 });

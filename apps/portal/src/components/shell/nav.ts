@@ -24,6 +24,7 @@ const PAGES_BY_ROLE: Record<PartnerRole, PageId[]> = {
  * The pages a role sees in the navigation. Presentation only: the API decides
  * what each role may do. Settings is a tool, always shown in the dock.
  */
-export function navFor(role: PartnerRole): PageId[] {
-  return PAGES_BY_ROLE[role];
+export function navFor(role: PartnerRole, options: { teamPreviewEnabled?: boolean } = {}): PageId[] {
+  const pages = PAGES_BY_ROLE[role];
+  return options.teamPreviewEnabled === false ? pages.filter((page) => page !== "team") : pages;
 }

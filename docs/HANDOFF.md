@@ -8,7 +8,7 @@ This document is for whoever continues the Melp App Partner Portal. It says what
 | --- | --- |
 | Branch | `phase-0/db-layer`, latest commit `e36137e` |
 | Uncommitted | Staged: UI slice 1 (the portal, about 180 files), plus edits to the root `README.md`, `docs/CODE_STRUCTURE.md`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Not staged: progress notes in `docs/PHASES.md`, the index line in `docs/README.md`, and this file (untracked). The owner commits; do not commit or push without being asked. |
-| Current phase | Phase 0 (local foundations under ADR 0009). The current [exit checklist](PHASES.md#exit-checklist) has 3 of 8 boxes checked. Development and automated checks come first; human reviews of the usable application are last. |
+| Current phase | Phase 0 (local foundations under ADR 0009). As of 2026-12-08, the [exit checklist](PHASES.md#exit-checklist) has 4 of 8 boxes checked; see the [local verification record](phase-0-verification.md). Development and automated checks come first; human reviews of the usable application are last. |
 | Later phases | Launch gate, Phase 1, Gate 2, Phase 2, Gate 3, Phase 3 and the AI workstream: **not started** (Phase 1 has some groundwork, see §5). |
 | Checks | On 2026-12-06, during UI slice 1: `pnpm check` (typecheck, lint, import boundaries, tests, build) passed with 22 portal tests; one test was added afterwards, and a separate portal run passed 23 of 23. Rerun both before relying on them. |
 

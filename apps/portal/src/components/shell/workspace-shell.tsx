@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { MemberOrganization } from "@melp/contracts";
 import { redirect } from "../../i18n/navigation";
 import { requireAccount, type Account } from "../../lib/account";
+import { teamPreviewEnabled } from "../../lib/feature-flags";
 import { navFor, type PageId } from "./nav";
 import { PageTitle } from "./page-title";
 import { ShellFrame } from "./shell-frame";
@@ -43,7 +44,7 @@ export async function WorkspaceShell({ current, children }: { current: PageId; c
   const active = me.activeOrganization;
   if (!active) return redirect({ href: "/select-account", locale: await getLocale() });
 
-  const pages = navFor(active.role);
+  const pages = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) });
   const allowed = ALWAYS.includes(current) || pages.includes(current);
   const tDenied = await getTranslations("Denied");
   const tRoles = await getTranslations("Roles");

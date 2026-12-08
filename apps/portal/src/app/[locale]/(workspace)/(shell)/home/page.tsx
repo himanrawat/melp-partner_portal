@@ -5,6 +5,7 @@ import { Link } from "../../../../../i18n/navigation";
 import { HREF, navFor } from "../../../../../components/shell/nav";
 import { PAGE_ICON } from "../../../../../components/shell/icons";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
+import { teamPreviewEnabled } from "../../../../../lib/feature-flags";
 
 type SectionId = "deals" | "earnings" | "brand" | "team";
 
@@ -21,7 +22,8 @@ export default async function HomePage() {
   return (
     <WorkspaceShell current="home">
       {({ account, active }) => {
-        const sections = navFor(active.role).filter((id): id is SectionId => id !== "home" && id !== "settings");
+        const sections = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) })
+          .filter((id): id is SectionId => id !== "home" && id !== "settings");
         return (
           <div className="grid gap-5 pb-8">
             <header className="pt-3 lg:pt-5">
