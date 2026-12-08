@@ -1,0 +1,52 @@
+== Base schema
+  applied with drizzle-orm migrate()
+  seeded 1000 rows written by v1; snapshot kept for the final comparison
+  ok      v1 write
+== M1 expand: add nullable customer_label
+  drizzle-kit: [✓] Your SQL migration file ➜ migrations/0003_expand_customer_label.sql 🚀
+  --- 0003_expand_customer_label.sql
+  | ALTER TABLE "deal_registration" ADD COLUMN "customer_label" text;
+  applied with drizzle-orm migrate()
+  ok      v1 write (old code still live)
+  ok      v1 read
+  ok      v2 write (dual-write rollout)
+  ok      v2 read
+  ok      v1 write (still draining)
+== M2 backfill (custom SQL migration)
+  drizzle-kit: [✓] Your SQL migration file ➜ migrations/0004_backfill_customer_label.sql 🚀
+  --- 0004_backfill_customer_label.sql
+  | UPDATE deal_registration SET customer_label = customer_name WHERE customer_label IS NULL;
+
+  applied with drizzle-orm migrate()
+  -- v1 drained: every instance now runs v2 or later --
+== Final backfill after old writers drained
+  drizzle-kit: [✓] Your SQL migration file ➜ migrations/0005_final_backfill_customer_label.sql 🚀
+  --- 0005_final_backfill_customer_label.sql
+  | UPDATE deal_registration SET customer_label = customer_name WHERE customer_label IS NULL;
+
+  applied with drizzle-orm migrate()
+  check: rows with null customer_label = 0, rows where label <> name = 0
+  ok      v3 write
+  ok      v3 read
+  -- v2 drained before v4 starts writing --
+== M3: require customer_label, relax customer_name
+  drizzle-kit: [✓] Your SQL migration file ➜ migrations/0006_require_label_relax_name.sql 🚀
+  --- 0006_require_label_relax_name.sql
+  | ALTER TABLE "deal_registration" ALTER COLUMN "customer_name" DROP NOT NULL;--> statement-breakpoint
+  | ALTER TABLE "deal_registration" ALTER COLUMN "customer_label" SET NOT NULL;
+  applied with drizzle-orm migrate()
+  refused v1 write after M3 (outside its window) (expected): ERROR:  null value in column "customer_label" of relation "deal_registration" violates not-null constraint
+  ok      v3 write (still rolling out v4)
+  ok      v4 write
+  ok      v4 read
+  -- v3 drained before M4 --
+== M4 contract (later release): drop customer_name
+  drizzle-kit: [✓] Your SQL migration file ➜ migrations/0007_drop_customer_name.sql 🚀
+  --- 0007_drop_customer_name.sql
+  | ALTER TABLE "deal_registration" DROP COLUMN "customer_name";
+  applied with drizzle-orm migrate()
+  ok      v4 write
+  ok      v4 read
+  refused v3 write after M4 (outside its window) (expected): ERROR:  column "customer_name" of relation "deal_registration" does not exist
+  final: original rows lost = 0, original rows whose label differs from their old name = 0, total rows = 1008
+== PASS: Drizzle expand-and-contract

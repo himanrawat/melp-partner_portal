@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - spikes/orm/*
 allowBuilds:
   '@swc/core': true
   esbuild: true

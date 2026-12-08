@@ -1,0 +1,10 @@
+// use prisma-8
+namespace public {
+  model DocumentChunk {
+    id             Uuid                      @id @default(sql`gen_random_uuid()`)
+    organizationId Uuid                      @map("organization_id")
+    embedding      pgvector.Vector(length: 3)
+
+    @@map("document_chunk")
+  }
+}

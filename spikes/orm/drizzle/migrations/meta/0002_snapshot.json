@@ -1,0 +1,566 @@
+{
+  "id": "0833179f-69c8-4cb5-92c4-086a0c639c65",
+  "prevId": "196841c3-2b2d-4b9d-9e55-0e68e059b599",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.deal_registration": {
+      "name": "deal_registration",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_name": {
+          "name": "customer_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "deal_registration_organization_id_organization_id_fk": {
+          "name": "deal_registration_organization_id_organization_id_fk",
+          "tableFrom": "deal_registration",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "tableTo": "organization",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "tenant_isolation": {
+          "name": "tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"deal_registration\".\"organization_id\" = app_current_org()",
+          "withCheck": "\"deal_registration\".\"organization_id\" = app_current_org()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.journal_entry": {
+      "name": "journal_entry",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "source_event": {
+          "name": "source_event",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "posted_at": {
+          "name": "posted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "journal_entry_source_event_unique": {
+          "name": "journal_entry_source_event_unique",
+          "columns": [
+            "source_event"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "partner_reads_own_journals": {
+          "name": "partner_reads_own_journals",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "EXISTS (\n        SELECT 1 FROM public.posting p JOIN public.ledger_account a ON a.id = p.account_id\n        WHERE p.journal_entry_id = \"journal_entry\".\"id\" AND a.organization_id = app_current_org())"
+        },
+        "ledger_service_reads_journals": {
+          "name": "ledger_service_reads_journals",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "true"
+        },
+        "ledger_service_posts_journals": {
+          "name": "ledger_service_posts_journals",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_ledger"
+          ],
+          "withCheck": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.ledger_account": {
+      "name": "ledger_account",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ledger_account_organization_id_organization_id_fk": {
+          "name": "ledger_account_organization_id_organization_id_fk",
+          "tableFrom": "ledger_account",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "tableTo": "organization",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ledger_account_id_currency_unique": {
+          "name": "ledger_account_id_currency_unique",
+          "columns": [
+            "id",
+            "currency"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "partner_reads_own_accounts": {
+          "name": "partner_reads_own_accounts",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "\"ledger_account\".\"organization_id\" = app_current_org()"
+        },
+        "ledger_service_all_accounts": {
+          "name": "ledger_service_all_accounts",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {
+        "ledger_account_currency_check": {
+          "name": "ledger_account_currency_check",
+          "value": "\"ledger_account\".\"currency\" ~ '^[A-Z]{3}$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.organization": {
+      "name": "organization",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "organization_reads_self": {
+          "name": "organization_reads_self",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "\"organization\".\"id\" = app_current_org()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.posting": {
+      "name": "posting",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "journal_entry_id": {
+          "name": "journal_entry_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_minor": {
+          "name": "amount_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "posting_journal_idx": {
+          "name": "posting_journal_idx",
+          "columns": [
+            {
+              "expression": "journal_entry_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "posting_journal_entry_id_journal_entry_id_fk": {
+          "name": "posting_journal_entry_id_journal_entry_id_fk",
+          "tableFrom": "posting",
+          "columnsFrom": [
+            "journal_entry_id"
+          ],
+          "tableTo": "journal_entry",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "posting_account_id_currency_ledger_account_id_currency_fk": {
+          "name": "posting_account_id_currency_ledger_account_id_currency_fk",
+          "tableFrom": "posting",
+          "columnsFrom": [
+            "account_id",
+            "currency"
+          ],
+          "tableTo": "ledger_account",
+          "columnsTo": [
+            "id",
+            "currency"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "partner_reads_own_postings": {
+          "name": "partner_reads_own_postings",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_app"
+          ],
+          "using": "EXISTS (\n        SELECT 1 FROM public.ledger_account a\n        WHERE a.id = \"posting\".\"account_id\" AND a.organization_id = app_current_org())"
+        },
+        "ledger_service_reads_postings": {
+          "name": "ledger_service_reads_postings",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "melp_ledger"
+          ],
+          "using": "true"
+        },
+        "ledger_service_posts": {
+          "name": "ledger_service_posts",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "melp_ledger"
+          ],
+          "withCheck": "true"
+        }
+      },
+      "checkConstraints": {
+        "posting_amount_minor_check": {
+          "name": "posting_amount_minor_check",
+          "value": "\"posting\".\"amount_minor\" <> 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.rule_set": {
+      "name": "rule_set",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_level": {
+          "name": "scope_level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_key": {
+          "name": "scope_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rule_set_kind_scope_level_scope_key_unique": {
+          "name": "rule_set_kind_scope_level_scope_key_unique",
+          "columns": [
+            "kind",
+            "scope_level",
+            "scope_key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "rule_set_scope_level_check": {
+          "name": "rule_set_scope_level_check",
+          "value": "\"rule_set\".\"scope_level\" IN ('program', 'track', 'tier', 'partner', 'deal')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.rule_version": {
+      "name": "rule_version",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "rule_set_id": {
+          "name": "rule_set_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "effective": {
+          "name": "effective",
+          "type": "tstzrange",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "approved_by": {
+          "name": "approved_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approved_at": {
+          "name": "approved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rule_version_rule_set_id_rule_set_id_fk": {
+          "name": "rule_version_rule_set_id_rule_set_id_fk",
+          "tableFrom": "rule_version",
+          "columnsFrom": [
+            "rule_set_id"
+          ],
+          "tableTo": "rule_set",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rule_version_rule_set_id_version_unique": {
+          "name": "rule_version_rule_set_id_version_unique",
+          "columns": [
+            "rule_set_id",
+            "version"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "rule_version_status_check": {
+          "name": "rule_version_status_check",
+          "value": "\"rule_version\".\"status\" IN ('draft', 'in_review', 'approved', 'rejected', 'withdrawn')"
+        },
+        "approver_is_not_author": {
+          "name": "approver_is_not_author",
+          "value": "\"rule_version\".\"approved_by\" IS NULL OR \"rule_version\".\"approved_by\" <> \"rule_version\".\"created_by\""
+        },
+        "approved_is_complete": {
+          "name": "approved_is_complete",
+          "value": "\"rule_version\".\"status\" NOT IN ('approved', 'withdrawn') OR (\"rule_version\".\"approved_by\" IS NOT NULL AND \"rule_version\".\"approved_at\" IS NOT NULL AND \"rule_version\".\"effective\" IS NOT NULL)"
+        },
+        "effective_is_half_open": {
+          "name": "effective_is_half_open",
+          "value": "\"rule_version\".\"effective\" IS NULL OR (lower_inc(\"rule_version\".\"effective\") AND NOT upper_inc(\"rule_version\".\"effective\") AND NOT lower_inf(\"rule_version\".\"effective\"))"
+        },
+        "no_backdating": {
+          "name": "no_backdating",
+          "value": "\"rule_version\".\"status\" <> 'approved' OR lower(\"rule_version\".\"effective\") >= \"rule_version\".\"approved_at\""
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

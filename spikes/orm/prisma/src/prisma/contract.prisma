@@ -1,0 +1,171 @@
+// use prisma-8
+//
+// The reference schema (packages/db/reference/*.sql) expressed as a Prisma 8
+// contract. What a contract cannot express (FORCE RLS, the exclusion
+// constraint, functions, triggers and grants) is added as rawSql steps in
+// the migration.
+
+// Roles are created by infrastructure; the contract only names them, and
+// `db verify` checks that they exist.
+namespace unbound {
+  role melp_app {}
+  role melp_ledger {}
+}
+
+namespace public {
+  // ---------------------------------------------------------- tenancy
+
+  model Organization {
+    id   Uuid   @id @default(sql`gen_random_uuid()`)
+    name String
+
+    @@map("organization")
+    @@rls
+  }
+
+  policy_select organization_reads_self {
+    target = Organization
+    roles  = [melp_app, melp_ledger]
+    using  = sql`id = app_current_org()`
+  }
+
+  model DealRegistration {
+    id             Uuid     @id @default(sql`gen_random_uuid()`)
+    organizationId Uuid     @map("organization_id")
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    customerName   String   @map("customer_name")
+    createdAt      DateTime(precision: 6) @default(now()) @map("created_at")
+
+    @@map("deal_registration")
+    @@rls
+  }
+
+  policy_all tenant_isolation {
+    target    = DealRegistration
+    roles     = [melp_app]
+    using     = sql`organization_id = app_current_org()`
+    withCheck = sql`organization_id = app_current_org()`
+  }
+
+  // ------------------------------------------------- commercial rules
+
+  model RuleSet {
+    id         Uuid   @id @default(sql`gen_random_uuid()`)
+    kind       String
+    scopeLevel String @map("scope_level")
+    scopeKey   String @map("scope_key")
+
+    @@unique([kind, scopeLevel, scopeKey])
+    @@check(expression: sql`scope_level IN ('program', 'track', 'tier', 'partner', 'deal')`, name: "scope_level_allowed")
+    @@map("rule_set")
+  }
+
+  model RuleVersion {
+    id            Uuid      @id @default(sql`gen_random_uuid()`)
+    ruleSetId     Uuid      @map("rule_set_id")
+    ruleSet       RuleSet   @relation(fields: [ruleSetId], references: [id])
+    version       Int
+    status        String
+    effective     Raw(sql`tstzrange`)?
+    schemaVersion Int       @map("schema_version")
+    payload       Json(storage: jsonb)
+    createdBy     Uuid      @map("created_by")
+    approvedBy    Uuid?     @map("approved_by")
+    approvedAt    DateTime(precision: 6)? @map("approved_at")
+
+    @@unique([ruleSetId, version])
+    @@check(expression: sql`status IN ('draft', 'in_review', 'approved', 'rejected', 'withdrawn')`, name: "status_allowed")
+    @@check(expression: sql`approved_by IS NULL OR approved_by <> created_by`, name: "approver_is_not_author")
+    @@check(expression: sql`status NOT IN ('approved', 'withdrawn') OR (approved_by IS NOT NULL AND approved_at IS NOT NULL AND effective IS NOT NULL)`, name: "approved_is_complete")
+    @@check(expression: sql`effective IS NULL OR (lower_inc(effective) AND NOT upper_inc(effective) AND NOT lower_inf(effective))`, name: "effective_is_half_open")
+    @@check(expression: sql`status <> 'approved' OR lower(effective) >= approved_at`, name: "no_backdating")
+    @@map("rule_version")
+  }
+
+  // ----------------------------------------------------------- ledger
+
+  model LedgerAccount {
+    id             Uuid          @id @default(sql`gen_random_uuid()`)
+    organizationId Uuid?         @map("organization_id")
+    organization   Organization? @relation(fields: [organizationId], references: [id])
+    currency       String(storage: char, length: 3)
+    code           String
+
+    @@unique([id, currency])
+    @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "currency_is_iso_code")
+    @@map("ledger_account")
+    @@rls
+  }
+
+  policy_select partner_reads_own_accounts {
+    target = LedgerAccount
+    roles  = [melp_app]
+    using  = sql`organization_id = app_current_org()`
+  }
+
+  policy_select ledger_service_all_accounts {
+    target = LedgerAccount
+    roles  = [melp_ledger]
+    using  = sql`true`
+  }
+
+  model JournalEntry {
+    id          Uuid     @id @default(sql`gen_random_uuid()`)
+    sourceEvent String   @unique @map("source_event")
+    postedAt    DateTime(precision: 6) @default(now()) @map("posted_at")
+
+    @@map("journal_entry")
+    @@rls
+  }
+
+  policy_select partner_reads_own_journals {
+    target = JournalEntry
+    roles  = [melp_app]
+    using  = sql`EXISTS (SELECT 1 FROM public.posting p JOIN public.ledger_account a ON a.id = p.account_id WHERE p.journal_entry_id = journal_entry.id AND a.organization_id = app_current_org())`
+  }
+
+  policy_select ledger_service_reads_journals {
+    target = JournalEntry
+    roles  = [melp_ledger]
+    using  = sql`true`
+  }
+
+  policy_insert ledger_service_posts_journals {
+    target    = JournalEntry
+    roles     = [melp_ledger]
+    withCheck = sql`true`
+  }
+
+  model Posting {
+    id             Uuid          @id @default(sql`gen_random_uuid()`)
+    journalEntryId Uuid          @map("journal_entry_id")
+    journalEntry   JournalEntry  @relation(fields: [journalEntryId], references: [id])
+    accountId      Uuid          @map("account_id")
+    currency       String(storage: char, length: 3)
+    account        LedgerAccount @relation(fields: [accountId, currency], references: [id, currency])
+    amountMinor    BigInt        @map("amount_minor")
+
+    @@check(expression: sql`amount_minor <> 0`, name: "amount_not_zero")
+    @@index([journalEntryId], name: "posting_journal_idx")
+    @@map("posting")
+    @@rls
+  }
+
+  policy_select partner_reads_own_postings {
+    target = Posting
+    roles  = [melp_app]
+    using  = sql`EXISTS (SELECT 1 FROM public.ledger_account a WHERE a.id = posting.account_id AND a.organization_id = app_current_org())`
+  }
+
+  policy_select ledger_service_reads_postings {
+    target = Posting
+    roles  = [melp_ledger]
+    using  = sql`true`
+  }
+
+  policy_insert ledger_service_posts {
+    target    = Posting
+    roles     = [melp_ledger]
+    withCheck = sql`true`
+  }
+}

@@ -1,0 +1,51 @@
+== Base schema
+  applied with prisma db migrate --to production
+  seeded 1000 rows written by v1; snapshot kept for the final comparison
+  ok      v1 write
+== M1 expand: add nullable customer_label
+  | ALTER TABLE "public"."deal_registration" ADD COLUMN "customer_label" text;
+  applied with prisma db migrate --to production
+  ok      v1 write (old code still live)
+  ok      v1 read
+  ok      v2 write (dual-write rollout)
+  ok      v2 read
+  ok      v1 write (still draining)
+== M2 backfill (typed dataTransform via prisma migration new)
+  | UPDATE "public"."deal_registration" SET "customer_label" = "deal_registration"."customer_name" WHERE "deal_registration"."customer_label" IS NULL
+  plain 'prisma db migrate' (no ref requiring the invariant):
+    ✔ Already up to date
+    └─ signed with contract f95fd9577d3c8885bbc1faebfce4fc1953db9d67fded88f74aad2bb18d417e26
+    rows still without a label: 1003 (the same-contract backfill did not run, and the command still succeeded)
+  ├─ Data transform: backfill-customer-label
+  applied with prisma db migrate --to production
+  -- v1 drained: every instance now runs v2 or later --
+== Final backfill after old writers drained
+  | UPDATE "public"."deal_registration" SET "customer_label" = "deal_registration"."customer_name" WHERE "deal_registration"."customer_label" IS NULL
+  ├─ Data transform: backfill-customer-label
+  applied with prisma db migrate --to production
+  check: rows with null customer_label = 0, rows where label <> name = 0
+  ok      v3 write
+  ok      v3 read
+  -- v2 drained before v4 starts writing --
+== M3: require customer_label, relax customer_name
+  | ALTER TABLE "public"."deal_registration" ALTER COLUMN "customer_label" SET NOT NULL;
+  | ALTER TABLE "public"."deal_registration" ALTER COLUMN "customer_name" DROP NOT NULL;
+  applied with prisma db migrate --to production
+  refused v1 write after M3 (outside its window) (expected): ERROR:  null value in column "customer_label" of relation "deal_registration" violates not-null constraint
+  ok      v3 write (still rolling out v4)
+  ok      v4 write
+  ok      v4 read
+  -- v3 drained before M4 --
+== M4 contract (later release): drop customer_name
+  without consent:
+  | ✘ [CLI.CONSENT_REQUIRED] This command requires explicit consent, but it was not provided.
+  |   why: Drop column "customer_name" from "deal_registration" would lose the values of field "DealRegistration.customerName".
+  | → Run the command again with --rename 'DealRegistration.customerName:DealRegistration.<new name>'
+  | → Run the command again with --delete DealRegistration.customerName
+  | ALTER TABLE "public"."deal_registration" DROP COLUMN "customer_name";
+  applied with prisma db migrate --to production
+  ok      v4 write
+  ok      v4 read
+  refused v3 write after M4 (outside its window) (expected): ERROR:  column "customer_name" of relation "deal_registration" does not exist
+  final: original rows lost = 0, original rows whose label differs from their old name = 0, total rows = 1008
+== PASS: Prisma 8 expand-and-contract
