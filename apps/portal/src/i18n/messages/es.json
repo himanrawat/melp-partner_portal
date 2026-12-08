@@ -1,161 +1,20 @@
 {
-  "Meta": {
-    "title": "Melp App Partner Portal",
-    "description": "Register deals, follow their status and see your earnings with Melp App."
-  },
-  "Common": {
-    "appName": "Melp App Partner Portal",
-    "retry": "Try again",
-    "signOut": "Sign out",
-    "close": "Close",
-    "goHome": "Go to Home"
-  },
-  "Roles": {
-    "partner_admin": "Partner admin",
-    "partner_sales": "Sales",
-    "partner_finance": "Finance",
-    "partner_marketing": "Marketing"
-  },
-  "Nav": {
-    "label": "Pages",
-    "tools": "Workspace and tools",
-    "home": "Home",
-    "deals": "Deals",
-    "earnings": "Earnings",
-    "brand": "Brand requests",
-    "team": "Team",
-    "settings": "Settings"
-  },
-  "SignIn": {
-    "title": "Sign in",
-    "intro": "Use the email and password for your partner account.",
-    "email": "Email",
-    "password": "Password",
-    "submit": "Sign in",
-    "submitting": "Signing in…",
-    "wrongCredentials": "That email and password don't match an account. Check them and try again.",
-    "unavailable": "We couldn't reach Melp. Nothing was changed. Try again in a moment.",
-    "sessionEnded": "Your session ended. Sign in again to continue.",
-    "noAccount": "No account yet?",
-    "createAccount": "Create one",
-    "rateLimited": "Too many attempts. Wait a moment and try again."
-  },
-  "SignUp": {
-    "title": "Create your account",
-    "intro": "A Melp admin or your company's partner admin gives your account access to a partner workspace.",
-    "name": "Full name",
-    "email": "Work email",
-    "password": "Password",
-    "passwordHint": "At least 8 characters.",
-    "submit": "Create account",
-    "submitting": "Creating account…",
-    "exists": "An account with this email already exists. Sign in instead.",
-    "invalid": "Check the highlighted details and try again.",
-    "unavailable": "We couldn't reach Melp. Nothing was changed. Try again in a moment.",
-    "doneTitle": "Your account is ready",
-    "doneBody": "You're signed in. You'll see your partner workspace once someone gives you access.",
-    "continue": "Continue",
-    "haveAccount": "Already have an account?",
-    "signIn": "Sign in",
-    "rateLimited": "Too many attempts. Wait a moment and try again."
-  },
-  "Workspace": {
-    "loading": "Loading your account…",
-    "errorTitle": "We couldn't reach Melp",
-    "errorBody": "Nothing was changed, and your access is the same. Try again in a moment."
-  },
-  "NoWorkspace": {
-    "title": "No workspace yet",
-    "body": "Your account isn't part of a partner workspace yet. Your company's partner admin, or your Melp channel manager, can give you access.",
-    "signedInAs": "Signed in as {email}"
-  },
-  "SelectAccount": {
-    "title": "Choose an account",
-    "intro": "{count, plural, one {Open your partner account to continue.} other {You belong to # partner accounts. Choose the one to work in; you can switch at any time from the top bar.}}",
-    "noLongerAccess": "You no longer have access to {name}.",
-    "failed": "Couldn't switch account. Try again."
-  },
-  "Switcher": {
-    "label": "Switch account",
-    "heading": "Your accounts",
-    "current": "Current",
-    "switched": "Switched to {name}"
-  },
-  "UserMenu": {
-    "label": "Account menu for {name}"
-  },
-  "Home": {
-    "title": "Home",
-    "welcome": "Welcome, {name}",
-    "context": "You're working in {org} as {role}.",
-    "nextTitle": "What's next",
-    "nextBody": "Deals, earnings and brand requests arrive in Phase 1. This workspace is ready for them.",
-    "accountTitle": "Your account",
-    "pending": "A Melp admin hasn't reviewed your account yet.",
-    "approved": "Your account is approved.",
-    "rejected": "Your account wasn't approved. Contact your Melp channel manager.",
-    "eyebrow": "Partner workspace",
-    "intro": "A clear place to see your account and find the work available to your team.",
-    "workspaceLabel": "Current workspace",
-    "roleLabel": "Your role",
-    "signedInAs": "Signed in as",
-    "accountReadyTitle": "Your workspace is ready",
-    "accountReadyBody": "You can sign in and access this partner account. More partner tools are being built.",
-    "signedInStep": "Account created",
-    "workspaceStep": "Workspace access active",
-    "featuresStep": "Partner tools in development",
-    "sectionsTitle": "Your workspace",
-    "sectionsBody": "Sections available to your role are shown here and in the left navigation.",
-    "sectionCount": "{count, plural, one {# section} other {# sections}}",
-    "inDevelopment": "In development",
-    "activityTitle": "Activity will appear here",
-    "activityBody": "Deal, earnings and brand activity will appear when those workflows are available. We do not show example figures as your real results."
-  },
-  "Settings": {
-    "title": "Settings",
-    "profile": "Profile",
-    "name": "Name",
-    "email": "Email",
-    "status": "Account review",
-    "statusPending": "Waiting for review",
-    "statusApproved": "Approved",
-    "statusRejected": "Not approved",
-    "workspace": "Workspace",
-    "organization": "Partner account",
-    "role": "Your role",
-    "session": "Session",
-    "signOutBody": "Sign out of the partner portal on this device."
-  },
-  "Planned": {
-    "body": "This page is planned for Phase 1. Nothing here yet.",
-    "deals": "Register deals and follow each one from submission to decision.",
-    "earnings": "See what you've earned, what's on hold and what's been paid.",
-    "brand": "Ask to use Melp's brand and follow each request to approval.",
-    "team": "See who is in your partner account and what each person can do."
-  },
-  "NotFound": {
-    "title": "Page not found",
-    "body": "This page doesn't exist or has moved."
-  },
-  "Error": {
-    "title": "Something went wrong",
-    "body": "Nothing was changed. Try again, or go back to Home."
-  },
-  "Denied": {
-    "title": "Not available for your role",
-    "body": "Your role in {org} ({role}) doesn't include this page. Your company's partner admin can change your role."
-  },
-  "Sso": {
-    "labelSignIn": "Other ways to sign in",
-    "labelSignUp": "Other ways to create an account",
-    "divider": "or",
-    "google": "Continue with Google",
-    "microsoft": "Continue with Microsoft",
-    "sso": "Continue with SSO",
-    "googleName": "Google",
-    "microsoftName": "Microsoft",
-    "ssoName": "Single sign-on",
-    "notAvailableSignIn": "{provider} sign-in isn't available yet. Use your email and password for now.",
-    "notAvailableSignUp": "Creating an account with {provider} isn't available yet. Use your email and a password for now."
-  }
+  "Meta":{"title":"Portal de socios de Melp App","description":"Registra acuerdos, sigue su estado y consulta tus ganancias con Melp App."},
+  "Common":{"appName":"Portal de socios de Melp App","retry":"Intentar de nuevo","signOut":"Cerrar sesión","close":"Cerrar","goHome":"Ir al inicio"},
+  "Roles":{"partner_admin":"Administrador del socio","partner_sales":"Ventas","partner_finance":"Finanzas","partner_marketing":"Marketing"},
+  "Nav":{"label":"Páginas","tools":"Espacio de trabajo y herramientas","home":"Inicio","deals":"Acuerdos","earnings":"Ganancias","brand":"Solicitudes de marca","team":"Equipo","settings":"Configuración"},
+  "SignIn":{"title":"Iniciar sesión","intro":"Usa el correo electrónico y la contraseña de tu cuenta de socio.","email":"Correo electrónico","password":"Contraseña","submit":"Iniciar sesión","submitting":"Iniciando sesión…","wrongCredentials":"Ese correo y esa contraseña no corresponden a ninguna cuenta. Compruébalos e inténtalo de nuevo.","unavailable":"No pudimos conectar con Melp. No se modificó nada. Inténtalo de nuevo en un momento.","sessionEnded":"Tu sesión ha terminado. Inicia sesión de nuevo para continuar.","noAccount":"¿Aún no tienes cuenta?","createAccount":"Crear una","rateLimited":"Demasiados intentos. Espera un momento e inténtalo de nuevo."},
+  "SignUp":{"title":"Crea tu cuenta","intro":"Un administrador de Melp o el administrador de socios de tu empresa dará a tu cuenta acceso a un espacio de trabajo de socio.","name":"Nombre completo","email":"Correo de trabajo","password":"Contraseña","passwordHint":"Al menos 8 caracteres.","submit":"Crear cuenta","submitting":"Creando cuenta…","exists":"Ya existe una cuenta con este correo. Inicia sesión en su lugar.","invalid":"Revisa los datos resaltados e inténtalo de nuevo.","unavailable":"No pudimos conectar con Melp. No se modificó nada. Inténtalo de nuevo en un momento.","doneTitle":"Tu cuenta está lista","doneBody":"Has iniciado sesión. Verás tu espacio de trabajo de socio cuando alguien te dé acceso.","continue":"Continuar","haveAccount":"¿Ya tienes una cuenta?","signIn":"Iniciar sesión","rateLimited":"Demasiados intentos. Espera un momento e inténtalo de nuevo."},
+  "Workspace":{"loading":"Cargando tu cuenta…","errorTitle":"No pudimos conectar con Melp","errorBody":"No se modificó nada y tu acceso sigue igual. Inténtalo de nuevo en un momento."},
+  "NoWorkspace":{"title":"Aún no tienes un espacio de trabajo","body":"Tu cuenta todavía no pertenece a un espacio de trabajo de socio. El administrador de socios de tu empresa o tu responsable de canal de Melp puede darte acceso.","signedInAs":"Sesión iniciada como {email}"},
+  "SelectAccount":{"title":"Elige una cuenta","intro":"{count, plural, one {Abre tu cuenta de socio para continuar.} other {Perteneces a # cuentas de socio. Elige en cuál quieres trabajar; puedes cambiarla en cualquier momento desde la barra superior.}}","noLongerAccess":"Ya no tienes acceso a {name}.","failed":"No se pudo cambiar de cuenta. Inténtalo de nuevo."},
+  "Switcher":{"label":"Cambiar de cuenta","heading":"Tus cuentas","current":"Actual","switched":"Se cambió a {name}"},
+  "UserMenu":{"label":"Menú de la cuenta de {name}"},
+  "Home":{"title":"Inicio","welcome":"Te damos la bienvenida, {name}","eyebrow":"Espacio de trabajo de socio","intro":"Un lugar claro para consultar tu cuenta y encontrar el trabajo disponible para tu equipo.","workspaceLabel":"Espacio de trabajo actual","roleLabel":"Tu función","signedInAs":"Sesión iniciada como","accountReadyTitle":"Tu espacio de trabajo está listo","accountReadyBody":"Puedes iniciar sesión y acceder a esta cuenta de socio. Estamos creando más herramientas para socios.","signedInStep":"Cuenta creada","workspaceStep":"Acceso al espacio de trabajo activo","featuresStep":"Herramientas para socios en desarrollo","sectionsTitle":"Tu espacio de trabajo","sectionsBody":"Las secciones disponibles para tu función aparecen aquí y en la navegación izquierda.","sectionCount":"{count, plural, one {# sección} other {# secciones}}","inDevelopment":"En desarrollo","activityTitle":"La actividad aparecerá aquí","activityBody":"La actividad de acuerdos, ganancias y marca aparecerá cuando esos procesos estén disponibles. No mostramos cifras de ejemplo como si fueran tus resultados reales.","context":"Estás trabajando en {org} como {role}.","nextTitle":"Próximos pasos","nextBody":"Los acuerdos, las ganancias y las solicitudes de marca llegarán en la fase 1. Este espacio de trabajo ya está preparado.","accountTitle":"Tu cuenta","pending":"Un administrador de Melp aún no ha revisado tu cuenta.","approved":"Tu cuenta está aprobada.","rejected":"Tu cuenta no fue aprobada. Contacta con tu responsable de canal de Melp."},
+  "Settings":{"title":"Configuración","profile":"Perfil","name":"Nombre","email":"Correo electrónico","status":"Revisión de cuenta","statusPending":"Pendiente de revisión","statusApproved":"Aprobada","statusRejected":"No aprobada","workspace":"Espacio de trabajo","organization":"Cuenta de socio","role":"Tu función","session":"Sesión","signOutBody":"Cierra sesión en el portal de socios en este dispositivo."},
+  "Planned":{"body":"Esta página está prevista para la fase 1. Todavía no hay contenido.","deals":"Registra acuerdos y sigue cada uno desde el envío hasta la decisión.","earnings":"Consulta lo que has ganado, lo que está retenido y lo que ya se ha pagado.","brand":"Solicita el uso de la marca Melp y sigue cada solicitud hasta su aprobación.","team":"Consulta quién pertenece a tu cuenta de socio y qué puede hacer cada persona."},
+  "NotFound":{"title":"Página no encontrada","body":"Esta página no existe o se ha movido."},
+  "Error":{"title":"Algo salió mal","body":"No se modificó nada. Inténtalo de nuevo o vuelve al inicio."},
+  "Denied":{"title":"No disponible para tu función","body":"Tu función en {org} ({role}) no incluye esta página. El administrador de socios de tu empresa puede cambiar tu función."},
+  "Sso":{"labelSignIn":"Otras formas de iniciar sesión","labelSignUp":"Otras formas de crear una cuenta","divider":"o","google":"Continuar con Google","microsoft":"Continuar con Microsoft","sso":"Continuar con SSO","googleName":"Google","microsoftName":"Microsoft","ssoName":"Inicio de sesión único","notAvailableSignIn":"El inicio de sesión con {provider} aún no está disponible. Por ahora, usa tu correo y contraseña.","notAvailableSignUp":"Aún no puedes crear una cuenta con {provider}. Por ahora, usa tu correo y una contraseña."}
 }

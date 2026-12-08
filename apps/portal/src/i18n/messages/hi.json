@@ -1,161 +1,20 @@
 {
-  "Meta": {
-    "title": "Melp App Partner Portal",
-    "description": "Register deals, follow their status and see your earnings with Melp App."
-  },
-  "Common": {
-    "appName": "Melp App Partner Portal",
-    "retry": "Try again",
-    "signOut": "Sign out",
-    "close": "Close",
-    "goHome": "Go to Home"
-  },
-  "Roles": {
-    "partner_admin": "Partner admin",
-    "partner_sales": "Sales",
-    "partner_finance": "Finance",
-    "partner_marketing": "Marketing"
-  },
-  "Nav": {
-    "label": "Pages",
-    "tools": "Workspace and tools",
-    "home": "Home",
-    "deals": "Deals",
-    "earnings": "Earnings",
-    "brand": "Brand requests",
-    "team": "Team",
-    "settings": "Settings"
-  },
-  "SignIn": {
-    "title": "Sign in",
-    "intro": "Use the email and password for your partner account.",
-    "email": "Email",
-    "password": "Password",
-    "submit": "Sign in",
-    "submitting": "Signing in…",
-    "wrongCredentials": "That email and password don't match an account. Check them and try again.",
-    "unavailable": "We couldn't reach Melp. Nothing was changed. Try again in a moment.",
-    "sessionEnded": "Your session ended. Sign in again to continue.",
-    "noAccount": "No account yet?",
-    "createAccount": "Create one",
-    "rateLimited": "Too many attempts. Wait a moment and try again."
-  },
-  "SignUp": {
-    "title": "Create your account",
-    "intro": "A Melp admin or your company's partner admin gives your account access to a partner workspace.",
-    "name": "Full name",
-    "email": "Work email",
-    "password": "Password",
-    "passwordHint": "At least 8 characters.",
-    "submit": "Create account",
-    "submitting": "Creating account…",
-    "exists": "An account with this email already exists. Sign in instead.",
-    "invalid": "Check the highlighted details and try again.",
-    "unavailable": "We couldn't reach Melp. Nothing was changed. Try again in a moment.",
-    "doneTitle": "Your account is ready",
-    "doneBody": "You're signed in. You'll see your partner workspace once someone gives you access.",
-    "continue": "Continue",
-    "haveAccount": "Already have an account?",
-    "signIn": "Sign in",
-    "rateLimited": "Too many attempts. Wait a moment and try again."
-  },
-  "Workspace": {
-    "loading": "Loading your account…",
-    "errorTitle": "We couldn't reach Melp",
-    "errorBody": "Nothing was changed, and your access is the same. Try again in a moment."
-  },
-  "NoWorkspace": {
-    "title": "No workspace yet",
-    "body": "Your account isn't part of a partner workspace yet. Your company's partner admin, or your Melp channel manager, can give you access.",
-    "signedInAs": "Signed in as {email}"
-  },
-  "SelectAccount": {
-    "title": "Choose an account",
-    "intro": "{count, plural, one {Open your partner account to continue.} other {You belong to # partner accounts. Choose the one to work in; you can switch at any time from the top bar.}}",
-    "noLongerAccess": "You no longer have access to {name}.",
-    "failed": "Couldn't switch account. Try again."
-  },
-  "Switcher": {
-    "label": "Switch account",
-    "heading": "Your accounts",
-    "current": "Current",
-    "switched": "Switched to {name}"
-  },
-  "UserMenu": {
-    "label": "Account menu for {name}"
-  },
-  "Home": {
-    "title": "Home",
-    "welcome": "Welcome, {name}",
-    "context": "You're working in {org} as {role}.",
-    "nextTitle": "What's next",
-    "nextBody": "Deals, earnings and brand requests arrive in Phase 1. This workspace is ready for them.",
-    "accountTitle": "Your account",
-    "pending": "A Melp admin hasn't reviewed your account yet.",
-    "approved": "Your account is approved.",
-    "rejected": "Your account wasn't approved. Contact your Melp channel manager.",
-    "eyebrow": "Partner workspace",
-    "intro": "A clear place to see your account and find the work available to your team.",
-    "workspaceLabel": "Current workspace",
-    "roleLabel": "Your role",
-    "signedInAs": "Signed in as",
-    "accountReadyTitle": "Your workspace is ready",
-    "accountReadyBody": "You can sign in and access this partner account. More partner tools are being built.",
-    "signedInStep": "Account created",
-    "workspaceStep": "Workspace access active",
-    "featuresStep": "Partner tools in development",
-    "sectionsTitle": "Your workspace",
-    "sectionsBody": "Sections available to your role are shown here and in the left navigation.",
-    "sectionCount": "{count, plural, one {# section} other {# sections}}",
-    "inDevelopment": "In development",
-    "activityTitle": "Activity will appear here",
-    "activityBody": "Deal, earnings and brand activity will appear when those workflows are available. We do not show example figures as your real results."
-  },
-  "Settings": {
-    "title": "Settings",
-    "profile": "Profile",
-    "name": "Name",
-    "email": "Email",
-    "status": "Account review",
-    "statusPending": "Waiting for review",
-    "statusApproved": "Approved",
-    "statusRejected": "Not approved",
-    "workspace": "Workspace",
-    "organization": "Partner account",
-    "role": "Your role",
-    "session": "Session",
-    "signOutBody": "Sign out of the partner portal on this device."
-  },
-  "Planned": {
-    "body": "This page is planned for Phase 1. Nothing here yet.",
-    "deals": "Register deals and follow each one from submission to decision.",
-    "earnings": "See what you've earned, what's on hold and what's been paid.",
-    "brand": "Ask to use Melp's brand and follow each request to approval.",
-    "team": "See who is in your partner account and what each person can do."
-  },
-  "NotFound": {
-    "title": "Page not found",
-    "body": "This page doesn't exist or has moved."
-  },
-  "Error": {
-    "title": "Something went wrong",
-    "body": "Nothing was changed. Try again, or go back to Home."
-  },
-  "Denied": {
-    "title": "Not available for your role",
-    "body": "Your role in {org} ({role}) doesn't include this page. Your company's partner admin can change your role."
-  },
-  "Sso": {
-    "labelSignIn": "Other ways to sign in",
-    "labelSignUp": "Other ways to create an account",
-    "divider": "or",
-    "google": "Continue with Google",
-    "microsoft": "Continue with Microsoft",
-    "sso": "Continue with SSO",
-    "googleName": "Google",
-    "microsoftName": "Microsoft",
-    "ssoName": "Single sign-on",
-    "notAvailableSignIn": "{provider} sign-in isn't available yet. Use your email and password for now.",
-    "notAvailableSignUp": "Creating an account with {provider} isn't available yet. Use your email and a password for now."
-  }
+  "Meta":{"title":"Melp App पार्टनर पोर्टल","description":"Melp App के साथ डील दर्ज करें, उनकी स्थिति देखें और अपनी कमाई जानें।"},
+  "Common":{"appName":"Melp App पार्टनर पोर्टल","retry":"फिर से कोशिश करें","signOut":"साइन आउट करें","close":"बंद करें","goHome":"होम पर जाएँ"},
+  "Roles":{"partner_admin":"पार्टनर एडमिन","partner_sales":"बिक्री","partner_finance":"वित्त","partner_marketing":"मार्केटिंग"},
+  "Nav":{"label":"पेज","tools":"वर्कस्पेस और टूल","home":"होम","deals":"डील","earnings":"कमाई","brand":"ब्रांड अनुरोध","team":"टीम","settings":"सेटिंग्स"},
+  "SignIn":{"title":"साइन इन करें","intro":"अपने पार्टनर खाते का ईमेल और पासवर्ड इस्तेमाल करें।","email":"ईमेल","password":"पासवर्ड","submit":"साइन इन करें","submitting":"साइन इन हो रहा है…","wrongCredentials":"यह ईमेल और पासवर्ड किसी खाते से मेल नहीं खाते। इन्हें जाँचें और फिर से कोशिश करें।","unavailable":"Melp से संपर्क नहीं हो सका। कुछ भी नहीं बदला है। थोड़ी देर बाद फिर से कोशिश करें।","sessionEnded":"आपका सत्र समाप्त हो गया है। जारी रखने के लिए फिर से साइन इन करें।","noAccount":"अभी तक खाता नहीं है?","createAccount":"खाता बनाएँ","rateLimited":"बहुत ज़्यादा प्रयास हुए हैं। थोड़ी देर रुककर फिर से कोशिश करें।"},
+  "SignUp":{"title":"अपना खाता बनाएँ","intro":"Melp एडमिन या आपकी कंपनी का पार्टनर एडमिन आपके खाते को पार्टनर वर्कस्पेस का ऐक्सेस देता है।","name":"पूरा नाम","email":"काम का ईमेल","password":"पासवर्ड","passwordHint":"कम से कम 8 अक्षर।","submit":"खाता बनाएँ","submitting":"खाता बनाया जा रहा है…","exists":"इस ईमेल से पहले से खाता मौजूद है। इसके बजाय साइन इन करें।","invalid":"चिह्नित जानकारी जाँचें और फिर से कोशिश करें।","unavailable":"Melp से संपर्क नहीं हो सका। कुछ भी नहीं बदला है। थोड़ी देर बाद फिर से कोशिश करें।","doneTitle":"आपका खाता तैयार है","doneBody":"आप साइन इन हैं। ऐक्सेस मिलने पर आपका पार्टनर वर्कस्पेस दिखाई देगा।","continue":"जारी रखें","haveAccount":"पहले से खाता है?","signIn":"साइन इन करें","rateLimited":"बहुत ज़्यादा प्रयास हुए हैं। थोड़ी देर रुककर फिर से कोशिश करें।"},
+  "Workspace":{"loading":"आपका खाता लोड हो रहा है…","errorTitle":"Melp से संपर्क नहीं हो सका","errorBody":"कुछ भी नहीं बदला है और आपका ऐक्सेस पहले जैसा है। थोड़ी देर बाद फिर से कोशिश करें।"},
+  "NoWorkspace":{"title":"अभी कोई वर्कस्पेस नहीं है","body":"आपका खाता अभी किसी पार्टनर वर्कस्पेस का हिस्सा नहीं है। आपकी कंपनी का पार्टनर एडमिन या आपका Melp चैनल मैनेजर आपको ऐक्सेस दे सकता है।","signedInAs":"{email} के रूप में साइन इन हैं"},
+  "SelectAccount":{"title":"खाता चुनें","intro":"{count, plural, one {जारी रखने के लिए अपना पार्टनर खाता खोलें।} other {आप # पार्टनर खातों से जुड़े हैं। काम करने के लिए एक खाता चुनें; आप ऊपर की पट्टी से कभी भी खाता बदल सकते हैं।}}","noLongerAccess":"अब आपके पास {name} का ऐक्सेस नहीं है।","failed":"खाता नहीं बदला जा सका। फिर से कोशिश करें।"},
+  "Switcher":{"label":"खाता बदलें","heading":"आपके खाते","current":"मौजूदा","switched":"{name} पर स्विच किया गया"},
+  "UserMenu":{"label":"{name} के खाते का मेन्यू"},
+  "Home":{"title":"होम","welcome":"स्वागत है, {name}","eyebrow":"पार्टनर वर्कस्पेस","intro":"अपना खाता देखने और अपनी टीम के लिए उपलब्ध काम खोजने की एक स्पष्ट जगह।","workspaceLabel":"मौजूदा वर्कस्पेस","roleLabel":"आपकी भूमिका","signedInAs":"इस रूप में साइन इन हैं","accountReadyTitle":"आपका वर्कस्पेस तैयार है","accountReadyBody":"आप साइन इन करके इस पार्टनर खाते तक पहुँच सकते हैं। पार्टनर के लिए और टूल बनाए जा रहे हैं।","signedInStep":"खाता बनाया गया","workspaceStep":"वर्कस्पेस ऐक्सेस चालू है","featuresStep":"पार्टनर टूल विकसित किए जा रहे हैं","sectionsTitle":"आपका वर्कस्पेस","sectionsBody":"आपकी भूमिका के लिए उपलब्ध अनुभाग यहाँ और बाईं नेविगेशन में दिखते हैं।","sectionCount":"{count, plural, one {# अनुभाग} other {# अनुभाग}}","inDevelopment":"विकासाधीन","activityTitle":"गतिविधि यहाँ दिखाई देगी","activityBody":"ये प्रक्रियाएँ उपलब्ध होने पर डील, कमाई और ब्रांड की गतिविधि यहाँ दिखेगी। हम उदाहरण के आँकड़ों को आपके वास्तविक परिणाम के रूप में नहीं दिखाते।","context":"आप {org} में {role} के रूप में काम कर रहे हैं।","nextTitle":"आगे क्या होगा","nextBody":"डील, कमाई और ब्रांड अनुरोध चरण 1 में आएँगे। यह वर्कस्पेस उनके लिए तैयार है।","accountTitle":"आपका खाता","pending":"Melp एडमिन ने अभी आपके खाते की समीक्षा नहीं की है।","approved":"आपका खाता स्वीकृत है।","rejected":"आपका खाता स्वीकृत नहीं हुआ। अपने Melp चैनल मैनेजर से संपर्क करें।"},
+  "Settings":{"title":"सेटिंग्स","profile":"प्रोफ़ाइल","name":"नाम","email":"ईमेल","status":"खाते की समीक्षा","statusPending":"समीक्षा का इंतज़ार","statusApproved":"स्वीकृत","statusRejected":"स्वीकृत नहीं","workspace":"वर्कस्पेस","organization":"पार्टनर खाता","role":"आपकी भूमिका","session":"सत्र","signOutBody":"इस डिवाइस पर पार्टनर पोर्टल से साइन आउट करें।"},
+  "Planned":{"body":"यह पेज चरण 1 के लिए तय है। यहाँ अभी कुछ नहीं है।","deals":"डील दर्ज करें और हर डील को जमा करने से निर्णय तक ट्रैक करें।","earnings":"देखें कि आपने कितना कमाया, कितना रोका गया है और कितना भुगतान हुआ है।","brand":"Melp ब्रांड इस्तेमाल करने का अनुरोध करें और हर अनुरोध को स्वीकृति तक ट्रैक करें।","team":"देखें कि आपके पार्टनर खाते में कौन है और हर व्यक्ति क्या कर सकता है।"},
+  "NotFound":{"title":"पेज नहीं मिला","body":"यह पेज मौजूद नहीं है या इसे कहीं और ले जाया गया है।"},
+  "Error":{"title":"कुछ गलत हो गया","body":"कुछ भी नहीं बदला है। फिर से कोशिश करें या होम पर लौटें।"},
+  "Denied":{"title":"आपकी भूमिका के लिए उपलब्ध नहीं","body":"{org} में आपकी भूमिका ({role}) में इस पेज का ऐक्सेस शामिल नहीं है। आपकी कंपनी का पार्टनर एडमिन आपकी भूमिका बदल सकता है।"},
+  "Sso":{"labelSignIn":"साइन इन करने के अन्य तरीके","labelSignUp":"खाता बनाने के अन्य तरीके","divider":"या","google":"Google के साथ जारी रखें","microsoft":"Microsoft के साथ जारी रखें","sso":"SSO के साथ जारी रखें","googleName":"Google","microsoftName":"Microsoft","ssoName":"सिंगल साइन-ऑन","notAvailableSignIn":"{provider} से साइन इन करना अभी उपलब्ध नहीं है। फ़िलहाल अपना ईमेल और पासवर्ड इस्तेमाल करें।","notAvailableSignUp":"{provider} से खाता बनाना अभी उपलब्ध नहीं है। फ़िलहाल अपना ईमेल और पासवर्ड इस्तेमाल करें।"}
 }

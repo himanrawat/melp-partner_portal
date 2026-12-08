@@ -581,6 +581,9 @@ describe("worker process", () => {
       expect(await ready.json()).toEqual({ status: "ok", checks: { database: "ok", redis: "ok" } });
       const progress = await (await fetch(url("/health/progress"))).json();
       expect(progress).toMatchObject({ outbox: { dueCount: expect.any(Number) }, counters: expect.any(Object) });
+      const metrics = await fetch(url("/metrics"));
+      expect(metrics.status).toBe(200);
+      expect(await metrics.text()).toContain("melp_outbox_due ");
 
       // The running worker delivers an event on its own.
       const id = await writeEvent();

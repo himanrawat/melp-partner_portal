@@ -2,6 +2,8 @@
 
 - [Handoff: status on 2026-12-06](HANDOFF.md) — what is done, left and not started
 - [Phase-wise delivery plan](PHASES.md)
+- [Phase 0 local verification](phase-0-verification.md) — commands, failure paths and results
+- [Phase 0 localization and accessibility checks](phase-0-accessibility.md) — repeatable browser and message checks
 - [System design](ARCHITECTURE.md), including admin-configurable commission and pricing
 - [Code structure and maintainability guide](CODE_STRUCTURE.md), for new developers
 - [Architecture decision records](adr/README.md)
