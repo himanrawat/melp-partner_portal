@@ -1,4 +1,4 @@
-import { Web3Bento, web3Sample } from "../../../../templates/web3-bento";
+import { Web3Bento, web3Sample } from "../../../../components/web3-bento";
 
 export default function Web3Preview() {
   return (

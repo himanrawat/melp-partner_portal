@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "../../../../i18n/navigation";
 import { requireAccount } from "../../../../lib/account";
 import { WorkspaceUnavailable } from "../../../../components/shell/workspace-unavailable";
+import { Land } from "../../../../components/corbel/components/land";
 import { AccountList } from "./_components/account-list";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +23,7 @@ export default async function SelectAccountPage() {
   const t = await getTranslations("SelectAccount");
   return (
     <main className="m grid min-h-dvh place-items-center p-4 sm:p-6">
-      <section className="m-pane grid w-full max-w-lg gap-4 p-7 sm:p-8" aria-labelledby="select-title">
+      <Land immediate className="cb-pane grid w-full max-w-lg gap-4 p-7 sm:p-8" aria-labelledby="select-title">
         {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, shown as supplied */}
         <img src="/brand/melp-app-mark.svg" alt="" width={40} height={40} className="h-10 w-10" />
         <div className="grid gap-1.5">
@@ -32,7 +33,7 @@ export default async function SelectAccountPage() {
           <p className="m-muted">{t("intro", { count: organizations.length })}</p>
         </div>
         <AccountList organizations={organizations} activeId={me.activeOrganization?.id ?? null} />
-      </section>
+      </Land>
     </main>
   );
 }

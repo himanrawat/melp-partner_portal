@@ -4,6 +4,7 @@
 - [Phase-wise delivery plan](PHASES.md)
 - [Phase 0 local verification](phase-0-verification.md) — commands, failure paths and results
 - [Phase 0 localization and accessibility checks](phase-0-accessibility.md) — repeatable browser and message checks
+- [UI review brief](phase-0-ui-review.md) — later product, channel and brand decisions on the usable portal; not a Phase 0 gate
 - [System design](ARCHITECTURE.md), including admin-configurable commission and pricing
 - [Code structure and maintainability guide](CODE_STRUCTURE.md), for new developers
 - [Architecture decision records](adr/README.md)

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { PageTitle } from "../../../../../components/shell/page-title";
 import { SignOutButton } from "../../../../../components/shell/sign-out-button";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
+import { Land } from "../../../../../components/corbel/components/land";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("Settings"))("title") };
@@ -31,7 +32,7 @@ export default async function SettingsPage() {
         <>
           <PageTitle title={t("title")} />
           <div className="grid max-w-3xl gap-4">
-            <section className="m-pane p-7" aria-labelledby="settings-profile">
+            <Land immediate className="cb-pane p-7" aria-labelledby="settings-profile">
               <h2 id="settings-profile" className="mb-2 text-[19px] font-bold tracking-[-0.02em]">
                 {t("profile")}
               </h2>
@@ -40,8 +41,8 @@ export default async function SettingsPage() {
                 <Row label={t("email")} value={account.me.user.email} ltr />
                 <Row label={t("status")} value={t(STATUS_KEY[account.me.user.approvalStatus])} />
               </dl>
-            </section>
-            <section className="m-pane p-7" aria-labelledby="settings-workspace">
+            </Land>
+            <Land immediate className="cb-pane p-7" aria-labelledby="settings-workspace">
               <h2 id="settings-workspace" className="mb-2 text-[19px] font-bold tracking-[-0.02em]">
                 {t("workspace")}
               </h2>
@@ -49,8 +50,8 @@ export default async function SettingsPage() {
                 <Row label={t("organization")} value={active.name} />
                 <Row label={t("role")} value={tRoles(active.role)} />
               </dl>
-            </section>
-            <section className="m-pane flex flex-wrap items-center justify-between gap-3 p-7" aria-labelledby="settings-session">
+            </Land>
+            <Land immediate className="cb-pane flex flex-wrap items-center justify-between gap-3 p-7" aria-labelledby="settings-session">
               <div className="grid gap-1">
                 <h2 id="settings-session" className="text-[19px] font-bold tracking-[-0.02em]">
                   {t("session")}
@@ -58,7 +59,7 @@ export default async function SettingsPage() {
                 <p className="m-muted">{t("signOutBody")}</p>
               </div>
               <SignOutButton />
-            </section>
+            </Land>
           </div>
         </>
       )}

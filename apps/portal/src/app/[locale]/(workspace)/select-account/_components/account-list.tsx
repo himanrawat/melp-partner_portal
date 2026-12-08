@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { MemberOrganization } from "@melp/contracts";
 import { useRouter } from "../../../../../i18n/navigation";
 import { switchAccount } from "../../../../../lib/switch-account";
+import { Land } from "../../../../../components/corbel/components/land";
 
 /** One button per membership; choosing one makes it the session's account and opens Home. */
 export function AccountList({ organizations, activeId }: { organizations: MemberOrganization[]; activeId: string | null }) {
@@ -48,20 +49,22 @@ export function AccountList({ organizations, activeId }: { organizations: Member
       <ul className="grid gap-2">
         {organizations.map((org) => (
           <li key={org.id}>
-            <button
-              type="button"
-              onClick={() => choose(org)}
-              disabled={pending}
-              aria-busy={choosing === org.id}
-              aria-current={org.id === activeId ? "true" : undefined}
-              className="flex w-full items-center gap-3 rounded-[18px] bg-[var(--m-glass-3)] px-4 py-3.5 text-start shadow-[inset_0_0_0_1px_var(--m-line-2)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--m-ink)] disabled:cursor-wait"
-            >
-              <span className="grid min-w-0 flex-1 leading-[1.3]">
-                <b className="truncate text-[15px]">{org.name}</b>
-                <small className="m-muted text-[13px] font-medium">{tRoles(org.role)}</small>
-              </span>
-              <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" className="flex-none rtl:-scale-x-100" />
-            </button>
+            <Land as="div" immediate className="cb-pane transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--cb-text)]">
+              <button
+                type="button"
+                onClick={() => choose(org)}
+                disabled={pending}
+                aria-busy={choosing === org.id}
+                aria-current={org.id === activeId ? "true" : undefined}
+                className="flex w-full items-center gap-3 rounded-[22px] px-4 py-3.5 text-start disabled:cursor-wait"
+              >
+                <span className="grid min-w-0 flex-1 leading-[1.3]">
+                  <b className="truncate text-[15px]">{org.name}</b>
+                  <small className="m-muted text-[13px] font-medium">{tRoles(org.role)}</small>
+                </span>
+                <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" className="flex-none rtl:-scale-x-100" />
+              </button>
+            </Land>
           </li>
         ))}
       </ul>

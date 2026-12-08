@@ -11,7 +11,7 @@ export default function TemplatesIndex() {
   return (
     <main className="mx-auto grid max-w-2xl gap-4 p-8">
       <h1 className="text-2xl font-semibold">UI templates</h1>
-      <p className="text-sm opacity-70">Reference material from 21st.dev. Sample data only. See src/templates/README.md.</p>
+      <p className="text-sm opacity-70">Reference material from 21st.dev. Sample data only. See src/components/TEMPLATES.md.</p>
       <ul className="grid gap-2">
         {TEMPLATES.map((t) => (
           <li key={t.href}>

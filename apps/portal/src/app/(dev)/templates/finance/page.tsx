@@ -1,4 +1,4 @@
-import { FinanceBento, financeSample } from "../../../../templates/finance-bento";
+import { FinanceBento, financeSample } from "../../../../components/finance-bento";
 
 export default function FinancePreview() {
   return (

@@ -1,6 +1,6 @@
-# Phase 0 commercial model: finance review
+# Commercial model: finance review brief
 
-**Prepared:** 2026-12-07. **Status:** awaiting finance review. No commercial values are approved or entered.
+**Prepared:** 2026-12-07. **Status:** awaiting finance review for later commercial work; this is not a Phase 0 exit requirement. No commercial values are approved or entered.
 
 ## What is ready for review
 

@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { dirOf } from "../../i18n/direction";
 import { routing } from "../../i18n/routing";
+import { STYLE as CORBEL_CSS } from "../../components/corbel/styles";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -26,7 +27,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   setRequestLocale(locale);
   return (
     <html lang={locale} dir={dirOf(locale)} className={inter.variable}>
-      <body className="m min-h-dvh">
+      <body className="m cb min-h-dvh" data-palette="mono" data-theme="light">
+        <style>{CORBEL_CSS}</style>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

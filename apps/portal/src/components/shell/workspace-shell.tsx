@@ -8,6 +8,7 @@ import { navFor, type PageId } from "./nav";
 import { PageTitle } from "./page-title";
 import { ShellFrame } from "./shell-frame";
 import { WorkspaceUnavailable } from "./workspace-unavailable";
+import { Land } from "../corbel/components/land";
 
 export type WorkspaceContext = { account: Account; active: MemberOrganization };
 
@@ -32,11 +33,11 @@ export async function WorkspaceShell({ current, children }: { current: PageId; c
     const t = await getTranslations("NoWorkspace");
     return (
       <ShellFrame user={user} active={null} organizations={[]} pages={[]} current={null}>
-        <section className="m-pane mx-auto mt-[6vh] grid max-w-xl gap-3 p-8 text-center">
+        <Land immediate className="cb-pane mx-auto mt-[6vh] grid max-w-xl gap-3 p-8 text-center">
           <h1 className="text-[28px] font-bold tracking-[-0.03em]">{t("title")}</h1>
           <p className="m-muted text-[15px]">{t("body")}</p>
           <p className="m-faint text-[13px]">{t("signedInAs", { email: user.email })}</p>
-        </section>
+        </Land>
       </ShellFrame>
     );
   }
@@ -55,9 +56,9 @@ export async function WorkspaceShell({ current, children }: { current: PageId; c
       ) : (
         <>
           <PageTitle title={tDenied("title")} />
-          <section className="m-pane grid max-w-2xl gap-2 p-7">
+          <Land immediate className="cb-pane grid max-w-2xl gap-2 p-7">
             <p className="text-[15px]">{tDenied("body", { org: active.name, role: tRoles(active.role) })}</p>
-          </section>
+          </Land>
         </>
       )}
     </ShellFrame>

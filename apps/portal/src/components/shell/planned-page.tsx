@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { PageTitle } from "./page-title";
 import { WorkspaceShell } from "./workspace-shell";
+import { Land } from "../corbel/components/land";
 
 type PlannedId = "deals" | "earnings" | "brand" | "team";
 
@@ -13,10 +14,10 @@ export async function PlannedPage({ id }: { id: PlannedId }) {
       {() => (
         <>
           <PageTitle title={tNav(id)} />
-          <section className="m-pane grid max-w-2xl gap-2 p-7">
+          <Land immediate className="cb-pane grid max-w-2xl gap-2 p-7">
             <p className="text-[15px] font-semibold">{t(id)}</p>
             <p className="m-muted">{t("body")}</p>
-          </section>
+          </Land>
         </>
       )}
     </WorkspaceShell>

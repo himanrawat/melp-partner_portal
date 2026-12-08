@@ -138,9 +138,8 @@ apps/portal/src/
 │  │  ├─ data/                Server-side fetchers and server actions using the API client
 │  │  └─ index.ts             Public surface for routes
 │  └─ earnings/
-├─ components/                App-specific shared components (shell, navigation)
+├─ components/                Product shell and Corbel card, plus 21st.dev reference components; previews at /templates in dev (see components/TEMPLATES.md)
 ├─ lib/                       API client, session, formatting helpers
-├─ templates/                 Reference UI templates (21st.dev), split into components; previews at /templates in dev. Not product code: move a piece into features/ when a screen adopts it (see templates/README.md)
 └─ i18n/                      next-intl configuration and message files
 ```
 

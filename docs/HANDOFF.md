@@ -8,7 +8,7 @@ This document is for whoever continues the Melp App Partner Portal. It says what
 | --- | --- |
 | Branch | `phase-0/db-layer`, latest commit `e36137e` |
 | Uncommitted | Staged: UI slice 1 (the portal, about 180 files), plus edits to the root `README.md`, `docs/CODE_STRUCTURE.md`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Not staged: progress notes in `docs/PHASES.md`, the index line in `docs/README.md`, and this file (untracked). The owner commits; do not commit or push without being asked. |
-| Current phase | Phase 0 (local foundations under ADR 0009). As of 2026-12-08, the [exit checklist](PHASES.md#exit-checklist) has 5 of 8 boxes checked; see the [local verification](phase-0-verification.md) and [accessibility](phase-0-accessibility.md) records. Final human reviews of the usable application remain. |
+| Current phase | Phase 0 (local foundations under ADR 0009). As of 2026-12-08, the [exit checklist](PHASES.md#exit-checklist) has 5 of 6 boxes checked; see the [local verification](phase-0-verification.md) and [accessibility](phase-0-accessibility.md) records. The application accessibility review remains. UI and finance approvals are outside the Phase 0 exit checklist. |
 | Later phases | Launch gate, Phase 1, Gate 2, Phase 2, Gate 3, Phase 3 and the AI workstream: **not started** (Phase 1 has some groundwork, see §5). |
 | Checks | On 2026-12-06, during UI slice 1: `pnpm check` (typecheck, lint, import boundaries, tests, build) passed with 22 portal tests; one test was added afterwards, and a separate portal run passed 23 of 23. Rerun both before relying on them. |
 
@@ -82,7 +82,7 @@ Standing rules from the owner:
 - `packages/ui`: styling entry point only; **no approved tokens or components** (they wait for design approval).
 
 ### Portal (`apps/portal`, Next.js 16, UI slice 1, uncommitted)
-- Look: adapted from the **Corbel** template (21st.dev, MIT), with its colours mapped to the Melp brand: Ink #222020 and white lead, Red 600 #D42F25 only on the one primary action, Inter font. Reference copies of the templates are in `src/templates/`; `src/templates/README.md` records what was adopted and the rules for adopting more. Check Corbel's MIT copyright line before release.
+- Look: adapted from the **Corbel** template (21st.dev, MIT), with its colours mapped to the Melp brand: Ink #222020 and white lead, Red 600 #D42F25 only on the one primary action, Inter font. The owner approved Corbel as the template direction on 2026-12-08. Reference copies now live in `src/components/`; `src/components/TEMPLATES.md` records what was adopted. Product cards render Corbel's `Land` component with its `cb-*` card surfaces. Check Corbel's MIT copyright line before release.
 - i18n: next-intl with 8 locales (en, ar, de, es, fr, hi, pt, vi), always prefixed (`/en/...`), Arabic right to left. All seven non-English catalogs now have translated drafts; `messages.test.ts` checks key parity, copy detection, interpolation and ICU formatting. Native-language review remains.
 - Routes (`src/app/[locale]/`): sign-in, sign-up, account picker, Home, Settings, and "Planned for Phase 1" placeholders for Deals, Earnings, Brand requests and Team. Plus not-found, error, loading and a catch-all.
 - Shell (`src/components/shell/`): `workspace-shell.tsx` resolves the account **on every page** (Next.js layouts are not re-rendered on client navigation). It handles: no workspace, no active account (goes to picker), role not allowed (Denied), and API unreachable (outage screen with retry). There is also a dock, top bar, account switcher, user menu, pill tabs and toasts.
@@ -101,17 +101,15 @@ Standing rules from the owner:
 
 The exit checklist is [PHASES.md](PHASES.md) "Phase 0 → Exit checklist". Recommended order (agreed with Codex):
 
-1. **Decisions by people first.** Reconcile PHASES.md with ADR 0008. Exit box 7 needs staff sign-in, and box 4 needs Google/Microsoft sign-in, and the Phase 0 sections (around lines 24 and 60) still describe provider sign-in and invite acceptance as current work. ADR 0008 defers all of these: update ADR 0008, or the plan. Then the product owner records the architecture decision, and finance reviews the commercial-rules model.
-2. **Visual direction.** Design and get approval (product, channel, brand) for the Home, deal and earnings concept screens with sample data, and the brand-request concept. Then move approved tokens and components into `packages/ui`.
-3. **Data model gaps.** Build `audit_event` (audit log, including access-change audit and a scoped `GET /audit-events`), `permission_grant`, an application `role` table (today's `roles.ts` defines database logins only), `invite`, `document_access_metadata`, `rule_approval`, `calculation` and `calculation_rule`. Also build or rescope the audit-retention and restore-reminder jobs.
-4. **Ledger posting service** (ADR 0006 step 4b).
-5. **API contract.** Generate OpenAPI from the Zod contracts, publish it, and add a CI contract-drift check.
-6. **Admin/staff API path**, consistent with the decision in step 1: endpoints to approve users and assign memberships, and how the admin app authenticates.
-7. **Staging and operations.** Choose hosting (one public hostname for portal and API). Set up a staging environment, Sentry, OpenTelemetry, PostHog, feature flags, rollback, and a restore drill.
-8. **Admin app checks.** The admin app calls a staff endpoint from its deployed origin and checks every Phase 0 operation against the published contract in staging.
-9. **Accessibility and locales.** The seven catalogs and repeatable public-screen browser checks are in the repo. Run a native-language, screen-reader and full WCAG 2.1 AA review of the usable application.
-10. **Baselines and evidence.** Collect the performance, accessibility and operations baselines in PHASES.md (Phase 0 testing and operations sections). Also get the representative partner/role matrix and the approved logo files.
-11. **Tidy stale docs.** The root README "Workspace" section still says no sign-in or visual design exists. `PRODUCT.md` lines ~7–11 and ~81–83 have stale stack and locale status.
+1. **Data model gaps.** Build `audit_event` (audit log, including access-change audit and a scoped `GET /audit-events`), `permission_grant`, an application `role` table (today's `roles.ts` defines database logins only), `invite`, `document_access_metadata`, `rule_approval`, `calculation` and `calculation_rule`. Also build or rescope the audit-retention and restore-reminder jobs.
+2. **Ledger posting service** (ADR 0006 step 4b).
+3. **API contract.** Generate OpenAPI from the Zod contracts, publish it, and add a CI contract-drift check.
+4. **Admin/staff API path**, consistent with ADR 0008: endpoints to approve users and assign memberships, and how the admin app authenticates.
+5. **Staging and operations.** Choose hosting (one public hostname for portal and API). Set up a staging environment, Sentry, OpenTelemetry, PostHog, feature flags, rollback, and a restore drill.
+6. **Admin app checks.** The admin app calls a staff endpoint from its deployed origin and checks every Phase 0 operation against the published contract in staging.
+7. **Accessibility and locales.** The seven catalogs and repeatable public-screen browser checks are in the repo. Run a native-language, screen-reader and full WCAG 2.1 AA review of the usable application.
+8. **Baselines and evidence.** Collect the performance, accessibility and operations baselines in PHASES.md (Phase 0 testing and operations sections). Also get the representative partner/role matrix and the approved logo files.
+9. **Tidy stale docs.** The root README "Workspace" section still says no sign-in or visual design exists. `PRODUCT.md` lines ~7–11 and ~81–83 have stale stack and locale status.
 
 ## 6. What has not started
 

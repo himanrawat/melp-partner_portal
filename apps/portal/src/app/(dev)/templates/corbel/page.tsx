@@ -1,4 +1,4 @@
-import { CorbelDashboard } from "../../../../templates/corbel";
+import { CorbelDashboard } from "../../../../components/corbel";
 
 export default function CorbelPreview() {
   return <CorbelDashboard />;

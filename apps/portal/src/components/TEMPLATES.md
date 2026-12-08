@@ -1,6 +1,6 @@
-# UI templates
+# UI component references
 
-Four dashboard templates from the 21st.dev registry, split into small components. They are **reference material**, not product code: when a screen adopts a piece, copy or move it into `features/<area>/components/` and bring it up to the rules in `docs/CODE_STRUCTURE.md` §4.
+Four dashboard references from the 21st.dev registry live alongside product components under `src/components/`. Their demo data and whole dashboards remain preview-only. Product screens use Corbel's `Land` card component and `cb-pane`, `cb-ocean`, and `cb-tile` surfaces, plus the adapted shell in `shell/`.
 
 | Folder | Source | What it is |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Four dashboard templates from the 21st.dev registry, split into small components
 
 ## Adopted so far
 
-The portal frame (UI slice 1) adopts Corbel's shell: `components/shell/` holds the dock, top bar, pill tabs, toasts and menus, restyled to Melp tokens in `shell.css` (`--m-*`, black-and-white palette, Melp Red for the one primary action), logical properties, next-intl text, and real routes instead of in-memory views. Corbel's dashboard, orders, settings palettes, notifications and `locked/` sketches were not adopted. Credit to Code and Chill is kept in the adapted files.
+The portal frame adopts Corbel's shell: `shell/` holds the dock, top bar, pill tabs, toasts and menus, restyled to Melp tokens in `shell.css` (`--m-*`, black-and-white palette, Melp Red for the one primary action), logical properties, next-intl text, and real routes instead of in-memory views. Product cards render Corbel's `Land` component and its own card surfaces, with live account context and no sample business figures. Corbel's dashboard, orders, settings palettes, notifications and `locked/` sketches remain preview-only. Credit to Code and Chill is kept in the adapted files.
 
 ## Before adopting a piece
 

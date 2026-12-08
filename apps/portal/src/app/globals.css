@@ -1,4 +1,4 @@
 /* One Tailwind build: the Melp base, the portal shell, then the scoped tokens the reference templates use. */
 @import "@melp/ui/styles.css";
 @import "../components/shell/shell.css";
-@import "../templates/theme.css";
+@import "../components/theme.css";

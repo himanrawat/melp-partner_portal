@@ -1,4 +1,4 @@
-import { AnalyticsBento, analyticsSample } from "../../../../templates/analytics-bento";
+import { AnalyticsBento, analyticsSample } from "../../../../components/analytics-bento";
 
 export default function AnalyticsPreview() {
   return (

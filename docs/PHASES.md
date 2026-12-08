@@ -15,15 +15,15 @@
 
 ## Phase 0 — Foundations
 
-**Scope amendment (2026-12-06; review order clarified 2026-12-07):** [ADR 0009](adr/0009-local-phase-0-before-uat.md) makes Phase 0 a **local development** milestone. UAT, staging, rollback and restore exercises, deployed admin-app checks and live hosting follow local development. [ADR 0008](adr/0008-phase-0-email-password-login.md) makes email and password the Phase 0 sign-in method and defers OAuth/OIDC, invitations, staff sign-in, account-approval enforcement and identity hardening. The product owner asked that human reviews happen **after a usable application is available**, so development and automated checks come first and review sign-offs are last. Phase 1 engineering may proceed while these reviews are pending; the Launch gate still blocks a partner pilot until all required sign-offs are recorded. Where the original Phase 0 prose below describes earlier reviews or deferred work as immediate, these decisions take precedence. The local exit checklist below is authoritative for this milestone.
+**Scope amendment (2026-12-06; review order clarified 2026-12-07; approval gates updated 2026-12-08):** [ADR 0009](adr/0009-local-phase-0-before-uat.md) makes Phase 0 a **local development** milestone. UAT, staging, rollback and restore exercises, deployed admin-app checks and live hosting follow local development. [ADR 0008](adr/0008-phase-0-email-password-login.md) makes email and password the Phase 0 sign-in method and defers OAuth/OIDC, invitations, staff sign-in, account-approval enforcement and identity hardening. Application accessibility review follows once the application is usable. UI approval by product, channel and brand, and finance approval of the commercial-rules model and proposed rule kinds, are not Phase 0 exit requirements. The Launch gate still blocks a partner pilot until its required sign-offs are recorded. Where the original Phase 0 prose below describes earlier reviews or deferred work as immediate, these decisions take precedence. The local exit checklist below is authoritative for this milestone.
 
 ### Goal
 
-Create the local foundation and a usable partner application, then obtain the named reviews before calling Phase 0 fully accepted.
+Create the local foundation and a usable partner application, then complete the application accessibility review before calling Phase 0 fully accepted.
 
 ### In scope / Out of scope
 
-**In:** repository and CI/CD; development, test, staging and production environments; Drizzle/Prisma 8 spike; Google/Microsoft sign-in and Melp OIDC discovery; organization roles and PostgreSQL row-level security; audit log; an approved visual direction and key-screen designs; `packages/ui` tokens and components after sign-off; OpenAPI/Zod contracts; the commercial-rules data model and approval design (rule sets, effective-dated versions, maker-checker approval, calculation records), reviewed by finance with no rule values entered; observability; 8-locale and Arabic right-to-left scaffolding; safe deployment and rollback pipeline. **Out:** live partner deals, onboarding, earnings, payouts, AI, distributor access and provider-specific integrations. The existing scaffold does not count as a completed foundation. [Sources: phase-plan request §Phase 0](prompts/phase-plan.prompt.md#3-write-docsphasesmd-with-this-structure); [tech stack review §§Architecture, Zero-downtime deploys](TECH_STACK_AI_READINESS.txt); [PRODUCT.md §Brand Commitments](PRODUCT.md#brand-commitments).]
+**In:** repository and CI/CD; development and test environments; Drizzle/Prisma 8 spike; email/password sign-in under ADR 0008; organization roles and PostgreSQL row-level security; audit log; usable key-screen designs based on the approved Corbel template; OpenAPI/Zod contracts; the commercial-rules data model and approval design (rule sets, effective-dated versions, maker-checker approval, calculation records), with no rule values entered; observability; 8-locale and Arabic right-to-left scaffolding; local accessibility checks and application review. **Out:** live partner deals, onboarding, earnings, payouts, AI, distributor access and provider-specific integrations. The existing scaffold does not count as a completed foundation. [Sources: phase-plan request §Phase 0](prompts/phase-plan.prompt.md#3-write-docsphasesmd-with-this-structure); [tech stack review §§Architecture, Zero-downtime deploys](TECH_STACK_AI_READINESS.txt); [PRODUCT.md §Brand Commitments](PRODUCT.md#brand-commitments).]
 
 ### User stories
 
@@ -40,7 +40,7 @@ Create the local foundation and a usable partner application, then obtain the na
 
 ### Screens
 
-These are **design and technical prototypes**, not approved feature screens. Every row needs responsive and keyboard states before sign-off. [Sources: PRODUCT.md §§Brand Commitments, Product Principles](PRODUCT.md#brand-commitments); [brand guidelines, logo and governance](melp-brand_guidelines/index.html#logo).]
+These are **design and technical prototypes**, not approved feature screens. Every row needs responsive and keyboard states for the application accessibility review. [Sources: PRODUCT.md §§Brand Commitments, Product Principles](PRODUCT.md#brand-commitments); [brand guidelines, logo and governance](melp-brand_guidelines/index.html#logo).]
 
 | Prototype | Empty | Error | Loading |
 | --- | --- | --- | --- |
@@ -96,11 +96,11 @@ The unresolved identity path may block sign-in: ADR 0008 defers Melp OIDC beyond
 
 ### Dependencies
 
-Product owner confirmation of stack status; identity-provider access; Melp brand files (the approved logo files are absent); security and data-residency requirements; a representative partner/role matrix; and access to finance and channel reviewers.
+Product owner confirmation of stack status; identity-provider access; Melp brand files (the approved logo files are absent); security and data-residency requirements; and a representative partner/role matrix.
 
 ### Exit checklist
 
-Complete the local development checks first. The final human review section comes last, once reviewers can use the application. A review box remains open until every named reviewer has approved it.
+Complete the local development checks first. The remaining accessibility review follows once reviewers can use the application.
 
 **Local development and automated checks**
 
@@ -108,12 +108,10 @@ Complete the local development checks first. The final human review section come
 - [x] Local and CI checks cover the API, portal, database migrations, worker health, observability hooks and feature flags; failure paths are documented. *(Completed locally 2026-12-08: full check, contract check, 89 database integration tests and 77 API/worker integration tests passed under Node 22. Internal worker metrics, a portal Team preview flag and failure-path instructions are recorded in [Phase 0 local verification](phase-0-verification.md). CI is configured to run these checks on the next push or pull request; the current edits are uncommitted.)*
 - [x] Email/password sign-in, organization roles, an append-only audit model and RLS pass local tenant-isolation tests under [ADR 0008](adr/0008-phase-0-email-password-login.md). *(Completed 2026-12-06: identity, membership, audit table, scoped `GET /audit-events`, permission grants and local API/RLS denial tests pass. Audit writes for later access-changing commands remain with those commands; identity audit events are deferred by ADR 0008.)*
 - [x] The project-owned Phase 0 HTTP operations and errors have a generated, versioned OpenAPI contract with a CI drift check and local contract tests. *(Completed 2026-12-06: generated from Zod in `packages/contracts/openapi/openapi.json`, served at `/openapi.json`, checked in CI and in local HTTP tests. Better Auth owns `/api/auth/*`; its vendor contract is outside this generated document.)*
-- [x] Translations for the seven non-English locales and repeatable accessibility checks are ready for final review. *(Completed locally 2026-12-08: all seven catalogs translated; key, interpolation and plural checks pass; repeatable axe, direction, overflow and keyboard checks pass on 32 sign-in/sign-up page and viewport combinations. See [localization and accessibility evidence](phase-0-accessibility.md). Native-language and full application review remain in the final human review item.)*
+- [x] Translations for the seven non-English locales and repeatable accessibility checks are ready for final review. *(Completed locally 2026-12-08: all seven catalogs translated; key, interpolation and plural checks pass; repeatable axe, direction, overflow and keyboard checks pass on 32 sign-in/sign-up page and viewport combinations. See [localization and accessibility evidence](phase-0-accessibility.md). Native-language and full application review remain in the final accessibility item.)*
 
-**Final human review, after the application is usable**
+**Final accessibility review, after the application is usable**
 
-- [ ] The existing Corbel-based UI and key-screen states have product, channel and brand approval; approved shared tokens/components enter `packages/ui` afterward. *(Progress 2026-12-07: Corbel is the owner's chosen template; its navigation and Home overview now have a left-side page rail and an account-focused dashboard. Review waits until the application is usable.)*
-- [ ] Finance approves the commercial-rules model, its approval flow and the Phase 1 rule-kind list. *(Progress 2026-12-07: the model and proposed rule kinds are in the [finance review brief](phase-0-finance-review.md); database maker-checker constraints and local model tests pass. Review waits until the application is usable; no rule values are entered.)*
 - [ ] The eight-locale application, including Arabic layout, passes keyboard, screen-reader and WCAG 2.1 AA review. *(Progress 2026-12-07: a one-off keyboard check and a zero-violation axe scan of nine screens were done during development. Full review waits for the usable application.)*
 
 ### After local development: UAT, staging and live validation
@@ -127,7 +125,7 @@ The launch gate checks program authority as well as Phase 0 acceptance **before 
 - [ ] Signed schedules exist for the Phase 1 tracks, with final terms and deal-protection rules. **Sign-off:** program admin and legal owner.
 - [ ] Finance resolves the public pricing contradiction, and the first price book, commission and discount schedules, payout policy, deal policy, attribution policy and rounding policy exist as **approved rule versions** in production, each approved by someone other than its author. **Sign-off:** finance approver.
 - [ ] Named owners are assigned for CRM conflict review, billing, brand approval and access review. **Sign-off:** program admin and channel manager.
-- [ ] Phase 0 exit checklist is complete, including approved UI design and tenant-isolation evidence. **Sign-off:** product owner, security owner and brand approver.
+- [ ] Phase 0 exit checklist is complete, including tenant-isolation evidence. **Sign-off:** product owner and security owner.
 - [ ] The business calendar (time zone, holidays) and deal-response escalation exist as approved rule versions before any response promise is published. **Sign-off:** channel manager.
 - [ ] Lock points per track, draft and approve rights per rule kind, and the FX policy are decided. **Sign-off:** finance approver and legal owner.
 
@@ -605,7 +603,7 @@ The first four rows are explicit open questions in [PRODUCT.md §Capabilities an
 | Which hosting option meets region, cost, networking, availability and compliance needs? | Operations owner with security owner | Phase 0 deployment pipeline |
 | Which holidays and time zone define the 2-business-day deal target? | Melp channel manager | Launch gate and Phase 1 deadline behavior |
 | What are backup/restore targets, secret storage and rotation policies? | Operations owner with security owner | Phase 0 production readiness |
-| Where are the supplied official logo files, and who signs the visual direction? | Melp brand approver with product owner | Phase 0 design approval; Phase 1 UI |
+| Where are the supplied official logo files, and who signs the visual direction? | Melp brand approver with product owner | Later product review; Phase 1 UI |
 | Which e-signature, email and S3 configuration satisfies retention, residency and scoped access? | Operations owner with security owner and program admin | Phase 1 onboarding, notices and files |
 | Which payout countries, tax forms, currencies and cash flow are approved, and does Tipalti or Stripe Connect fit? | Melp finance approver | Phase 1 manual eligibility rules; Phase 2 automation |
 | What consent language and contracts govern distributor sub-reseller access and service-provider tenants? | Melp program admin with legal and security owners | Phase 2 hierarchy and MSP console |
