@@ -112,7 +112,7 @@ Complete the local development checks first. The final human review section come
 
 **Final human review, after the application is usable**
 
-- [ ] The existing Corbel-based UI and key-screen states have product, channel and brand approval; approved shared tokens/components enter `packages/ui` afterward. *(Progress 2026-12-07: Corbel is the owner's chosen template. Review waits until there is a usable application; no new UI is requested.)*
+- [ ] The existing Corbel-based UI and key-screen states have product, channel and brand approval; approved shared tokens/components enter `packages/ui` afterward. *(Progress 2026-12-07: Corbel is the owner's chosen template; its navigation and Home overview now have a left-side page rail and an account-focused dashboard. Review waits until the application is usable.)*
 - [ ] Finance approves the commercial-rules model, its approval flow and the Phase 1 rule-kind list. *(Progress 2026-12-07: the model and proposed rule kinds are in the [finance review brief](phase-0-finance-review.md); database maker-checker constraints and local model tests pass. Review waits until the application is usable; no rule values are entered.)*
 - [ ] The eight-locale application, including Arabic layout, passes keyboard, screen-reader and WCAG 2.1 AA review. *(Progress 2026-12-07: a one-off keyboard check and a zero-violation axe scan of nine screens were done during development. Full review waits for the usable application.)*
 
