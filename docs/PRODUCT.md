@@ -17,7 +17,7 @@ Staff at Melp partner organizations, served by one role-aware Home:
 - **Partner sales reps** register deals and referrals and check their status several times a week.
 - **Partner admins and owners** run the Melp relationship: tier progress, earnings, team, agreements and brand approvals, checked weekly or monthly.
 - **Partner finance** reviews earnings, payouts, and tax and bank details.
-- Melp's own channel team works in a separate admin console on the same records. It is not the audience for the partner Home.
+- Melp's own channel team works in a separate admin app on the same records: an existing application outside this repository that calls the portal's API. It is not the audience for the partner Home.
 
 What a user sees depends on their role, as in Microsoft Partner Center, where workspaces appear according to permissions.
 

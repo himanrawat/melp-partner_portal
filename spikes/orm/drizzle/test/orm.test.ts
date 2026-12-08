@@ -5,7 +5,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestDatabase, type TestDatabase } from "../../../../packages/db/test/harness.js";
+import { createTestDatabase, type TestDatabase } from "../../../../packages/db/src/testing/harness.js";
 import * as schema from "../src/schema.js";
 
 let db: TestDatabase;

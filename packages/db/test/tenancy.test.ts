@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestDatabase, inTransaction, type TestDatabase } from "./harness.js";
+import { createTestDatabase, inTransaction, type TestDatabase } from "../src/testing/index.js";
 
 let db: TestDatabase;
 let orgA: string;

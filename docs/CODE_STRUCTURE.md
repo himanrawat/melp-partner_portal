@@ -20,11 +20,10 @@ This guide says where code goes, which code may depend on which, and the convent
 melp-partner-portal/
 ├─ apps/
 │  ├─ portal/            Partner-facing Next.js app
-│  ├─ admin/             Melp admin console (Next.js)
 │  └─ api/               NestJS API: HTTP process (main.ts) and worker process (worker.ts)
 ├─ packages/
 │  ├─ contracts/         Zod schemas and types shared by apps (the API's public shape)
-│  ├─ db/                Database schema, migrations, RLS policies, seed data
+│  ├─ db/                Drizzle schema (src/schema/, one file per owning module), migrations/, migrate command
 │  ├─ ui/                Melp tokens and approved shared components
 │  └─ kernel/            Small pure primitives: Money, BasisPoints, rounding, Result
 ├─ docs/                 Product, architecture, plans, decisions (docs/adr/)
@@ -46,7 +45,7 @@ This follows the Turborepo convention of `apps/` for deployables and `packages/`
 | `contracts` | `kernel`, `zod` | `db`, `ui`, any app |
 | `db` | `kernel`, ORM | `contracts`, `ui`, any app |
 | `ui` | `kernel`, React, Tailwind | `db`, `api` |
-| `apps/portal`, `apps/admin` | `contracts`, `ui`, `kernel` | `db`, `apps/api` |
+| `apps/portal` | `contracts`, `ui`, `kernel` | `db`, `apps/api` |
 | `apps/api` | `contracts`, `db`, `kernel` | `ui`, frontend apps |
 
 `kernel` and `contracts` are compiled packages: they build to `dist/`, and Turborepo builds them before anything that depends on them ([ADR 0003](adr/0003-es-modules-and-compiled-shared-packages.md)). `packages/kernel` stays small on purpose. If something needs a framework or is used by only one module, it does not belong there. There is no `utils` or `common` dumping ground.
@@ -56,7 +55,7 @@ This follows the Turborepo convention of `apps/` for deployables and `packages/`
 ```text
 apps/api/src/
 ├─ main.ts                    HTTP entry point
-├─ worker.ts                  (to add) Worker entry point (queues, schedules, outbox relay)
+├─ worker.ts                  Worker entry point: outbox relay, repair, consumers (no public HTTP)
 ├─ app.module.ts              Wires modules together
 ├─ platform/                  Cross-cutting technical concerns, no business rules
 │  ├─ config/                 Environment variables, validated at startup
@@ -66,11 +65,11 @@ apps/api/src/
 │  ├─ observability/          Request IDs, access log, logger
 │  ├─ validation/             ZodValidationPipe for contract schemas
 │  ├─ auth/                   (to add) Session guard, current-user resolution
-│  ├─ tenancy/                (to add, after the ORM spike) Request context, SET LOCAL, transaction helper
 │  ├─ authorization/          (to add) Permission guard and policy helpers
-│  ├─ database/               (to add, after the ORM spike) Connection, app role, unit of work
-│  ├─ outbox/                 (to add) Outbox writer and relay
-│  └─ queue/                  (to add) BullMQ setup, idempotent job base
+│  ├─ database/               melp_app pool, Database.withTenant() transaction helper, startup login checks
+│  ├─ outbox/                 OutboxWriter (API); relay, repair, consumer host, ReceiptConsumer base, signals (worker)
+│  ├─ queue/                  Redis connections: fail-fast producer, BullMQ consumer
+│  └─ worker/                 Worker config, melp_worker login check, internal health server, runtime
 └─ modules/
    ├─ deals/
    ├─ commercial-rules/
@@ -121,7 +120,7 @@ This is the layered "ports and adapters" approach applied pragmatically. We do n
 - **Never:** import another module's repository, query its tables, or import from its internal folders. The boundary lint rule *(to add)* fails the build.
 - **No barrel files in the API.** NestJS warns that barrel files re-exporting module and provider classes can cause circular dependencies, so the API does not use `index.ts` re-exports. ([NestJS: modules](https://docs.nestjs.com/modules), [circular dependency](https://docs.nestjs.com/fundamentals/circular-dependency))
 
-## 4. Frontend structure (`apps/portal`, `apps/admin`)
+## 4. Frontend structure (`apps/portal`)
 
 ```text
 apps/portal/src/
@@ -141,6 +140,7 @@ apps/portal/src/
 │  └─ earnings/
 ├─ components/                App-specific shared components (shell, navigation)
 ├─ lib/                       API client, session, formatting helpers
+├─ templates/                 Reference UI templates (21st.dev), split into components; previews at /templates in dev. Not product code: move a piece into features/ when a screen adopts it (see templates/README.md)
 └─ i18n/                      next-intl configuration and message files
 ```
 
@@ -150,8 +150,19 @@ apps/portal/src/
 - Every data view handles **empty, error and loading** states (`loading.tsx`, `error.tsx`, explicit empty components). PHASES.md lists the required states per screen.
 - All user-facing text goes through `next-intl` messages. No hard-coded English in components.
 - Use logical CSS properties (`ms-*`, `me-*`, `start`, `end`) so right-to-left Arabic works without special cases.
+- **Resolve the signed-in account in pages, not layouts.** Layouts are not re-rendered on client navigation, so a removed membership would stay on screen. Every workspace page renders through `components/shell/workspace-shell.tsx`, which calls the request-cached `resolveAccount()` (`lib/account.ts`). Loading and error boundaries sit at `(workspace)/`, above it. Browser Back may re-show an earlier page; the API still checks access on every request.
+- Use the locale-aware `Link`, `redirect` and `useRouter` from `src/i18n/navigation.ts`, never `next/link` or `next/navigation`'s versions, inside `[locale]`.
 
-The admin console uses the same layout. Its commercial-rules screens live in `features/commercial-rules/`.
+The Melp admin app is not in this repository ([ADR 0007](adr/0007-admin-app-is-external.md)); it reaches everything through the API.
+
+**Next.js 16 conventions to keep** (from the docs bundled with the installed `next`, `node_modules/next/dist/docs/app/getting-started/project-structure.md`):
+
+- Next.js is unopinionated about organisation; this layout uses its supported patterns: the optional `src/` folder, project files outside `app/` (`features/`), colocated private folders (`_components`), and route groups (`(workspace)`).
+- Request interception lives in **`apps/portal/src/proxy.ts`** (Next 16's name for what was `middleware.ts`; with a `src` folder it must sit inside `src`), for example locale detection for `[locale]`.
+- `next-env.d.ts` is generated and not tracked by git.
+- Next.js reads `.env*` files from the app's own folder (`apps/portal/`), not the repository root. Only variables prefixed `NEXT_PUBLIC_` reach the browser, so never give a secret that prefix.
+- Site icons use Next's file conventions in **`apps/portal/src/app/`**: `favicon.ico` (16, 32 and 48 px), `icon.png` (512 px) and `apple-icon.png` (180 px, white background). Next adds the `<link>` tags itself; do not add them by hand. All three are rendered from the logo mark.
+- Brand artwork the UI displays lives in **`apps/portal/public/brand/`**: `melp-app-logo.svg` (full logo with tagline) and `melp-app-mark.svg` (the square mark). The wordmark uses `currentColor`, so inline it to follow the text colour; as an `<img>` it renders black. Replace these files only with official artwork from Melp.
 
 ## 5. Shared contracts (`packages/contracts`)
 
@@ -209,7 +220,7 @@ Contracts describe what crosses the network. They are not database models. Chang
 | Kind | Tool | Lives in | What it proves |
 | --- | --- | --- | --- |
 | Unit | Vitest | Next to the file: `deal.test.ts` | Domain rules, calculations, formatting. Fast, no database. |
-| Integration | Vitest + real PostgreSQL | `modules/*/__tests__/`; today `packages/db/test/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. |
+| Integration | Vitest + real PostgreSQL (`@melp/db/testing`) and real Redis | `*.integration.test.ts`, run by `pnpm --filter <app> test:integration`; also `packages/db/test/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. Worker tests inject Redis failures with a freezable proxy, never by stopping the shared Redis. |
 | Contract | Vitest | `packages/contracts` | Schemas accept and reject the right shapes. |
 | End-to-end | Playwright | `apps/*/e2e/` | Key journeys, keyboard use, Arabic layout, empty/error/loading states. |
 

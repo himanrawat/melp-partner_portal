@@ -27,7 +27,7 @@ Who and what the portal talks to.
 ```mermaid
 flowchart LR
   partner["Partner staff<br/>(admin, sales, finance, marketing)"]
-  melp["Melp staff<br/>(channel, finance, brand, program admin)"]
+  melp["Melp staff<br/>(channel, finance, brand, program admin)<br/>via the existing Melp admin app"]
   system["Melp App Partner Portal"]
   idp["Identity providers<br/>Google, Microsoft, Melp OIDC"]
   crm["Melp CRM<br/>(manual in Phase 1, sync in Phase 2)"]
@@ -57,7 +57,7 @@ flowchart TB
     mb["Melp staff browser"]
   end
   portal["apps/portal<br/>Next.js — partner UI"]
-  admin["apps/admin<br/>Next.js — Melp admin console"]
+  admin["Melp admin app<br/>existing, separate project (ADR 0007)"]
   api["apps/api (HTTP process)<br/>NestJS — all business logic"]
   worker["apps/api (worker process)<br/>same code, runs queued and scheduled jobs"]
   pg[("PostgreSQL<br/>source of truth")]
@@ -79,7 +79,7 @@ flowchart TB
 | Container | Responsibility | Must not |
 | --- | --- | --- |
 | `apps/portal` | Partner screens, rendering, i18n, form UX. | Read the database, hold business rules, or decide permissions. |
-| `apps/admin` | Melp staff screens, including commercial-rules management. | Same as portal. Being a separate app reduces exposure; it is **not** the security boundary. |
+| Melp admin app (external) | Melp staff work, including commercial-rules management, and checking that the API and portal behave correctly. An existing application outside this repository ([ADR 0007](adr/0007-admin-app-is-external.md)). | Be trusted by the API. It is one more API client; staff endpoints are authorized in the API and database like any other. |
 | `apps/api` HTTP | Authentication, authorization, validation, business rules, transactions, audit. | Trust anything the browser says about role or organization. |
 | `apps/api` worker | Outbox relay, notifications, deadline checks, eligibility, payout preparation, processing of stored provider events. | Be the record of anything; it only acts on database state. Expose a public HTTP endpoint. |
 | PostgreSQL | All durable state: records, ledger, rule versions, audit, outbox. | — |
@@ -149,7 +149,7 @@ Key rules:
 
 ## 6. Identity, tenancy and permissions
 
-**Sign-in.** Better Auth handles Google and Microsoft. Melp identity is used through OIDC if compatible (**Open**). WorkOS is added only if partners need enterprise SSO.
+**Sign-in.** Phase 0 starts with email and password through Better Auth, on its own database login `melp_auth`; the API adds `/me` and the active-organization switch ([ADR 0008](adr/0008-phase-0-email-password-login.md)). Better Auth later handles Google and Microsoft. Melp identity is used through OIDC if compatible (**Open**). WorkOS is added only if partners need enterprise SSO.
 
 **Tenancy model.** Every partner-owned row has an `organization_id`. RLS policies compare it with `current_setting('app.org_id')`. Melp staff use separate policies tied to their Melp role and an audited reason.
 
@@ -307,8 +307,9 @@ Rule lookup is a small indexed query. Financial decisions (quotes, calculations,
 
 ## 9. Background work and events
 
-- **Transactional outbox.** A business change and its `outbox_event` row are written in the same transaction. A relay in the worker publishes them to BullMQ. This avoids the classic failure where the database commits but the message is lost, or the reverse.
-- **At-least-once delivery.** Every job has an idempotency key (see the job tables in [PHASES.md](PHASES.md)) and must be safe to run twice.
+- **Transactional outbox** ([ADR 0006](adr/0006-transactional-outbox-and-worker.md)). A business change and its `outbox_event` row are written in the same transaction, through `OutboxWriter` inside `withTenant()`. A relay in the worker publishes them to BullMQ. This avoids the classic failure where the database commits but the message is lost, or the reverse.
+- **At-least-once delivery.** Every job has an idempotency key (see the job tables in [PHASES.md](PHASES.md)) and must be safe to run twice. Database consumers get exactly one effect from the receipt table (`ReceiptConsumer`); a periodic repair scan recreates jobs lost from Redis, and permanent consumer failures are recorded durably and left for an operator.
+- **Worker process.** `apps/api/src/worker.ts` runs the relay, repair and consumers as `melp_worker` (consumers under their own login, e.g. `melp_ledger`), with an internal health endpoint reporting liveness and progress (ADR 0006 and its step 4a-2 amendment).
 - **Deadlines live in the database.** Deal response and protection deadlines are stored timestamps computed with the active business calendar, and a scheduled job re-checks them. The queue is never the only record of a deadline.
 
 ## 10. Data architecture
@@ -317,7 +318,7 @@ Rule lookup is a small indexed query. Financial decisions (quotes, calculations,
 - **Table ownership.** Each table belongs to one module. Another module reads it only through that module's exported service, or through a read-only view the owner publishes. Views over partner data must be created `WITH (security_invoker = true)` so the querying role's RLS applies, not the view owner's; they are granted only to intended roles and covered by cross-partner tests. ([PostgreSQL CREATE VIEW](https://www.postgresql.org/docs/17/sql-createview.html))
 - **Identifiers.** UUIDs. PostgreSQL 17 (used locally) generates only UUIDv4 natively; `uuidv7()` arrives in PostgreSQL 18. If we choose v7, the application generates it, and migrations never call `uuidv7()` until production runs 18 or later. ([PG17 UUID functions](https://www.postgresql.org/docs/17/functions-uuid.html), [PG18](https://www.postgresql.org/docs/18/functions-uuid.html)) **Timestamps** are `timestamptz` stored in UTC; display converts to the user's locale and time zone.
 - **Common columns** on mutable records: `organization_id` where partner-owned, `created_at`, `created_by`, `updated_at`, `updated_by`, and `version` for optimistic locking.
-- **Migrations** follow expand and contract: add, deploy code that handles both shapes, backfill, and remove in a later release. ORM: Drizzle or Prisma 8 (**Open**, decided by the Phase 0 spike).
+- **Migrations** follow expand and contract: add, deploy code that handles both shapes, backfill, and remove in a later release. ORM: Drizzle ([ADR 0005](adr/0005-orm-drizzle.md)).
 - **Documents** carry owner, partner, visibility, version and deleted state from Phase 1, so Phase 3 AI search can enforce the same permissions.
 - **Sensitive data** (tax and bank details) is stored encrypted, shown masked, and accessed only by designated roles, with every read audited.
 
@@ -362,7 +363,6 @@ Every API action is a typed, permission-checked command, so the AI phase reuses 
 
 | Decision | Owner | Blocks |
 | --- | --- | --- |
-| ORM: Drizzle or Prisma 8 | Engineering owner with security owner | Phase 0 database work |
 | Hosting and regions | Operations owner with security owner | Phase 0 production |
 | Melp OIDC compatibility; enterprise SSO need | Program admin with security owner | Phase 0 sign-in |
 | Lock point per track for commission and discount | Finance approver with legal owner | Phase 1 calculations |

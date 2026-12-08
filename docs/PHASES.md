@@ -1,21 +1,25 @@
 # Melp App Partner Portal — delivery phases
 
-**Plan date:** 5 December 2026. This plan takes the existing repository from foundations through the agreed partner program, then adds automation and the later Build and AI capabilities. The next decision is to reconcile the stack status in `docs/PRODUCT.md` and approve the Phase 0 architecture and visual direction before feature screens are built.
+**Plan date:** 5 December 2026. This plan takes the existing repository from foundations through the agreed partner program, then adds automation and the later Build and AI capabilities. Later owner decisions are recorded in the Phase 0 scope amendment and ADRs below.
 
 ## Source conflicts and planning assumptions
 
-- **Stack status:** [PRODUCT.md §Stack](PRODUCT.md#stack) calls the monorepo, API and PostgreSQL a proposal awaiting a decision. The explicit request for this plan and the later [tech stack review](TECH_STACK_AI_READINESS.txt) call for the Turborepo/pnpm, Next.js, NestJS and PostgreSQL structure already scaffolded here. This plan uses that structure as its working direction; the product owner must update `PRODUCT.md` or record a contrary decision at the Phase 0 review. Drizzle versus Prisma 8 and hosting are still open.
+- **Stack status:** [PRODUCT.md §Stack](PRODUCT.md#stack) calls the monorepo, API and PostgreSQL a proposal awaiting a decision. The explicit request for this plan and the later [tech stack review](TECH_STACK_AI_READINESS.txt) call for the Turborepo/pnpm, Next.js, NestJS and PostgreSQL structure already scaffolded here. This plan uses that structure as its working direction; the product owner must update `PRODUCT.md` or record a contrary decision at the Phase 0 review. Drizzle is chosen in [ADR 0005](adr/0005-orm-drizzle.md); hosting is still open.
 - **Deal response:** [PRODUCT.md §Operating Context](PRODUCT.md#operating-context) says Melp *aims* to respond within 2 business days; this request says Melp *accepts or rejects* within that period. Plan a tracked 2-business-day service target, and have the channel owner approve its calendar, time zone, holiday policy and escalation before it becomes a published promise.
 - **Exploratory mockup:** The [Home mockup](mockups/partner-home.html) shows an AI entry point in the shell and an individual tax form. AI is Phase 3, and partner companies generally use W-8BEN-E. The mockup supplies content and state ideas only; it does not approve a screen, contract term, metric or customer example.
 - **Locale wording:** [PRODUCT.md §Accessibility & Inclusion](PRODUCT.md#accessibility--inclusion) says “the site already ships” in 8 locales. The current portal repository has only setup placeholders. This plan treats 8-locale support as a portal release requirement, not as completed portal work.
+
+- **Admin app:** Melp's admin app is an existing application outside this repository ([ADR 0007](adr/0007-admin-app-is-external.md)). This plan builds the API endpoints it needs, not its screens; admin screen rows were removed from the screen tables below. The existing admin app is also how Melp checks that the API and partner portal work.
 
 **Scope rule:** Phase 1 is Refer, Deliver and pilot resellers. Distributor, service provider automation, technology alliance and Build capabilities stay in their stated later phases. All rates and discounts cited below are **proposed, pending finance**. Every commercial value in this plan (rates, discounts, prices, payout minimum and cadence, refund hold, deal response, protection and extension periods, attribution window, tier thresholds, MDF budgets) is **admin-configurable data**, not code: Melp admins draft it, a different finance approver approves it, and it takes effect as a dated, versioned rule ([ARCHITECTURE.md §7](ARCHITECTURE.md#7-commercial-rules-how-admins-change-commission-and-pricing)). Numbers written here are starting values for the first approved rule versions. Redington and Tata Tele are described only as *working with Melp*, subject to contract and operating-model checks. [Source: PRODUCT.md §§Operating Context, Capabilities and Constraints](PRODUCT.md#operating-context); [phase-plan request §Decisions already made](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).
 
 ## Phase 0 — Foundations
 
+**Scope amendment (2026-12-06; review order clarified 2026-12-07):** [ADR 0009](adr/0009-local-phase-0-before-uat.md) makes Phase 0 a **local development** milestone. UAT, staging, rollback and restore exercises, deployed admin-app checks and live hosting follow local development. [ADR 0008](adr/0008-phase-0-email-password-login.md) makes email and password the Phase 0 sign-in method and defers OAuth/OIDC, invitations, staff sign-in, account-approval enforcement and identity hardening. The product owner asked that human reviews happen **after a usable application is available**, so development and automated checks come first and review sign-offs are last. Phase 1 engineering may proceed while these reviews are pending; the Launch gate still blocks a partner pilot until all required sign-offs are recorded. Where the original Phase 0 prose below describes earlier reviews or deferred work as immediate, these decisions take precedence. The local exit checklist below is authoritative for this milestone.
+
 ### Goal
 
-Create a deployable, secure and accessible foundation and obtain UI approval before building partner workflows.
+Create the local foundation and a usable partner application, then obtain the named reviews before calling Phase 0 fully accepted.
 
 ### In scope / Out of scope
 
@@ -25,11 +29,11 @@ Create a deployable, secure and accessible foundation and obtain UI approval bef
 
 | Role | Story | Acceptance criteria |
 | --- | --- | --- |
-| Partner admin | As a partner admin, I can review a sign-in and role-aware shell prototype, so that I know where my team's work will live. | Design covers invite, first sign-in, account context, denied access and session expiry; product and channel owners approve it before implementation. |
+| Partner admin | As a partner admin, I can review the working sign-in and role-aware shell, so that I know where my team's work will live. | Review the implemented account context, denied access and session expiry after the application is usable; invitations remain deferred by ADR 0008. |
 | Partner sales | As a partner sales rep, I can review proposed Home and deal states, so that status and next actions are understandable. | Prototype shows new, active, waiting and error states without real customer data. |
 | Partner finance | As a partner finance user, I can review an earnings and verification prototype, so that amounts and holds are clear. | Design distinguishes accrued, eligible, held and paid; no unapproved rate appears as a published term. |
 | Partner marketing | As a partner marketing user, I can review a brand-request prototype, so that the approval path is clear. | Preview includes submitted, changes requested, approved and revoked states. |
-| Melp channel manager | As a Melp channel manager, I can inspect role boundaries and an admin queue prototype, so that I can plan review work. | Prototype identifies owner, deadline and audit trail for each item. |
+| Melp channel manager | As a Melp channel manager, I can review the proposed review-queue API response contract with the existing admin app team, so that I can plan review work. | The proposed response schema identifies owner, deadline and audit trail. |
 | Melp finance approver | As a Melp finance approver, I can review ledger, payout and commercial-rule controls, so that financial decisions and rate changes are traceable. | Architecture review specifies integer minor units, basis-point rates, append-only entries, versioned and effective-dated rules, approval separation, no backdating and reconciliation. |
 | Melp brand approver | As a Melp brand approver, I can review brand tokens and request states, so that later screens follow the guidelines. | Design review checks supplied logo use, contrast and approval/revocation rules. |
 | Melp program admin | As a Melp program admin, I can assign organization roles and inspect audit events in a test environment, so that access changes can be verified. | Cross-partner access is denied in API and RLS tests; actor, scope and timestamp are recorded. |
@@ -43,9 +47,7 @@ These are **design and technical prototypes**, not approved feature screens. Eve
 | Sign-in and invitation | No invitation explains how to request access. | Invalid invite or identity mismatch offers a safe recovery path. | Provider handoff and return show progress. |
 | Role-aware shell and account picker | No assigned workspace explains who can grant access. | Forbidden organization returns a clear denial. | Account and role resolution has a visible placeholder. |
 | Home, deal and earnings key-screen concepts | New partner gets a next step rather than zero metrics. | Data failure does not imply zero deals or money. | Each widget has its own progress state. |
-| Melp admin review queue concept | No pending work states that explicitly. | Failed fetch keeps last known state labelled stale. | Queue and detail load separately. |
 | Brand request concept | No submissions explains how to start. | Upload or decision failure retains the draft. | Submission and review show progress. |
-| Commercial rules editor concept (admin) | No rule set explains which values must be entered before launch. | Validation or guardrail failure keeps the draft and names the field. | Version history, impact preview and approval status load separately. |
 
 ### Data model
 
@@ -90,7 +92,7 @@ Track build and deployment success, failed restores, access-denial test coverage
 
 ### Risks and mitigations
 
-The unresolved identity path may block sign-in: test Melp OIDC early. Database owner access may bypass RLS: use a separate application role and automated isolation tests. Visual rework may waste implementation effort: obtain product, channel and brand sign-off before building screens. Unknown regions or restore targets may block launch: assign owners during this phase.
+The unresolved identity path may block sign-in: ADR 0008 defers Melp OIDC beyond this local milestone. Database owner access may bypass RLS: use a separate application role and automated isolation tests. Visual rework may waste implementation effort: review the usable Corbel-based application with product, channel and brand before the partner pilot. Unknown regions or restore targets may block launch: assign owners before deployment.
 
 ### Dependencies
 
@@ -98,16 +100,29 @@ Product owner confirmation of stack status; identity-provider access; Melp brand
 
 ### Exit checklist
 
-- [ ] Product owner records the architecture decision and ORM spike result, including reviewed SQL.
-- [ ] Visual direction and key-screen states have product, channel and brand approval; approved tokens/components enter `packages/ui` afterward.
-- [ ] Environment, CI/CD, observability, feature flags, rollback and restore drill work in staging.
-- [ ] Google/Microsoft sign-in, Melp OIDC decision, roles, audit log and RLS pass tenant-isolation tests.
-- [ ] Finance reviews the commercial-rules model, its approval flow and the list of rule kinds needed for Phase 1.
-- [ ] Eight-locale shell and Arabic layout pass keyboard, screen-reader and WCAG 2.1 AA review.
+Complete the local development checks first. The final human review section comes last, once reviewers can use the application. A review box remains open until every named reviewer has approved it.
 
-## Launch gate — before Phase 1
+**Local development and automated checks**
 
-The launch gate checks program authority as well as Phase 0 readiness. The proposed economics remain **proposed, pending finance** until approved schedules and the price book replace them. [Sources: phase-plan request §Phases already agreed](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them); [PRODUCT.md §Capabilities and Constraints](PRODUCT.md#capabilities-and-constraints).]
+- [x] Product owner records the architecture decision and ORM spike result, including reviewed SQL. *(Approved 2026-12-06: the product owner approved the architecture in the project status discussion; Drizzle was chosen after both ORM spikes and SQL review ([ADR 0005](adr/0005-orm-drizzle.md)).)*
+- [ ] Local and CI checks cover the API, portal, database migrations, worker health, observability hooks and feature flags; failure paths are documented. *(Progress 2026-12-06: CI, local health and application logs exist. Left: local observability/flag checks and durable evidence.)*
+- [x] Email/password sign-in, organization roles, an append-only audit model and RLS pass local tenant-isolation tests under [ADR 0008](adr/0008-phase-0-email-password-login.md). *(Completed 2026-12-06: identity, membership, audit table, scoped `GET /audit-events`, permission grants and local API/RLS denial tests pass. Audit writes for later access-changing commands remain with those commands; identity audit events are deferred by ADR 0008.)*
+- [x] The project-owned Phase 0 HTTP operations and errors have a generated, versioned OpenAPI contract with a CI drift check and local contract tests. *(Completed 2026-12-06: generated from Zod in `packages/contracts/openapi/openapi.json`, served at `/openapi.json`, checked in CI and in local HTTP tests. Better Auth owns `/api/auth/*`; its vendor contract is outside this generated document.)*
+- [ ] Translations for the seven non-English locales and repeatable accessibility checks are ready for final review. *(Progress 2026-12-07: eight-locale routing and Arabic right-to-left are present; the seven translated message sets and repeatable accessibility evidence remain.)*
+
+**Final human review, after the application is usable**
+
+- [ ] The existing Corbel-based UI and key-screen states have product, channel and brand approval; approved shared tokens/components enter `packages/ui` afterward. *(Progress 2026-12-07: Corbel is the owner's chosen template; its navigation and Home overview now have a left-side page rail and an account-focused dashboard. Review waits until the application is usable.)*
+- [ ] Finance approves the commercial-rules model, its approval flow and the Phase 1 rule-kind list. *(Progress 2026-12-07: the model and proposed rule kinds are in the [finance review brief](phase-0-finance-review.md); database maker-checker constraints and local model tests pass. Review waits until the application is usable; no rule values are entered.)*
+- [ ] The eight-locale application, including Arabic layout, passes keyboard, screen-reader and WCAG 2.1 AA review. *(Progress 2026-12-07: a one-off keyboard check and a zero-violation axe scan of nine screens were done during development. Full review waits for the usable application.)*
+
+### After local development: UAT, staging and live validation
+
+These are **later release checks**, not Phase 0 exit boxes. UAT checks the partner portal against the external admin app and the published API contract, including permission-denied and error responses. Staging checks Melp staff authentication, staff endpoints, deployed-origin CORS where needed, observability, feature flags, rollback and a restore drill. Live deployment follows successful UAT and staging review, with approved hosting, data region and operational owners. No local test counts as evidence for those environments.
+
+## Launch gate — before the Phase 1 partner pilot
+
+The launch gate checks program authority as well as Phase 0 acceptance **before partner access to the Phase 1 pilot**. Phase 1 engineering may happen before final human review. The proposed economics remain **proposed, pending finance** until approved schedules and the price book replace them. [Sources: phase-plan request §Phases already agreed](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them); [PRODUCT.md §Capabilities and Constraints](PRODUCT.md#capabilities-and-constraints).]
 
 - [ ] Signed schedules exist for the Phase 1 tracks, with final terms and deal-protection rules. **Sign-off:** program admin and legal owner.
 - [ ] Finance resolves the public pricing contradiction, and the first price book, commission and discount schedules, payout policy, deal policy, attribution policy and rounding policy exist as **approved rule versions** in production, each approved by someone other than its author. **Sign-off:** finance approver.
@@ -124,7 +139,7 @@ Let Refer, Deliver and pilot reseller partners onboard, register work, see statu
 
 ### In scope / Out of scope
 
-**In:** role-aware Home; the existing 4-step application, approval, e-signature, tax/bank verification and training; deals and referrals with manual CRM conflict checks; read-only Customers for pilots; manual finance-approved Quotes & Orders; append-only Earnings ledger; Enablement and certification; Marketing kit and brand requests; Affiliate links; Support; Team & settings; a Melp-side admin console for these records; and **commercial-rules management** in that console (draft, impact preview, approval by a second person, effective dating, withdrawal and audited corrections). Redington and Tata Tele, working with Melp, receive manual accounts only after contracts and operating models are checked. **Out:** distributor hierarchy, MSP provisioning, automated payouts/invoices, MDF, CRM sync, API keys/webhooks, technology alliances, marketplace and AI. Accepted reseller/services joint deals can open a Melp shared workspace; referrals receive status only, and affiliates receive neither workspace nor customer data. [Sources: PRODUCT.md §§Product Purpose, Capabilities and Constraints](PRODUCT.md#product-purpose); [phase-plan request §Phase 1](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
+**In:** role-aware Home; the existing 4-step application, approval, e-signature, tax/bank verification and training; deals and referrals with manual CRM conflict checks; read-only Customers for pilots; manual finance-approved Quotes & Orders; append-only Earnings ledger; Enablement and certification; Marketing kit and brand requests; Affiliate links; Support; Team & settings; API endpoints the existing Melp admin app (a separate project, [ADR 0007](adr/0007-admin-app-is-external.md)) uses for these records; and **commercial-rules management** through those endpoints (draft, impact preview, approval by a second person, effective dating, withdrawal and audited corrections). Redington and Tata Tele, working with Melp, receive manual accounts only after contracts and operating models are checked. **Out:** distributor hierarchy, MSP provisioning, automated payouts/invoices, MDF, CRM sync, API keys/webhooks, technology alliances, marketplace and AI. Accepted reseller/services joint deals can open a Melp shared workspace; referrals receive status only, and affiliates receive neither workspace nor customer data. [Sources: PRODUCT.md §§Product Purpose, Capabilities and Constraints](PRODUCT.md#product-purpose); [phase-plan request §Phase 1](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
 
 ### User stories
 
@@ -160,9 +175,6 @@ Every screen includes a role-aware navigation path and a visible owner, next act
 | Affiliate links | No link explains eligibility and creation. | Attribution or copy failure is visible. | Link and performance data placeholders. |
 | Support | No cases gives a clear contact path. | Failed submission retains draft. | Case history and creation progress. |
 | Team & settings | No team members offers an invite action. | Invite/role save failure restores prior state. | Membership and account context placeholders. |
-| Melp admin queues and record detail | No work says which filters are active. | Failed decision keeps item open. | Queue and record load separately. |
-| Commercial rules (admin) | No version for a required rule kind is flagged as a launch blocker. | Validation, guardrail or overlap failure keeps the draft with the reason. | Version history, impact preview and approval status load separately. |
-| Calculations awaiting rules (admin) | No unresolved calculations states that explicitly. | A calculation with no matching rule shows the missing kind and scope. | Queue and calculation detail load separately. |
 
 ### Data model
 
@@ -234,12 +246,13 @@ Launch gate; signed track schedules and price book entered as approved rule vers
 
 ### Exit checklist
 
-- [ ] All Phase 1 workspaces and Melp admin paths meet approved designs and accessibility review.
+- [ ] All Phase 1 partner workspaces meet approved designs and accessibility review, and every admin API endpoint the existing admin app uses passes its contract and permission tests.
 - [ ] Onboarding, manual deal review, joint workspace rules and manual finance approvals work end to end.
 - [ ] Ledger and payout eligibility reconcile; retries do not create duplicate money movements.
-- [ ] Finance has changed at least one rate and one policy in staging through the admin console, with no deploy, and the change applied only to events after its effective start.
+- [ ] Finance has changed at least one rate and one policy in staging through the admin app (calling the API), with no deploy, and the change applied only to events after its effective start.
 - [ ] Cross-partner, affiliate and role-denial tests pass at API, RLS and browser levels.
 - [ ] One quarter of baseline metrics is collected and named-partner contracts are verified for the next gate.
+- [ ] The existing admin app checks every API operation delivered in this phase against its published response contract, including permission-denied and error responses; representative partner-portal actions are checked against those API responses.
 
 ## Gate 2 — before Phase 2
 
@@ -344,6 +357,7 @@ Gate 2 evidence; verified distributor and service-provider contracts; finance-ap
 - [ ] Automated invoices/payouts reconcile to append-only ledger entries and provider events.
 - [ ] MDF, CRM, tiers and API/webhooks are enabled only for approved partners and contracts.
 - [ ] Build-tier thresholds and API security review are ready for Gate 3.
+- [ ] The existing admin app checks every API operation delivered in this phase against its published response contract, including permission-denied and error responses; representative partner-portal actions are checked against those API responses.
 
 ## Gate 3 — before Phase 3
 
@@ -437,6 +451,7 @@ Gate 3; Build-tier thresholds; API security review; signed technology-partner ag
 - [ ] Public listings require approval and can be withdrawn without stale public exposure.
 - [ ] Sandbox and co-sell cross-partner/customer access tests pass.
 - [ ] AI phase below is independently gated before any partner data reaches a model.
+- [ ] The existing admin app checks every API operation delivered in this phase against its published response contract, including permission-denied and error responses; representative partner-portal actions are checked against those API responses.
 
 ### AI phase within Phase 3 — conditional workstream
 
@@ -587,7 +602,6 @@ The first four rows are explicit open questions in [PRODUCT.md §Capabilities an
 | Who may draft and who may approve each rule kind? | Melp finance approver with program admin | Launch gate, Phase 1 commercial rules |
 | What is the FX policy and which payout currencies are supported? | Melp finance approver | Launch gate, Phase 1 ledger |
 | Does Melp identity support the required OIDC flow, and do partner organizations need enterprise SSO/SCIM? | Melp program admin with security owner | Phase 0 sign-in; Launch gate |
-| Which ORM wins the RLS, migration, vector and workflow spike: Drizzle or Prisma 8? | Engineering owner with security owner | Phase 0 database implementation |
 | Which hosting option meets region, cost, networking, availability and compliance needs? | Operations owner with security owner | Phase 0 deployment pipeline |
 | Which holidays and time zone define the 2-business-day deal target? | Melp channel manager | Launch gate and Phase 1 deadline behavior |
 | What are backup/restore targets, secret storage and rotation policies? | Operations owner with security owner | Phase 0 production readiness |
@@ -612,4 +626,4 @@ Dates below are when the supplied project sources record the choice; they are no
 | 2026-12-05 | Working architecture is one TypeScript monorepo with portal, admin and API; PostgreSQL is the source of truth. | Tech stack review; reconcile the stale proposal wording in `PRODUCT.md`. |
 | 2026-12-05 | AI search starts later on pgvector in PostgreSQL; a dedicated vector store requires measured need. | Tech stack review §AI readiness. |
 | 2026-12-05 | Commercial values are admin-configurable, versioned, effective-dated data with two-person approval; calculation types and scope precedence stay in code. | [ARCHITECTURE.md §7](ARCHITECTURE.md#7-commercial-rules-how-admins-change-commission-and-pricing), agreed by Claude and Codex CLI. |
-| Open | Lock points per track; rule approval rights; FX policy; Drizzle or Prisma 8; hosting; payout provider; enterprise SSO; e-signature/email choices. | Phase 0 spike and named owner decisions before their dependent releases. |
+| Open | Lock points per track; rule approval rights; FX policy; hosting; payout provider; enterprise SSO; e-signature/email choices. | Named owner decisions before their dependent releases. |

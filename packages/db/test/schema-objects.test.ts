@@ -5,8 +5,11 @@
  * missing delete trigger is masked by the missing DELETE grant. ORMs do not
  * track these objects either (spikes/orm/README.md), so this file is their guard.
  */
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestDatabase, type TestDatabase } from "./harness.js";
+import { MIGRATIONS_FOLDER } from "../src/migrate.js";
+import { createTestDatabase, type TestDatabase } from "../src/testing/index.js";
 
 let db: TestDatabase;
 
@@ -16,6 +19,18 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db?.drop();
+});
+
+// Skipped when an ORM spike substitutes its own migrations (DB_SCHEMA_APPLIER).
+describe.skipIf(Boolean(process.env.DB_SCHEMA_APPLIER))("packages/db migrations", () => {
+  it("applied every migration in the journal", async () => {
+    const journal = JSON.parse(await readFile(join(MIGRATIONS_FOLDER, "meta", "_journal.json"), "utf8")) as {
+      entries: Array<{ tag: string }>;
+    };
+    const applied = await db.owner.query<{ n: number }>("SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations");
+    expect(journal.entries.length).toBeGreaterThan(0);
+    expect(applied.rows[0]!.n).toBe(journal.entries.length);
+  });
 });
 
 describe("hand-written schema objects", () => {

@@ -9,6 +9,8 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      # Creates melp_app, melp_ledger and melp_worker on a fresh volume (local only).
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U melp -d melp_partner_portal"]
       interval: 5s
@@ -16,6 +18,10 @@ services:
       retries: 10
   redis:
     image: redis:7-alpine
+    # BullMQ needs noeviction; append-only persistence keeps jobs across restarts.
+    # Neither is relied on for correctness: PostgreSQL is the record and the
+    # worker's repair scan recreates lost jobs (ADR 0006).
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
     ports:
       - "6379:6379"
     volumes:

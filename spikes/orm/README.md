@@ -1,6 +1,6 @@
 # ORM spike: Drizzle vs Prisma 8
 
-**Date:** 5 December 2026 · **Status:** reviewed with Codex CLI over five rounds, both signed off; recommendation awaits the engineering and security owners' decision ([ADR 0005](../../docs/adr/0005-orm-drizzle.md)) · **Branch:** `spike/orm`
+**Date:** 5 December 2026 · **Status:** reviewed with Codex CLI over five rounds, both signed off; recommendation accepted by the owners ([ADR 0005](../../docs/adr/0005-orm-drizzle.md)) · **Branch:** `spike/orm`
 
 The [tech stack review](../../docs/TECH_STACK_AI_READINESS.txt) left the ORM open between Drizzle and Prisma 8, to be decided by building the same four things with each. This folder holds both builds and the evidence.
 

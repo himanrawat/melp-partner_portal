@@ -14,6 +14,28 @@ const EnvSchema = z.object({
    * Set it below the load balancer's deregistration delay.
    */
   SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(120_000).default(0),
+  /**
+   * The API's database login: melp_app, which owns nothing and cannot bypass
+   * row-level security. Never the schema owner, never melp_ledger (only the
+   * worker posts money). The API checks this at startup.
+   */
+  DATABASE_URL: z.string().url(),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  /** Cancels any single statement running longer than this. */
+  DATABASE_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).max(600_000).default(15_000),
+  /** How long to wait for a free connection or a new one before failing. */
+  DATABASE_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(100).max(60_000).default(5_000),
+  /**
+   * Better Auth's own login: melp_auth, which reaches only the four identity
+   * tables (ADR 0008). Checked at startup like DATABASE_URL.
+   */
+  AUTH_DATABASE_URL: z.string().url(),
+  /** Signs session cookies. At least 32 characters; Better Auth refuses its default in production. */
+  BETTER_AUTH_SECRET: z.string().min(32),
+  /** The portal's origin: allowed for CORS with credentials and trusted by Better Auth. */
+  PORTAL_ORIGIN: z.string().url().default("http://localhost:3000"),
+  /** This API's public base URL, used by Better Auth for its routes and cookies. */
+  API_PUBLIC_URL: z.string().url().optional(),
 });
 
 export interface AppConfig {
@@ -21,6 +43,18 @@ export interface AppConfig {
   readonly port: number;
   readonly logFormat: "json" | "pretty";
   readonly shutdownDrainMs: number;
+  readonly database: {
+    readonly url: string;
+    readonly poolMax: number;
+    readonly statementTimeoutMs: number;
+    readonly connectTimeoutMs: number;
+  };
+  readonly auth: {
+    readonly databaseUrl: string;
+    readonly secret: string;
+    readonly portalOrigin: string;
+    readonly apiPublicUrl: string;
+  };
 }
 
 export const APP_CONFIG = Symbol("APP_CONFIG");
@@ -38,10 +72,29 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     throw new ConfigError(parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`));
   }
   const e = parsed.data;
+  // The localhost defaults are for development only.
+  if (e.NODE_ENV === "production") {
+    const missing = (["PORTAL_ORIGIN", "API_PUBLIC_URL"] as const)
+      .filter((key) => !env[key])
+      .map((key) => `${key}: required in production`);
+    if (missing.length) throw new ConfigError(missing);
+  }
   return Object.freeze({
     env: e.NODE_ENV,
     port: e.PORT,
     logFormat: e.LOG_FORMAT ?? (e.NODE_ENV === "production" ? "json" : "pretty"),
     shutdownDrainMs: e.SHUTDOWN_DRAIN_MS,
+    database: Object.freeze({
+      url: e.DATABASE_URL,
+      poolMax: e.DATABASE_POOL_MAX,
+      statementTimeoutMs: e.DATABASE_STATEMENT_TIMEOUT_MS,
+      connectTimeoutMs: e.DATABASE_CONNECT_TIMEOUT_MS,
+    }),
+    auth: Object.freeze({
+      databaseUrl: e.AUTH_DATABASE_URL,
+      secret: e.BETTER_AUTH_SECRET,
+      portalOrigin: new URL(e.PORTAL_ORIGIN).origin,
+      apiPublicUrl: e.API_PUBLIC_URL ?? `http://localhost:${e.PORT}`,
+    }),
   });
 }

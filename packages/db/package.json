@@ -2,25 +2,50 @@
   "name": "@melp/db",
   "private": true,
   "type": "module",
-  "description": "Database schema, migrations and RLS policies. Until the ORM spike, holds the reference SQL and its acceptance tests.",
+  "description": "Database schema (Drizzle), migrations, and the acceptance tests that guard the database's guarantees (ADR 0004, 0005).",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./testing/global-setup": {
+      "types": "./dist/testing/global-setup.d.ts",
+      "default": "./dist/testing/global-setup.js"
+    }
   },
+  "files": [
+    "dist",
+    "migrations"
+  ],
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test",
+    "generate": "drizzle-kit generate",
+    "generate:custom": "drizzle-kit generate --custom",
+    "migrate": "pnpm run build && node --env-file-if-exists=../../.env dist/cli/migrate.js",
+    "add-dev-member": "pnpm run build && node --env-file-if-exists=../../.env dist/cli/add-dev-member.js",
     "test:integration": "vitest run"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "kysely": "0.29.9",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
+    "drizzle-kit": "0.31.11",
     "eslint": "^9.0.0",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^4.1.12"
-  },
-  "dependencies": {
-    "pg": "^8.23.1"
   }
 }

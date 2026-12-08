@@ -1,5 +1,6 @@
 # Project documents
 
+- [Handoff: status on 2026-12-06](HANDOFF.md) — what is done, left and not started
 - [Phase-wise delivery plan](PHASES.md)
 - [System design](ARCHITECTURE.md), including admin-configurable commission and pricing
 - [Code structure and maintainability guide](CODE_STRUCTURE.md), for new developers
