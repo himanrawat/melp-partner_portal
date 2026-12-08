@@ -39,9 +39,9 @@ Set `TEAM_PREVIEW_ENABLED=false` in `apps/portal/.env` and restart the portal to
 
 | Date | Check | Result |
 | --- | --- | --- |
-| 2026-12-08 | Portal typecheck and unit tests under Node 22 | Passed: 7 test files, 26 tests. |
+| 2026-12-08 | Portal typecheck and unit tests under Node 22 | Passed after localization: 7 test files, 41 tests. |
 | 2026-12-08 | API typecheck and worker metrics unit test under Node 22 | Passed: 1 metrics test. |
-| 2026-12-08 | Full `pnpm check` under Node 22 with loopback sockets available | Passed: typecheck, lint, 318-module boundary scan, unit tests and builds. |
+| 2026-12-08 | Full `pnpm check` under Node 22 with loopback sockets available | Passed again after localization: typecheck, lint, 321-module boundary scan, unit tests and builds. |
 | 2026-12-08 | `pnpm --filter @melp/contracts openapi:check` | Passed. |
 | 2026-12-08 | `pnpm --filter @melp/db test:integration` against local PostgreSQL | Passed: 7 files, 89 tests. |
 | 2026-12-08 | `pnpm --filter @melp/api test:integration` against local PostgreSQL and Redis | Passed: 7 files, 77 tests, including the new `/metrics` check. |

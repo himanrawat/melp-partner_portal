@@ -7,7 +7,8 @@
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "a11y": "node scripts/a11y.mjs"
   },
   "dependencies": {
     "@melp/contracts": "workspace:*",
@@ -30,6 +31,7 @@
     "axe-core": "^4.14.1",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.5.0",
+    "playwright-core": "1.65.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0",
     "vitest": "^5.1.2"

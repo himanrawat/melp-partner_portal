@@ -20,6 +20,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Type checks, lint, import boundaries, tests and production builds.
       - run: pnpm check
+      - name: Install browser for repeatable accessibility check
+        run: pnpm --filter @melp/portal exec playwright-core install chromium
+      - name: Check public portal screens in all eight locales
+        run: pnpm --filter @melp/portal a11y
       - name: OpenAPI matches the shared Zod contracts
         run: pnpm --filter @melp/contracts openapi:check
       - name: Outbox registry lock keeps every pair on main unchanged (ADR 0006 amendment)
