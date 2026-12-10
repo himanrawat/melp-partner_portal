@@ -41,8 +41,9 @@ export function ShellFrame({
       <ToastProvider>
         <div className="m relative isolate min-h-dvh w-full min-w-0 overflow-x-clip">
           <div className="relative mx-auto flex w-full max-w-[100rem] flex-col">
+            {/* stays put while the page scrolls beneath it; frosted so content reads as passing under */}
             <header
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-4 pb-3 pt-4 sm:px-6 lg:gap-5 lg:pb-5 lg:pe-7 lg:ps-[104px] lg:pt-[22px]"
+              className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 bg-[color-mix(in_srgb,var(--m-bg)_84%,transparent)] px-4 pb-3 pt-4 backdrop-blur-md sm:px-6 lg:gap-5 lg:pb-5 lg:pe-7 lg:ps-[104px] lg:pt-[22px]"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <Link href={HREF.home} className="flex-none rounded-[12px]" aria-label={tCommon("goHome")}>

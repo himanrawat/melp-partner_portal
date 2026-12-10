@@ -16,7 +16,7 @@ export const TICK_LINES = Array.from({ length: TICKS }, (_, i) => {
 });
 
 /** One tweened value drives the arc, the knob, the ticks and the figure. */
-export function Gauge({ score, scoreD }: { score: number; scoreD: number }) {
+export function Gauge({ score, scoreD, label, unit = "of 100 points" }: { score: number; scoreD: number; label?: string; unit?: string }) {
   const id = useId().replace(/:/g, "");
   const reduce = useReducedMotion();
   const v = useMotionValue(0);
@@ -38,7 +38,7 @@ export function Gauge({ score, scoreD }: { score: number; scoreD: number }) {
   });
   return (
     <div className="relative mx-auto mt-0.5 w-full max-w-[290px]">
-      <svg viewBox="0 0 240 136" className="block h-auto w-full overflow-visible" role="img" aria-label={`Sales score ${score} of 100`}>
+      <svg viewBox="0 0 240 136" className="block h-auto w-full overflow-visible" role="img" aria-label={label ?? `Sales score ${score} of 100`}>
         <defs>
           <linearGradient id={`${id}g`} x1="0" x2="1" y1="0" y2="0">
             <stop offset="0" style={{ stopColor: "var(--cb-c2)" }} />
@@ -61,7 +61,7 @@ export function Gauge({ score, scoreD }: { score: number; scoreD: number }) {
           <motion.b className="text-[34px] font-semibold leading-none tracking-[-0.035em]">{txt}</motion.b>
           <span className={`cb-delta ${scoreD < 0 ? "is-down" : ""}`}><ArrowUp size={12} strokeWidth={2.4} aria-hidden="true" />{scoreD >= 0 ? "+" : "−"}{Math.abs(scoreD)}</span>
         </p>
-        <small className="cb-faint text-xs">of 100 points</small>
+        <small className="cb-faint text-xs">{unit}</small>
       </div>
     </div>
   );

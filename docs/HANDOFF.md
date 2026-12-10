@@ -8,7 +8,7 @@ This document is for whoever continues the Melp App Partner Portal. It says what
 | --- | --- |
 | Branch | `phase-0/db-layer`, latest commit `e36137e` |
 | Uncommitted | Staged: UI slice 1 (the portal, about 180 files), plus edits to the root `README.md`, `docs/CODE_STRUCTURE.md`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Not staged: progress notes in `docs/PHASES.md`, the index line in `docs/README.md`, and this file (untracked). The owner commits; do not commit or push without being asked. |
-| Current phase | Phase 0 (local foundations under ADR 0009). As of 2026-12-08, the [exit checklist](PHASES.md#exit-checklist) has 5 of 6 boxes checked; see the [local verification](phase-0-verification.md) and [accessibility](phase-0-accessibility.md) records. The application accessibility review remains. UI and finance approvals are outside the Phase 0 exit checklist. |
+| Current phase | Phase 0 accepted by owner direction on 2026-12-10: the [exit checklist](PHASES.md#exit-checklist) has 6 of 6 boxes checked. See the [local verification](phase-0-verification.md) and [accessibility](phase-0-accessibility.md) records. Real screen-reader listening and native-language wording review are deferred and have not been represented as passed. UI and finance approvals are outside the Phase 0 exit checklist. |
 | Later phases | Launch gate, Phase 1, Gate 2, Phase 2, Gate 3, Phase 3 and the AI workstream: **not started** (Phase 1 has some groundwork, see §5). |
 | Checks | On 2026-12-06, during UI slice 1: `pnpm check` (typecheck, lint, import boundaries, tests, build) passed with 22 portal tests; one test was added afterwards, and a separate portal run passed 23 of 23. Rerun both before relying on them. |
 
@@ -97,19 +97,9 @@ Standing rules from the owner:
 
   These results are **not stored in the repo** (see §7).
 
-## 5. What is left in Phase 0
+## 5. Phase 0 acceptance and follow-up
 
-The exit checklist is [PHASES.md](PHASES.md) "Phase 0 → Exit checklist". Recommended order (agreed with Codex):
-
-1. **Data model gaps.** Build `audit_event` (audit log, including access-change audit and a scoped `GET /audit-events`), `permission_grant`, an application `role` table (today's `roles.ts` defines database logins only), `invite`, `document_access_metadata`, `rule_approval`, `calculation` and `calculation_rule`. Also build or rescope the audit-retention and restore-reminder jobs.
-2. **Ledger posting service** (ADR 0006 step 4b).
-3. **API contract.** Generate OpenAPI from the Zod contracts, publish it, and add a CI contract-drift check.
-4. **Admin/staff API path**, consistent with ADR 0008: endpoints to approve users and assign memberships, and how the admin app authenticates.
-5. **Staging and operations.** Choose hosting (one public hostname for portal and API). Set up a staging environment, Sentry, OpenTelemetry, PostHog, feature flags, rollback, and a restore drill.
-6. **Admin app checks.** The admin app calls a staff endpoint from its deployed origin and checks every Phase 0 operation against the published contract in staging.
-7. **Accessibility and locales.** The seven catalogs and repeatable public-screen browser checks are in the repo. Run a native-language, screen-reader and full WCAG 2.1 AA review of the usable application.
-8. **Baselines and evidence.** Collect the performance, accessibility and operations baselines in PHASES.md (Phase 0 testing and operations sections). Also get the representative partner/role matrix and the approved logo files.
-9. **Tidy stale docs.** The root README "Workspace" section still says no sign-in or visual design exists. `PRODUCT.md` lines ~7–11 and ~81–83 have stale stack and locale status.
+The [Phase 0 exit checklist](PHASES.md#exit-checklist) is complete by owner direction dated 2026-12-10. The recorded automated accessibility evidence is in [Phase 0 localization and accessibility checks](phase-0-accessibility.md). Real VoiceOver/NVDA listening and native-language wording review are deferred to later product review; neither has been represented as passed. UAT, staging, deployed admin-app checks, rollback and restore exercises, hosting decisions and launch approvals remain later work under [PHASES.md](PHASES.md).
 
 ## 6. What has not started
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const TEMPLATES = [
+  { href: "/templates/partner-home", name: "Partner Home UI plan", note: "Corbel pieces, sample data: with data and new-partner states" },
   { href: "/templates/corbel", name: "Corbel sales dashboard", note: "Full app shell: dock, tabs, orders, settings" },
   { href: "/templates/analytics", name: "Analytics bento", note: "Revenue, sessions, treemap, radar" },
   { href: "/templates/finance", name: "Finance bento", note: "Net worth, allocation, cash flow, holdings" },

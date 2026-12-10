@@ -109,7 +109,15 @@
     "accountTitle": "Your account",
     "pending": "A Melp admin hasn't reviewed your account yet.",
     "approved": "Your account is approved.",
-    "rejected": "Your account wasn't approved. Contact your Melp channel manager."
+    "rejected": "Your account wasn't approved. Contact your Melp channel manager.",
+    "setupTitle": "Your partner setup",
+    "setupProgress": "{done} of {total} done",
+    "reviewStep": "Account review by Melp",
+    "firstDealStep": "Register your first deal",
+    "firstDealBody": "Protect an opportunity before you pitch it. Deal registration opens in Phase 1.",
+    "done": "Done",
+    "phase1": "Phase 1",
+    "openSection": "Open {section}"
   },
   "Settings": {
     "title": "Settings",

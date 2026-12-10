@@ -6,8 +6,8 @@ import { Count } from "../components/count";
 import { Delta } from "../components/delta";
 import { InfoDot } from "../components/info-dot";
 
-export function KpiTile({ i, tone, label, tip, value, format, delta, points, more, onMore, children }: {
-  i: number; tone: "sky" | "mint" | "lemon" | "coral"; label: string; tip: string; value: number; format: (n: number) => string; delta: number; points?: boolean; more: string; onMore: () => void; children: ReactNode;
+export function KpiTile({ i, tone, label, tip, value, format, delta, points, more, onMore, compare = "vs last month", children }: {
+  compare?: string; i: number; tone: "sky" | "mint" | "lemon" | "coral"; label: string; tip: string; value: number; format: (n: number) => string; delta: number; points?: boolean; more: string; onMore: () => void; children: ReactNode;
 }) {
   return (
     <motion.article
@@ -23,7 +23,7 @@ export function KpiTile({ i, tone, label, tip, value, format, delta, points, mor
           <p className="whitespace-nowrap text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] max-sm:text-[22px]">
             <Count value={value} format={format} duration={1.3} delay={0.45} />
           </p>
-          <p className="cb-faint flex flex-wrap items-center gap-1.5 text-[12.5px]"><Delta v={delta} points={points} /><span className="max-sm:hidden">vs last month</span></p>
+          <p className="cb-faint flex flex-wrap items-center gap-1.5 text-[12.5px]"><Delta v={delta} points={points} /><span className="max-sm:hidden">{compare}</span></p>
         </div>
         <div className="flex h-11 w-[84px] flex-none items-end justify-end max-sm:hidden" aria-hidden="true">{children}</div>
       </div>
