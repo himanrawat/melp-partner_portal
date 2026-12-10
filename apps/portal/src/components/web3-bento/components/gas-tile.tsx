@@ -10,7 +10,7 @@ const R = 62;
 const ARC_LENGTH = Math.PI * R;
 
 /** Semicircle gauge with a simulated live gas price. */
-export function GasTile({ accent, reduced }: { accent: string; reduced: boolean }) {
+export function GasTile({ accent, reduced }: Readonly<{ accent: string; reduced: boolean }>) {
   const [gwei, setGwei] = useState(14.2);
   const [tier, setTier] = useState<Speed>("Normal");
   useEffect(() => {

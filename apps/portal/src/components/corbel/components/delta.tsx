@@ -2,7 +2,7 @@
 
 import { ArrowUp } from "lucide-react";
 
-export function Delta({ v, points = false }: { v: number; points?: boolean }) {
+export function Delta({ v, points = false }: Readonly<{ v: number; points?: boolean }>) {
   const down = v < 0;
   const txt = points ? `${Math.abs(v * 100).toFixed(1)} pt` : `${Math.abs(v * 100).toFixed(1)}%`;
   return (

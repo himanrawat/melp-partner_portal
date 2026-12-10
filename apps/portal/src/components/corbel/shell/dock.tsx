@@ -37,7 +37,7 @@ export function Dock({
   onGo,
   onToggleMoreSheet,
   onToggleTheme,
-}: {
+}: Readonly<{
   view: View;
   theme: CorbelTheme;
   openOrders: number;
@@ -46,7 +46,7 @@ export function Dock({
   onGo: (v: View) => void;
   onToggleMoreSheet: () => void;
   onToggleTheme: (el: HTMLElement) => void;
-}) {
+}>) {
   const [bell, setBell] = useState(false);
   const [unread, setUnread] = useState<Set<string>>(() => new Set(["n1", "n2", "n3"]));
   const go = (v: View) => {
@@ -91,7 +91,10 @@ export function Dock({
     { id: "bell", label: "Notifications", icon: Bell, onClick: () => setBell((b) => !b), expanded: bell, bell: true },
     { id: "theme", label: theme === "dark" ? "Switch to light theme" : "Switch to dark theme", icon: theme === "dark" ? Sun : Moon, onClick: onToggleTheme },
   ];
-  const labelFor = (b: DockButton) => (b.locked ? `${b.label}, full template page` : b.id === "more" && inSheet ? `${b.label}, showing ${PAGES[view].label}` : b.label);
+  const labelFor = (b: DockButton) => {
+    if (b.locked) return `${b.label}, full template page`;
+    return b.id === "more" && inSheet ? `${b.label}, showing ${PAGES[view].label}` : b.label;
+  };
 
   return (
     <div className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center lg:absolute lg:inset-x-auto lg:bottom-0 lg:left-5 lg:top-0 lg:items-center">

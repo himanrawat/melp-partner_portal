@@ -10,7 +10,7 @@ const CHART_H = 160, PAD_B = 18, BAR_W = 22;
 const BOUGHT_SHARE = 0.64;
 
 /** Stocks total and a capsule column per weekday; today is lit. */
-export function StocksCard({ index }: { index: number }) {
+export function StocksCard({ index }: Readonly<{ index: number }>) {
   const { data, latest, money, period, currency } = useFinance();
   const [ref, { width }] = useElementSize<HTMLElement>();
   const W = width - 36;
@@ -29,7 +29,7 @@ export function StocksCard({ index }: { index: number }) {
   );
 }
 
-function Columns({ width: W }: { width: number }) {
+function Columns({ width: W }: Readonly<{ width: number }>) {
   const { data, money, tip } = useFinance();
   const grown = useMounted();
   const { days, values } = data.stocks;

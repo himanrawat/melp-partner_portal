@@ -11,7 +11,7 @@ type Toast = { id: number; text: string; tone: Tone };
 const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => {});
 
 /** Short confirmations above the dock (Corbel's toasts); up to three, each for 4 s. */
-export function ToastProvider({ children }: { children: ReactNode }) {
+export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toast = useCallback((text: string, tone: Tone = "done") => {
     const id = Date.now() + Math.random();

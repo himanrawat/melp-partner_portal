@@ -1,6 +1,6 @@
 # Melp App Partner Portal — delivery phases
 
-**Plan date:** 5 December 2026. This plan takes the existing repository from foundations through the agreed partner program, then adds automation and the later Build and AI capabilities. Later owner decisions are recorded in the Phase 0 scope amendment and ADRs below.
+**Plan date:** 5 December 2026. This plan takes the existing repository from foundations through the agreed partner program, then adds automation and the later Build and AI capabilities. Later owner decisions are recorded in the Phase 0 scope amendment and ADRs below. **Sequencing amendment (2026-12-10):** Phase 1 is delivered UI first, one module per phase: Phase 1A (UI-1 … UI-11), then Phase 1B (B-1 … B-11) over the same 11 modules in the same order. The Launch gate now follows Phase 1B and precedes partner pilot access; see [Phase 1 sequencing](#phase-1-sequencing-ui-first-one-module-per-phase).
 
 ## Source conflicts and planning assumptions
 
@@ -10,6 +10,7 @@
 - **Locale wording:** [PRODUCT.md §Accessibility & Inclusion](PRODUCT.md#accessibility--inclusion) says “the site already ships” in 8 locales. The portal now has translated message drafts and automated public-screen checks; native-language and full accessibility reviews remain release requirements.
 
 - **Admin app:** Melp's admin app is an existing application outside this repository ([ADR 0007](adr/0007-admin-app-is-external.md)). This plan builds the API endpoints it needs, not its screens; admin screen rows were removed from the screen tables below. The existing admin app is also how Melp checks that the API and partner portal work.
+- **Sequencing (owner decision, 2026-12-10):** The UI of every Phase 1 module is built first; backend and the rest of development start only when the UI track is complete. One phase covers exactly one module, so neither track has more phases than the 11 Phase 1 modules, and backend phases follow the same order. Phase 2 and Phase 3 modules receive their UI after their own gates. This replaces the earlier order in which the Launch gate preceded Phase 1 engineering; the Launch gate still precedes partner pilot access. Agreed by Claude and Codex CLI over four evidence-backed rounds.
 
 **Scope rule:** Phase 1 is Refer, Deliver and pilot resellers. Distributor, service provider automation, technology alliance and Build capabilities stay in their stated later phases. All rates and discounts cited below are **proposed, pending finance**. Every commercial value in this plan (rates, discounts, prices, payout minimum and cadence, refund hold, deal response, protection and extension periods, attribution window, tier thresholds, MDF budgets) is **admin-configurable data**, not code: Melp admins draft it, a different finance approver approves it, and it takes effect as a dated, versioned rule ([ARCHITECTURE.md §7](ARCHITECTURE.md#7-commercial-rules-how-admins-change-commission-and-pricing)). Numbers written here are starting values for the first approved rule versions. Redington and Tata Tele are described only as *working with Melp*, subject to contract and operating-model checks. [Source: PRODUCT.md §§Operating Context, Capabilities and Constraints](PRODUCT.md#operating-context); [phase-plan request §Decisions already made](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).
 
@@ -118,17 +119,6 @@ The owner accepted the recorded local development and accessibility evidence for
 
 These are **later release checks**, not Phase 0 exit boxes. UAT checks the partner portal against the external admin app and the published API contract, including permission-denied and error responses. Staging checks Melp staff authentication, staff endpoints, deployed-origin CORS where needed, observability, feature flags, rollback and a restore drill. Live deployment follows successful UAT and staging review, with approved hosting, data region and operational owners. No local test counts as evidence for those environments.
 
-## Launch gate — before the Phase 1 partner pilot
-
-The launch gate checks program authority as well as Phase 0 acceptance **before partner access to the Phase 1 pilot**. Phase 1 engineering may happen before final human review. The proposed economics remain **proposed, pending finance** until approved schedules and the price book replace them. [Sources: phase-plan request §Phases already agreed](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them); [PRODUCT.md §Capabilities and Constraints](PRODUCT.md#capabilities-and-constraints).]
-
-- [ ] Signed schedules exist for the Phase 1 tracks, with final terms and deal-protection rules. **Sign-off:** program admin and legal owner.
-- [ ] Finance resolves the public pricing contradiction, and the first price book, commission and discount schedules, payout policy, deal policy, attribution policy and rounding policy exist as **approved rule versions** in production, each approved by someone other than its author. **Sign-off:** finance approver.
-- [ ] Named owners are assigned for CRM conflict review, billing, brand approval and access review. **Sign-off:** program admin and channel manager.
-- [ ] Phase 0 exit checklist is complete, including tenant-isolation evidence. **Sign-off:** product owner and security owner.
-- [ ] The business calendar (time zone, holidays) and deal-response escalation exist as approved rule versions before any response promise is published. **Sign-off:** channel manager.
-- [ ] Lock points per track, draft and approve rights per rule kind, and the FX policy are decided. **Sign-off:** finance approver and legal owner.
-
 ## Phase 1 — MVP
 
 ### Goal
@@ -141,38 +131,127 @@ Let Refer, Deliver and pilot reseller partners onboard, register work, see statu
 
 ### User stories
 
-| Role | Story | Acceptance criteria |
-| --- | --- | --- |
-| Partner admin | As a partner admin, I can finish onboarding and invite my team, so that our organization can work under the right agreement. | Application, approval, signed agreement, verification and training have visible status; access starts only after the required gates. |
-| Partner sales | As a partner sales rep, I can submit a pre-sale deal or referral and see who acts next, so that I do not need to email for status. | Manual CRM review records accept/reject and reason within the tracked business-day target; a protected deal starts its protection term on acceptance and permits the extensions allowed by the active deal policy (starting values: 90 days, one 30-day extension). |
-| Partner sales | As a pilot reseller rep, I can see read-only customers and request a manual quote, so that Melp can review a proposed order. | Customers are scoped to the pilot partner; only a finance-approved quote can become a manual order. |
-| Partner finance | As a partner finance user, I can inspect accrued, eligible, held and paid entries, so that I can reconcile what is due. | Entries have source, currency, minor-unit amount, status and next eligibility reason; partner cannot edit ledger entries. |
-| Partner marketing | As a partner marketing user, I can request use of a Melp asset, so that our materials are approved before publication. | Request records asset, intended use, approver, decision and revocation; the partnership lockup is limited to approved partnerships, and use of “Melp” in ads needs written approval. |
-| Melp channel manager | As a Melp channel manager, I can review applications, registrations and workspace requests, so that I can resolve conflicts and deadlines. | Queue identifies owner, due time, decision reason and audit history; a partner cannot review its own submission. |
-| Melp finance approver | As a Melp finance approver, I can approve manual quotes and reconcile payout eligibility, so that money follows signed terms. | Amounts use integer minor units; approval is separate from submission; eligibility waits for collected net cash, refund window and verified tax/bank details. |
-| Melp brand approver | As a Melp brand approver, I can approve, request changes to or revoke a marketing request, so that partners use current assets. | Decision and notice are audited; partner use stops within 7 days of a stop request. |
-| Melp program admin | As a Melp program admin, I can configure approved tracks, roles and partner records, so that the pilot runs under signed schedules. | Changes are versioned and audited; draft economics are never exposed as published terms. |
-| Melp program admin | As a Melp program admin, I can draft a new rate, price or policy version with an effective date and see its impact preview, so that finance can approve a change without engineering work. | Payload validates against its rule kind and finance guardrails; effective start cannot be in the past; impact preview posts nothing; partner override cites a signed agreement version. |
-| Melp finance approver | As a Melp finance approver, I can approve, reject or withdraw a rule version drafted by someone else, and run an approved correction for past amounts, so that money always follows approved terms. | Author cannot approve; approving a successor closes its predecessor; withdrawal restores it; corrections post reversals and new entries linked to both versions; all transitions are audited. |
+| Role | Story | Acceptance criteria | Module (phases) |
+| --- | --- | --- | --- |
+| Partner admin | As a partner admin, I can finish onboarding and invite my team, so that our organization can work under the right agreement. | Application, approval, signed agreement, verification and training have visible status; access starts only after the required gates. | 2 Apply and onboard; 3 Team (UI-2, UI-3; B-2, B-3) |
+| Partner sales | As a partner sales rep, I can submit a pre-sale deal or referral and see who acts next, so that I do not need to email for status. | Manual CRM review records accept/reject and reason within the tracked business-day target; a protected deal starts its protection term on acceptance and permits the extensions allowed by the active deal policy (starting values: 90 days, one 30-day extension). | 4 Deals (UI-4; B-4) |
+| Partner sales | As a pilot reseller rep, I can see read-only customers and request a manual quote, so that Melp can review a proposed order. | Customers are scoped to the pilot partner; only a finance-approved quote can become a manual order. | 5 Customers; 6 Quotes (UI-5, UI-6; B-5, B-6) |
+| Partner finance | As a partner finance user, I can inspect accrued, eligible, held and paid entries, so that I can reconcile what is due. | Entries have source, currency, minor-unit amount, status and next eligibility reason; partner cannot edit ledger entries. | 7 Earnings (UI-7; B-7) |
+| Partner marketing | As a partner marketing user, I can request use of a Melp asset, so that our materials are approved before publication. | Request records asset, intended use, approver, decision and revocation; the partnership lockup is limited to approved partnerships, and use of “Melp” in ads needs written approval. | 9 Marketing kit (UI-9; B-9) |
+| Melp channel manager | As a Melp channel manager, I can review applications, registrations and workspace requests, so that I can resolve conflicts and deadlines. | Queue identifies owner, due time, decision reason and audit history; a partner cannot review its own submission. | 2 Onboarding; 4 Deals (B-2, B-4; admin-app API) |
+| Melp finance approver | As a Melp finance approver, I can approve manual quotes and reconcile payout eligibility, so that money follows signed terms. | Amounts use integer minor units; approval is separate from submission; eligibility waits for collected net cash, refund window and verified tax/bank details. | 6 Quotes; 7 Earnings (B-6, B-7; admin-app API) |
+| Melp brand approver | As a Melp brand approver, I can approve, request changes to or revoke a marketing request, so that partners use current assets. | Decision and notice are audited; partner use stops within 7 days of a stop request. | 9 Marketing kit (B-9; admin-app API) |
+| Melp program admin | As a Melp program admin, I can configure approved tracks, roles and partner records, so that the pilot runs under signed schedules. | Changes are versioned and audited; draft economics are never exposed as published terms. | 2 Onboarding; 3 Team (B-2, B-3; admin-app API) |
+| Melp program admin | As a Melp program admin, I can draft a new rate, price or policy version with an effective date and see its impact preview, so that finance can approve a change without engineering work. | Payload validates against its rule kind and finance guardrails; effective start cannot be in the past; impact preview posts nothing; partner override cites a signed agreement version. | Shared `commercial-rules` (built in B-4; extended in B-6, B-7, B-10) |
+| Melp finance approver | As a Melp finance approver, I can approve, reject or withdraw a rule version drafted by someone else, and run an approved correction for past amounts, so that money always follows approved terms. | Author cannot approve; approving a successor closes its predecessor; withdrawal restores it; corrections post reversals and new entries linked to both versions; all transitions are audited. | Shared `commercial-rules` (built in B-4; extended in B-6, B-7, B-10) |
+
+### Phase 1 sequencing: UI first, one module per phase
+
+**Owner decision, 2026-12-10.** Phase 1 is delivered in two tracks over the same 11 modules, in the same order. **Phase 1A** builds the UI of every module (UI-1 … UI-11). **Phase 1B** starts only when Phase 1A is complete and builds each module's backend (B-1 … B-11), so B-*n* connects the finished UI of module *n* to live data. One phase covers exactly one module; neither track has more phases than modules. The [Launch gate](#launch-gate--before-the-phase-1-partner-pilot) follows Phase 1B and controls partner pilot access, not engineering. Phase 2 and Phase 3 modules receive their UI after their own gates. Agreed with Codex CLI over four evidence-backed rounds.
+
+A **module** here is a partner-facing workspace: the ten Phase 1 workspaces in [PRODUCT.md §Capabilities and Constraints](PRODUCT.md#capabilities-and-constraints) plus **Apply and onboard** from the Screens table below. The API's shared modules (`commercial-rules`, `ledger`, `payouts`, `notifications`, `files`, `organizations`, `audit`; [ARCHITECTURE.md §4](ARCHITECTURE.md#4-inside-the-api-modules)) are not phases of their own: each is built in the first backend phase that needs it and extended by later ones, as the map shows.
+
+#### Module map
+
+| # | Module | UI phase | Backend phase | Screens row | API rows | Jobs | Rule kinds first used | Shared API modules | Cross-module completion |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Home and Action Center | UI-1 | B-1 | Home and Action Center | `GET /home`, `GET /actions` | — | — | `notifications` | B-1 wires account context and an empty Action Center; each later B-phase adds its own action sources. |
+| 2 | Apply and onboard | UI-2 | B-2 | Apply and onboard | applications, agreements, verifications | E-signature notice; provider webhook reconciliation (first provider) | — | `onboarding`, `files`, `notifications` | Training gate is end to end only at **B-8**. |
+| 3 | Team and settings | UI-3 | B-3 | Team & settings | `GET/PATCH /team` | Invite delivery (Phase 0 design, deferred by ADR 0008) | — | `organizations`, `identity`, `audit` | — |
+| 4 | Deals and referrals | UI-4 | B-4 | Deals & referrals list; Deal/referral detail and registration | deals, decisions, workspace, referrals | Deal response reminder; protection expiry; rule change notice | Deal policy, business calendar | `deals`, **`commercial-rules` (lifecycle built here)** | — |
+| 5 | Customers (pilot, read-only) | UI-5 | B-5 | Customers, pilot read-only | `GET /customers` | — | — | `customers` | — |
+| 6 | Quotes and orders | UI-6 | B-6 | Quotes & orders | quotes, approvals, orders | — | Price book, discount schedule, rounding, guardrails | `quotes-orders`, `commercial-rules` | — |
+| 7 | Earnings | UI-7 | B-7 | Earnings | earnings, ledger, payouts, `GET /my-terms` | Earnings eligibility; payout preparation | Commission schedule, payout policy | `ledger`, `payouts`, `commercial-rules` | Affiliate earnings are end to end only at **B-10**. |
+| 8 | Enablement and certification | UI-8 | B-8 | Enablement & certification | courses, completions, certifications | — | — | `enablement` | Completes the onboarding training gate from B-2. |
+| 9 | Marketing kit and brand requests | UI-9 | B-9 | Marketing kit and brand requests | brand assets, requests, decisions | Brand notice; brand stop-use follow-up | — | `brand`, `files` | — |
+| 10 | Affiliate links | UI-10 | B-10 | Affiliate links | `POST/GET /affiliate-links` | — | Attribution policy | `affiliates`, `ledger` | Completes affiliate attribution into Earnings from B-7. |
+| 11 | Support | UI-11 | B-11 | Support | `POST/GET /support-cases` | Support notice | — | `support`, `notifications` | Closes Phase 1B. |
+
+### Phase 1A — UI track (UI-1 … UI-11)
+
+**Definition of done for every UI phase**
+
+- Every state the Screens table names for the module (empty, error, loading and populated), role-aware navigation, and the owner, next action and timestamp where applicable.
+- Built from Corbel components and Melp tokens ([components/TEMPLATES.md](../apps/portal/src/components/TEMPLATES.md), `shell.css`); one Melp Red primary action per view.
+- Data comes from typed fixtures matching **draft** response schemas in `packages/contracts`, kept in a draft path that the OpenAPI generator does not publish. Fixtures use clearly fictional companies and no business numbers presented as real.
+- Production shows only real account data or explained empty states. Populated sample views are reachable only through a development-only preview, the pattern Home uses (`home-dev-preview.tsx`, loaded only when `NODE_ENV` is not `production`). A presentation flag such as `TEAM_PREVIEW_ENABLED` is not a guard for fictional data: it defaults to true.
+- A CI check asserts that the production build of the workspace routes contains no development preview or fixture data. (The development `/templates` routes import preview code by design and answer 404 in production; they are outside this check.)
+- All 8 locales including Arabic right-to-left, keyboard use and automated axe, landmark and reflow checks pass for every state. Human screen-reader and native-language reviews are recorded separately; all of them are required by the Launch gate.
+- Product and brand review of the module's screens is recorded, and Codex review passes.
+
+**UI-1 — Home and Action Center.** Built on 2026-12-10: the real-account new-partner Home (setup checklist with the account's real review status, workspace card, role-aware section cards) and a development-only populated preview. Remaining: the Action Center list (needs you, waiting on Melp, recommended), per-widget failure that says data is unavailable and shows its last refresh, independent card and action-list skeletons, and role-specific ordering.
+
+**UI-2 — Apply and onboard.** The existing 4-step application, approval wait, agreement e-signature step, tax and bank verification with masked values, and the training-gate status. Failure keeps progress.
+
+**UI-3 — Team and settings.** Members and roles, invite, role change and the existing Settings page; a save failure restores the prior state; denied changes explain who can act.
+
+**UI-4 — Deals and referrals.** List with the Partner Center tab pattern (Inbound, Outbound, Favorites), registration form, detail with activity, protection countdown and the single permitted extension, conflict or permission reason, separate progress for submission, review and joint-workspace creation. Referrals show status only.
+
+**UI-5 — Customers.** Scoped read-only list and detail for pilot resellers; empty explains pilot scope; a denied or failed read shows no customer data.
+
+**UI-6 — Quotes and orders.** Manual quote request, finance decision progress and manual order status; a failed approval or document keeps the request.
+
+**UI-7 — Earnings.** Accrued, eligible, held and paid; ledger rows with source and next eligibility reason; payout status; *My terms* showing only approved, started versions. Totals and rows load separately, and a reconciliation failure never shows a false zero.
+
+**UI-8 — Enablement and certification.** Assigned courses, progress and certificates; completion state survives a content failure.
+
+**UI-9 — Marketing kit and brand requests.** Approved asset library, request with intended use, decision states including changes requested, approved and revoked, and the stop-use deadline.
+
+**UI-10 — Affiliate links.** Eligibility explanation, link creation and copy, performance placeholders; an attribution or copy failure is visible.
+
+**UI-11 — Support.** Case history, new case with draft retention on failure, and a clear contact path.
+
+### Phase 1B — Backend track (B-1 … B-11)
+
+**Definition of done for every backend phase**
+
+- The module's tables with organization scope, state, actor and timestamps; RLS policies and cross-partner denial tests under the real application role.
+- Its API rows and background jobs (tables below), with server-side permission checks and audit on consequential actions.
+- Each draft schema the module's UI uses is promoted to the published contract only after the real endpoint passes its empty, denied and error cases; the OpenAPI drift check covers it.
+- The module's fixtures are replaced by live data, and the development preview keeps only what still helps review.
+- The admin-app API endpoints for the module pass contract and permission tests locally. Checking them from the external admin app is a separate UAT step ([ADR 0007](adr/0007-admin-app-is-external.md)).
+- Playwright covers the module end to end, including empty, error, loading, keyboard and Arabic states, and Codex review passes.
+
+**B-1 — Home and Action Center.** `GET /home` and `GET /actions` with real account context and an empty Action Center; `notifications` holds Action Center items, and later phases add their sources.
+
+**B-2 — Apply and onboard.** `partner_application`, `track_enrollment`, `agreement` (version and signature), `verification`; document metadata and signed access in `files`; account-approval enforcement deferred by ADR 0008; first e-signature provider and webhook reconciliation once the provider is chosen. The training gate reads completion from B-8.
+
+**B-3 — Team and settings.** Team listing, invitations and role changes deferred by ADR 0008, audited; a partner admin cannot grant Melp roles.
+
+**B-4 — Deals and referrals.** `deal_registration` (replacing the Phase 0 test fixture), `deal_activity`, `deal_decision`, `deal_protection`, `referral`, `workspace_link`; one compensation owner per deal; manual CRM conflict review. **Commercial-rules lifecycle is built here**: rule-set and rule-version API for the external admin app, second-person approval, impact preview, effective dating, withdrawal and audited corrections, with deal policy and business calendar as the first rule kinds.
+
+**B-5 — Customers.** `customer_visibility` scoped to the pilot reseller grant; read-only; affiliates cannot query customer data.
+
+**B-6 — Quotes and orders.** `quote`, `manual_order`; finance approval separate from submission; price book, discount schedule, rounding and guardrail rule kinds.
+
+**B-7 — Earnings.** Append-only postings on the Phase 0 ledger tables, calculation records storing every rule version used, eligibility (collected cash, refund hold, verified tax and bank details), manual payout preparation with minimum carry-forward, `GET /my-terms`; commission schedule and payout policy rule kinds.
+
+**B-8 — Enablement and certification.** Courses, `training_completion` and certifications; completes the onboarding training gate.
+
+**B-9 — Marketing kit and brand requests.** `brand_asset`, `brand_request` with written ad approval, decisions, revocation and the 7-day stop-use follow-up; signed asset access in `files`.
+
+**B-10 — Affiliate links.** `affiliate_link` and attribution; attribution policy rule kind; attributed revenue reaches the ledger through the B-7 calculations.
+
+**B-11 — Support.** `support_case` with separate audited Melp support scope; support notices.
 
 ### Screens
 
 Every screen includes a role-aware navigation path and a visible owner, next action and timestamp where applicable. The Home mockup informs content and state coverage only. [Sources: PRODUCT.md §Product Principles](PRODUCT.md#product-principles); [Home mockup, data and new-partner states](mockups/partner-home.html); [Partner Center PDF pp. 7–8, workspaces](partner-center.pdf#page=7).]
 
-| Screen | Empty | Error | Loading |
-| --- | --- | --- | --- |
-| Home and Action Center | New partner sees setup actions; no zero-filled dashboard. | A failed widget says data is unavailable and shows its last refresh. | Independent cards and action list skeletons. |
-| Apply and onboard | No application starts the existing 4-step form. | Save/e-sign/verification failure retains progress. | Each step and approval wait show progress. |
-| Deals & referrals list | No records explains registration and track eligibility. | Failed filter/search preserves controls. | List, count and refresh time load together. |
-| Deal/referral detail and registration | No activity prompts the next permitted action. | Conflict or permission failure shows reason. | Submission, review and workspace creation progress are distinct. |
-| Customers, pilot read-only | No assigned customers explains pilot scope. | Denied or unavailable read shows no customer data. | Scoped list and detail placeholders. |
-| Quotes & orders | No quote explains the manual request path. | Approval or document failure retains request. | Request and finance decision progress. |
-| Earnings | No entries explains when money can accrue. | Reconciliation failure does not show a false zero. | Totals and ledger rows load separately. |
-| Enablement & certification | No assigned course shows the required next step. | Course/certificate failure keeps completion state. | Content and progress placeholders. |
-| Marketing kit and brand requests | No approved assets explains request flow. | Download/approval failure is explicit. | Assets and review status placeholders. |
-| Affiliate links | No link explains eligibility and creation. | Attribution or copy failure is visible. | Link and performance data placeholders. |
-| Support | No cases gives a clear contact path. | Failed submission retains draft. | Case history and creation progress. |
-| Team & settings | No team members offers an invite action. | Invite/role save failure restores prior state. | Membership and account context placeholders. |
+| Screen | Phase | Empty | Error | Loading |
+| --- | --- | --- | --- | --- |
+| Home and Action Center | UI-1, B-1 | New partner sees setup actions; no zero-filled dashboard. | A failed widget says data is unavailable and shows its last refresh. | Independent cards and action list skeletons. |
+| Apply and onboard | UI-2, B-2 | No application starts the existing 4-step form. | Save/e-sign/verification failure retains progress. | Each step and approval wait show progress. |
+| Deals & referrals list | UI-4, B-4 | No records explains registration and track eligibility. | Failed filter/search preserves controls. | List, count and refresh time load together. |
+| Deal/referral detail and registration | UI-4, B-4 | No activity prompts the next permitted action. | Conflict or permission failure shows reason. | Submission, review and workspace creation progress are distinct. |
+| Customers, pilot read-only | UI-5, B-5 | No assigned customers explains pilot scope. | Denied or unavailable read shows no customer data. | Scoped list and detail placeholders. |
+| Quotes & orders | UI-6, B-6 | No quote explains the manual request path. | Approval or document failure retains request. | Request and finance decision progress. |
+| Earnings | UI-7, B-7 | No entries explains when money can accrue. | Reconciliation failure does not show a false zero. | Totals and ledger rows load separately. |
+| Enablement & certification | UI-8, B-8 | No assigned course shows the required next step. | Course/certificate failure keeps completion state. | Content and progress placeholders. |
+| Marketing kit and brand requests | UI-9, B-9 | No approved assets explains request flow. | Download/approval failure is explicit. | Assets and review status placeholders. |
+| Affiliate links | UI-10, B-10 | No link explains eligibility and creation. | Attribution or copy failure is visible. | Link and performance data placeholders. |
+| Support | UI-11, B-11 | No cases gives a clear contact path. | Failed submission retains draft. | Case history and creation progress. |
+| Team & settings | UI-3, B-3 | No team members offers an invite action. | Invite/role save failure restores prior state. | Membership and account context placeholders. |
 
 ### Data model
 
@@ -186,35 +265,35 @@ Build the Phase 0 commercial-rules tables: `rule_set`, `rule_version`, `rule_app
 
 All queries are tenant-scoped and all writes re-check permission in the API and database. Melp acting on behalf records both the Melp actor and target partner. [Source: tech stack review §Architecture](TECH_STACK_AI_READINESS.txt).]
 
-| Command or query | Permission rule |
-| --- | --- |
-| `POST/GET /applications`, `POST /applications/:id/submit`, `POST /applications/:id/decide` | Applicant sees its draft; only Melp channel manager decides; signed schedules gate activation. |
-| `POST /agreements/:id/sign`, `GET /verifications`, `POST /verifications` | Partner admin signs or submits its own details; only designated Melp verifier marks verified; sensitive values are masked. |
-| `GET /home`, `GET /actions` | Authenticated member sees only actions for its memberships and role. |
-| `POST/GET /deals`, `GET /deals/:id`, `POST /deals/:id/activity`, `POST /deals/:id/extension` | Authorized partner sales/admin sees own deals; Melp channel reviews; no distributor exception in Phase 1. |
-| `POST /deals/:id/decision`, `POST /deals/:id/workspace` | Melp channel manager decides; workspace creation only for an accepted eligible joint deal and approved participants. |
-| `POST/GET /referrals`, `GET /customers` | Referrals show status only; Customers requires pilot reseller grant and is read-only. Affiliates cannot query customer data. |
-| `POST/GET /quotes`, `POST /quotes/:id/approve`, `POST/GET /orders` | Partner sales requests; Melp finance approves; order creation needs approved quote and authorized Melp operator. |
-| `GET /earnings`, `GET /ledger`, `GET /payouts` | Partner finance/admin sees own ledger and payout status; Melp finance sees authorized reconciliation scope; no client ledger edits. |
-| `GET/POST /rule-sets`, `POST /rule-versions`, `POST /rule-versions/:id/submit`, `GET /rule-versions/:id/preview` | Melp program admin or finance drafts; preview is read-only; partners have no access. |
-| `POST /rule-versions/:id/approve`, `POST /rule-versions/:id/withdraw`, `POST /corrections` | Melp finance approver only, never the author; withdrawal only before effective start; corrections need a second approver. |
-| `GET /my-terms` | Partner admin and finance see only approved versions that apply to their organization and have started. |
-| `GET /courses`, `POST /courses/:id/complete`, `GET /certifications` | Member sees assigned content and own completion; Melp program admin manages published material. |
-| `GET /brand-assets`, `POST/GET /brand-requests`, `POST /brand-requests/:id/decision` | Partner marketing sees approved assets and own requests; only Melp brand approver decides or revokes. |
-| `POST/GET /affiliate-links`, `POST/GET /support-cases`, `GET/PATCH /team` | Track eligibility and own-org roles apply; Melp support/program admins have separate audited scopes. |
+| Command or query | Phase | Permission rule |
+| --- | --- | --- |
+| `POST/GET /applications`, `POST /applications/:id/submit`, `POST /applications/:id/decide` | B-2 | Applicant sees its draft; only Melp channel manager decides; signed schedules gate activation. |
+| `POST /agreements/:id/sign`, `GET /verifications`, `POST /verifications` | B-2 | Partner admin signs or submits its own details; only designated Melp verifier marks verified; sensitive values are masked. |
+| `GET /home`, `GET /actions` | B-1 | Authenticated member sees only actions for its memberships and role. |
+| `POST/GET /deals`, `GET /deals/:id`, `POST /deals/:id/activity`, `POST /deals/:id/extension` | B-4 | Authorized partner sales/admin sees own deals; Melp channel reviews; no distributor exception in Phase 1. |
+| `POST /deals/:id/decision`, `POST /deals/:id/workspace` | B-4 | Melp channel manager decides; workspace creation only for an accepted eligible joint deal and approved participants. |
+| `POST/GET /referrals`, `GET /customers` | B-4 (referrals), B-5 (customers) | Referrals show status only; Customers requires pilot reseller grant and is read-only. Affiliates cannot query customer data. |
+| `POST/GET /quotes`, `POST /quotes/:id/approve`, `POST/GET /orders` | B-6 | Partner sales requests; Melp finance approves; order creation needs approved quote and authorized Melp operator. |
+| `GET /earnings`, `GET /ledger`, `GET /payouts` | B-7 | Partner finance/admin sees own ledger and payout status; Melp finance sees authorized reconciliation scope; no client ledger edits. |
+| `GET/POST /rule-sets`, `POST /rule-versions`, `POST /rule-versions/:id/submit`, `GET /rule-versions/:id/preview` | B-4; rule kinds added in B-6, B-7, B-10 | Melp program admin or finance drafts; preview is read-only; partners have no access. |
+| `POST /rule-versions/:id/approve`, `POST /rule-versions/:id/withdraw`, `POST /corrections` | B-4 | Melp finance approver only, never the author; withdrawal only before effective start; corrections need a second approver. |
+| `GET /my-terms` | B-7 | Partner admin and finance see only approved versions that apply to their organization and have started. |
+| `GET /courses`, `POST /courses/:id/complete`, `GET /certifications` | B-8 | Member sees assigned content and own completion; Melp program admin manages published material. |
+| `GET /brand-assets`, `POST/GET /brand-requests`, `POST /brand-requests/:id/decision` | B-9 | Partner marketing sees approved assets and own requests; only Melp brand approver decides or revokes. |
+| `POST/GET /affiliate-links`, `POST/GET /support-cases`, `GET/PATCH /team` | B-10, B-11, B-3 | Track eligibility and own-org roles apply; Melp support/program admins have separate audited scopes. |
 
 ### Background jobs
 
-| Job | Trigger | Idempotency key |
-| --- | --- | --- |
-| Deal response reminder/escalation | Stored business-day due timestamp, rechecked by schedule | `deal:{id}:decision-due:{deadline}` |
-| Protection expiry/extension notice | Accepted protection timestamp and one approved extension | `deal:{id}:protection:{version}:{event}` |
-| Earnings eligibility | Collected cash plus the refund hold from the active payout policy and verified tax/bank state | `earning:{sourceEventId}:eligibility:{version}` |
-| Payout preparation | Due runs derived from the active payout policy's cadence and minimum carry-forward | `payout-batch:{period}:{partnerId}:{currency}` |
-| Rule change notice and cache refresh | Rule version approved, withdrawn or corrected | `rule-version:{id}:{transition}` |
-| E-signature/brand/support notification | Committed state change | `{eventType}:{recordId}:{version}` |
-| Brand stop-use follow-up | Brand revocation request and its 7-day deadline | `brand-stop:{requestId}:{version}` |
-| Provider webhook reconciliation | Verified provider event | `provider:{provider}:{eventId}` |
+| Job | Phase | Trigger | Idempotency key |
+| --- | --- | --- | --- |
+| Deal response reminder/escalation | B-4 | Stored business-day due timestamp, rechecked by schedule | `deal:{id}:decision-due:{deadline}` |
+| Protection expiry/extension notice | B-4 | Accepted protection timestamp and one approved extension | `deal:{id}:protection:{version}:{event}` |
+| Earnings eligibility | B-7 | Collected cash plus the refund hold from the active payout policy and verified tax/bank state | `earning:{sourceEventId}:eligibility:{version}` |
+| Payout preparation | B-7 | Due runs derived from the active payout policy's cadence and minimum carry-forward | `payout-batch:{period}:{partnerId}:{currency}` |
+| Rule change notice and cache refresh | B-4, extended with each rule kind | Rule version approved, withdrawn or corrected | `rule-version:{id}:{transition}` |
+| E-signature/brand/support notification | B-2, B-9, B-11 | Committed state change | `{eventType}:{recordId}:{version}` |
+| Brand stop-use follow-up | B-9 | Brand revocation request and its 7-day deadline | `brand-stop:{requestId}:{version}` |
+| Provider webhook reconciliation | First provider connection (B-2 e-signature); reused later | Verified provider event | `provider:{provider}:{eventId}` |
 
 The ledger is the record of money; BullMQ delivers work at least once. Payout execution needs provider idempotency and a unique payout key even when it is still handled manually. [Source: tech stack review §§Data and services, Money rules](TECH_STACK_AI_READINESS.txt).]
 
@@ -232,7 +311,7 @@ Unit-test deal calendars, protection boundaries, eligibility, integer-money arit
 
 ### Metrics
 
-Record application completion, time to partner activation, deal submission and decision time, manual CRM conflicts, protected deal follow-through, support cases, training completion, brand-review time, ledger reconciliation exceptions and partner use of status pages. Use Phase 1 to collect one quarter of baseline metrics; set targets only after that baseline. [Source: phase-plan request §Gate 2](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
+Record application completion, time to partner activation, deal submission and decision time, manual CRM conflicts, protected deal follow-through, support cases, training completion, brand-review time, ledger reconciliation exceptions and partner use of status pages. Collect one quarter of baseline metrics starting at pilot release, after the Launch gate; Gate 2 reviews it. Set targets only after that baseline. [Source: phase-plan request §Gate 2](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them).]
 
 ### Risks and mitigations
 
@@ -240,17 +319,38 @@ Unapproved price/rates or partner contracts could make offers invalid: block pub
 
 ### Dependencies
 
-Launch gate; signed track schedules and price book entered as approved rule versions; final finance policy, lock points per track, rule approval rights and FX policy; named CRM, billing, brand and access owners; verified Redington and Tata Tele contracts before their manual accounts; provider and identity decisions; approved visual direction and brand assets.
+**Engineering (Phase 1A and 1B):** approved visual direction and brand assets for each UI review; each provider and identity decision before the backend phase that needs it (e-signature and files storage by B-2, email by the first notice, payout provider choice before automated payouts in Phase 2). **Pilot access:** the Launch gate, which needs signed track schedules and the price book entered as approved rule versions; final finance policy, lock points per track, rule approval rights and FX policy; named CRM, billing, brand and access owners; and verified Redington and Tata Tele contracts before their manual accounts.
 
-### Exit checklist
+### Phase 1A exit — UI track complete (after UI-11)
+
+- [ ] All 11 modules implement every state in the Screens table on Corbel components and Melp tokens, with product and brand review and Codex review recorded per module.
+- [ ] Every API row a module reads has a draft response schema, kept outside the published OpenAPI document.
+- [ ] CI asserts that the production build of the workspace routes contains no development preview or fixture data.
+- [ ] Automated eight-locale, Arabic right-to-left, keyboard, axe, landmark and reflow checks pass for every module state; human screen-reader and native-language reviews done so far are recorded per module.
+
+### Phase 1 exit — backend track complete (after B-11)
 
 - [ ] All Phase 1 partner workspaces meet approved designs and accessibility review, and every admin API endpoint the existing admin app uses passes its contract and permission tests.
 - [ ] Onboarding, manual deal review, joint workspace rules and manual finance approvals work end to end.
 - [ ] Ledger and payout eligibility reconcile; retries do not create duplicate money movements.
 - [ ] Finance has changed at least one rate and one policy in staging through the admin app (calling the API), with no deploy, and the change applied only to events after its effective start.
 - [ ] Cross-partner, affiliate and role-denial tests pass at API, RLS and browser levels.
-- [ ] One quarter of baseline metrics is collected and named-partner contracts are verified for the next gate.
+- [ ] Metrics instrumentation is live, so the one-quarter baseline that Gate 2 reviews can start at pilot release.
+- [ ] Named-partner contracts are verified for the next gate.
 - [ ] The existing admin app checks every API operation delivered in this phase against its published response contract, including permission-denied and error responses; representative partner-portal actions are checked against those API responses.
+
+## Launch gate — before the Phase 1 partner pilot
+
+The launch gate checks program authority as well as Phase 0 and Phase 1 acceptance **before partner access to the Phase 1 pilot**. It follows Phase 1B: the UI and backend tracks proceed before it, and nothing here blocks engineering. The proposed economics remain **proposed, pending finance** until approved schedules and the price book replace them. [Sources: phase-plan request §Phases already agreed](prompts/phase-plan.prompt.md#2-decisions-already-made-do-not-reopen-them); [PRODUCT.md §Capabilities and Constraints](PRODUCT.md#capabilities-and-constraints).]
+
+- [ ] Signed schedules exist for the Phase 1 tracks, with final terms and deal-protection rules. **Sign-off:** program admin and legal owner.
+- [ ] Finance resolves the public pricing contradiction, and the first price book, commission and discount schedules, payout policy, deal policy, attribution policy and rounding policy exist as **approved rule versions** in production, each approved by someone other than its author. **Sign-off:** finance approver.
+- [ ] Named owners are assigned for CRM conflict review, billing, brand approval and access review. **Sign-off:** program admin and channel manager.
+- [ ] Phase 0 exit checklist is complete, including tenant-isolation evidence. **Sign-off:** product owner and security owner.
+- [ ] The business calendar (time zone, holidays) and deal-response escalation exist as approved rule versions before any response promise is published. **Sign-off:** channel manager.
+- [ ] Lock points per track, draft and approve rights per rule kind, and the FX policy are decided. **Sign-off:** finance approver and legal owner.
+- [ ] Phase 1A and Phase 1B exit checklists are complete. **Sign-off:** product owner.
+- [ ] For every Phase 1 module, a person has used the application with a real screen reader (VoiceOver or NVDA) and recorded the result, and native speakers have reviewed the wording in all seven non-English locales. Both were deferred from Phase 0. **Sign-off:** product owner.
 
 ## Gate 2 — before Phase 2
 
@@ -536,12 +636,12 @@ Phase 1 document metadata and audit, Phase 2 API controls, Gate 3 security revie
 
 ## Relative timeline
 
-These are **effort estimates, not launch dates**. The diagram uses Unix time zero only as a plotting origin; `W` means elapsed week from kickoff, not a calendar week. Bars show the upper end of each estimated range and gates may move if evidence or contracts are missing. AI is a conditional Phase 3 workstream and can be delayed independently. Mermaid supports `w` durations, `after` dependencies and milestones. [Mermaid Gantt syntax](https://mermaid.js.org/syntax/gantt); [phase-plan request §Cross-phase sections](prompts/phase-plan.prompt.md#3-write-docsphasesmd-with-this-structure).
+These are **effort estimates, not launch dates**. Phase 1 is shown as one bar because no measured basis yet exists for splitting it into the UI and backend tracks. The diagram uses Unix time zero only as a plotting origin; `W` means elapsed week from kickoff, not a calendar week. Bars show the upper end of each estimated range and gates may move if evidence or contracts are missing. AI is a conditional Phase 3 workstream and can be delayed independently. Mermaid supports `w` durations, `after` dependencies and milestones. [Mermaid Gantt syntax](https://mermaid.js.org/syntax/gantt); [phase-plan request §Cross-phase sections](prompts/phase-plan.prompt.md#3-write-docsphasesmd-with-this-structure).
 
 | Work | Effort or wait | Illustrative relative weeks at upper bound | Gate |
 | --- | --- | --- | --- |
-| Phase 0 | **Estimate: 4–6 weeks** | W1–W6 | Launch gate after approval and program prerequisites |
-| Phase 1 | **Estimate: 10–16 weeks** | W7–W22 | Start baseline observation after MVP release |
+| Phase 0 | **Estimate: 4–6 weeks** | W1–W6 | Phase 1A starts; complete locally |
+| Phase 1 (1A UI track, then 1B backend track) | **Estimate: 10–16 weeks in total**, the existing undivided estimate; the split between 1A and 1B waits for a task breakdown at the start of UI-1 | W7–W22 | Launch gate after Phase 1B; baseline observation starts at pilot release |
 | Baseline observation | One quarter, required by Gate 2; not an effort estimate | W23–W35 in the illustration | Gate 2 after review and contracts |
 | Phase 2 | **Estimate: 12–20 weeks** | W36–W55 | Gate 3 after security process and thresholds |
 | Phase 3 core | **Estimate: 12–20 weeks** | W56–W75 | Ecosystem release review |
@@ -555,10 +655,10 @@ gantt
     tickInterval 1w
     section Foundations
     Phase 0 estimate 4 to 6 weeks :p0, 0, 6w
-    Launch gate :milestone, g1, after p0, 0d
     section MVP
-    Phase 1 estimate 10 to 16 weeks :p1, after g1, 16w
-    One quarter baseline observation :base, after p1, 13w
+    Phase 1A UI then 1B backend, 10 to 16 weeks in total :p1, after p0, 16w
+    Launch gate :milestone, g1, after p1, 0d
+    One quarter baseline observation :base, after g1, 13w
     Gate 2 :milestone, g2, after base, 0d
     section Automation
     Phase 2 estimate 12 to 20 weeks :p2, after g2, 20w
@@ -576,6 +676,8 @@ gantt
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Architecture, ORM and environments | A | I | I | I | I | C | C | I | C | R | C | R |
 | UI direction and accessibility approval | A | C | C | C | C | C | I | R | C | R | C | C |
+| Module UI review (each Phase 1A phase) | A | C | C | C | C | C | I | R | C | R | C | I |
+| Module backend and admin-API acceptance (each Phase 1B phase) | A | I | I | I | I | C | C | I | C | R | C | C |
 | Signed track schedules and price book | C | I | I | C | I | R | A | C | R | I | I | I |
 | Partner onboarding and role access | A | C | I | I | I | R | I | I | R | R | C | C |
 | Deal review and shared workspace rules | A | C | C | I | I | R | C | I | C | R | C | I |
@@ -599,7 +701,7 @@ The first four rows are explicit open questions in [PRODUCT.md §Capabilities an
 | At which event is each track's rate locked (for example quote approval or cash collection)? | Melp finance approver with legal owner | Launch gate, Phase 1 calculations |
 | Who may draft and who may approve each rule kind? | Melp finance approver with program admin | Launch gate, Phase 1 commercial rules |
 | What is the FX policy and which payout currencies are supported? | Melp finance approver | Launch gate, Phase 1 ledger |
-| Does Melp identity support the required OIDC flow, and do partner organizations need enterprise SSO/SCIM? | Melp program admin with security owner | Phase 0 sign-in; Launch gate |
+| Does Melp identity support the required OIDC flow, and do partner organizations need enterprise SSO/SCIM? | Melp program admin with security owner | Deferred from Phase 0 by [ADR 0008](adr/0008-phase-0-email-password-login.md) (Phase 0 uses email and password); decide before the Launch gate |
 | Which hosting option meets region, cost, networking, availability and compliance needs? | Operations owner with security owner | Phase 0 deployment pipeline |
 | Which holidays and time zone define the 2-business-day deal target? | Melp channel manager | Launch gate and Phase 1 deadline behavior |
 | What are backup/restore targets, secret storage and rotation policies? | Operations owner with security owner | Phase 0 production readiness |
@@ -620,8 +722,9 @@ Dates below are when the supplied project sources record the choice; they are no
 | 2026-12-05 | Partner Center is a functional reference only; Melp's own brand leads the visual design. | `PRODUCT.md` §Brand Commitments. |
 | 2026-12-05 | Familiar CRM craft and simplicity is the bar; no mockup or feature UI is approved. | `PRODUCT.md` §Brand Commitments; Home mockup is exploratory. |
 | 2026-12-05 | Four motions and three tiers govern the program; proposed economics await finance. | This request §Program; signed schedules remain a launch prerequisite. |
-| 2026-12-05 | Phase order and gates: Phase 0, Launch, Phase 1, Gate 2, Phase 2, Gate 3, Phase 3 with later AI. | This request §§Phases, Structure. |
+| 2026-12-05 | Phase order and gates: Phase 0, Launch, Phase 1, Gate 2, Phase 2, Gate 3, Phase 3 with later AI. | This request §§Phases, Structure. **Superseded for Phase 1 on 2026-12-10** (next row). |
 | 2026-12-05 | Working architecture is one TypeScript monorepo with portal, admin and API; PostgreSQL is the source of truth. | Tech stack review; reconcile the stale proposal wording in `PRODUCT.md`. |
 | 2026-12-05 | AI search starts later on pgvector in PostgreSQL; a dedicated vector store requires measured need. | Tech stack review §AI readiness. |
 | 2026-12-05 | Commercial values are admin-configurable, versioned, effective-dated data with two-person approval; calculation types and scope precedence stay in code. | [ARCHITECTURE.md §7](ARCHITECTURE.md#7-commercial-rules-how-admins-change-commission-and-pricing), agreed by Claude and Codex CLI. |
+| 2026-12-10 | Phase 1 sequencing: UI first, one module per phase. 11 modules; Phase 1A (UI-1 … UI-11), then Phase 1B (B-1 … B-11) in the same order; the commercial-rules lifecycle is built by B-4; the Launch gate moves after Phase 1B, before pilot access. Order: Phase 0, Phase 1A, Phase 1B, Launch, Gate 2, Phase 2, Gate 3, Phase 3. | Owner decision; agreed by Claude and Codex CLI over four evidence-backed rounds. |
 | Open | Lock points per track; rule approval rights; FX policy; hosting; payout provider; enterprise SSO; e-signature/email choices. | Named owner decisions before their dependent releases. |

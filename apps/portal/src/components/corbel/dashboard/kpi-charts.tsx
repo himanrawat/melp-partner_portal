@@ -2,16 +2,17 @@
 
 import { useId } from "react";
 import { motion } from "motion/react";
-import { Count } from "../components/count";
 import { MONTH, Scope, fillY, revenue } from "../data/dashboard";
 import { BACK, EXPO, IN_OUT } from "../lib/motion";
 
-export function MiniBars({ values, delay }: { values: number[]; delay: number }) {
+export { ProgressRing as MiniRing } from "../../../component/dashboard/progress-ring";
+
+export function MiniBars({ values, delay }: Readonly<{ values: readonly number[]; delay: number }>) {
   const max = Math.max(...values);
   return (
     <span className="flex h-[42px] items-stretch gap-[5px]">
       {values.map((v, i) => (
-        <span key={i} className="cb-well relative w-[13px] overflow-hidden rounded-[5px]">
+        <span key={values.length - i} className="cb-well relative w-[13px] overflow-hidden rounded-[5px]">
           <motion.span
             className="absolute inset-0 rounded-[5px]"
             style={{ background: i === values.length - 1 ? "var(--cb-primary)" : "var(--cb-c2)" }}
@@ -25,16 +26,16 @@ export function MiniBars({ values, delay }: { values: number[]; delay: number })
   );
 }
 
-export function Spark({ scope, delay }: { scope: Scope; delay: number }) {
-  const id = useId().replace(/:/g, "");
+export function Spark({ scope, delay }: Readonly<{ scope: Scope; delay: number }>) {
+  const id = useId().replaceAll(":", "");
   const r = revenue(scope, "cur");
   const pts = Array.from({ length: 8 }, (_, i) => r[(MONTH - 7 + i + 12) % 12] ?? 0);
   const lo = Math.min(...pts) * 0.9, hi = Math.max(...pts);
   const xy = pts.map((v, i) => [4 + i * (76 / 7), 34 - ((v - lo) / (hi - lo)) * 28] as const);
   const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-  const end = xy[xy.length - 1] ?? [80, 20];
+  const end = xy.at(-1) ?? [80, 20];
   return (
-    <svg viewBox="0 0 84 40" className="h-10 w-[84px] overflow-visible" key={scope}>
+    <svg aria-hidden="true" viewBox="0 0 84 40" className="h-10 w-[84px] overflow-visible" key={scope}>
       <defs>
         <linearGradient id={`${id}g`} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" style={{ stopColor: "var(--cb-c1)", stopOpacity: 0.28 }} />
@@ -48,23 +49,11 @@ export function Spark({ scope, delay }: { scope: Scope; delay: number }) {
   );
 }
 
-export function MiniRing({ share, delay }: { share: number; delay: number }) {
-  return (
-    <span className="relative h-[46px] w-[46px]">
-      <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90">
-        <circle cx="22" cy="22" r="17" fill="none" strokeWidth={5} stroke="var(--cb-well)" />
-        <motion.circle cx="22" cy="22" r="17" fill="none" strokeWidth={5} stroke="var(--cb-c3)" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: share }} transition={{ duration: 1.4, ease: IN_OUT, delay }} />
-      </svg>
-      <b className="absolute inset-0 grid place-items-center text-[11px] font-semibold"><Count value={share * 100} format={(n) => `${Math.round(n)}%`} duration={1.4} delay={delay} /></b>
-    </span>
-  );
-}
-
-export function Equaliser({ values, delay }: { values: number[]; delay: number }) {
+export function Equaliser({ values, delay }: Readonly<{ values: readonly number[]; delay: number }>) {
   return (
     <span className="flex h-[42px] items-stretch gap-[3px]">
       {values.map((v, i) => (
-        <span key={i} className="cb-well relative w-[5px] overflow-hidden rounded-[3px]">
+        <span key={values.length - i} className="cb-well relative w-[5px] overflow-hidden rounded-[3px]">
           <motion.span
             className="absolute inset-0 rounded-[3px]"
             style={{ background: i === values.length - 1 ? "var(--cb-primary)" : "var(--cb-c2)" }}

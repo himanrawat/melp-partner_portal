@@ -31,7 +31,7 @@ export const SKETCH: Record<FullView, () => ReactNode> = {
   help: HelpSketch,
 };
 
-export function LockedView({ id }: { id: FullView }) {
+export function LockedView({ id }: Readonly<{ id: FullView }>) {
   const page = PAGES[id];
   const Icon = page.icon;
   const Sketch = SKETCH[id];

@@ -5,7 +5,7 @@ import { EASE } from "../lib";
 import type { Web3Activity } from "../types";
 import { Tile } from "./tile";
 
-function KindIcon({ kind }: { kind: Web3Activity["kind"] }) {
+function KindIcon({ kind }: Readonly<{ kind: Web3Activity["kind"] }>) {
   const p = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   if (kind === "swap") return <svg {...p}><path d="M7 7h12l-3-3M17 17H5l3 3" /></svg>;
   if (kind === "bridge") return <svg {...p}><path d="M3 17c3-6 15-6 18 0M7 13v4M17 13v4M12 11.5V17" /></svg>;
@@ -15,8 +15,9 @@ function KindIcon({ kind }: { kind: Web3Activity["kind"] }) {
 }
 
 /** The four most recent onchain actions with their status. */
-export function ActivityTile({ activity, accent, accent2 }: { activity: Web3Activity[]; accent: string; accent2: string }) {
+export function ActivityTile({ activity, accent, accent2 }: Readonly<{ activity: readonly Web3Activity[]; accent: string; accent2: string }>) {
   const mounted = useMounted();
+  const statusColor = { pending: accent, failed: accent2, confirmed: "var(--muted-foreground)" };
   return (
     <Tile title="Onchain activity" className="sm:col-span-2 lg:col-span-2 lg:col-start-3 lg:row-start-4">
       <ul className="-mx-2 -my-1">
@@ -43,7 +44,7 @@ export function ActivityTile({ activity, accent, accent2 }: { activity: Web3Acti
               <p className="font-mono text-[13px] font-medium tabular-nums">{a.amount}</p>
               <p
                 className="mt-0.5 flex items-center justify-end gap-1 font-mono text-[10px] font-semibold"
-                style={{ color: a.status === "pending" ? accent : a.status === "failed" ? accent2 : "var(--muted-foreground)" }}
+                style={{ color: statusColor[a.status] }}
               >
                 {a.status === "pending" && (
                   <svg width="10" height="10" viewBox="0 0 24 24" className="animate-spin motion-reduce:animate-none" aria-hidden>

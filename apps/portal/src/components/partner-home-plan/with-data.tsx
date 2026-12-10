@@ -29,7 +29,7 @@ const DEAL_TABS: { id: DealTab; label: string }[] = [
   { id: "starred", label: "Starred" },
 ];
 
-export function WithData({ toast }: { toast: (t: string) => void }) {
+export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
   const [range, setRange] = useState<Range>("30d");
   const [dealTab, setDealTab] = useState<DealTab>("mine");
   const k = KPIS[range];

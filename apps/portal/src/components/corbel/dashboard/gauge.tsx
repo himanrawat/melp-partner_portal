@@ -16,8 +16,8 @@ export const TICK_LINES = Array.from({ length: TICKS }, (_, i) => {
 });
 
 /** One tweened value drives the arc, the knob, the ticks and the figure. */
-export function Gauge({ score, scoreD, label, unit = "of 100 points" }: { score: number; scoreD: number; label?: string; unit?: string }) {
-  const id = useId().replace(/:/g, "");
+export function Gauge({ score, scoreD, label, unit = "of 100 points" }: Readonly<{ score: number; scoreD: number; label?: string; unit?: string }>) {
+  const id = useId().replaceAll(":", "");
   const reduce = useReducedMotion();
   const v = useMotionValue(0);
   const first = useRef(true);
@@ -48,7 +48,7 @@ export function Gauge({ score, scoreD, label, unit = "of 100 points" }: { score:
         </defs>
         <g>
           {TICK_LINES.map((t, i) => (
-            <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="var(--cb-primary)" strokeWidth={2} strokeLinecap="round" style={{ opacity: i <= lit ? 0.85 : 0.14, transition: "opacity .25s" }} />
+            <line key={`${t.x1}-${t.y1}`} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="var(--cb-primary)" strokeWidth={2} strokeLinecap="round" style={{ opacity: i <= lit ? 0.85 : 0.14, transition: "opacity .25s" }} />
           ))}
         </g>
         <path d={GAUGE_ARC} fill="none" stroke="var(--cb-well)" strokeWidth={16} strokeLinecap="round" />

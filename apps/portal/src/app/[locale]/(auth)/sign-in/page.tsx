@@ -6,7 +6,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("SignIn"))("title") };
 }
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ reason?: string }> }) {
+export default async function SignInPage({ searchParams }: Readonly<{ searchParams: Promise<{ reason?: string }> }>) {
   const { reason } = await searchParams;
   const t = await getTranslations("SignIn");
   return (

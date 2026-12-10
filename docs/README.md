@@ -7,6 +7,7 @@
 - [UI review brief](phase-0-ui-review.md) — later product, channel and brand decisions on the usable portal; not a Phase 0 gate
 - [System design](ARCHITECTURE.md), including admin-configurable commission and pricing
 - [Code structure and maintainability guide](CODE_STRUCTURE.md), for new developers
+- [Readability and maintenance guide](READABILITY_AND_MAINTENANCE.md), for day-to-day code changes and review
 - [Architecture decision records](adr/README.md)
 - [Product source of truth](PRODUCT.md)
 - [Tech stack and AI readiness snapshot](TECH_STACK_AI_READINESS.txt) — copied from the [Google Doc](https://docs.google.com/document/d/1sxMTZ0mFJnC2w_bBkt82f25ssowY2Dv4G2U9mMGCBuU/edit?usp=sharing) on 2026-12-05. Check the live document for later edits.

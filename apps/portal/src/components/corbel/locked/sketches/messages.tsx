@@ -2,6 +2,8 @@
 
 import { Blk, Bone, INK, SkPills, VAL, hue } from "../sketch-kit";
 
+const OUTGOING_BUBBLE = `self-end ${INK} opacity-85`;
+
 export function MessagesSketch() {
   return (
     <div className="grid flex-1 gap-2.5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,0.9fr)]">
@@ -25,8 +27,8 @@ export function MessagesSketch() {
           <span className="h-7 w-7 rounded-full bg-[var(--cb-well)]" /><span className="h-7 w-7 rounded-full bg-[var(--cb-well)]" />
         </div>
         <div className="flex flex-1 flex-col justify-evenly gap-2 py-3">
-          {[[0, 62], [0, 44], [1, 56], [0, 38], [1, 48]].map(([me, w], i) => (
-            <span key={i} className={`h-9 rounded-[16px] ${me ? `self-end ${INK} opacity-85` : "cb-well self-start"}`} style={{ width: `${w}%` }} />
+          {[[0, 62], [0, 44], [1, 56], [0, 38], [1, 48]].map(([me, w]) => (
+            <span key={w} className={`h-9 rounded-[16px] ${me ? OUTGOING_BUBBLE : "cb-well self-start"}`} style={{ width: `${w}%` }} />
           ))}
         </div>
         <div className="flex gap-1.5 pb-2">

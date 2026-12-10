@@ -34,7 +34,7 @@ export function Web3Bento({
   accent2 = "oklch(0.74 0.12 300)",
   locale = "en-US",
   className,
-}: Web3BentoProps) {
+}: Readonly<Web3BentoProps>) {
   const reduced = usePrefersReducedMotion();
   const fmt = useFormatter(locale);
 

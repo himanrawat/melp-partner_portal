@@ -134,16 +134,16 @@ apps/portal/src/
 │           └─ [dealId]/page.tsx
 ├─ features/                  Screen logic grouped by business area
 │  ├─ deals/
-│  │  ├─ components/          DealTable, DealStatusBadge, RegisterDealForm
 │  │  ├─ data/                Server-side fetchers and server actions using the API client
 │  │  └─ index.ts             Public surface for routes
 │  └─ earnings/
-├─ components/                Product shell and Corbel card, plus 21st.dev reference components; previews at /templates in dev (see components/TEMPLATES.md)
+├─ component/                 New portal UI, grouped by feature (for example, deals/)
+├─ components/                Existing UI and reference templates (see components/TEMPLATES.md)
 ├─ lib/                       API client, session, formatting helpers
 └─ i18n/                      next-intl configuration and message files
 ```
 
-- **Keep route entry files easy to scan.** Code used by one route can be colocated next to it (in a private `_components` folder). Move code to `features/` once more than one route needs it. This is our project convention; Next.js allows either. ([Next.js: project structure](https://nextjs.org/docs/app/getting-started/project-structure))
+- **Keep route entry files easy to scan.** Add new portal UI under `src/component/<feature>/`. Reuse existing UI under `components/` or route-local `_components/` and move it only when safe and within scope. Keep non-UI logic in its owning feature or library. See [AGENTS.md](../AGENTS.md).
 - `features/` folders import each other only through `index.ts`. (The API uses `*.public.ts` instead, because of the NestJS barrel warning in §3.)
 - Use Server Components by default; add `"use client"` only for interaction.
 - Every data view handles **empty, error and loading** states (`loading.tsx`, `error.tsx`, explicit empty components). PHASES.md lists the required states per screen.
@@ -158,6 +158,7 @@ The Melp admin app is not in this repository ([ADR 0007](adr/0007-admin-app-is-e
 
 - Next.js is unopinionated about organisation; this layout uses its supported patterns: the optional `src/` folder, project files outside `app/` (`features/`), colocated private folders (`_components`), and route groups (`(workspace)`).
 - Request interception lives in **`apps/portal/src/proxy.ts`** (Next 16's name for what was `middleware.ts`; with a `src` folder it must sit inside `src`), for example locale detection for `[locale]`.
+- The server translation config reads `[locale]` through `next/root-params`. The portal typecheck generates Next.js route types before running TypeScript. See the [next-intl migration guide](https://next-intl.dev/blog/nextjs-root-params).
 - `next-env.d.ts` is generated and not tracked by git.
 - Next.js reads `.env*` files from the app's own folder (`apps/portal/`), not the repository root. Only variables prefixed `NEXT_PUBLIC_` reach the browser, so never give a secret that prefix.
 - Site icons use Next's file conventions in **`apps/portal/src/app/`**: `favicon.ico` (16, 32 and 48 px), `icon.png` (512 px) and `apple-icon.png` (180 px, white background). Next adds the `<link>` tags itself; do not add them by hand. All three are rendered from the logo mark.
@@ -256,7 +257,7 @@ A dependency rule only fails CI if it is configured with error severity; every r
 4. **API:** add the route in `deals.controller.ts` with its permission declaration.
 5. **Database:** if a column is needed, write an expand-only migration in `packages/db`.
 6. **Tests:** integration test including partner B denied; Playwright test for the button's states.
-7. **UI:** add the action in `apps/portal/src/features/deals/components/`, with messages in all locales.
+7. **UI:** add the action in `apps/portal/src/component/deals/`, with messages in all locales.
 8. **Docs:** if a convention changed, update this guide; if a decision was made, add an ADR.
 
 ## 12. Checklist for new developers

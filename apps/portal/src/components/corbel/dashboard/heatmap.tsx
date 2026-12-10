@@ -8,7 +8,7 @@ import { num } from "../lib/format";
 import { useHasChanged } from "../lib/hooks";
 import { BACK } from "../lib/motion";
 
-export function Heatmap({ scope }: { scope: Scope }) {
+export function Heatmap({ scope }: Readonly<{ scope: Scope }>) {
   const h = heat(scope);
   const max = Math.max(...h.flat());
   const level = (v: number) => (v <= 0 ? 0 : Math.max(1, Math.ceil((v / max) * 4)));
@@ -36,16 +36,16 @@ export function Heatmap({ scope }: { scope: Scope }) {
         <span />
         {DAYS.map((d) => <span key={d} className="cb-faint text-center text-[11px]">{d}</span>)}
         {h.map((row, r) => (
-          <div key={r} className="contents">
+          <div key={DAYPARTS[r]} className="contents">
             <span className="cb-faint whitespace-nowrap text-[11px]"><span className="max-md:hidden">{DAYPARTS[r]}</span><span className="md:hidden">{DAYPART_SHORT[r]}</span></span>
             {row.map((v, c) => {
               const dist = Math.hypot(r - 1.5, c - 3);
               return (
-                <span key={c} className="h-8 max-md:h-[26px]" onPointerEnter={(e) => show(r, c, e.currentTarget)}>
+                <span key={DAYS[c]} className="h-8 max-md:h-[26px]" onPointerEnter={(e) => show(r, c, e.currentTarget)}>
                   <motion.i
                     key={`${scope}`}
                     className="block h-full rounded-[10px] max-md:rounded-[7px]"
-                    style={{ background: `var(--cb-heat-${level(v)})`, boxShadow: hot && hot.r === r && hot.c === c ? "0 0 0 2px var(--cb-surface), 0 0 0 3.5px var(--cb-primary)" : undefined, transition: "background-color .35s, box-shadow .2s" }}
+                    style={{ background: `var(--cb-heat-${level(v)})`, boxShadow: hot?.r === r && hot.c === c ? "0 0 0 2px var(--cb-surface), 0 0 0 3.5px var(--cb-primary)" : undefined, transition: "background-color .35s, box-shadow .2s" }}
                     initial={first ? { scale: 0.3, opacity: 0 } : { scale: 0.55, opacity: 0.4 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={first ? { duration: 0.7, ease: BACK, delay: 0.6 + (r * 7 + c) * 0.027 } : { duration: 0.6, ease: BACK, delay: 0.1 + dist * 0.06 }}

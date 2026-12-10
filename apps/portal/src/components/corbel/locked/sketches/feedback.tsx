@@ -38,7 +38,7 @@ export function FeedbackSketch() {
           <div className="mt-2 grid flex-1 content-evenly gap-2">
             {[143, 128, 96, 71].map((v, i) => (
               <span key={v} className={`flex items-center gap-2.5 ${i > 2 ? "hidden sm:flex" : ""}`}>
-                <span className={`grid h-10 w-10 flex-none place-items-center rounded-[11px] ${i === 0 ? `${INK}` : "cb-well"}`}>
+                <span className={`grid h-10 w-10 flex-none place-items-center rounded-[11px] ${i === 0 ? INK : "cb-well"}`}>
                   <span className={`h-1.5 w-4 rounded-full ${i === 0 ? "bg-[var(--cb-on-pill)] opacity-70" : "bg-[var(--cb-line-2)]"}`} />
                 </span>
                 <span className="grid flex-1 gap-1.5"><Bone className="h-2 w-11/12" /><Bone className="h-1.5 w-1/3" /></span>

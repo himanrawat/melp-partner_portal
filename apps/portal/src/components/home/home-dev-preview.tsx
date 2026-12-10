@@ -18,7 +18,7 @@ const MODES: { id: Mode; label: string }[] = [
  * a floating switch between the real Home and the populated Phase 1 layout
  * with placeholder figures. English only, like the other dev previews.
  */
-export function HomeDevPreview({ children }: { children: ReactNode }) {
+export function HomeDevPreview({ children }: Readonly<{ children: ReactNode }>) {
   const [mode, setMode] = useState<Mode>("real");
   const toast = useToast();
   return (

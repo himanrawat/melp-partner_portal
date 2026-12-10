@@ -5,9 +5,9 @@ export default function WorkspaceLoading() {
   const t = useTranslations("Workspace");
   return (
     <div className="m min-h-dvh" aria-busy="true">
-      <p role="status" className="sr-only">
+      <output className="sr-only">
         {t("loading")}
-      </p>
+      </output>
       <div aria-hidden="true" className="mx-auto max-w-[100rem]">
         <div className="flex items-center gap-3 px-4 pt-4 sm:px-6 lg:pe-7 lg:ps-[104px] lg:pt-[22px]">
           <div className="m-skel h-10 w-10 rounded-[12px]" />

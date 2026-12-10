@@ -13,7 +13,7 @@ import { CHANNEL_MANAGER, LEARN, PARTNER, SETUP, TO_ENABLED } from "./data";
  * New partner: no zero-filled tiles. Each card says why it is empty and
  * offers the one step that fills it (PRODUCT.md principle 3).
  */
-export function EmptyState({ toast }: { toast: (t: string) => void }) {
+export function EmptyState({ toast }: Readonly<{ toast: (t: string) => void }>) {
   const done = SETUP.filter((s) => s.done).length;
   const next = SETUP.find((s) => !s.done);
   return (

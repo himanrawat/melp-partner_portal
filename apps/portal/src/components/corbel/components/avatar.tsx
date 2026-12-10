@@ -3,7 +3,7 @@
 import { type CSSProperties } from "react";
 import { Member } from "../types";
 
-export function Avatar({ m, size = 36, ring = false }: { m: Member; size?: number; ring?: boolean }) {
+export function Avatar({ m, size = 36, ring = false }: Readonly<{ m: Member; size?: number; ring?: boolean }>) {
   return (
     <span
       className="cb-av"

@@ -9,10 +9,10 @@ import { DotNumber, FinanceCard, useProgress } from "./primitives";
 const CHART_H = 226, TOP = 26, BOT = 26;
 
 /** Net worth as a stream of the three asset classes, growing out from the centre line. */
-export function NetWorthCard({ index }: { index: number }) {
+export function NetWorthCard({ index }: Readonly<{ index: number }>) {
   const { series: D, latest, period, currency, money, tip } = useFinance();
   const [ref, { width: W }] = useElementSize<HTMLElement>();
-  const uid = useId().replace(/:/g, "");
+  const uid = useId().replaceAll(":", "");
   const g = easeOutCubic(useProgress(`${period}-${currency.code}`, 1100));
   const [hover, setHover] = useState<number | null>(null);
 
@@ -33,7 +33,11 @@ export function NetWorthCard({ index }: { index: number }) {
     const B = D.map((_, i) => [X(i), mid + lay[i]![k]] as [number, number]).reverse();
     return smoothPath(T) + smoothPath(B, false) + "Z";
   };
-  const marks = [Math.round((n - 1) * 0.18), Math.round((n - 1) * 0.55), n - 1];
+  const marks = [
+    { id: "early", index: Math.round((n - 1) * 0.18) },
+    { id: "middle", index: Math.round((n - 1) * 0.55) },
+    { id: "latest", index: n - 1 },
+  ];
 
   const onMove = (e: PointerEvent<SVGRectElement>) => {
     const r = e.currentTarget.ownerSVGElement!.getBoundingClientRect(), z = r.width / W, x = (e.clientX - r.left) / z;
@@ -83,12 +87,12 @@ export function NetWorthCard({ index }: { index: number }) {
             <path d={band("fs")} fill={ASSET_COLOR.stocks} />
             <path d={band("f")} fill={ASSET_COLOR.fiat} opacity=".95" />
           </g>
-          {marks.map((i, k) => {
+          {marks.map(({ id, index: i }, k) => {
             const p = D[i];
             if (!p) return null;
             const x = Math.min(W - 36, Math.max(36, X(i)));
             return (
-              <g key={k} style={{ opacity: g > 0.6 ? 1 : 0, transition: `opacity .4s ${k * 0.08}s` }}>
+              <g key={id} style={{ opacity: g > 0.6 ? 1 : 0, transition: `opacity .4s ${k * 0.08}s` }}>
                 <line x1={x} x2={x} y1={TOP - 4} y2={CHART_H - BOT + 4} stroke="rgba(0,0,0,.55)" strokeWidth="1.5" />
                 <rect x={x - 34} y={TOP - 14} width="68" height="22" rx="11" fill="#000" />
                 <text x={x} y={TOP + 1} textAnchor="middle" fontSize="11" fontWeight="600" fill="#fff" fontFamily="Geist Mono">

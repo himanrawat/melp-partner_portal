@@ -19,7 +19,7 @@ export const ORDER_TABS: { id: OrderTab; label: string }[] = [
 ];
 
 
-export function OrdersView({ orders, onOpen }: { orders: Order[]; onOpen: (id: string) => void }) {
+export function OrdersView({ orders, onOpen }: Readonly<{ orders: readonly Order[]; onOpen: (id: string) => void }>) {
   const [tab, setTab] = useState<OrderTab>("all");
   const [ch, setCh] = useState<"all" | Channel>("all");
   const [q, setQ] = useState("");
@@ -65,7 +65,8 @@ export function OrdersView({ orders, onOpen }: { orders: Order[]; onOpen: (id: s
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Channel">
+          <fieldset className="flex min-w-0 flex-wrap gap-1.5">
+            <legend className="sr-only">Channel</legend>
             {([["all", "All channels"], ["online", "Online"], ["store", "In store"]] as const).map(([id, label]) => (
               <button
                 key={id}
@@ -77,7 +78,7 @@ export function OrdersView({ orders, onOpen }: { orders: Order[]; onOpen: (id: s
                 {label}
               </button>
             ))}
-          </div>
+          </fieldset>
           <label className="relative ml-auto min-w-0 flex-[1_1_220px] sm:max-w-[320px]">
             <span className="sr-only">Search orders</span>
             <Search size={16} className="cb-faint pointer-events-none absolute left-[13px] top-1/2 -translate-y-1/2" aria-hidden="true" />

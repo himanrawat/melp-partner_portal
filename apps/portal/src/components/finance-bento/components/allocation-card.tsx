@@ -7,7 +7,7 @@ import { FinanceCard } from "./primitives";
 const TICKS = 56;
 
 /** Half gauge of tick marks split into stocks, crypto and fiat, with the invested share in the middle. */
-export function AllocationCard({ index }: { index: number }) {
+export function AllocationCard({ index }: Readonly<{ index: number }>) {
   const { latest: p, money, period, currency } = useFinance();
   const t = total(p) || 1;
   const fr = { stocks: p.stocks / t, crypto: p.crypto / t, fiat: p.fiat / t };
@@ -31,7 +31,9 @@ export function AllocationCard({ index }: { index: number }) {
         <g key={`${period}-${currency.code}`}>
           {Array.from({ length: TICKS + 1 }, (_, i) => {
             const f = i / TICKS, a = 180 + f * 180;
-            const cls: Asset = f <= fr.stocks ? "stocks" : f <= fr.stocks + fr.crypto ? "crypto" : "fiat";
+            const isCrypto = f <= fr.stocks + fr.crypto;
+            let cls: Asset = isCrypto ? "crypto" : "fiat";
+            if (f <= fr.stocks) cls = "stocks";
             const [x1, y1] = polar(136, a), [x2, y2] = polar(i % 7 === 0 ? 112 : 118, a);
             return (
               <line

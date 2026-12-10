@@ -7,7 +7,7 @@ import { PAGES, TabId, View, tabOf } from "../data/navigation";
 import { BACK } from "../lib/motion";
 
 /* ── The top bar's More menu (lg+, under 1440px) ───────────────────────── */
-export function MoreMenu({ items, view, onGo, onClose, triggerRef }: { items: TabId[]; view: View; onGo: (v: View) => void; onClose: () => void; triggerRef: RefObject<HTMLElement | null> }) {
+export function MoreMenu({ items, view, onGo, onClose, triggerRef }: Readonly<{ items: readonly TabId[]; view: View; onGo: (v: View) => void; onClose: () => void; triggerRef: RefObject<HTMLElement | null> }>) {
   const ref = useRef<HTMLDivElement>(null);
   const current = tabOf(view);
   useEffect(() => {

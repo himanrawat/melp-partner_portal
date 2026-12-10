@@ -9,7 +9,7 @@ This document is for whoever continues the Melp App Partner Portal. It says what
 | Branch | `phase-0/db-layer`, latest commit `e36137e` |
 | Uncommitted | Staged: UI slice 1 (the portal, about 180 files), plus edits to the root `README.md`, `docs/CODE_STRUCTURE.md`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Not staged: progress notes in `docs/PHASES.md`, the index line in `docs/README.md`, and this file (untracked). The owner commits; do not commit or push without being asked. |
 | Current phase | Phase 0 accepted by owner direction on 2026-12-10: the [exit checklist](PHASES.md#exit-checklist) has 6 of 6 boxes checked. See the [local verification](phase-0-verification.md) and [accessibility](phase-0-accessibility.md) records. Real screen-reader listening and native-language wording review are deferred and have not been represented as passed. UI and finance approvals are outside the Phase 0 exit checklist. |
-| Later phases | Launch gate, Phase 1, Gate 2, Phase 2, Gate 3, Phase 3 and the AI workstream: **not started** (Phase 1 has some groundwork, see §5). |
+| Later phases | Phase 1A (UI track, UI-1 … UI-11), Phase 1B (backend track, B-1 … B-11), Launch gate, Gate 2, Phase 2, Gate 3, Phase 3 and the AI workstream. UI-1 Home is partly built (2026-12-10); the rest has **not started** (Phase 1 has some groundwork, see §6). Order decided 2026-12-10: UI first, one module per phase; see [Phase 1 sequencing](PHASES.md#phase-1-sequencing-ui-first-one-module-per-phase). |
 | Checks | On 2026-12-06, during UI slice 1: `pnpm check` (typecheck, lint, import boundaries, tests, build) passed with 22 portal tests; one test was added afterwards, and a separate portal run passed 23 of 23. Rerun both before relying on them. |
 
 ## 2. Running it
@@ -105,16 +105,16 @@ The [Phase 0 exit checklist](PHASES.md#exit-checklist) is complete by owner dire
 
 | Stage | PHASES.md | What it needs | Groundwork in place |
 | --- | --- | --- | --- |
-| Launch gate | lines ~110–119 | Signed partner schedules; finance price book and policies as approved rule versions; named owners; Phase 0 complete; business calendar and escalation rules; lock points, draft/approve rights and FX policy. Mostly people's decisions. | Rule tables can hold the approved versions. |
-| Phase 1, MVP (10–16 weeks) | lines ~121–242 | Onboarding (application, approval, e-signature, tax/bank, training); deals and referrals with manual CRM conflict checks; read-only Customers; manual Quotes & Orders; Earnings ledger; Enablement; Marketing kit and brand requests; Affiliate links; Support; Team & settings; admin endpoints; commercial-rules management (draft, preview, second-person approval, effective dating). | Identity, memberships, role-aware nav, Home/Settings shell, ledger and rule tables, outbox. No business module is wired in `apps/api/src/app.module.ts`. |
-| Gate 2 | lines ~244–249 | A quarter of baseline metrics; Redington and Tata Tele contracts verified; documented demand for automation; current Phase 1 isolation, reconciliation and restore evidence. | None. |
-| Phase 2, scale and automation (12–20 weeks) | lines ~251–347 | Distributor hierarchy; MSP console; self-serve ordering; automated invoices and payouts; MDF; CRM sync; tier auto-evaluation; API keys and webhooks; technology alliance. | Outbox and worker (base for webhooks and sync). |
-| Gate 3 | lines ~349–353 | Build-tier thresholds; API security review process; Phase 2 controls review. | None. |
-| Phase 3, ecosystem (12–20 weeks) | lines ~355–441 | Marketplace, developer portal and sandbox, partner directory, co-sell. | None. |
-| AI workstream (conditional, 6–12 weeks) | lines ~443–525 | Partner-scoped hybrid search with pgvector, cited answers, typed actions. | pgvector tested in both ORM spikes only (`spikes/orm/*/test/vector.test.ts`). `packages/db` has no vector table. |
+| Launch gate (after Phase 1B, before pilot access) | lines ~341–352 | Phase 1A and 1B exits; human screen-reader and native-language review of every module; signed partner schedules; finance price book and policies as approved rule versions; named owners; Phase 0 complete; business calendar and escalation rules; lock points, draft/approve rights and FX policy. Mostly people's decisions. | Rule tables can hold the approved versions. |
+| Phase 1, MVP (10–16 weeks in total; 1A/1B split pending a task breakdown) | lines ~122–339 | 11 modules, each one UI phase then (after all UI) one backend phase in the same order: Home, onboarding, Team & settings, Deals, Customers, Quotes, Earnings, Enablement, Marketing kit, Affiliate links, Support. Covers onboarding (application, approval, e-signature, tax/bank, training); deals and referrals with manual CRM conflict checks; read-only Customers; manual Quotes & Orders; Earnings ledger; Enablement; Marketing kit and brand requests; Affiliate links; Support; Team & settings; admin endpoints; commercial-rules management (draft, preview, second-person approval, effective dating). | Identity, memberships, role-aware nav, Home/Settings shell, ledger and rule tables, outbox. No business module is wired in `apps/api/src/app.module.ts`. |
+| Gate 2 | lines ~354–359 | A quarter of baseline metrics; Redington and Tata Tele contracts verified; documented demand for automation; current Phase 1 isolation, reconciliation and restore evidence. | None. |
+| Phase 2, scale and automation (12–20 weeks) | lines ~361–457 | Distributor hierarchy; MSP console; self-serve ordering; automated invoices and payouts; MDF; CRM sync; tier auto-evaluation; API keys and webhooks; technology alliance. | Outbox and worker (base for webhooks and sync). |
+| Gate 3 | lines ~459–463 | Build-tier thresholds; API security review process; Phase 2 controls review. | None. |
+| Phase 3, ecosystem (12–20 weeks) | lines ~465–552 | Marketplace, developer portal and sandbox, partner directory, co-sell. | None. |
+| AI workstream (conditional, 6–12 weeks) | lines ~553–635 | Partner-scoped hybrid search with pgvector, cited answers, typed actions. | pgvector tested in both ORM spikes only (`spikes/orm/*/test/vector.test.ts`). `packages/db` has no vector table. |
 
 ### Decisions that block the Launch gate or Phase 1
-From PHASES.md "Open questions and decision owners" (line ~578):
+From PHASES.md "Open questions and decision owners" (line ~690):
 
 | Decision | Owner |
 | --- | --- |
@@ -126,7 +126,7 @@ From PHASES.md "Open questions and decision owners" (line ~578):
 | E-signature, email and file configuration; payout countries, tax forms, eligibility | Operations with security and program admin; finance approver |
 | Redington and Tata Tele contract models for Phase 1 accounts | Program admin with legal owner |
 
-The OIDC/SSO row in that table conflicts with the ADR 0008 deferral and needs a plan update.
+The OIDC/SSO row in that table was updated on 2026-12-10 to match the ADR 0008 deferral: decide before the Launch gate, not for Phase 0 sign-in.
 
 ## 7. Known gaps and cautions
 

@@ -13,7 +13,7 @@ const DETAILS: [string, string][] = [
 ];
 
 /** Solid accent tile: APY, next-payout countdown and rewards that accrue in real time. */
-export function StakingTile({ staking, fmt, accent, reduced }: { staking: Web3Staking; fmt: Fmt; accent: string; reduced: boolean }) {
+export function StakingTile({ staking, fmt, accent, reduced }: Readonly<{ staking: Web3Staking; fmt: Fmt; accent: string; reduced: boolean }>) {
   const [rewards, setRewards] = useState(staking.rewards);
   const perSecond = (staking.staked * staking.apy) / 100 / (365 * 24 * 3600);
   useEffect(() => {
@@ -38,7 +38,7 @@ export function StakingTile({ staking, fmt, accent, reduced }: { staking: Web3St
         <h3 className="text-[13px] font-semibold opacity-75">Staking</h3>
         <span className="flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold" style={{ background: "oklch(0.24 0.06 135 / 0.12)" }}>
           <span className="size-1.5 rounded-full" style={{ background: INK }} aria-hidden />
-          Earning
+          <span>Earning</span>
         </span>
       </header>
 

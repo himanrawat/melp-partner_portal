@@ -7,13 +7,13 @@ import type { ColorPair, Point } from "../types";
 import { useTooltip } from "./tooltip";
 
 /** Revenue line with a gradient stroke, soft area fill and a scrub-to-read tooltip. */
-export function RevenueChart({ series, caption, prefix, colors, mono }: { series: Point[]; caption?: string; prefix: string; colors: ColorPair; mono: string }) {
+export function RevenueChart({ series, caption, prefix, colors, mono }: Readonly<{ series: readonly Point[]; caption?: string; prefix: string; colors: ColorPair; mono: string }>) {
   const [ref, { width: W, height: H }] = useElementSize<HTMLDivElement>();
   const reduce = usePrefersReducedMotion();
   const tip = useTooltip();
   const [drawn, setDrawn] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
-  const id = useId().replace(/:/g, "");
+  const id = useId().replaceAll(":", "");
   useEffect(() => {
     if (!W) return;
     let inner = 0;
@@ -37,8 +37,9 @@ export function RevenueChart({ series, caption, prefix, colors, mono }: { series
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(v);
   const P = vals.map((v, i) => [14 + (i / (vals.length - 1)) * (W - 66), Y(v)] as [number, number]);
   const d = W ? smoothPath(P) : "";
-  const first = P[0]!, last = P[P.length - 1]!;
-  const compact = (v: number) => (v >= 1000 ? (v / 1000).toFixed(step < 1000 ? 1 : 0) + "K" : String(v));
+  const first = P[0]!, last = P.at(-1)!;
+  const decimals = step < 1000 ? 1 : 0;
+  const compact = (v: number) => v >= 1000 ? (v / 1000).toFixed(decimals) + "K" : String(v);
   const hp = hover !== null ? P[hover] : undefined;
 
   const move = (e: PointerEvent<SVGRectElement>) => {
@@ -53,7 +54,7 @@ export function RevenueChart({ series, caption, prefix, colors, mono }: { series
     <div ref={ref} className="relative min-h-[130px] flex-1 overflow-hidden rounded-[18px] border border-border bg-muted/40 dark:bg-muted/30">
       {caption && <div className="pointer-events-none absolute left-3 top-2.5 text-[11px] tracking-[-0.01em] text-muted-foreground">{caption}</div>}
       {W > 0 && (
-        <svg width={W} height={H} className="block" role="img" aria-label={`${caption ?? "Revenue"}: from ${prefix}${fmt(vals[0]!)} to ${prefix}${fmt(vals[vals.length - 1]!)}`}>
+        <svg width={W} height={H} className="block" role="img" aria-label={`${caption ?? "Revenue"}: from ${prefix}${fmt(vals[0]!)} to ${prefix}${fmt(vals.at(-1)!)}`}>
           <defs>
             <linearGradient id={`${id}l`} x1="0" x2="1" y1="0" y2="0">
               <stop offset="0" style={{ stopColor: colors[0] }} />

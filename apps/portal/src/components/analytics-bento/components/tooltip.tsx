@@ -12,7 +12,7 @@ const TooltipContext = createContext<TipApi>(noop);
 export const useTooltip = () => useContext(TooltipContext);
 
 /** One shared tooltip for every chart in the bento, placed in viewport coordinates. */
-export function TooltipProvider({ mono, children }: { mono: string; children: ReactNode }) {
+export function TooltipProvider({ mono, children }: Readonly<{ mono: string; children: ReactNode }>) {
   const [tip, setTip] = useState<(TipContent & { x: number; y: number }) | null>(null);
   const [pos, setPos] = useState({ l: 0, t: 0 });
   const box = useRef<HTMLDivElement>(null);

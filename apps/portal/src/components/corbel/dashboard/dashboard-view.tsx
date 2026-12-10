@@ -17,7 +17,7 @@ import { View } from "../data/navigation";
 import { money, num, pct } from "../lib/format";
 import { BACK } from "../lib/motion";
 
-export function DashboardView({ storeName, onGo, toast }: { storeName: string; onGo: (v: View) => void; toast: (t: string) => void }) {
+export function DashboardView({ storeName, onGo, toast }: Readonly<{ storeName: string; onGo: (v: View) => void; toast: (t: string) => void }>) {
   const [scope, setScope] = useState<Scope>("all");
   const [exported, setExported] = useState(false);
   const k = KPI[scope];
@@ -31,7 +31,7 @@ export function DashboardView({ storeName, onGo, toast }: { storeName: string; o
       ["Key figure", "Value"], ["Active sales", k.active], ["Revenue", rev], ["Units sold", k.units], ["Conversion rate", pct(k.conv, 1)], ["Sales score", k.score], [],
       ["Month", `Revenue ${YEAR} (USD)`], ...MONTHS.map((m, i) => [m + (i > MONTH ? " (forecast)" : ""), Math.round((r[i] ?? 0) * 1000)]),
     ];
-    const csv = rows.map((row) => row.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",")).join("\n");
+    const csv = rows.map((row) => row.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replaceAll('"', '""')}"` : String(c))).join(",")).join("\n");
     try {
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
       const a = document.createElement("a");

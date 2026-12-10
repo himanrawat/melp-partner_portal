@@ -11,7 +11,7 @@ const SPENDING = "#FFD0E6";
 const LINE_OPACITY = [1, 0.55, 0.3];
 
 /** Mirrored waves: income above the month labels, spending below; prior years fade behind. */
-export function CashFlowCard({ index }: { index: number }) {
+export function CashFlowCard({ index }: Readonly<{ index: number }>) {
   const { data, money, currency, period, tip } = useFinance();
   const [ref, { width: W }] = useElementSize<HTMLElement>();
   const g = easeOutCubic(useProgress(`${period}-${currency.code}`, 1200));
@@ -80,12 +80,22 @@ export function CashFlowCard({ index }: { index: number }) {
               {m}
             </text>
           ))}
-          {income
-            .map((a, j) => <path key={`i${j}`} d={path(a, -1)} fill="none" stroke="#fff" strokeOpacity={LINE_OPACITY[j] ?? 0.3} strokeWidth={j ? 1.6 : 2.4} strokeLinecap="round" />)
-            .reverse()}
-          {spending
-            .map((a, j) => <path key={`s${j}`} d={path(a, 1)} fill="none" stroke={SPENDING} strokeOpacity={LINE_OPACITY[j] ?? 0.3} strokeWidth={j ? 1.6 : 2.4} strokeLinecap="round" />)
-            .reverse()}
+          {income.map((values, yearsAgo) => ({
+            period: `year-offset-${yearsAgo}`,
+            path: path(values, -1),
+            opacity: LINE_OPACITY[yearsAgo] ?? 0.3,
+            width: yearsAgo ? 1.6 : 2.4,
+          })).reverse().map((line) => (
+            <path key={line.period} d={line.path} fill="none" stroke="#fff" strokeOpacity={line.opacity} strokeWidth={line.width} strokeLinecap="round" />
+          ))}
+          {spending.map((values, yearsAgo) => ({
+            period: `year-offset-${yearsAgo}`,
+            path: path(values, 1),
+            opacity: LINE_OPACITY[yearsAgo] ?? 0.3,
+            width: yearsAgo ? 1.6 : 2.4,
+          })).reverse().map((line) => (
+            <path key={line.period} d={line.path} fill="none" stroke={SPENDING} strokeOpacity={line.opacity} strokeWidth={line.width} strokeLinecap="round" />
+          ))}
           {hover !== null && <line x1={X(hover)} x2={X(hover)} y1="10" y2={CHART_H - 10} stroke="#fff" strokeOpacity=".5" />}
           <rect
             x={LEFT - 10}

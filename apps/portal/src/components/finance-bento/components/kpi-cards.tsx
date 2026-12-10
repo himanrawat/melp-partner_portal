@@ -10,7 +10,7 @@ const MONTHLY_SPEND = 2100;
 const RUNWAY_MONTHS = 12;
 
 /** Solid accent tile: growth of stocks plus crypto over the period. */
-export function ReturnCard({ index }: { index: number }) {
+export function ReturnCard({ index }: Readonly<{ index: number }>) {
   const { series: D, latest, money, period } = useFinance();
   const first = D[0] ?? latest;
   const inv0 = first.stocks + first.crypto, inv1 = latest.stocks + latest.crypto;
@@ -35,7 +35,7 @@ export function ReturnCard({ index }: { index: number }) {
 }
 
 /** Free cash and how many months it covers, on a 12-month tick ruler. */
-export function CashCard({ index }: { index: number }) {
+export function CashCard({ index }: Readonly<{ index: number }>) {
   const { data, latest, money } = useFinance();
   const free = data.cash?.free ?? latest.fiat * FREE_CASH_SHARE;
   const months = free / (data.cash?.monthlySpend ?? MONTHLY_SPEND);
@@ -74,7 +74,7 @@ export function CashCard({ index }: { index: number }) {
 }
 
 /** Upcoming bills with a total. */
-export function PaymentsCard({ index }: { index: number }) {
+export function PaymentsCard({ index }: Readonly<{ index: number }>) {
   const { data, money } = useFinance();
   const sum = data.payments.reduce((a, p) => a + p.amount, 0);
   return (
@@ -104,7 +104,7 @@ export function PaymentsCard({ index }: { index: number }) {
 }
 
 /** Savings goals as tick-mark progress bars. */
-export function GoalsCard({ index }: { index: number }) {
+export function GoalsCard({ index }: Readonly<{ index: number }>) {
   const { data, money, period, currency } = useFinance();
   return (
     <FinanceCard label="Goals" className="h2 kpi" glass index={index}>

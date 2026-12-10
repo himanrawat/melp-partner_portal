@@ -8,7 +8,7 @@ import { useTooltip } from "./tooltip";
 type Geometry = { N: number; R: number; C: number };
 
 /* A low-order Fourier fit keeps the lobes round and even. */
-const normalise = (v: number[]) => {
+const normalise = (v: readonly number[]) => {
   const lo = Math.min(...v), hi = Math.max(...v);
   return v.map((x) => 0.42 + ((x - lo) / (hi - lo || 1)) * 0.58);
 };
@@ -30,7 +30,7 @@ const pointAt = (f: (t: number) => number, th: number, { R, C }: Geometry): [num
   const v = Math.max(0.05, f(th)), a = -Math.PI / 2 + th;
   return [C + Math.cos(a) * (R * 0.2 + v * R * 0.8), C + Math.sin(a) * (R * 0.2 + v * R * 0.8)];
 };
-const shapePath = (v: number[], g: Geometry) => {
+const shapePath = (v: readonly number[], g: Geometry) => {
   const f = fourier(normalise(v), g.N);
   let d = "";
   for (let j = 0; j <= 180; j++) {
@@ -39,10 +39,10 @@ const shapePath = (v: number[], g: Geometry) => {
   }
   return d + "Z";
 };
-const valuePoint = (v: number[], i: number, g: Geometry) => pointAt(fourier(normalise(v), g.N), (i / g.N) * Math.PI * 2, g);
+const valuePoint = (v: readonly number[], i: number, g: Geometry) => pointAt(fourier(normalise(v), g.N), (i / g.N) * Math.PI * 2, g);
 
 /** Smooth seasonality radar that morphs between years. */
-export function Radar({ values, axis, year, color, prefix, mono }: { values: number[]; axis: string[]; year: string; color: string; prefix: string; mono: string }) {
+export function Radar({ values, axis, year, color, prefix, mono }: Readonly<{ values: readonly number[]; axis: readonly string[]; year: string; color: string; prefix: string; mono: string }>) {
   const [ref, { width }] = useElementSize<HTMLDivElement>();
   const reduce = usePrefersReducedMotion();
   const tip = useTooltip();

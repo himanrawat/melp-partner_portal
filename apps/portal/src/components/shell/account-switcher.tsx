@@ -12,7 +12,7 @@ import { useToast } from "./toasts";
 import { useDismiss } from "./use-dismiss";
 
 /** The partner account in the top bar; opens a menu to switch to another membership. */
-export function AccountSwitcher({ active, organizations }: { active: MemberOrganization; organizations: MemberOrganization[] }) {
+export function AccountSwitcher({ active, organizations }: Readonly<{ active: MemberOrganization; organizations: readonly MemberOrganization[] }>) {
   const t = useTranslations("Switcher");
   const tSelect = useTranslations("SelectAccount");
   const tRoles = useTranslations("Roles");

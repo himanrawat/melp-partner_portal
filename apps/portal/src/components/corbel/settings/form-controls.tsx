@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 import { motion } from "motion/react";
 import { CALM } from "../lib/motion";
 
-export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Switch({ on, onChange, label }: Readonly<{ on: boolean; onChange: (v: boolean) => void; label: string }>) {
   return (
     <button
       type="button"
@@ -25,17 +25,18 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
   );
 }
 
-export function Field({ label, children, hint, err, wide = false }: { label: string; children: ReactNode; hint?: string; err?: string | null; wide?: boolean }) {
+export function Field({ label, children, hint, err, wide = false }: Readonly<{ label: string; children: ReactNode; hint?: string; err?: string | null; wide?: boolean }>) {
   return (
     <label className={`grid min-w-0 gap-1.5 ${wide ? "sm:col-span-2" : ""}`}>
       <span className="cb-muted text-[12.5px] font-semibold">{label}</span>
       {children}
-      {err ? <span className="text-[12px] font-semibold text-[var(--cb-down)]">{err}</span> : hint ? <span className="cb-faint text-[12px]">{hint}</span> : null}
+      {err && <span className="text-[12px] font-semibold text-[var(--cb-down)]">{err}</span>}
+      {!err && hint && <span className="cb-faint text-[12px]">{hint}</span>}
     </label>
   );
 }
 
-export function SetCard({ i, title, sub, children, action }: { i: number; title: string; sub: string; children: ReactNode; action?: ReactNode }) {
+export function SetCard({ i, title, sub, children, action }: Readonly<{ i: number; title: string; sub: string; children: ReactNode; action?: ReactNode }>) {
   return (
     <motion.section
       aria-label={title}
@@ -56,7 +57,7 @@ export function SetCard({ i, title, sub, children, action }: { i: number; title:
   );
 }
 
-export function Row({ title, desc, children, id }: { title: string; desc: string; children: ReactNode; id?: string }) {
+export function Row({ title, desc, children, id }: Readonly<{ title: string; desc: string; children: ReactNode; id?: string }>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
       <span className="grid min-w-0 flex-1 basis-[220px] gap-px">

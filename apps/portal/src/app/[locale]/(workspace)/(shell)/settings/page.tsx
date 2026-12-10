@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const STATUS_KEY = { pending: "statusPending", approved: "statusApproved", rejected: "statusRejected" } as const;
 
-function Row({ label, value, ltr = false }: { label: string; value: string; ltr?: boolean }) {
+function Row({ label, value, ltr = false }: Readonly<{ label: string; value: string; ltr?: boolean }>) {
   return (
     <div className="grid gap-0.5 border-t border-[var(--m-line)] py-3 first:border-t-0 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
       <dt className="m-muted text-[13px] font-semibold">{label}</dt>

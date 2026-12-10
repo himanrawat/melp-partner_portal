@@ -6,9 +6,9 @@ import { Count } from "../components/count";
 import { Delta } from "../components/delta";
 import { InfoDot } from "../components/info-dot";
 
-export function KpiTile({ i, tone, label, tip, value, format, delta, points, more, onMore, compare = "vs last month", children }: {
+export function KpiTile({ i, tone, label, tip, value, format, delta, points, more, onMore, compare = "vs last month", children }: Readonly<{
   compare?: string; i: number; tone: "sky" | "mint" | "lemon" | "coral"; label: string; tip: string; value: number; format: (n: number) => string; delta: number; points?: boolean; more: string; onMore: () => void; children: ReactNode;
-}) {
+}>) {
   return (
     <motion.article
       className={`cb-tile cb-${tone} grid min-w-0 gap-3 px-5 pb-4 pt-[18px] max-sm:gap-2 max-sm:p-3.5`}

@@ -5,7 +5,7 @@ import { Link } from "../../i18n/navigation";
 import { Land } from "../../components/corbel/components/land";
 
 /** Last-resort boundary for anything under a locale outside the workspace. */
-export default function LocaleError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function LocaleError({ reset }: Readonly<{ reset: () => void }>) {
   const t = useTranslations("Error");
   const tCommon = useTranslations("Common");
   return (

@@ -9,7 +9,7 @@ import { HREF, type PageId } from "./nav";
  * Corbel's dock is the primary navigation on every screen size. Account
  * settings and sign out remain in the person menu in the top bar.
  */
-export function Dock({ pages, current }: { pages: PageId[]; current: PageId | null }) {
+export function Dock({ pages, current }: Readonly<{ pages: readonly PageId[]; current: PageId | null }>) {
   const t = useTranslations("Nav");
   const item = (id: PageId) => {
     const Icon = PAGE_ICON[id];

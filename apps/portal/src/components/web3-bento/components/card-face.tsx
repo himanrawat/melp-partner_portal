@@ -10,7 +10,7 @@ function Chip() {
 }
 
 /** One payment card: gradient face, holographic film that follows `glare`, chip and last four digits. */
-export function CardFace({ c, glare }: { c: Web3Card; glare: number }) {
+export function CardFace({ c, glare }: Readonly<{ c: Web3Card; glare: number }>) {
   return (
     <>
       <span

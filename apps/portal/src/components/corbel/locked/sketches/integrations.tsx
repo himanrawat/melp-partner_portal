@@ -3,7 +3,10 @@
 import { Blk, Bone, INK, VAL, hue } from "../sketch-kit";
 
 export function IntegrationsSketch() {
-  const show = (i: number) => (i < 3 ? "flex" : i === 3 ? "hidden sm:flex" : "hidden xl:flex");
+  const show = (i: number) => {
+    if (i < 3) return "flex";
+    return i === 3 ? "hidden sm:flex" : "hidden xl:flex";
+  };
   return (
     <div className="flex flex-1 flex-col gap-2.5">
       <Blk className="flex flex-wrap items-center gap-x-4 gap-y-3 p-3.5">

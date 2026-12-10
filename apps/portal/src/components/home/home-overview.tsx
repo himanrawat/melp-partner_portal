@@ -2,11 +2,11 @@
 
 import { motion } from "motion/react";
 import { ArrowUpRight, Check, Clock3, House, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { MeResponse } from "@melp/contracts";
+import { ProgressRing } from "../../component/dashboard/progress-ring";
 import { Link } from "../../i18n/navigation";
 import { Land } from "../corbel/components/land";
-import { MiniRing } from "../corbel/dashboard/kpi-charts";
 import { EXPO } from "../corbel/lib/motion";
 import { PAGE_ICON } from "../shell/icons";
 import { HREF, type PartnerRole } from "../shell/nav";
@@ -16,15 +16,34 @@ type Approval = MeResponse["user"]["approvalStatus"];
 
 type Step = { id: string; title: string; body?: string; state: "done" | "waiting" | "blocked" | "later" };
 
+const REVIEW_STATE: Readonly<Record<Approval, Step["state"]>> = {
+  approved: "done",
+  pending: "waiting",
+  rejected: "blocked",
+};
+
+const STEP_STATUS = {
+  done: "done",
+  later: "phase1",
+  waiting: null,
+  blocked: null,
+} as const satisfies Record<Step["state"], string | null>;
+
 /**
  * Partner Home for an account with no business records yet. Laid out like the
  * Corbel template (setup checklist, dark context card, empty-state cards) but
  * every value is the signed-in account's own: no example figures
  * (PRODUCT.md principle 3: empty is a starting line).
  */
-export function HomeOverview({ name, email, org, role, approval, sections }: {
-  name: string; email: string; org: string; role: PartnerRole; approval: Approval; sections: HomeSection[];
-}) {
+export function HomeOverview({ name, email, org, role, approval, sections }: Readonly<{
+  name: string;
+  email: string;
+  org: string;
+  role: PartnerRole;
+  approval: Approval;
+  sections: readonly HomeSection[];
+}>) {
+  const locale = useLocale();
   const t = useTranslations("Home");
   const tNav = useTranslations("Nav");
   const tRoles = useTranslations("Roles");
@@ -33,7 +52,7 @@ export function HomeOverview({ name, email, org, role, approval, sections }: {
   const steps: Step[] = [
     { id: "account", title: t("signedInStep"), state: "done" },
     { id: "workspace", title: t("workspaceStep"), state: "done" },
-    { id: "review", title: t("reviewStep"), body: t(approval), state: approval === "approved" ? "done" : approval === "pending" ? "waiting" : "blocked" },
+    { id: "review", title: t("reviewStep"), body: t(approval), state: REVIEW_STATE[approval] },
     { id: "deal", title: t("firstDealStep"), body: t("firstDealBody"), state: "later" },
   ];
   const done = steps.filter((s) => s.state === "done").length;
@@ -55,27 +74,30 @@ export function HomeOverview({ name, email, org, role, approval, sections }: {
                 <h2 className="text-[17px] font-semibold tracking-[-0.015em]">{t("setupTitle")}</h2>
                 <p className="cb-faint text-[12.5px]">{t("setupProgress", { done, total: steps.length })}</p>
               </div>
-              <MiniRing share={done / steps.length} delay={0.4} />
+              <ProgressRing share={done / steps.length} delay={0.4} locale={locale} />
             </header>
             <ol className="grid">
-              {steps.map((s, i) => (
-                <motion.li
-                  key={s.id}
-                  className={`-mx-2 grid grid-cols-[auto_1fr_auto] items-start gap-x-3 rounded-2xl border-t border-[var(--cb-line)] px-2 py-3.5 first:border-t-0 ${s.state === "waiting" || s.state === "blocked" ? "bg-[var(--cb-surface-2)]" : ""}`}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease: EXPO, delay: 0.3 + i * 0.06 }}
-                >
-                  <StepMark state={s.state} n={i + 1} />
-                  <div className="min-w-0">
-                    <h3 className={`text-[14px] font-semibold ${s.state === "done" ? "cb-muted" : ""}`}>{s.title}</h3>
-                    {s.body && <p className="cb-muted mt-0.5 text-[12.5px] leading-relaxed">{s.body}</p>}
-                  </div>
-                  <span className={`mt-0.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${s.state === "later" ? "cb-well cb-faint" : "cb-faint"}`}>
-                    {s.state === "done" ? t("done") : s.state === "later" ? t("phase1") : null}
-                  </span>
-                </motion.li>
-              ))}
+              {steps.map((s, i) => {
+                const status = STEP_STATUS[s.state];
+                return (
+                  <motion.li
+                    key={s.id}
+                    className={`-mx-2 grid grid-cols-[auto_1fr_auto] items-start gap-x-3 rounded-2xl border-t border-[var(--cb-line)] px-2 py-3.5 first:border-t-0 ${s.state === "waiting" || s.state === "blocked" ? "bg-[var(--cb-surface-2)]" : ""}`}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, ease: EXPO, delay: 0.3 + i * 0.06 }}
+                  >
+                    <StepMark state={s.state} n={i + 1} />
+                    <div className="min-w-0">
+                      <h3 className={`text-[14px] font-semibold ${s.state === "done" ? "cb-muted" : ""}`}>{s.title}</h3>
+                      {s.body && <p className="cb-muted mt-0.5 text-[12.5px] leading-relaxed">{s.body}</p>}
+                    </div>
+                    <span className={`mt-0.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${s.state === "later" ? "cb-well cb-faint" : "cb-faint"}`}>
+                      {status && t(status)}
+                    </span>
+                  </motion.li>
+                );
+              })}
             </ol>
           </Land>
 
@@ -126,7 +148,7 @@ export function HomeOverview({ name, email, org, role, approval, sections }: {
   );
 }
 
-function StepMark({ state, n }: { state: Step["state"]; n: number }) {
+function StepMark({ state, n }: Readonly<{ state: Step["state"]; n: number }>) {
   if (state === "done") return <span className="mt-0.5 grid h-7 w-7 place-items-center rounded-full bg-[var(--cb-pill)] text-[var(--cb-on-pill)]"><Check size={15} strokeWidth={2} aria-hidden="true" /></span>;
   if (state === "blocked") return <span className="mt-0.5 grid h-7 w-7 place-items-center rounded-full shadow-[inset_0_0_0_1.5px_var(--m-red-700)] text-[var(--m-red-700)]"><X size={15} strokeWidth={2} aria-hidden="true" /></span>;
   if (state === "waiting") return <span className="mt-0.5 grid h-7 w-7 place-items-center rounded-full shadow-[inset_0_0_0_1.5px_var(--cb-line-2)]"><Clock3 size={14} strokeWidth={1.8} aria-hidden="true" /></span>;

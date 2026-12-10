@@ -11,14 +11,14 @@ import { useHasChanged } from "../lib/hooks";
 import { IN_OUT } from "../lib/motion";
 
 export const GAP = 1.4;
-export function Donut({ scope }: { scope: Scope }) {
+export function Donut({ scope }: Readonly<{ scope: Scope }>) {
   const v = visitSplit(scope);
   const [focus, setFocus] = useState(-1);
   /* the first paint plays the long intro; scope changes replay a short one */
   const first = !useHasChanged(scope);
-  const segs = v.parts.reduce<{ start: number; len: number }[]>((out, p) => {
-    const prev = out[out.length - 1];
-    return [...out, { start: prev ? prev.start + prev.len : 0, len: (p.value / v.total) * 100 }];
+  const segs = v.parts.reduce<{ start: number; len: number; label: string }[]>((out, p) => {
+    const prev = out.at(-1);
+    return [...out, { label: p.label, start: prev ? prev.start + prev.len : 0, len: (p.value / v.total) * 100 }];
   }, []);
   const big = v.parts.reduce((b, p, j) => (p.value > (v.parts[b]?.value ?? 0) ? j : b), 0);
   const k = focus < 0 ? big : focus;
@@ -32,7 +32,7 @@ export function Donut({ scope }: { scope: Scope }) {
           <p className="cb-faint mt-1.5 flex items-center gap-1.5 text-[12.5px]">vs last month <Delta v={v.delta} /></p>
           <ul className="m-0 mt-3.5 grid list-none gap-0.5 p-0">
             {v.parts.map((part, i) => (
-              <li key={i}>
+              <li key={part.label}>
                 <button
                   type="button"
                   aria-pressed={focus === i}
@@ -57,7 +57,7 @@ export function Donut({ scope }: { scope: Scope }) {
             <circle cx="80" cy="80" r="62" fill="none" stroke="var(--cb-well)" strokeWidth={20} />
             {segs.map((s, i) => (
               <motion.circle
-                key={i}
+                key={s.label}
                 cx="80" cy="80" r="62" fill="none" strokeWidth={20}
                 stroke={`var(--cb-c${i + 1})`}
                 className="cursor-pointer"

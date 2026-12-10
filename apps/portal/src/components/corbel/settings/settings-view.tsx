@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useState, type SubmitEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Mail, Plus, Store, X } from "lucide-react";
 import { Avatar } from "../components/avatar";
@@ -12,12 +12,12 @@ import { Field, INPUT, Row, SetCard, Switch } from "./form-controls";
 import { PalettePicker } from "./palette-picker";
 import { CorbelPalette, CorbelTheme, Member } from "../types";
 
-export function SettingsView({ theme, palette, onTheme, onPalette, owner, store, onSave, toast, team }: {
+export function SettingsView({ theme, palette, onTheme, onPalette, owner, store, onSave, toast, team }: Readonly<{
   theme: CorbelTheme; palette: CorbelPalette;
   onTheme: (t: CorbelTheme, el?: HTMLElement | null) => void; onPalette: (p: CorbelPalette) => void;
   owner: string; store: string; onSave: (v: { name: string; store: string }) => void;
-  toast: (t: string) => void; team: Member[];
-}) {
+  toast: (t: string) => void; team: readonly Member[];
+}>) {
   const [tab, setTab] = useState<SetTab>("profile");
   const seed = useCallback((): SetDraft => ({
     name: owner, email: "mara@corbelsupply.co", store, currency: "USD", timezone: "America/New_York",
@@ -74,10 +74,13 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
   const [invite, setInvite] = useState({ email: "", role: "Support" });
   const [invErr, setInvErr] = useState<string | null>(null);
   const SEATS = 10;
-  const sendInvite = (e: FormEvent<HTMLFormElement>) => {
+  const sendInvite = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = invite.email.trim().toLowerCase();
-    const msg = !EMAIL_RE.test(v) ? "Enter an email like name@shop.com" : mates.some((m) => m.email.toLowerCase() === v) ? "That person is already on the team" : mates.length >= SEATS ? `Your plan has ${SEATS} seats` : null;
+    let msg: string | null = null;
+    if (!EMAIL_RE.test(v)) msg = "Enter an email like name@shop.com";
+    else if (mates.some((m) => m.email.toLowerCase() === v)) msg = "That person is already on the team";
+    else if (mates.length >= SEATS) msg = `Your plan has ${SEATS} seats`;
     setInvErr(msg);
     if (msg) return;
     setMates((ms) => [...ms, { name: v, email: v, role: invite.role, hue: 40 + ms.length * 47, pending: true }]);

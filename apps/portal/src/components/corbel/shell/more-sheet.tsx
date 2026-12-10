@@ -7,7 +7,7 @@ import { PAGES, PHONE_MORE, View } from "../data/navigation";
 import { BACK } from "../lib/motion";
 
 /* ── The phone's More sheet ────────────────────────────────────────────── */
-export function MoreSheet({ view, onGo, onClose, triggerRef }: { view: View; onGo: (v: View) => void; onClose: () => void; triggerRef: RefObject<HTMLButtonElement | null> }) {
+export function MoreSheet({ view, onGo, onClose, triggerRef }: Readonly<{ view: View; onGo: (v: View) => void; onClose: () => void; triggerRef: RefObject<HTMLButtonElement | null> }>) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => { onClose(); triggerRef.current?.focus(); }, [onClose, triggerRef]);
   useEffect(() => {
@@ -16,7 +16,7 @@ export function MoreSheet({ view, onGo, onClose, triggerRef }: { view: View; onG
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
       if (e.key !== "Tab" || !ref.current) return;
       const els = [...ref.current.querySelectorAll<HTMLElement>("button")];
-      const first = els[0], last = els[els.length - 1];
+      const first = els[0], last = els.at(-1);
       if (!first || !last) return;
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }

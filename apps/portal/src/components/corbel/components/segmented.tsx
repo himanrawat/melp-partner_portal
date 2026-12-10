@@ -5,9 +5,9 @@ import { motion } from "motion/react";
 import { EXPO } from "../lib/motion";
 
 /** Equal-column segmented control: the pill only ever moves on x. */
-export function Segmented<T extends string>({ items, value, onChange, label, small = false, tabs = false, counts }: {
-  items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string; small?: boolean; tabs?: boolean; counts?: Partial<Record<T, number>>;
-}) {
+export function Segmented<T extends string>({ items, value, onChange, label, small = false, tabs = false, counts }: Readonly<{
+  items: readonly { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string; small?: boolean; tabs?: boolean; counts?: Partial<Record<T, number>>;
+}>) {
   const i = Math.max(0, items.findIndex((x) => x.id === value));
   const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;

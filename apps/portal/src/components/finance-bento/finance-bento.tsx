@@ -21,7 +21,7 @@ import { DEFAULT_CURRENCIES, PERIODS } from "./lib";
 import { FINANCE_CSS } from "./styles";
 import type { FinanceBentoProps, Period } from "./types";
 
-export function FinanceBento({ data, title = "Overview", subtitle = "", avatar, avatarAlt = "Profile", currencies = DEFAULT_CURRENCIES, credit = true, className = "", style }: FinanceBentoProps) {
+export function FinanceBento({ data, title = "Overview", subtitle = "", avatar, avatarAlt = "Profile", currencies = DEFAULT_CURRENCIES, credit = true, className = "", style }: Readonly<FinanceBentoProps>) {
   const [period, setPeriod] = useState<Period>("1Y");
   const [code, setCode] = useState(currencies[0]?.code ?? "USD");
   const currency = currencies.find((c) => c.code === code) ?? currencies[0] ?? DEFAULT_CURRENCIES[0]!;

@@ -9,11 +9,11 @@ import { Tile } from "./tile";
 const PEEK = 46;
 
 /** Fanned card stack that tucks under a frosted panel; click a card to bring it forward. */
-export function CardsTile({ cards, reduced }: { cards: Web3Card[]; reduced: boolean }) {
+export function CardsTile({ cards, reduced }: Readonly<{ cards: readonly Web3Card[]; reduced: boolean }>) {
   const [order, setOrder] = useState(() => cards.map((c) => c.id));
   const mounted = useMounted();
   const depth = order.length - 1;
-  const front = cards.find((c) => c.id === order[order.length - 1]);
+  const front = cards.find((c) => c.id === order.at(-1));
   const [glare, setGlare] = useState(30);
   const dragGlare = useRef(false);
 

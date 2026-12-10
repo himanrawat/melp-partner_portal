@@ -3,23 +3,16 @@
 import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Settings } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "../../i18n/navigation";
+import { initialsOf } from "../../lib/initials";
 import { CALM } from "./motion";
 import { SignOutButton } from "./sign-out-button";
 import { useDismiss } from "./use-dismiss";
 
-export function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 /** The signed-in person: initials that open a menu with their details, Settings and Sign out. */
-export function UserMenu({ name, email, showSettings = true }: { name: string; email: string; showSettings?: boolean }) {
+export function UserMenu({ name, email, showSettings = true }: Readonly<{ name: string; email: string; showSettings?: boolean }>) {
+  const locale = useLocale();
   const t = useTranslations("UserMenu");
   const tNav = useTranslations("Nav");
   const [open, setOpen] = useState(false);
@@ -37,7 +30,7 @@ export function UserMenu({ name, email, showSettings = true }: { name: string; e
         aria-controls={open ? "m-user-menu" : undefined}
         className="m-av h-10 w-10 text-[13px] transition-transform hover:scale-[1.04]"
       >
-        <span aria-hidden="true">{initialsOf(name) || "?"}</span>
+        <span aria-hidden="true">{initialsOf(name, locale) || "?"}</span>
         <span className="sr-only">{t("label", { name })}</span>
       </button>
       <AnimatePresence>

@@ -10,7 +10,7 @@ import { num } from "../lib/format";
 import { EXPO } from "../lib/motion";
 
 /** Page title, the glass row of sub-pages for grouped tabs, and the live-shoppers pill. */
-export function PageHead({ view, onGo }: { view: View; onGo: (v: View) => void }) {
+export function PageHead({ view, onGo }: Readonly<{ view: View; onGo: (v: View) => void }>) {
   const curTab = tabOf(view);
   const subs = curTab ? SUBS[curTab] : undefined;
   return (

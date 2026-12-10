@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { EXPO } from "../lib/motion";
 
 /** A side sheet that floats inside the window, like a drawer card. */
-export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode }) {
+export function Sheet({ open, onClose, title, children, footer }: Readonly<{ open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode }>) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLElement | null>(null);
   useEffect(() => {

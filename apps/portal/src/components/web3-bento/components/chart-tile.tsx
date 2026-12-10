@@ -16,14 +16,14 @@ const AXIS: Record<Range, string[]> = {
 };
 
 /** Portfolio line against a dashed benchmark, with a range switch and hover readout. */
-export function ChartTile({ history, benchmark, fmt, accent, reduced }: { history: number[]; benchmark: number[]; fmt: Fmt; accent: string; reduced: boolean }) {
-  const uid = useId().replace(/:/g, "");
+export function ChartTile({ history, benchmark, fmt, accent, reduced }: Readonly<{ history: readonly number[]; benchmark: readonly number[]; fmt: Fmt; accent: string; reduced: boolean }>) {
+  const uid = useId().replaceAll(":", "");
   const [range, setRange] = useState<Range>("1Y");
   const [hover, setHover] = useState<number | null>(null);
   const mounted = useMounted();
   const take = { "1W": 8, "1M": 31, "1Y": history.length }[range];
   const step = range === "1Y" ? 7 : 1;
-  const pick = (arr: number[]) => arr.slice(-take).filter((_, i, all) => i % step === 0 || i === all.length - 1);
+  const pick = (arr: readonly number[]) => arr.slice(-take).filter((_, i, all) => i % step === 0 || i === all.length - 1);
   const a = pick(history);
   const b = pick(benchmark);
   if (a.length < 2 || b.length < 2) return null;
@@ -35,7 +35,7 @@ export function ChartTile({ history, benchmark, fmt, accent, reduced }: { histor
   const la = smoothPath(pa);
   const lb = smoothPath(pb);
   const idx = Math.min(hover ?? a.length - 1, a.length - 1);
-  const aLast = a[a.length - 1]!, bLast = b[b.length - 1]!;
+  const aLast = a.at(-1)!, bLast = b.at(-1)!;
   const lead = (aLast / a[0]! - 1 - (bLast / b[0]! - 1)) * 100;
   const pA = pa[idx]!, pB = pb[Math.min(idx, pb.length - 1)]!;
 
@@ -55,14 +55,14 @@ export function ChartTile({ history, benchmark, fmt, accent, reduced }: { histor
         <div>
           <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
             <span className="h-[3px] w-4 rounded-full" style={{ background: accent }} aria-hidden />
-            Portfolio
+            <span>Portfolio</span>
           </p>
           <p className="mt-1 font-mono text-[22px] font-semibold tabular-nums">{fmt.usd(a[idx]!)}</p>
         </div>
         <div>
           <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
             <span className="h-0 w-4 border-t-2 border-dashed border-muted-foreground" aria-hidden />
-            Holding ETH only
+            <span>Holding ETH only</span>
           </p>
           <p className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-muted-foreground">{fmt.usd(b[Math.min(idx, b.length - 1)]!)}</p>
         </div>

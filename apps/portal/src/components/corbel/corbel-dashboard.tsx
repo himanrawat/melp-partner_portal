@@ -31,7 +31,7 @@ export default function CorbelDashboard({
   palette: paletteProp = "mono",
   theme: themeProp = "light",
   className = "",
-}: CorbelDashboardProps) {
+}: Readonly<CorbelDashboardProps>) {
   const reduce = useReducedMotion() ?? false;
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);

@@ -6,7 +6,7 @@ import { Land } from "../corbel/components/land";
 type PlannedId = "deals" | "earnings" | "brand" | "team";
 
 /** A page in the navigation that arrives in Phase 1: says so honestly, with no sample figures. */
-export async function PlannedPage({ id }: { id: PlannedId }) {
+export async function PlannedPage({ id }: Readonly<{ id: PlannedId }>) {
   const t = await getTranslations("Planned");
   const tNav = await getTranslations("Nav");
   return (

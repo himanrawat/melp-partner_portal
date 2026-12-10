@@ -7,9 +7,9 @@ import type { Fmt } from "../types";
 import { Tile } from "./tile";
 
 /** Greeting, net worth and a 30-day strip of daily profit and loss. */
-export function HeroTile({ account, history, fmt, accent, accent2, reduced }: { account: string; history: number[]; fmt: Fmt; accent: string; accent2: string; reduced: boolean }) {
+export function HeroTile({ account, history, fmt, accent, accent2, reduced }: Readonly<{ account: string; history: readonly number[]; fmt: Fmt; accent: string; accent2: string; reduced: boolean }>) {
   const mounted = useMounted();
-  const value = history[history.length - 1] ?? 0;
+  const value = history.at(-1) ?? 0;
   const shown = useCountUp(value, !reduced);
   const month = history.slice(-31);
   const start = month[0] ?? value;
@@ -25,6 +25,12 @@ export function HeroTile({ account, history, fmt, accent, accent2, reduced }: { 
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
   const hovered = hover !== null ? daily[hover] : undefined;
+
+  let hoverLabel = "Daily PnL";
+  if (hover !== null && hovered !== undefined) {
+    const sign = hovered >= 0 ? "+" : "−";
+    hoverLabel = `${dayLabel(hover)} · ${sign}${Math.abs(hovered).toFixed(2)}%`;
+  }
 
   return (
     <Tile className="sm:col-span-2 lg:col-span-2 lg:col-start-1 lg:row-start-1">
@@ -53,9 +59,11 @@ export function HeroTile({ account, history, fmt, accent, accent2, reduced }: { 
           {daily.map((d, i) => {
             const h = 18 + (Math.abs(d) / maxAbs) * 82;
             const up = d >= 0;
+            const selectedOpacity = hover === i ? 1 : 0.25;
+            const opacity = hover === null ? 0.35 + (Math.abs(d) / maxAbs) * 0.65 : selectedOpacity;
             return (
               <button
-                key={i}
+                key={dayLabel(i)}
                 type="button"
                 onPointerEnter={() => setHover(i)}
                 onFocus={() => setHover(i)}
@@ -65,7 +73,7 @@ export function HeroTile({ account, history, fmt, accent, accent2, reduced }: { 
                 style={{
                   height: mounted ? `${h}%` : "6%",
                   background: up ? accent : accent2,
-                  opacity: hover === null ? 0.35 + (Math.abs(d) / maxAbs) * 0.65 : hover === i ? 1 : 0.25,
+                  opacity,
                   transition: `height 900ms ${EASE} ${i * 18}ms, opacity 200ms ease`,
                 }}
               />
@@ -75,7 +83,7 @@ export function HeroTile({ account, history, fmt, accent, accent2, reduced }: { 
         <div className="mt-2 flex items-center justify-between font-mono text-[11px] text-muted-foreground">
           <span>{dayLabel(0)}</span>
           <span className="text-foreground" aria-live="polite">
-            {hover !== null && hovered !== undefined ? `${dayLabel(hover)} · ${hovered >= 0 ? "+" : "−"}${Math.abs(hovered).toFixed(2)}%` : "Daily PnL"}
+            {hoverLabel}
           </span>
           <span>Today</span>
         </div>

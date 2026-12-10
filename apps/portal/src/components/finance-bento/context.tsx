@@ -32,13 +32,13 @@ export function useFinance(): FinanceState {
 const EMPTY_POINT: SeriesPoint = { d: new Date(0), l: "", fiat: 0, stocks: 0, crypto: 0 };
 
 /** Holds the period and currency, the derived series and the shared tooltip. */
-export function FinanceProvider({ data, period, currency, children }: { data: FinanceBentoData; period: Period; currency: Currency; children: ReactNode }) {
+export function FinanceProvider({ data, period, currency, children }: Readonly<{ data: FinanceBentoData; period: Period; currency: Currency; children: ReactNode }>) {
   const reduce = usePrefersReducedMotion();
   const [tip, setTip] = useState<{ x: number; y: number; title: string; rows: TipRow[] } | null>(null);
   const tipApi = useMemo<TipApi>(() => ({ show: (x, y, title, rows) => setTip({ x, y, title, rows }), hide: () => setTip(null) }), []);
   const series = useMemo(() => buildSeries(data.history, period), [data.history, period]);
   const value = useMemo<FinanceState>(
-    () => ({ data, period, currency, money: moneyFormatter(currency), series, latest: series[series.length - 1] ?? EMPTY_POINT, reduce, tip: tipApi }),
+    () => ({ data, period, currency, money: moneyFormatter(currency), series, latest: series.at(-1) ?? EMPTY_POINT, reduce, tip: tipApi }),
     [data, period, currency, series, reduce, tipApi],
   );
   return (
@@ -49,7 +49,7 @@ export function FinanceProvider({ data, period, currency, children }: { data: Fi
   );
 }
 
-function Tooltip({ tip }: { tip: { x: number; y: number; title: string; rows: TipRow[] } | null }) {
+function Tooltip({ tip }: Readonly<{ tip: { x: number; y: number; title: string; rows: readonly TipRow[] } | null }>) {
   const box = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   useLayoutEffect(() => {

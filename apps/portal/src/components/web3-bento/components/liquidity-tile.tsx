@@ -6,7 +6,7 @@ import type { Fmt, Web3Liquidity } from "../types";
 import { Tile } from "./tile";
 
 /** Liquidity-pool price range with a live price marker. */
-export function LiquidityTile({ lp, fmt, accent, accent2, reduced }: { lp: Web3Liquidity; fmt: Fmt; accent: string; accent2: string; reduced: boolean }) {
+export function LiquidityTile({ lp, fmt, accent, accent2, reduced }: Readonly<{ lp: Web3Liquidity; fmt: Fmt; accent: string; accent2: string; reduced: boolean }>) {
   const [price, setPrice] = useState(lp.price);
   useEffect(() => {
     if (reduced) return;

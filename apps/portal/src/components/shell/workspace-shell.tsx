@@ -13,7 +13,7 @@ import { Land } from "../corbel/components/land";
 export type WorkspaceContext = { account: Account; active: MemberOrganization };
 
 /** Pages every role reaches, beyond the role's own navigation. */
-const ALWAYS: PageId[] = ["home", "settings"];
+const ALWAYS = new Set<PageId>(["home", "settings"]);
 
 /**
  * Every workspace page renders through this, so the account is resolved on
@@ -23,7 +23,7 @@ const ALWAYS: PageId[] = ["home", "settings"];
  *  - memberships but none active → account picker
  *  - a page outside the role → a clear denial (the API enforces access anyway)
  */
-export async function WorkspaceShell({ current, children }: { current: PageId; children: (ctx: WorkspaceContext) => ReactNode }) {
+export async function WorkspaceShell({ current, children }: Readonly<{ current: PageId; children: (ctx: WorkspaceContext) => ReactNode }>) {
   const account = await requireAccount();
   if (!account) return <WorkspaceUnavailable />;
   const { me, organizations } = account;
@@ -46,7 +46,7 @@ export async function WorkspaceShell({ current, children }: { current: PageId; c
   if (!active) return redirect({ href: "/select-account", locale: await getLocale() });
 
   const pages = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) });
-  const allowed = ALWAYS.includes(current) || pages.includes(current);
+  const allowed = ALWAYS.has(current) || pages.includes(current);
   const tDenied = await getTranslations("Denied");
   const tRoles = await getTranslations("Roles");
   return (

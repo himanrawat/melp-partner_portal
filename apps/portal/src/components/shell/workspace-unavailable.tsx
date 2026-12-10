@@ -6,7 +6,7 @@ import { useRouter } from "../../i18n/navigation";
 import { Land } from "../corbel/components/land";
 
 /** Expected failure while the account API is unreachable. */
-export function WorkspaceUnavailable({ reset }: { reset?: () => void }) {
+export function WorkspaceUnavailable({ reset }: Readonly<{ reset?: () => void }>) {
   const t = useTranslations("Workspace");
   const tCommon = useTranslations("Common");
   const router = useRouter();

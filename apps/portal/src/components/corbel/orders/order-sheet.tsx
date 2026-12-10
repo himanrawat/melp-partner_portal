@@ -9,7 +9,7 @@ import { initialsOf, money2, relTime } from "../lib/format";
 import { BACK, EXPO } from "../lib/motion";
 import { StatusDot } from "./status-dot";
 
-export function OrderSheet({ order, onClose, onAdvance }: { order: Order | null; onClose: () => void; onAdvance: (id: string) => void }) {
+export function OrderSheet({ order, onClose, onAdvance }: Readonly<{ order: Order | null; onClose: () => void; onAdvance: (id: string) => void }>) {
   const [held, setHeld] = useState<Order | null>(order);
   /* hold the last order so the sheet keeps its content while it closes */
   if (order && order !== held) setHeld(order);

@@ -18,7 +18,9 @@ const TileIcon = () => (
 );
 
 /** Category treemap; tiles grow from the centre and re-flow when the period changes. */
-export function Treemap({ data, period, mono }: { data: CategoriesData; period: number; mono: string }) {
+const INK_CLASS = { light: "text-white", dark: "text-neutral-950", auto: "text-foreground" };
+
+export function Treemap({ data, period, mono }: Readonly<{ data: CategoriesData; period: number; mono: string }>) {
   const [ref, { width: W, height: H }] = useElementSize<HTMLDivElement>();
   const tip = useTooltip();
   const [placed, setPlaced] = useState(false);
@@ -45,7 +47,7 @@ export function Treemap({ data, period, mono }: { data: CategoriesData; period: 
         const g = data.groups.find((x) => x.id === r.group);
         if (!g) return null;
         const w = r.w - GAP, h = r.h - GAP;
-        const share = ((r.v / total) * 100).toFixed(2).replace(/\.?0+$/, "") + "%";
+        const share = Number(((r.v / total) * 100).toFixed(2)) + "%";
         const chars = fmt(r.v).length;
         let fs = Math.min(30, (w - 24 - 58) / (chars * 0.62));
         let showPct = true;
@@ -55,7 +57,7 @@ export function Treemap({ data, period, mono }: { data: CategoriesData; period: 
         }
         const tiny = fs < 12 || h < 54 || w < 60;
         const showName = h >= 78 && w >= 96;
-        const ink = g.ink === "light" ? "text-white" : g.ink === "dark" ? "text-neutral-950" : "text-foreground";
+        const ink = INK_CLASS[g.ink ?? "auto"];
         const style = {
           left: placed ? r.x : W / 2,
           top: placed ? r.y : H / 2,

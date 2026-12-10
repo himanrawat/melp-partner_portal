@@ -13,7 +13,7 @@ import type { Member } from "../types";
 import { MoreMenu } from "./more-menu";
 
 /** Store name, the primary tabs (all seven from 1440px, four and More below) and the team. */
-export function TopBar({ storeName, team, view, openOrders, onGo }: { storeName: string; team: Member[]; view: View; openOrders: number; onGo: (v: View) => void }) {
+export function TopBar({ storeName, team, view, openOrders, onGo }: Readonly<{ storeName: string; team: readonly Member[]; view: View; openOrders: number; onGo: (v: View) => void }>) {
   const [moreMenu, setMoreMenu] = useState(false);
   const tabsWrap = useRef<HTMLDivElement>(null);
   const moreTabRef = useRef<HTMLElement | null>(null);

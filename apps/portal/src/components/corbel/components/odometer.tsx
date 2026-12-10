@@ -5,7 +5,7 @@ import { num } from "../lib/format";
 import { EXPO } from "../lib/motion";
 
 /** Shoppers right now: an odometer, each digit a rolling strip. */
-export function Odometer({ value }: { value: number }) {
+export function Odometer({ value }: Readonly<{ value: number }>) {
   const s = num(value);
   return (
     <span className="inline-flex h-[1.3em] overflow-hidden leading-[1.3]" aria-hidden="true">

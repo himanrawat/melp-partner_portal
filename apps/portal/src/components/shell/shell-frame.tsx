@@ -27,14 +27,14 @@ export function ShellFrame({
   pages,
   current,
   children,
-}: {
+}: Readonly<{
   user: ShellUser;
   active: MemberOrganization | null;
-  organizations: MemberOrganization[];
-  pages: PageId[];
+  organizations: readonly MemberOrganization[];
+  pages: readonly PageId[];
   current: PageId | null;
   children: ReactNode;
-}) {
+}>) {
   const tCommon = useTranslations("Common");
   return (
     <MotionConfig reducedMotion="user">

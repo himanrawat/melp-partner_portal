@@ -9,11 +9,11 @@ import { useTooltip } from "./tooltip";
 const PAD = 18;
 
 /** Desktop waves above the centre line, mobile below; prior periods fade behind. */
-export function SessionsChart({ desktop, mobile, labels, colors }: { desktop: number[][]; mobile: number[][]; labels: SessionLabels; colors: { desktop: ColorPair; mobile: ColorPair } }) {
+export function SessionsChart({ desktop, mobile, labels, colors }: Readonly<{ desktop: readonly number[][]; mobile: readonly number[][]; labels: SessionLabels; colors: { desktop: ColorPair; mobile: ColorPair } }>) {
   const [ref, { width: W, height: H }] = useElementSize<HTMLDivElement>();
   const reduce = usePrefersReducedMotion();
   const tip = useTooltip();
-  const id = useId().replace(/:/g, "");
+  const id = useId().replaceAll(":", "");
   const paths = useRef<(SVGPathElement | null)[]>([]);
   const [hover, setHover] = useState<number | null>(null);
   const n = desktop[0]?.length ?? 0;
@@ -89,7 +89,7 @@ export function SessionsChart({ desktop, mobile, labels, colors }: { desktop: nu
               stroke={`url(#${id}${s.g})`}
               strokeWidth={s.k === 0 ? 2.5 : 1.6}
               strokeLinecap="round"
-              opacity={s.k === 0 ? 1 : s.k === 1 ? 0.55 : 0.3}
+              opacity={[1, 0.55, 0.3][s.k] ?? 0.3}
             />
           ))}
           {hover !== null && <line x1={X(hover)} x2={X(hover)} y1={4} y2={H - 4} className="stroke-muted-foreground/60" strokeWidth={1} />}

@@ -7,10 +7,12 @@ import { PALETTE_OPTS } from "../data/settings";
 import { CALM } from "../lib/motion";
 import { CorbelPalette } from "../types";
 
-export function PalettePicker({ value, onChange }: { value: CorbelPalette; onChange: (p: CorbelPalette) => void }) {
+export function PalettePicker({ value, onChange }: Readonly<{ value: CorbelPalette; onChange: (p: CorbelPalette) => void }>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (i: number) => (e: ReactKeyboardEvent<HTMLButtonElement>) => {
-    const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    const advances = e.key === "ArrowRight" || e.key === "ArrowDown";
+    const retreats = e.key === "ArrowLeft" || e.key === "ArrowUp";
+    const d = Number(advances) - Number(retreats);
     if (!d) return;
     e.preventDefault();
     const n = (i + d + PALETTE_OPTS.length) % PALETTE_OPTS.length;

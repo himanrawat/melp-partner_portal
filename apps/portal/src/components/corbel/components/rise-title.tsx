@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { EXPO } from "../lib/motion";
 
 /** Letters ride up out of a per-word mask. */
-export function RiseTitle({ text }: { text: string }) {
+export function RiseTitle({ text }: Readonly<{ text: string }>) {
   const words = text.split(" ");
   let n = 0;
   return (
@@ -15,7 +15,7 @@ export function RiseTitle({ text }: { text: string }) {
             {[...w].map((c, ci) => {
               const d = n++ * 0.02;
               return (
-                <motion.span key={ci} className="inline-block" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: EXPO, delay: d }}>
+                <motion.span key={`${c}-${ci}`} className="inline-block" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: EXPO, delay: d }}>
                   {c}
                 </motion.span>
               );

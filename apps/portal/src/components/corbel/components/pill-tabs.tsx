@@ -23,9 +23,29 @@ export interface PillItem<T extends string> {
   sr?: string;
 }
 
-export function PillTabs<T extends string>({ items, value, onSelect, label, variant }: {
-  items: PillItem<T>[]; value: T | null; onSelect: (v: T) => void; label: string; variant: "ink" | "glass";
-}) {
+function renderTabLabel<T extends string>(it: Readonly<PillItem<T>>, copy: boolean, badgeSurface: string) {
+  return (
+    <>
+      {it.label}
+      {it.count ? (
+        <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-4 ${badgeSurface}`}>{it.count}</span>
+      ) : null}
+      {it.locked ? <Lock size={12} strokeWidth={2.2} aria-hidden="true" className="-ml-0.5 flex-none opacity-55" /> : null}
+      {it.trail}
+      {!copy && it.locked ? <span className="sr-only">, full template page</span> : null}
+      {!copy && it.sr ? <span className="sr-only">{it.sr}</span> : null}
+    </>
+  );
+}
+
+function tabHoverClass(active: boolean, ink: boolean): string {
+  if (active) return "";
+  return ink ? "hover:bg-[var(--cb-well)]" : "cb-muted hover:text-[var(--cb-text)]";
+}
+
+export function PillTabs<T extends string>({ items, value, onSelect, label, variant }: Readonly<{
+  items: readonly PillItem<T>[]; value: T | null; onSelect: (v: T) => void; label: string; variant: "ink" | "glass";
+}>) {
   const track = useRef<HTMLDivElement>(null);
   const l = useMotionValue(0);
   const r = useMotionValue(0);
@@ -39,7 +59,7 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
     const box = track.current;
     if (!box) return;
     const el = value ? box.querySelector<HTMLElement>(`[data-tab="${value}"]`) : null;
-    if (!el || !el.offsetWidth) { animate(op, 0, { duration: 0.2 }); prev.current = null; return; }
+    if (!el?.offsetWidth) { animate(op, 0, { duration: 0.2 }); prev.current = null; return; }
     const W = box.scrollWidth, H = box.offsetHeight;
     const L0 = el.offsetLeft, R0 = W - (el.offsetLeft + el.offsetWidth);
     t.set(el.offsetTop); b.set(H - (el.offsetTop + el.offsetHeight));
@@ -60,21 +80,11 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
     return () => ro.disconnect();
   }, [place]);
   const ink = variant === "ink";
-  const labelRow = (copy: boolean) =>
-    items.map((it) => {
+  const labelRow = (copy: boolean) => {
+    const badgeSurface = copy && ink ? "bg-white/20 [.cb[data-theme=dark]_&]:bg-black/15" : "cb-well";
+    return items.map((it) => {
       const on = it.id === value;
-      const inner = (
-        <>
-          {it.label}
-          {it.count ? (
-            <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-4 ${copy ? (ink ? "bg-white/20 [.cb[data-theme=dark]_&]:bg-black/15" : "cb-well") : "cb-well"}`}>{it.count}</span>
-          ) : null}
-          {it.locked ? <Lock size={12} strokeWidth={2.2} aria-hidden="true" className="-ml-0.5 flex-none opacity-55" /> : null}
-          {it.trail}
-          {!copy && it.locked ? <span className="sr-only">, full template page</span> : null}
-          {!copy && it.sr ? <span className="sr-only">{it.sr}</span> : null}
-        </>
-      );
+      const inner = renderTabLabel(it, copy, badgeSurface);
       const cls = `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${ink ? "px-4 py-2.5 text-[13.5px]" : "px-[15px] py-2 text-[13.5px]"}`;
       return copy ? (
         <span key={it.id} className={cls}>{inner}</span>
@@ -86,12 +96,13 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
           aria-current={(it.current ?? on) ? "page" : undefined}
           {...it.attrs}
           onClick={() => onSelect(it.id)}
-          className={`${cls} relative z-[1] transition-colors ${ink ? (on ? "" : "hover:bg-[var(--cb-well)]") : on ? "" : "cb-muted hover:text-[var(--cb-text)]"}`}
+          className={`${cls} relative z-[1] transition-colors ${tabHoverClass(on, ink)}`}
         >
           {inner}
         </button>
       );
     });
+  };
   return (
     <nav aria-label={label} className={`cb-noscroll min-w-0 max-w-full overflow-x-auto rounded-full ${ink ? "bg-[var(--cb-glass)] shadow-[inset_0_0_0_1px_var(--cb-rim)]" : "bg-[var(--cb-glass)] shadow-[inset_0_0_0_1px_var(--cb-rim),var(--cb-shadow)] backdrop-blur-md"}`}>
       <div ref={track} className="relative flex w-max gap-0.5 p-1">

@@ -2,8 +2,17 @@
 
 import { Blk, Bone, HUES, INK, SkSearch, SkStats, VAL, hue } from "../sketch-kit";
 
+const METER_COLORS: Readonly<Partial<Record<number, string>>> = {
+  1: "var(--cb-c5)",
+  3: "var(--cb-c4)",
+  7: "var(--cb-c4)",
+};
+
 export function ProductsSketch() {
-  const show = (i: number) => (i < 4 ? "flex" : i < 6 ? "hidden sm:flex" : "hidden 2xl:flex");
+  const show = (i: number) => {
+    if (i < 4) return "flex";
+    return i < 6 ? "hidden sm:flex" : "hidden 2xl:flex";
+  };
   return (
     <div className="flex flex-1 flex-col gap-2.5">
       <SkStats meter />
@@ -20,7 +29,7 @@ export function ProductsSketch() {
             <Bone className="mt-2.5 h-2.5 w-3/4" />
             <span className="mt-2 flex items-center justify-between gap-2"><Bone className={`h-2.5 w-1/3 ${VAL}`} /><Bone className="h-2 w-1/4" /></span>
             <span className="cb-well mt-2.5 h-1.5 overflow-hidden rounded-full">
-              <span className="block h-full rounded-full" style={{ width: `${[78, 34, 92, 12, 60, 46, 84, 25][i]}%`, background: i === 3 || i === 7 ? "var(--cb-c4)" : i === 1 ? "var(--cb-c5)" : "var(--cb-c3)" }} />
+              <span className="block h-full rounded-full" style={{ width: `${[78, 34, 92, 12, 60, 46, 84, 25][i]}%`, background: METER_COLORS[i] ?? "var(--cb-c3)" }} />
             </span>
           </Blk>
         ))}

@@ -14,7 +14,7 @@ const DEFAULT_SESSION_LABELS: SessionLabels = { desktop: "Desktop", mobile: "Mob
 type Shared = { currency: string; mono: string; className?: string };
 
 /** Headline figure with a delta, used at the top of the revenue and sessions cards. */
-function Headline({ label, value, prefix, delta, note, mono }: { label: string; value: number; prefix?: string; delta: string; note?: ReactNode; mono: string }) {
+function Headline({ label, value, prefix, delta, note, mono }: Readonly<{ label: string; value: number; prefix?: string; delta: string; note?: ReactNode; mono: string }>) {
   return (
     <>
       <div className="text-[13px] tracking-[-0.01em] text-muted-foreground">{label}</div>
@@ -113,7 +113,7 @@ export function CategoriesCard({ categories, currency, mono, className = "" }: S
               <tr key={r.label} className="border-t border-border">
                 <td className="py-[11px] text-left tracking-[-0.01em] text-muted-foreground">{r.label}</td>
                 {r.values.map((v, i) => (
-                  <td key={i} className="py-[11px] text-right" style={monoStyle(mono)}>
+                  <td key={categories.table?.columns[i + 1] ?? v} className="py-[11px] text-right" style={monoStyle(mono)}>
                     {v}
                   </td>
                 ))}

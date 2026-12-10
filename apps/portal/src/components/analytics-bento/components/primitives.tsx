@@ -21,7 +21,7 @@ const Arrow = () => (
   </svg>
 );
 
-export function Delta({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Delta({ children, className = "" }: Readonly<{ children: ReactNode; className?: string }>) {
   return (
     <span className={`inline-flex items-center gap-[3px] font-semibold tracking-[-0.02em] text-emerald-600 dark:text-emerald-400 ${className}`}>
       <Arrow />
@@ -30,7 +30,7 @@ export function Delta({ children, className = "" }: { children: ReactNode; class
   );
 }
 
-export function LegendSwatch({ background, children }: { background: string; children: ReactNode }) {
+export function LegendSwatch({ background, children }: Readonly<{ background: string; children: ReactNode }>) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <i className="h-0.5 w-3.5 rounded-sm" style={{ background }} />
@@ -40,7 +40,7 @@ export function LegendSwatch({ background, children }: { background: string; chi
 }
 
 /** A number that counts from its previous value to the new one. */
-export function CountUp({ value, prefix = "", duration = 1100 }: { value: number; prefix?: string; duration?: number }) {
+export function CountUp({ value, prefix = "", duration = 1100 }: Readonly<{ value: number; prefix?: string; duration?: number }>) {
   const ref = useRef<HTMLSpanElement>(null);
   const from = useRef(0);
   const reduce = usePrefersReducedMotion();
@@ -69,7 +69,7 @@ export function CountUp({ value, prefix = "", duration = 1100 }: { value: number
 }
 
 /** Tabs with a sliding thumb under the selected item. */
-export function Segmented({ items, value, onChange, label }: { items: string[]; value: number; onChange: (i: number) => void; label: string }) {
+export function Segmented({ items, value, onChange, label }: Readonly<{ items: readonly string[]; value: number; onChange: (i: number) => void; label: string }>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const [thumb, setThumb] = useState({ x: 0, w: 0 });
   useLayoutEffect(() => {

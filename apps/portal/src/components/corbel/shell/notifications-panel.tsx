@@ -6,7 +6,7 @@ import { relTime } from "../lib/format";
 import { BACK } from "../lib/motion";
 
 /** The bell's popover: recent notices, unread ones tinted. Render inside AnimatePresence. */
-export function NotificationsPanel({ unread, onMarkAllRead }: { unread: Set<string>; onMarkAllRead: () => void }) {
+export function NotificationsPanel({ unread, onMarkAllRead }: Readonly<{ unread: Set<string>; onMarkAllRead: () => void }>) {
   return (
     <div className="absolute bottom-[calc(100%+10px)] left-1/2 w-[min(360px,calc(100vw-24px))] -translate-x-1/2 lg:bottom-auto lg:left-[calc(100%+14px)] lg:top-1/2 lg:translate-x-0 lg:-translate-y-1/2">
       <motion.div

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 
 /** A figure that counts to its value, through a formatter, from where it is. */
-export function Count({ value, format, duration = 1.2, delay = 0, className }: { value: number; format: (n: number) => string; duration?: number; delay?: number; className?: string }) {
+export function Count({ value, format, duration = 1.2, delay = 0, className }: Readonly<{ value: number; format: (n: number) => string; duration?: number; delay?: number; className?: string }>) {
   const reduce = useReducedMotion();
   const mv = useMotionValue(0);
   const text = useTransform(mv, (v) => format(v));

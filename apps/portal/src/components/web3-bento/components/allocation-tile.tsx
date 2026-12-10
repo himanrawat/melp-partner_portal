@@ -7,7 +7,7 @@ import type { Fmt, Web3Allocation } from "../types";
 import { Tile } from "./tile";
 
 /** Segmented bar of holdings with a two-column legend. */
-export function AllocationTile({ allocation, fmt, accent, accent2 }: { allocation: Web3Allocation[]; fmt: Fmt; accent: string; accent2: string }) {
+export function AllocationTile({ allocation, fmt, accent, accent2 }: Readonly<{ allocation: readonly Web3Allocation[]; fmt: Fmt; accent: string; accent2: string }>) {
   const mounted = useMounted();
   const total = allocation.reduce((s, a) => s + a.value, 0) || 1;
   const colors = [accent, accent2, "oklch(0.78 0.04 280)", "oklch(0.6 0.03 280)", "oklch(0.42 0.02 280)"];

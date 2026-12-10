@@ -9,7 +9,7 @@ import { switchAccount } from "../../../../../lib/switch-account";
 import { Land } from "../../../../../components/corbel/components/land";
 
 /** One button per membership; choosing one makes it the session's account and opens Home. */
-export function AccountList({ organizations, activeId }: { organizations: MemberOrganization[]; activeId: string | null }) {
+export function AccountList({ organizations, activeId }: Readonly<{ organizations: readonly Readonly<MemberOrganization>[]; activeId: string | null }>) {
   const t = useTranslations("SelectAccount");
   const tRoles = useTranslations("Roles");
   const router = useRouter();

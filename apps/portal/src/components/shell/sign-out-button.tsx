@@ -29,7 +29,7 @@ export function useSignOut(onDone?: () => void) {
   return [signOut, busy] as const;
 }
 
-export function SignOutButton({ className = "m-btn", onDone }: { className?: string; onDone?: () => void }) {
+export function SignOutButton({ className = "m-btn", onDone }: Readonly<{ className?: string; onDone?: () => void }>) {
   const t = useTranslations("Common");
   const [signOut, busy] = useSignOut(onDone);
   return (

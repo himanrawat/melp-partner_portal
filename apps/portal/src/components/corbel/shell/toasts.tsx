@@ -18,7 +18,7 @@ export function useToasts() {
   return [toasts, toast] as const;
 }
 
-export function Toasts({ toasts }: { toasts: Toast[] }) {
+export function Toasts({ toasts }: Readonly<{ toasts: readonly Toast[] }>) {
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-[92px] z-[90] grid justify-items-center gap-2 lg:bottom-[18px]" role="status" aria-live="polite">
       <AnimatePresence>

@@ -14,22 +14,22 @@ const NAV = [
 ] as const;
 
 /** Static copy of the portal frame: left dock, org badge, user avatar. */
-export function PlanShell({ dark, onTheme, children }: { dark: boolean; onTheme: () => void; children: React.ReactNode }) {
+export function PlanShell({ dark, onTheme, children }: Readonly<{ dark: boolean; onTheme: () => void; children: React.ReactNode }>) {
   return (
     <>
       <nav aria-label="Pages" className="fixed inset-y-0 start-5 z-40 hidden items-center lg:flex">
         <div className="flex flex-col gap-1.5 rounded-full bg-[var(--cb-dock)] p-[6px] text-[var(--cb-on-dock)] shadow-[var(--cb-shadow-pop)]">
           {NAV.map(({ id, label, Icon }) => (
-            <a key={id} href="#" aria-current={id === "home" ? "page" : undefined} className="cb-dock-btn" onClick={(e) => e.preventDefault()}>
+            <span key={id} aria-current={id === "home" ? "page" : undefined} className="cb-dock-btn">
               <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
               <span className="cb-tipr">{label}</span>
-            </a>
+            </span>
           ))}
           <span className="mx-auto my-1 h-px w-6 bg-white/20" aria-hidden="true" />
-          <a href="#" className="cb-dock-btn" onClick={(e) => e.preventDefault()}>
+          <span className="cb-dock-btn">
             <Settings size={19} strokeWidth={1.6} aria-hidden="true" />
             <span className="cb-tipr">Settings</span>
-          </a>
+          </span>
           <button type="button" className="cb-dock-btn" onClick={onTheme} aria-label={dark ? "Switch to light" : "Switch to dark"}>
             {dark ? <Sun size={19} strokeWidth={1.6} aria-hidden="true" /> : <Moon size={19} strokeWidth={1.6} aria-hidden="true" />}
           </button>

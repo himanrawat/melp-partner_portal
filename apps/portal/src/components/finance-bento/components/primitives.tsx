@@ -15,7 +15,7 @@ export function FinanceCard({
   contentStyle,
   children,
   cardRef,
-}: {
+}: Readonly<{
   label: string;
   className: string;
   gradient?: GradientName;
@@ -24,7 +24,7 @@ export function FinanceCard({
   contentStyle?: CSSProperties;
   children: ReactNode;
   cardRef?: Ref<HTMLElement>;
-}) {
+}>) {
   const g = gradient ? GRADIENT[gradient] : null;
   return (
     <section ref={cardRef} className={`card ${glass ? "glass" : ""} ${className}`} aria-label={label} style={{ transitionDelay: `${index * 60}ms` }}>
@@ -61,7 +61,7 @@ export function useProgress(restartKey: unknown, duration: number): number {
 }
 
 /** A number that tweens from its last value; re-formats when the currency changes. */
-export function Tween({ value, format, className, style, duration = 900 }: { value: number; format: (v: number) => string; className?: string; style?: CSSProperties; duration?: number }) {
+export function Tween({ value, format, className, style, duration = 900 }: Readonly<{ value: number; format: (v: number) => string; className?: string; style?: CSSProperties; duration?: number }>) {
   const { reduce, currency } = useFinance();
   const ref = useRef<HTMLSpanElement>(null);
   const from = useRef(0);
@@ -106,7 +106,7 @@ const GLYPHS: Record<string, string[]> = {
 const DOT_COLS = 48;
 
 /** A currency figure drawn on a dot grid that counts up to `value`. */
-export function DotNumber({ value }: { value: number }) {
+export function DotNumber({ value }: Readonly<{ value: number }>) {
   const { reduce, currency } = useFinance();
   const small = useMediaQuery("(max-width: 519px)");
   const pitch = small ? 5.4 : 7;
@@ -149,7 +149,7 @@ export function DotNumber({ value }: { value: number }) {
           cy={r * pitch + pitch / 2}
           r={pitch * 0.36}
           fill="#fff"
-          opacity={lit ? 1 : c < used ? 0.08 : 0}
+          opacity={lit ? 1 : Number(c < used) * 0.08}
           style={{ transitionDelay: `${c * 7}ms`, transform: lit ? "none" : "scale(.55)" }}
         />,
       );
@@ -164,7 +164,7 @@ export function DotNumber({ value }: { value: number }) {
 
 /** A row of tick marks lit up to `fraction`, used for runway and goal progress. */
 /** `ticks`: top of a major tick, top of a minor tick, and the bottom of both. */
-export function TickBar({ fraction, count, height, major, ticks, animate, delay = 0, label, style }: { fraction: number; count: number; height: number; major: number; ticks: [number, number, number]; animate: "stroke" | "fade"; delay?: number; label?: ReactNode; style?: CSSProperties }) {
+export function TickBar({ fraction, count, height, major, ticks, animate, delay = 0, label, style }: Readonly<{ fraction: number; count: number; height: number; major: number; ticks: [number, number, number]; animate: "stroke" | "fade"; delay?: number; label?: ReactNode; style?: CSSProperties }>) {
   const [ref, { width }] = useElementSize<SVGSVGElement>();
   const W = width || 220;
   return (
@@ -192,14 +192,15 @@ export function TickBar({ fraction, count, height, major, ticks, animate, delay 
 }
 
 /** Pill switch used for the period and currency controls. */
-export function Seg<T extends string>({ items, value, onChange, label }: { items: T[]; value: T; onChange: (v: T) => void; label: string }) {
+export function Seg<T extends string>({ items, value, onChange, label }: Readonly<{ items: readonly T[]; value: T; onChange: (v: T) => void; label: string }>) {
   return (
-    <div className="seg" role="group" aria-label={label}>
+    <fieldset className="seg min-w-0">
+      <legend className="sr-only">{label}</legend>
       {items.map((k) => (
         <button key={k} type="button" aria-pressed={k === value} onClick={() => onChange(k)}>
           {k}
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }

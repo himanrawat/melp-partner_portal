@@ -6,7 +6,7 @@ const ON = new Set(["0,0", "4,0", "1,1", "3,1", "2,2"]);
  * Attribution badge for the bento templates' author (vasnev.art).
  * It follows a `.dark` ancestor, or pass `dark` to force the dark look.
  */
-export function CreditBadge({ className = "", dark = false }: { className?: string; dark?: boolean }) {
+export function CreditBadge({ className = "", dark = false }: Readonly<{ className?: string; dark?: boolean }>) {
   return (
     <a href="https://vasnev.art" target="_blank" rel="noopener" aria-label="Made by vasnev.art" className={`vb-badge ${dark ? "vb-dark" : ""} ${className}`}>
       <span className="vb-mark" aria-hidden="true">

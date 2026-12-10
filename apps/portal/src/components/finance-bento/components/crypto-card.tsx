@@ -9,16 +9,16 @@ import { FinanceCard, Tween } from "./primitives";
 const SHADES = [0.95, 0.6, 0.32];
 
 /** Seven-day close line with a soft wash; the end dot is lit when the week closed up. */
-function Sparkline({ ohlc }: { ohlc: number[][] }) {
-  const gid = useId().replace(/:/g, "");
+function Sparkline({ ohlc }: Readonly<{ ohlc: readonly number[][] }>) {
+  const gid = useId().replaceAll(":", "");
   const closes = ohlc.map((x) => x[3] ?? 0);
   if (closes.length < 2) return null;
   const W = 96, H = 30;
   const lo = Math.min(...closes), hi = Math.max(...closes), pad = (hi - lo) * 0.15 || 1;
   const Y = (v: number) => H - 3 - ((v - lo + pad) / (hi - lo + 2 * pad)) * (H - 6);
   const P = closes.map((v, i) => [2 + (i / (closes.length - 1)) * (W - 6), Y(v)] as [number, number]);
-  const first = P[0]!, end = P[P.length - 1]!;
-  const up = closes[closes.length - 1]! >= closes[0]!;
+  const first = P[0]!, end = P.at(-1)!;
+  const up = closes.at(-1)! >= closes[0]!;
   const line = smoothPath(P);
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
@@ -36,7 +36,7 @@ function Sparkline({ ohlc }: { ohlc: number[][] }) {
 }
 
 /** Crypto total, a thin split bar, and each asset with its sparkline. */
-export function CryptoCard({ index }: { index: number }) {
+export function CryptoCard({ index }: Readonly<{ index: number }>) {
   const { data, latest, money, period, currency } = useFinance();
   const v = latest.crypto;
   return (
@@ -79,7 +79,7 @@ export function CryptoCard({ index }: { index: number }) {
 }
 
 /** One thin segmented bar shows the split, in tones of white. */
-function SplitBar({ assets }: { assets: { symbol: string; share: number }[] }) {
+function SplitBar({ assets }: Readonly<{ assets: readonly { symbol: string; share: number }[] }>) {
   const grown = useMounted();
   return (
     <div style={{ marginTop: 16 }}>

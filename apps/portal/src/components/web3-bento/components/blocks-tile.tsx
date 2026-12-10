@@ -12,7 +12,7 @@ const SEED_BLOCKS: Block[] = Array.from({ length: 42 }, (_, i) => {
 });
 
 /** A simulated block every three seconds, drawn as a bar chart of how full each block is. */
-export function BlocksTile({ accent, reduced }: { accent: string; reduced: boolean }) {
+export function BlocksTile({ accent, reduced }: Readonly<{ accent: string; reduced: boolean }>) {
   const [blocks, setBlocks] = useState(SEED_BLOCKS);
   const [ago, setAgo] = useState(0);
   useEffect(() => {
@@ -20,7 +20,7 @@ export function BlocksTile({ accent, reduced }: { accent: string; reduced: boole
     const next = window.setInterval(() => {
       setBlocks((b) => {
         const fill = 0.3 + Math.random() * 0.7;
-        const n = (b[b.length - 1]?.n ?? 0) + 1;
+        const n = (b.at(-1)?.n ?? 0) + 1;
         return [...b.slice(1), { n, fill, txs: Math.round(80 + fill * 180) }];
       });
       setAgo(0);
@@ -31,7 +31,7 @@ export function BlocksTile({ accent, reduced }: { accent: string; reduced: boole
       window.clearInterval(tick);
     };
   }, [reduced]);
-  const last = blocks[blocks.length - 1];
+  const last = blocks.at(-1);
   if (!last) return null;
   const stats: [string, string][] = [
     ["Avg block", "12.1s"],

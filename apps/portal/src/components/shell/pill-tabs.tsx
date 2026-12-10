@@ -17,7 +17,7 @@ export interface PillLink<T extends string> {
  * the row). Here each tab is a page link. Measurements are physical
  * (offsetLeft), so the pill follows the tabs in right-to-left layouts too.
  */
-export function PillTabs<T extends string>({ items, value, label }: { items: PillLink<T>[]; value: T | null; label: string }) {
+export function PillTabs<T extends string>({ items, value, label }: Readonly<{ items: readonly PillLink<T>[]; value: T | null; label: string }>) {
   const track = useRef<HTMLDivElement>(null);
   const l = useMotionValue(0);
   const r = useMotionValue(0);
@@ -33,7 +33,7 @@ export function PillTabs<T extends string>({ items, value, label }: { items: Pil
       const box = track.current;
       if (!box) return;
       const el = value ? box.querySelector<HTMLElement>(`[data-tab="${value}"]`) : null;
-      if (!el || !el.offsetWidth) {
+      if (!el?.offsetWidth) {
         animate(op, 0, { duration: 0.2 });
         prev.current = null;
         return;
