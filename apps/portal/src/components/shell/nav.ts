@@ -1,12 +1,15 @@
 import type { MemberOrganization } from "@melp/contracts";
 
-export type PageId = "home" | "deals" | "earnings" | "brand" | "team" | "settings";
+export type PageId = "home" | "onboarding" | "deals" | "customers" | "quotes" | "earnings" | "brand" | "team" | "settings";
 export type PartnerRole = MemberOrganization["role"];
 
 /** Route of each workspace page (locale prefix added by next-intl's Link). */
 export const HREF: Record<PageId, `/${PageId}`> = {
   home: "/home",
+  onboarding: "/onboarding",
   deals: "/deals",
+  customers: "/customers",
+  quotes: "/quotes",
   earnings: "/earnings",
   brand: "/brand",
   team: "/team",
@@ -14,9 +17,9 @@ export const HREF: Record<PageId, `/${PageId}`> = {
 };
 
 const PAGES_BY_ROLE: Record<PartnerRole, PageId[]> = {
-  partner_admin: ["home", "deals", "earnings", "brand", "team"],
-  partner_sales: ["home", "deals"],
-  partner_finance: ["home", "earnings"],
+  partner_admin: ["home", "onboarding", "deals", "customers", "quotes", "earnings", "brand", "team"],
+  partner_sales: ["home", "deals", "customers", "quotes"],
+  partner_finance: ["home", "onboarding", "earnings"],
   partner_marketing: ["home", "brand"],
 };
 

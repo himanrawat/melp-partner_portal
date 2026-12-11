@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "../../../../../i18n/navigation";
+import { navFor } from "../../../../../components/shell/nav";
 import { PageTitle } from "../../../../../components/shell/page-title";
+import { teamPreviewEnabled } from "../../../../../lib/feature-flags";
 import { SignOutButton } from "../../../../../components/shell/sign-out-button";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 import { Land } from "../../../../../components/corbel/components/land";
@@ -50,6 +54,14 @@ export default async function SettingsPage() {
                 <Row label={t("organization")} value={active.name} />
                 <Row label={t("role")} value={tRoles(active.role)} />
               </dl>
+              {navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) }).includes("team") && (
+                <p className="m-muted mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-(--m-line) pt-3 text-[13.5px]">
+                  {t("manageTeamBody")}
+                  <Link href="/team" className="inline-flex items-center gap-1 font-semibold text-(--m-text) underline decoration-(--m-line-2) underline-offset-[3px]">
+                    {t("manageTeam")}<ArrowUpRight size={14} className="rtl:-scale-x-100" aria-hidden="true" />
+                  </Link>
+                </p>
+              )}
             </Land>
             <Land immediate className="cb-pane flex flex-wrap items-center justify-between gap-3 p-7" aria-labelledby="settings-session">
               <div className="grid gap-1">

@@ -1,11 +1,37 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PlannedPage } from "../../../../../components/shell/planned-page";
+import { DealsView, type DealsViewProps } from "../../../../../component/deals/deals-view";
+import { PageTitle } from "../../../../../components/shell/page-title";
+import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("Nav"))("deals") };
 }
 
-export default function Page() {
-  return <PlannedPage id="deals" />;
+/** Deals and referrals (docs/PHASES.md, UI-4): the list, registration and each record's detail. */
+export default async function DealsPage() {
+  const t = await getTranslations("Deals");
+  const tNav = await getTranslations("Nav");
+  /*
+   * Development only: a floating switch to a fictional pipeline and failure
+   * outcomes. The import sits behind the NODE_ENV check so production builds
+   * leave the preview and its fixtures out entirely.
+   */
+  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/deals/deals-dev-preview")).DealsDevPreview;
+  return (
+    <WorkspaceShell current="deals">
+      {({ active }) => {
+        // No deals source until backend phase B-4: the page explains registration and eligibility.
+        const props = { state: { status: "ready", data: null } } satisfies DealsViewProps;
+        return (
+          <>
+            <PageTitle title={tNav("deals")} />
+            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
+            {/* keyed by account: switching accounts (router.refresh keeps client state) starts empty, dropping cached records and reads on their way */}
+            {DevPreview ? <DevPreview key={active.id} {...props} /> : <DealsView key={active.id} {...props} />}
+          </>
+        );
+      }}
+    </WorkspaceShell>
+  );
 }

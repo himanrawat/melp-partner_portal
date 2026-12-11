@@ -20,8 +20,9 @@ export default async function HomePage() {
   return (
     <WorkspaceShell current="home">
       {({ account, active }) => {
-        const sections = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) })
-          .filter((id): id is HomeSection => id !== "home" && id !== "settings");
+        const pages = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) });
+        // Onboarding has its own setup checklist on Home, and Customers is a pilot-only page, so neither gets a section card.
+        const sections = pages.filter((id): id is HomeSection => id !== "home" && id !== "settings" && id !== "onboarding" && id !== "customers" && id !== "quotes");
         const props = {
           name: account.me.user.name,
           email: account.me.user.email,
@@ -29,6 +30,7 @@ export default async function HomePage() {
           role: active.role,
           approval: account.me.user.approvalStatus,
           sections,
+          pages,
           // No actions source until backend phase B-1: an explained empty state.
           actions: { status: "ready", data: null },
         } satisfies HomeOverviewProps;

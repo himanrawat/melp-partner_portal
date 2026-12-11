@@ -2,12 +2,12 @@
 
 import { motion } from "motion/react";
 import { ArrowUpRight, CircleAlert, Inbox, RotateCw } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ActionItem, ActionKind, ActionOwner, ActionsResponse } from "@melp/contracts/draft";
 import { Link } from "../../../i18n/navigation";
 import { Land } from "../../corbel/components/land";
 import { EXPO } from "../../corbel/lib/motion";
-import { useMounted } from "../../shared/hooks";
+import { useDateFormat } from "../../../component/format/use-date-format";
 import { HREF, type PageId, type PartnerRole } from "../../shell/nav";
 import { orderActions } from "./order";
 
@@ -33,21 +33,6 @@ type Props = Readonly<{
 
 const KINDS: readonly ActionKind[] = ["required", "waiting", "recommended"];
 const HEADING_ID = "home-actions";
-
-/**
- * Dates are formatted in UTC on the server and on the first client render
- * (no time zone is configured for next-intl), then in the reader's own zone
- * once mounted, so the server and client markup always match.
- */
-function useDateFormat() {
-  const locale = useLocale();
-  const local = useMounted();
-  const zone = local ? undefined : "UTC";
-  return {
-    day: (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: zone }).format(new Date(iso)),
-    moment: (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: zone }).format(new Date(iso)),
-  };
-}
 
 /** Home's Action Center: what needs the partner, what waits on Melp, and what is suggested. */
 export function ActionCenter({ state, role, pages, i = 0, onRetry }: Props) {

@@ -10,7 +10,7 @@ import { Land } from "../corbel/components/land";
 import { ActionCenter, type ActionsState } from "./action-center/action-center";
 import { EXPO } from "../corbel/lib/motion";
 import { PAGE_ICON } from "../shell/icons";
-import { HREF, type PartnerRole } from "../shell/nav";
+import { HREF, type PageId, type PartnerRole } from "../shell/nav";
 
 export type HomeSection = "deals" | "earnings" | "brand" | "team";
 type Approval = MeResponse["user"]["approvalStatus"];
@@ -43,11 +43,13 @@ export type HomeOverviewProps = Readonly<{
   role: PartnerRole;
   approval: Approval;
   sections: readonly HomeSection[];
+  /** Every page this member can open; Action Center items link to them. */
+  pages: readonly PageId[];
   actions: ActionsState;
   onRetryActions?: () => void;
 }>;
 
-export function HomeOverview({ name, email, org, role, approval, sections, actions, onRetryActions }: HomeOverviewProps) {
+export function HomeOverview({ name, email, org, role, approval, sections, pages, actions, onRetryActions }: HomeOverviewProps) {
   const locale = useLocale();
   const t = useTranslations("Home");
   const tNav = useTranslations("Nav");
@@ -117,7 +119,7 @@ export function HomeOverview({ name, email, org, role, approval, sections, actio
             <p className="cb-muted mt-auto border-t border-(--cb-line) pt-3 text-[12.5px] leading-relaxed">{t("nextBody")}</p>
           </Land>
 
-          <ActionCenter i={2} state={actions} role={role} pages={sections} onRetry={onRetryActions} />
+          <ActionCenter i={2} state={actions} role={role} pages={pages} onRetry={onRetryActions} />
         </div>
       </div>
 

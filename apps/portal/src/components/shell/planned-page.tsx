@@ -3,7 +3,7 @@ import { PageTitle } from "./page-title";
 import { WorkspaceShell } from "./workspace-shell";
 import { Land } from "../corbel/components/land";
 
-type PlannedId = "deals" | "earnings" | "brand" | "team";
+type PlannedId = "earnings" | "brand";
 
 /** A page in the navigation that arrives in Phase 1: says so honestly, with no sample figures. */
 export async function PlannedPage({ id }: Readonly<{ id: PlannedId }>) {
