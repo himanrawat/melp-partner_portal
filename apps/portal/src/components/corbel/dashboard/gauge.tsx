@@ -37,7 +37,7 @@ export function Gauge({ score, scoreD, label, unit = "of 100 points" }: Readonly
     setLit((p) => (p === n ? p : n));
   });
   return (
-    <div className="relative mx-auto mt-0.5 w-full max-w-[290px]">
+    <div className="relative mx-auto mt-0.5 w-full max-w-72.5">
       <svg viewBox="0 0 240 136" className="block h-auto w-full overflow-visible" role="img" aria-label={label ?? `Sales score ${score} of 100`}>
         <defs>
           <linearGradient id={`${id}g`} x1="0" x2="1" y1="0" y2="0">

@@ -13,7 +13,7 @@ const STATUS_KEY = { pending: "statusPending", approved: "statusApproved", rejec
 
 function Row({ label, value, ltr = false }: Readonly<{ label: string; value: string; ltr?: boolean }>) {
   return (
-    <div className="grid gap-0.5 border-t border-[var(--m-line)] py-3 first:border-t-0 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
+    <div className="grid gap-0.5 border-t border-(--m-line) py-3 first:border-t-0 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
       <dt className="m-muted text-[13px] font-semibold">{label}</dt>
       <dd className="min-w-0 truncate font-medium" dir={ltr ? "auto" : undefined}>
         {value}

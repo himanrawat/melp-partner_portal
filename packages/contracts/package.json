@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./draft": {
+      "types": "./dist/draft/index.d.ts",
+      "default": "./dist/draft/index.js"
     }
   },
   "scripts": {

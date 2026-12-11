@@ -24,11 +24,11 @@ export function Segmented<T extends string>({ items, value, onChange, label, sma
       role={tabs ? "tablist" : "group"}
       aria-label={label}
       onKeyDown={onKey}
-      className="cb-well relative inline-grid auto-cols-fr grid-flow-col rounded-full p-[3px]"
+      className="cb-well relative inline-grid auto-cols-fr grid-flow-col rounded-full p-0.75"
     >
-      <span className="pointer-events-none absolute inset-y-[3px] left-[3px]" style={{ width: `calc((100% - 6px) / ${items.length})` }} aria-hidden="true">
+      <span className="pointer-events-none absolute inset-y-0.75 left-0.75" style={{ width: `calc((100% - 6px) / ${items.length})` }} aria-hidden="true">
         <motion.span
-          className="block h-full rounded-full bg-[var(--cb-glass-3)] shadow-[0_2px_8px_rgba(20,40,56,.1)] [.cb[data-theme=dark]_&]:bg-white/15"
+          className="block h-full rounded-full bg-(--cb-glass-3) shadow-[0_2px_8px_rgba(20,40,56,.1)] [.cb[data-theme=dark]_&]:bg-white/15"
           initial={false}
           animate={{ x: `${i * 100}%` }}
           transition={{ duration: 0.5, ease: EXPO }}
@@ -46,11 +46,11 @@ export function Segmented<T extends string>({ items, value, onChange, label, sma
             aria-pressed={tabs ? undefined : on}
             tabIndex={tabs && !on ? -1 : 0}
             onClick={() => onChange(it.id)}
-            className={`relative z-[1] inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold transition-colors ${small ? "h-7 px-[11px] text-xs" : "h-8 px-3.5 text-[12.5px]"} ${on ? "" : "cb-muted hover:text-[var(--cb-text)]"}`}
+            className={`relative z-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold transition-colors ${small ? "h-7 px-2.75 text-xs" : "h-8 px-3.5 text-[12.5px]"} ${on ? "" : "cb-muted hover:text-(--cb-text)"}`}
           >
             {it.label}
             {n !== undefined && (
-              <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-[18px] transition-colors ${on ? "bg-[var(--cb-primary-soft)] text-[var(--cb-primary-ink)]" : "cb-well cb-faint"}`}>{n}</span>
+              <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-4.5 transition-colors ${on ? "bg-(--cb-primary-soft) text-(--cb-primary-ink)" : "cb-well cb-faint"}`}>{n}</span>
             )}
           </button>
         );

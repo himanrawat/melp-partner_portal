@@ -51,7 +51,7 @@ export function RevenueChart({ series, caption, prefix, colors, mono }: Readonly
   };
 
   return (
-    <div ref={ref} className="relative min-h-[130px] flex-1 overflow-hidden rounded-[18px] border border-border bg-muted/40 dark:bg-muted/30">
+    <div ref={ref} className="relative min-h-32.5 flex-1 overflow-hidden rounded-[18px] border border-border bg-muted/40 dark:bg-muted/30">
       {caption && <div className="pointer-events-none absolute left-3 top-2.5 text-[11px] tracking-[-0.01em] text-muted-foreground">{caption}</div>}
       {W > 0 && (
         <svg width={W} height={H} className="block" role="img" aria-label={`${caption ?? "Revenue"}: from ${prefix}${fmt(vals[0]!)} to ${prefix}${fmt(vals.at(-1)!)}`}>

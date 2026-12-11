@@ -25,7 +25,7 @@ export function MoreMenu({ items, view, onGo, onClose, triggerRef }: Readonly<{ 
     <motion.div
       ref={ref}
       id="cb-more-menu"
-      className="cb-float absolute right-0 top-[calc(100%+10px)] z-50 w-[248px] rounded-[20px] p-1.5"
+      className="cb-float absolute right-0 top-[calc(100%+10px)] z-50 w-62 rounded-[20px] p-1.5"
       initial={{ opacity: 0, y: -6, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.14 } }}
@@ -42,7 +42,7 @@ export function MoreMenu({ items, view, onGo, onClose, triggerRef }: Readonly<{ 
                 type="button"
                 aria-current={on ? "page" : undefined}
                 onClick={() => { onGo(id); onClose(); }}
-                className={`flex h-11 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[14px] font-semibold transition-colors ${on ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "hover:bg-[var(--cb-well)]"}`}
+                className={`flex h-11 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[14px] font-semibold transition-colors ${on ? "bg-(--cb-pill) text-(--cb-on-pill)" : "hover:bg-(--cb-well)"}`}
               >
                 <p.icon size={18} aria-hidden="true" className={on ? "" : "cb-muted"} />
                 {p.label}

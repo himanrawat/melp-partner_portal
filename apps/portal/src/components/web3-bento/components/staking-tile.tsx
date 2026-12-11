@@ -42,7 +42,7 @@ export function StakingTile({ staking, fmt, accent, reduced }: Readonly<{ stakin
         </span>
       </header>
 
-      <p className="mt-5 font-mono text-[52px] font-semibold leading-none tracking-[-0.05em] tabular-nums">
+      <p className="mt-5 font-mono text-[52px] font-semibold leading-none tracking-tighter tabular-nums">
         {staking.apy.toFixed(2)}
         <span className="text-[22px]">%</span>
       </p>
@@ -77,7 +77,7 @@ export function StakingTile({ staking, fmt, accent, reduced }: Readonly<{ stakin
 
         <div className="mt-5 flex h-12 items-end gap-1" aria-hidden>
           {EPOCHS.map((e, i) => (
-            <span key={i} className="flex-1 rounded-[4px]" style={{ height: `${e * 100}%`, background: INK, opacity: 0.12 + (i / EPOCHS.length) * 0.5 }} />
+            <span key={i} className="flex-1 rounded-sm" style={{ height: `${e * 100}%`, background: INK, opacity: 0.12 + (i / EPOCHS.length) * 0.5 }} />
           ))}
         </div>
         <p className="mt-1.5 font-mono text-[10px] opacity-60">Last 10 epochs</p>

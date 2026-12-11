@@ -82,12 +82,12 @@ export function RevenueChart({ scope }: Readonly<{ scope: Scope }>) {
         </div>
       </header>
       <div className="relative pb-7">
-        <div ref={plotRef} className="relative h-[238px] max-sm:h-[210px]">
+        <div ref={plotRef} className="relative h-59.5 max-sm:h-52.5">
           {/* y axis: five dashed lines, labels count to the new scale */}
           <div className="absolute inset-0 flex flex-col justify-between" aria-hidden="true">
             {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="relative h-0 pl-11 max-sm:pl-[38px]">
-                <motion.i className="block origin-left border-t border-dashed border-[var(--cb-line-2)]" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.1, ease: EXPO, delay: 0.55 + i * 0.06 }} />
+              <div key={i} className="relative h-0 pl-11 max-sm:pl-9.5">
+                <motion.i className="block origin-left border-t border-dashed border-(--cb-line-2)" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.1, ease: EXPO, delay: 0.55 + i * 0.06 }} />
                 <span className="cb-faint absolute left-0 -top-2 w-9 text-right text-[11px] max-sm:w-8">
                   <Count value={max * (1 - i / 4)} format={(n) => (n < 0.5 ? "$0" : `$${Math.round(n)}k`)} duration={0.9} />
                 </span>
@@ -96,20 +96,20 @@ export function RevenueChart({ scope }: Readonly<{ scope: Scope }>) {
           </div>
           {/* the dashed average line */}
           <motion.div
-            className="pointer-events-none absolute left-11 right-0 top-0 z-[2] h-0 border-t-[1.5px] border-dashed border-[var(--cb-c4)] max-sm:left-[38px]"
+            className="pointer-events-none absolute left-11 right-0 top-0 z-2 h-0 border-t-[1.5px] border-dashed border-(--cb-c4) max-sm:left-9.5"
             initial={{ opacity: 0, y: H }}
             animate={{ opacity: 1, y: H * (1 - avg / max) }}
             transition={{ duration: 1, ease: EXPO, delay: entered ? 0.15 : 1.3 }}
             aria-hidden="true"
           >
-            <span className="absolute -top-[21px] right-0 rounded-md bg-[var(--cb-sea-soft)] px-[7px] py-px text-[11px] font-semibold text-[var(--cb-sea)]">avg {moneyK(avg * 1000)}</span>
+            <span className="absolute -top-5.25 right-0 rounded-md bg-(--cb-sea-soft) px-1.75 py-px text-[11px] font-semibold text-(--cb-sea)">avg {moneyK(avg * 1000)}</span>
           </motion.div>
-          <fieldset className="absolute inset-y-0 left-11 right-0 min-w-0 max-sm:left-[38px]">
+          <fieldset className="absolute inset-y-0 left-11 right-0 min-w-0 max-sm:left-9.5">
             <legend className="sr-only">Monthly revenue, {yr}. Use the arrow keys to read each month.</legend>
             <div className="absolute inset-0 grid grid-cols-12">
               {/* the lens: one highlighted bar that glides between months */}
               <motion.div
-                className="pointer-events-none absolute inset-y-0 left-0 z-[1] flex justify-center"
+                className="pointer-events-none absolute inset-y-0 left-0 z-1 flex justify-center"
                 style={{ width: "calc(100% / 12)" }}
                 initial={{ x: "0%", opacity: 0 }}
                 animate={{ x: `${shown * 100}%`, opacity: 1 }}
@@ -123,7 +123,7 @@ export function RevenueChart({ scope }: Readonly<{ scope: Scope }>) {
                     animate={{ y: `${fillY(v, max)}%` }}
                     transition={entered ? { duration: 0.6, ease: EXPO } : { duration: 0.8, ease: EXPO, delay: 1.5 }}
                   >
-                    <motion.span key={capKey} className="absolute left-1/2 top-[7px] -ml-[5px] h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_0_4px_rgba(255,255,255,.3)]" initial={{ scale: capKey ? 1.8 : 1 }} animate={{ scale: 1 }} transition={{ duration: 0.6, ease: BACK }} />
+                    <motion.span key={capKey} className="absolute left-1/2 top-1.75 -ml-1.25 h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_0_4px_rgba(255,255,255,.3)]" initial={{ scale: capKey ? 1.8 : 1 }} animate={{ scale: 1 }} transition={{ duration: 0.6, ease: BACK }} />
                   </motion.span>
                 </span>
               </motion.div>
@@ -147,7 +147,7 @@ export function RevenueChart({ scope }: Readonly<{ scope: Scope }>) {
                   onFocus={() => setShown(i)}
                   onBlur={() => setShown(pinned)}
                   onKeyDown={onKey(i)}
-                  className="group relative flex h-full justify-center rounded-[10px] focus-visible:outline-offset-[-2px]"
+                  className="group relative flex h-full justify-center rounded-[10px] focus-visible:-outline-offset-2"
                 >
                   <span className="relative h-full w-[min(30px,66%)] overflow-hidden rounded-full">
                     <motion.span
@@ -158,7 +158,7 @@ export function RevenueChart({ scope }: Readonly<{ scope: Scope }>) {
                     />
                   </span>
                   <motion.span
-                    className={`absolute -bottom-[25px] text-[11px] transition-colors ${i === shown ? "font-semibold" : "cb-faint"}`}
+                    className={`absolute -bottom-6.25 text-[11px] transition-colors ${i === shown ? "font-semibold" : "cb-faint"}`}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.5 + i * 0.03 }}
@@ -169,7 +169,7 @@ export function RevenueChart({ scope }: Readonly<{ scope: Scope }>) {
               ))}
               {/* the tooltip rides with the lens */}
               <motion.div
-                className="pointer-events-none absolute left-0 top-0 z-[3]"
+                className="pointer-events-none absolute left-0 top-0 z-3"
                 style={{ width: "calc(100% / 12)" }}
                 initial={{ x: "0%", y: tipY, opacity: 0, scale: 0.9 }}
                 animate={{ x: `${shown * 100}%`, y: tipY, opacity: 1, scale: 1 }}
@@ -177,19 +177,19 @@ export function RevenueChart({ scope }: Readonly<{ scope: Scope }>) {
                 aria-hidden="true"
               >
                 <motion.div
-                  className="cb-tip absolute left-1/2 top-0 min-w-[164px] rounded-xl px-3 py-2.5 text-xs"
+                  className="cb-tip absolute left-1/2 top-0 min-w-41 rounded-xl px-3 py-2.5 text-xs"
                   initial={false}
                   animate={{ x: `-${10 + (shown / 11) * 80}%` }}
                   transition={glide}
                 >
-                  <p className="mb-[7px] flex items-center justify-between gap-2 font-semibold">
+                  <p className="mb-1.75 flex items-center justify-between gap-2 font-semibold">
                     <span>{MONTHS[shown]} {yr}</span>
                     {isFc(shown) && <em className="rounded-[5px] bg-[rgba(142,195,234,.25)] px-1.5 py-px text-[11px] not-italic">Forecast</em>}
                   </p>
                   <dl className="m-0 grid gap-1">
-                    <div className="flex justify-between gap-[18px]"><dt className="opacity-70">Revenue</dt><dd className="m-0 font-semibold"><Count value={v * 1000} format={money} duration={0.6} /></dd></div>
-                    <div className="flex justify-between gap-[18px]"><dt className="opacity-70">Orders</dt><dd className="m-0 font-semibold"><Count value={(v * 1000) / AOV[scope]} format={num} duration={0.6} /></dd></div>
-                    <div className="flex justify-between gap-[18px]">
+                    <div className="flex justify-between gap-4.5"><dt className="opacity-70">Revenue</dt><dd className="m-0 font-semibold"><Count value={v * 1000} format={money} duration={0.6} /></dd></div>
+                    <div className="flex justify-between gap-4.5"><dt className="opacity-70">Orders</dt><dd className="m-0 font-semibold"><Count value={(v * 1000) / AOV[scope]} format={num} duration={0.6} /></dd></div>
+                    <div className="flex justify-between gap-4.5">
                       <dt className="opacity-70">vs last year</dt>
                       <dd className={`m-0 font-semibold ${yoyClass}`}>{yoyLabel}</dd>
                     </div>

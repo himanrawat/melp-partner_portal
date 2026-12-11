@@ -3,10 +3,10 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 export function Blk({ children, className = "" }: Readonly<{ children?: ReactNode; className?: string }>) {
-  return <div className={`relative min-w-0 rounded-[16px] bg-[var(--cb-glass-2)] shadow-[inset_0_0_0_1px_var(--cb-line)] ${className}`}>{children}</div>;
+  return <div className={`relative min-w-0 rounded-2xl bg-(--cb-glass-2) shadow-[inset_0_0_0_1px_var(--cb-line)] ${className}`}>{children}</div>;
 }
 export function Bone({ className = "" }: Readonly<{ className?: string }>) {
-  return <span className={`block rounded-full bg-[var(--cb-line-2)] ${className}`} />;
+  return <span className={`block rounded-full bg-(--cb-line-2) ${className}`} />;
 }
 /** A darker bone for a figure. */
 export const VAL = "bg-[color-mix(in_srgb,var(--cb-text)_42%,transparent)]";
@@ -16,9 +16,9 @@ export const hue = (h: number) => ({ ["--h" as string]: String(h) }) as CSSPrope
 
 export function SkPills({ n, first = 48, w = 64, hideFrom = 99 }: Readonly<{ n: number; first?: number; w?: number; hideFrom?: number }>) {
   return (
-    <span className="flex gap-1 rounded-full bg-[var(--cb-glass-2)] p-1 shadow-[inset_0_0_0_1px_var(--cb-line)]">
+    <span className="flex gap-1 rounded-full bg-(--cb-glass-2) p-1 shadow-[inset_0_0_0_1px_var(--cb-line)]">
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className={`h-6 rounded-full ${i === 0 ? INK : "bg-[var(--cb-line)]"} ${i >= hideFrom ? "hidden sm:block" : ""}`} style={{ width: i === 0 ? first : w }} />
+        <span key={i} className={`h-6 rounded-full ${i === 0 ? INK : "bg-(--cb-line)"} ${i >= hideFrom ? "hidden sm:block" : ""}`} style={{ width: i === 0 ? first : w }} />
       ))}
     </span>
   );
@@ -28,11 +28,11 @@ export function SkStats({ meter = false }: Readonly<{ meter?: boolean }>) {
   return (
     <Blk className="grid grid-cols-2 sm:grid-cols-4">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className={`grid gap-2 p-3 ${i % 2 ? "border-l border-[var(--cb-line)]" : ""} ${i > 1 ? "border-t border-[var(--cb-line)] sm:border-t-0" : ""} ${i === 2 ? "sm:border-l" : ""}`}>
+        <div key={i} className={`grid gap-2 p-3 ${i % 2 ? "border-l border-(--cb-line)" : ""} ${i > 1 ? "border-t border-(--cb-line) sm:border-t-0" : ""} ${i === 2 ? "sm:border-l" : ""}`}>
           <Bone className="h-2 w-3/5" />
           <Bone className={`h-4 w-2/5 ${VAL}`} />
           {meter && i === 3 ? (
-            <span className="cb-well h-1.5 overflow-hidden rounded-full"><span className="block h-full w-[62%] rounded-full bg-[var(--cb-c1)]" /></span>
+            <span className="cb-well h-1.5 overflow-hidden rounded-full"><span className="block h-full w-[62%] rounded-full bg-(--cb-c1)" /></span>
           ) : (
             <Bone className="h-1.5 w-4/5" />
           )}
@@ -44,7 +44,7 @@ export function SkStats({ meter = false }: Readonly<{ meter?: boolean }>) {
 
 export function SkSearch({ className = "" }: Readonly<{ className?: string }>) {
   return (
-    <span className={`flex h-9 items-center gap-2 rounded-full bg-[var(--cb-glass-2)] px-3 shadow-[inset_0_0_0_1px_var(--cb-line-2)] ${className}`}>
+    <span className={`flex h-9 items-center gap-2 rounded-full bg-(--cb-glass-2) px-3 shadow-[inset_0_0_0_1px_var(--cb-line-2)] ${className}`}>
       <span className="h-3.5 w-3.5 flex-none rounded-full shadow-[inset_0_0_0_1.5px_var(--cb-line-2)]" />
       <Bone className="h-2 flex-1" />
     </span>

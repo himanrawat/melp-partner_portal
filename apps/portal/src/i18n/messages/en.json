@@ -112,6 +112,63 @@
     "phase1": "Phase 1",
     "openSection": "Open {section}"
   },
+  "Actions": {
+    "title": "Action Center",
+    "subtitle": "What needs you, what's with Melp, and what we suggest next.",
+    "kind_required": "Needs you",
+    "kind_waiting": "Waiting on Melp",
+    "kind_recommended": "Recommended",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "ownerYou": "Assigned to you",
+    "ownerRole": "Assigned to {role}",
+    "ownerMelp": "With Melp",
+    "ownerMelpNamed": "With {name} at Melp",
+    "due": "Due {date}",
+    "expected": "Expected by {date}",
+    "open": "Open {section}",
+    "comingSoon": "Phase 1",
+    "refreshed": "Updated {time}",
+    "lastRefresh": "Last updated {time}",
+    "neverRefreshed": "Not loaded yet.",
+    "emptyTitle": "Nothing to act on",
+    "emptyBody": "You're all caught up. New actions will appear here.",
+    "notConnectedBody": "Actions from onboarding, deals and earnings will appear here once those workflows are connected.",
+    "errorTitle": "Actions are unavailable",
+    "errorBody": "We couldn't load your actions. The rest of Home still works.",
+    "loading": "Loading actions",
+    "onboarding": {
+      "agreement_sign": {
+        "title": "Sign the partner agreement",
+        "body": "Deal registration opens once the agreement is signed."
+      },
+      "verification_needed": {
+        "title": "Finish business verification",
+        "body": "Melp needs your company and tax details before payouts can start."
+      }
+    },
+    "deals": {
+      "protection_expiring": {
+        "title": "Protection for {customer} ends soon",
+        "body": "Update the deal or ask for an extension to keep it protected."
+      },
+      "awaiting_decision": {
+        "title": "Melp is reviewing the {customer} deal",
+        "body": "You'll be told when it's approved or needs changes."
+      }
+    },
+    "earnings": {
+      "tax_form_renewal": {
+        "title": "Renew your tax form",
+        "body": "Payouts pause if the tax form on file expires."
+      }
+    },
+    "enablement": {
+      "training_incomplete": {
+        "title": "{people, plural, one {# teammate hasn't} other {# teammates haven't}} finished partner training",
+        "body": "Assign the required courses so they can register deals."
+      }
+    }
+  },
   "Settings": {
     "title": "Settings",
     "profile": "Profile",

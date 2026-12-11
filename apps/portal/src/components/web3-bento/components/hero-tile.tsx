@@ -55,7 +55,7 @@ export function HeroTile({ account, history, fmt, accent, accent2, reduced }: Re
       </div>
 
       <div className="mt-6 flex flex-1 flex-col">
-        <div className="flex flex-1 items-end gap-[3px]" style={{ minHeight: 64 }} onPointerLeave={() => setHover(null)}>
+        <div className="flex flex-1 items-end gap-0.75" style={{ minHeight: 64 }} onPointerLeave={() => setHover(null)}>
           {daily.map((d, i) => {
             const h = 18 + (Math.abs(d) / maxAbs) * 82;
             const up = d >= 0;
@@ -69,7 +69,7 @@ export function HeroTile({ account, history, fmt, accent, accent2, reduced }: Re
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}
                 aria-label={`${dayLabel(i)}: ${up ? "+" : "−"}${Math.abs(d).toFixed(2)}%`}
-                className="relative flex-1 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative flex-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 style={{
                   height: mounted ? `${h}%` : "6%",
                   background: up ? accent : accent2,

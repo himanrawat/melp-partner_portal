@@ -50,13 +50,13 @@ export function TopBar({ storeName, team, view, openOrders, onGo }: Readonly<{ s
 
   return (
     <motion.header
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-4 pb-3 pt-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:gap-5 lg:pb-5 lg:pl-[104px] lg:pr-7 lg:pt-[22px]"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-4 pb-3 pt-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:gap-5 lg:pb-5 lg:pl-26 lg:pr-7 lg:pt-5.5"
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: EXPO }}
     >
       <button type="button" onClick={() => go("dashboard")} className="inline-flex min-w-0 items-center gap-2.5 rounded-[14px] text-left" aria-label={`${storeName}: dashboard`}>
-        <span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-[var(--cb-pill)] text-[var(--cb-on-pill)]">
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-(--cb-pill) text-(--cb-on-pill)">
           <Logo className="h-5 w-5" />
         </span>
         <span className="grid min-w-0 leading-[1.2]">
@@ -89,11 +89,11 @@ export function TopBar({ storeName, team, view, openOrders, onGo }: Readonly<{ s
             </span>
           ))}
           {team.length > 3 && (
-            <span className="cb-muted relative -ml-1.5 grid h-7 w-7 place-items-center rounded-full bg-[var(--cb-glass-3)] text-[11px] font-bold shadow-[0_0_0_2px_var(--cb-bg)]">+{team.length - 3}</span>
+            <span className="cb-muted relative -ml-1.5 grid h-7 w-7 place-items-center rounded-full bg-(--cb-glass-3) text-[11px] font-bold shadow-[0_0_0_2px_var(--cb-bg)]">+{team.length - 3}</span>
           )}
         </div>
         {me && (
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--cb-glass-2)] p-0.5 shadow-[inset_0_0_0_1px_var(--cb-rim)]" title={me.name}>
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-(--cb-glass-2) p-0.5 shadow-[inset_0_0_0_1px_var(--cb-rim)]" title={me.name}>
             <Avatar m={me} size={38} />
             <span className="sr-only">Signed in as {me.name}</span>
           </span>

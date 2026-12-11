@@ -46,20 +46,20 @@ export function OrdersView({ orders, onOpen }: Readonly<{ orders: readonly Order
         {stats.map((s, i) => (
           <motion.div
             key={s.label}
-            className={`${i === 0 ? "cb-tile cb-sky" : "cb-pane"} grid min-w-0 content-start gap-1.5 rounded-[22px] px-5 py-[18px] max-sm:p-4`}
+            className={`${i === 0 ? "cb-tile cb-sky" : "cb-pane"} grid min-w-0 content-start gap-1.5 rounded-[22px] px-5 py-4.5 max-sm:p-4`}
             initial={{ opacity: 0, y: 26, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.9, ease: EXPO, delay: 0.1 + i * 0.07 }}
           >
             <p className="cb-muted text-[12.5px] font-semibold">{s.label}</p>
-            <p className="text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] max-sm:text-[22px]"><Count value={s.value} format={s.f} duration={1.1} delay={0.3} /></p>
+            <p className="text-[26px] font-semibold leading-[1.1] tracking-tight max-sm:text-[22px]"><Count value={s.value} format={s.f} duration={1.1} delay={0.3} /></p>
             <p className="cb-faint truncate text-[12.5px]">{s.meta}</p>
           </motion.div>
         ))}
       </section>
 
       <motion.div className="grid gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}>
-        <div className="cb-noscroll -m-[3px] overflow-x-auto p-[3px]">
+        <div className="cb-noscroll -m-0.75 overflow-x-auto p-0.75">
           <div className="min-w-max">
             <Segmented tabs label="Order status" items={ORDER_TABS} value={tab} onChange={setTab} counts={counts} />
           </div>
@@ -73,7 +73,7 @@ export function OrdersView({ orders, onOpen }: Readonly<{ orders: readonly Order
                 type="button"
                 aria-pressed={ch === id}
                 onClick={() => setCh(id)}
-                className={`h-8 rounded-full px-[13px] text-[12.5px] font-semibold transition-colors ${ch === id ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "cb-muted bg-[var(--cb-glass-2)] shadow-[inset_0_0_0_1px_var(--cb-line)] hover:text-[var(--cb-text)]"}`}
+                className={`h-8 rounded-full px-3.25 text-[12.5px] font-semibold transition-colors ${ch === id ? "bg-(--cb-pill) text-(--cb-on-pill)" : "cb-muted bg-(--cb-glass-2) shadow-[inset_0_0_0_1px_var(--cb-line)] hover:text-(--cb-text)"}`}
               >
                 {label}
               </button>
@@ -81,7 +81,7 @@ export function OrdersView({ orders, onOpen }: Readonly<{ orders: readonly Order
           </fieldset>
           <label className="relative ml-auto min-w-0 flex-[1_1_220px] sm:max-w-[320px]">
             <span className="sr-only">Search orders</span>
-            <Search size={16} className="cb-faint pointer-events-none absolute left-[13px] top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <Search size={16} className="cb-faint pointer-events-none absolute left-3.25 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input className="cb-input rounded-full pl-9 max-md:text-base" placeholder="Order, customer or city" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
         </div>
@@ -91,14 +91,14 @@ export function OrdersView({ orders, onOpen }: Readonly<{ orders: readonly Order
         <div className="cb-scroll overflow-x-auto">
           <table className="w-full border-collapse text-[13.5px]">
             <thead>
-              <tr className="cb-muted bg-[var(--cb-surface-2)] text-left text-xs">
-                <th scope="col" className="whitespace-nowrap border-b border-[var(--cb-line)] py-2.5 pl-5 pr-3.5 font-semibold max-sm:pl-4">Order</th>
-                <th scope="col" className="whitespace-nowrap border-b border-[var(--cb-line)] px-3.5 py-2.5 font-semibold">Customer</th>
-                <th scope="col" className="whitespace-nowrap border-b border-[var(--cb-line)] px-3.5 py-2.5 font-semibold max-md:hidden">Placed</th>
-                <th scope="col" className="whitespace-nowrap border-b border-[var(--cb-line)] px-3.5 py-2.5 font-semibold max-lg:hidden">Channel</th>
-                <th scope="col" className="whitespace-nowrap border-b border-[var(--cb-line)] px-3.5 py-2.5 text-right font-semibold max-md:hidden">Items</th>
-                <th scope="col" className="whitespace-nowrap border-b border-[var(--cb-line)] px-3.5 py-2.5 text-right font-semibold">Total</th>
-                <th scope="col" className="whitespace-nowrap border-b border-[var(--cb-line)] py-2.5 pl-3.5 pr-5 font-semibold max-sm:hidden">Status</th>
+              <tr className="cb-muted bg-(--cb-surface-2) text-left text-xs">
+                <th scope="col" className="whitespace-nowrap border-b border-(--cb-line) py-2.5 pl-5 pr-3.5 font-semibold max-sm:pl-4">Order</th>
+                <th scope="col" className="whitespace-nowrap border-b border-(--cb-line) px-3.5 py-2.5 font-semibold">Customer</th>
+                <th scope="col" className="whitespace-nowrap border-b border-(--cb-line) px-3.5 py-2.5 font-semibold max-md:hidden">Placed</th>
+                <th scope="col" className="whitespace-nowrap border-b border-(--cb-line) px-3.5 py-2.5 font-semibold max-lg:hidden">Channel</th>
+                <th scope="col" className="whitespace-nowrap border-b border-(--cb-line) px-3.5 py-2.5 text-right font-semibold max-md:hidden">Items</th>
+                <th scope="col" className="whitespace-nowrap border-b border-(--cb-line) px-3.5 py-2.5 text-right font-semibold">Total</th>
+                <th scope="col" className="whitespace-nowrap border-b border-(--cb-line) py-2.5 pl-3.5 pr-5 font-semibold max-sm:hidden">Status</th>
               </tr>
             </thead>
             <tbody key={`${tab}-${ch}`}>
@@ -109,12 +109,12 @@ export function OrdersView({ orders, onOpen }: Readonly<{ orders: readonly Order
                   aria-label={`Order ${o.id}, ${o.customer}, ${STATUS_LABEL[o.status]}`}
                   onClick={() => onOpen(o.id)}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(o.id); } }}
-                  className="cb-row cursor-pointer border-b border-[var(--cb-line)] last:border-b-0 focus-visible:outline-offset-[-2px]"
+                  className="cb-row cursor-pointer border-b border-(--cb-line) last:border-b-0 focus-visible:-outline-offset-2"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 10) * 0.035 + 0.1 }}
                 >
-                  <td className="h-[52px] whitespace-nowrap py-1.5 pl-5 pr-3.5 font-semibold tracking-[.01em] max-sm:pl-4">{o.id}</td>
+                  <td className="h-13 whitespace-nowrap py-1.5 pl-5 pr-3.5 font-semibold tracking-[.01em] max-sm:pl-4">{o.id}</td>
                   <td className="whitespace-nowrap px-3.5 py-1.5">
                     <span className="flex items-center gap-2.5 leading-[1.3]">
                       <Avatar m={{ initials: initialsOf(o.customer), name: o.customer, hue: o.hue }} size={28} />
@@ -134,7 +134,7 @@ export function OrdersView({ orders, onOpen }: Readonly<{ orders: readonly Order
           </table>
           {!shown.length && (
             <div className="cb-muted grid place-items-center gap-1.5 px-4 py-14 text-center">
-              <b className="font-semibold text-[var(--cb-text)]">No orders here</b>
+              <b className="font-semibold text-(--cb-text)">No orders here</b>
               <span>Try another status or clear the search.</span>
             </div>
           )}

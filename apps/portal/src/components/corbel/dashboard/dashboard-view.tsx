@@ -87,7 +87,7 @@ export function DashboardView({ storeName, onGo, toast }: Readonly<{ storeName: 
                   <p className="cb-muted text-[12.5px]">{k.note[1]}</p>
                 </motion.div>
               </AnimatePresence>
-              <button type="button" onClick={() => onGo("workspace")} className="mt-auto inline-flex items-center gap-1.5 self-start pt-3.5 text-[12.5px] font-semibold underline decoration-[var(--cb-line-2)] underline-offset-[3px] hover:decoration-current">
+              <button type="button" onClick={() => onGo("workspace")} className="mt-auto inline-flex items-center gap-1.5 self-start pt-3.5 text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px] hover:decoration-current">
                 Improve your score <ArrowRight size={14} aria-hidden="true" />
               </button>
             </div>

@@ -35,7 +35,7 @@ export function PalettePicker({ value, onChange }: Readonly<{ value: CorbelPalet
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(p.id)}
             onKeyDown={onKey(i)}
-            className={`relative flex items-center gap-2.5 rounded-[14px] p-2 pr-3.5 text-[13px] font-semibold transition-[background-color,box-shadow] duration-300 ${on ? "bg-[var(--cb-glass-3)] shadow-[inset_0_0_0_1.5px_var(--cb-text)]" : "bg-[var(--cb-glass-2)] shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-[var(--cb-glass-3)]"}`}
+            className={`relative flex items-center gap-2.5 rounded-[14px] p-2 pr-3.5 text-[13px] font-semibold transition-[background-color,box-shadow] duration-300 ${on ? "bg-(--cb-glass-3) shadow-[inset_0_0_0_1.5px_var(--cb-text)]" : "bg-(--cb-glass-2) shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-(--cb-glass-3)"}`}
           >
             <span aria-hidden="true" className="grid h-8 w-8 flex-none grid-cols-2 overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]">
               {p.sw.map((c) => <i key={c} style={{ background: c }} />)}
@@ -45,7 +45,7 @@ export function PalettePicker({ value, onChange }: Readonly<{ value: CorbelPalet
               {on && (
                 <motion.span
                   aria-hidden="true"
-                  className="ml-auto grid h-[18px] w-[18px] place-items-center rounded-full bg-[var(--cb-pill)] text-[var(--cb-on-pill)]"
+                  className="ml-auto grid h-4.5 w-4.5 place-items-center rounded-full bg-(--cb-pill) text-(--cb-on-pill)"
                   initial={{ opacity: 0, scale: 0.7 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.7 }}

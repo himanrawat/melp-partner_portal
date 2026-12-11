@@ -43,10 +43,10 @@ export function ShellFrame({
           <div className="relative mx-auto flex w-full max-w-[100rem] flex-col">
             {/* stays put while the page scrolls beneath it; frosted so content reads as passing under */}
             <header
-              className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 bg-[color-mix(in_srgb,var(--m-bg)_84%,transparent)] px-4 pb-3 pt-4 backdrop-blur-md sm:px-6 lg:gap-5 lg:pb-5 lg:pe-7 lg:ps-[104px] lg:pt-[22px]"
+              className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 bg-[color-mix(in_srgb,var(--m-bg)_84%,transparent)] px-4 pb-3 pt-4 backdrop-blur-md sm:px-6 lg:gap-5 lg:pb-5 lg:pe-7 lg:ps-26 lg:pt-5.5"
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <Link href={HREF.home} className="flex-none rounded-[12px]" aria-label={tCommon("goHome")}>
+                <Link href={HREF.home} className="flex-none rounded-xl" aria-label={tCommon("goHome")}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, shown as supplied */}
                   <img src="/brand/melp-app-mark.svg" alt="" width={40} height={40} className="h-10 w-10" />
                 </Link>
@@ -56,7 +56,7 @@ export function ShellFrame({
                 <UserMenu name={user.name} email={user.email} showSettings={active !== null} />
               </div>
             </header>
-            <main id="main" className="min-w-0 flex-1 px-4 pb-[120px] sm:px-6 lg:pb-10 lg:pe-7 lg:ps-[104px]">
+            <main id="main" className="min-w-0 flex-1 px-4 pb-30 sm:px-6 lg:pb-10 lg:pe-7 lg:ps-26">
               {children}
             </main>
           </div>

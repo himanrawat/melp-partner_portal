@@ -64,7 +64,7 @@ export function AccountSwitcher({ active, organizations }: Readonly<{ active: Me
         aria-expanded={open}
                 aria-controls={open ? "m-account-menu" : undefined}
         aria-busy={pending}
-        className="inline-flex min-w-0 items-center gap-2 rounded-[14px] py-1 pe-2 transition-colors hover:bg-[var(--m-well)]"
+        className="inline-flex min-w-0 items-center gap-2 rounded-[14px] py-1 pe-2 transition-colors hover:bg-(--m-well)"
       >
         {face}
         <span className="sr-only">{t("label")}</span>
@@ -76,7 +76,7 @@ export function AccountSwitcher({ active, organizations }: Readonly<{ active: Me
             id="m-account-menu"
             role="group"
             aria-label={t("heading")}
-            className="m-menu m-float start-0"
+            className="m-menu m-float inset-s-0"
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
@@ -87,7 +87,7 @@ export function AccountSwitcher({ active, organizations }: Readonly<{ active: Me
               const on = org.id === active.id;
               return (
                 <button key={org.id} type="button" data-menu-item="" aria-current={on ? "true" : undefined} onClick={() => choose(org)} className="m-menu-item">
-                  <span className="grid min-w-0 flex-1 leading-[1.25]">
+                  <span className="grid min-w-0 flex-1 leading-tight">
                     <span className="truncate">{org.name}</span>
                     <small className="m-muted text-xs font-medium">{tRoles(org.role)}</small>
                   </span>

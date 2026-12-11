@@ -15,7 +15,7 @@ export function CardFace({ c, glare }: Readonly<{ c: Web3Card; glare: number }>)
     <>
       <span
         aria-hidden
-        className="absolute inset-0 overflow-hidden rounded-[12px]"
+        className="absolute inset-0 overflow-hidden rounded-xl"
         style={{
           backgroundImage: [
             "linear-gradient(180deg, oklch(1 0 0 / 0.3) 0%, transparent 34%)",

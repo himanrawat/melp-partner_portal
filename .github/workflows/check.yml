@@ -20,6 +20,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Type checks, lint, import boundaries, tests and production builds.
       - run: pnpm check
+      - name: Production build carries no development fixtures
+        run: pnpm --filter @melp/portal check:no-dev-fixtures
       - name: Install browser for repeatable accessibility check
         run: pnpm --filter @melp/portal exec playwright-core install chromium
       - name: Check public portal screens in all eight locales

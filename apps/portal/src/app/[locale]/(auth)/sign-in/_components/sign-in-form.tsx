@@ -50,13 +50,13 @@ export function SignInForm({ sessionEnded }: Readonly<{ sessionEnded: boolean }>
     <form onSubmit={submit} className="grid gap-4">
       {sessionEnded && !problem && (
         <output className="m-alert" data-tone="info">
-          <Info size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-[var(--m-blue)]" />
+          <Info size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-blue)" />
           {t("sessionEnded")}
         </output>
       )}
       {problem && (
         <p role="alert" id="sign-in-problem" className="m-alert" data-tone="error">
-          <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-[var(--m-red-700)]" />
+          <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
           {t(PROBLEM_MESSAGE[problem])}
         </p>
       )}
@@ -91,7 +91,7 @@ export function SignInForm({ sessionEnded }: Readonly<{ sessionEnded: boolean }>
       <SsoOptions intent="sign-in" />
       <p className="m-muted text-center text-[13.5px]">
         {t("noAccount")}{" "}
-        <Link href="/sign-up" className="font-semibold text-[var(--m-text)] underline underline-offset-2">
+        <Link href="/sign-up" className="font-semibold text-(--m-text) underline underline-offset-2">
           {t("createAccount")}
         </Link>
       </p>

@@ -44,12 +44,12 @@ export function EmptyState({ toast }: Readonly<{ toast: (t: string) => void }>) 
               {SETUP.map((s, i) => {
                 const isNext = s.id === next?.id;
                 return (
-                  <motion.li key={s.id} className={`-mx-2 grid grid-cols-[auto_1fr] gap-x-3 rounded-2xl border-t border-[var(--cb-line)] px-2 py-3.5 first:border-t-0 sm:grid-cols-[auto_1fr_auto] ${isNext ? "bg-[var(--cb-surface-2)]" : ""}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.3 + i * 0.06 }}>
-                    <span className={`mt-0.5 grid h-7 w-7 place-items-center rounded-full ${s.done ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "shadow-[inset_0_0_0_1.5px_var(--cb-line-2)]"}`}>
+                  <motion.li key={s.id} className={`-mx-2 grid grid-cols-[auto_1fr] gap-x-3 rounded-2xl border-t border-(--cb-line) px-2 py-3.5 first:border-t-0 sm:grid-cols-[auto_1fr_auto] ${isNext ? "bg-(--cb-surface-2)" : ""}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.3 + i * 0.06 }}>
+                    <span className={`mt-0.5 grid h-7 w-7 place-items-center rounded-full ${s.done ? "bg-(--cb-pill) text-(--cb-on-pill)" : "shadow-[inset_0_0_0_1.5px_var(--cb-line-2)]"}`}>
                       {s.done ? <Check size={15} strokeWidth={2} aria-label="Done" /> : <span className="cb-faint text-[12px] font-semibold">{i + 1}</span>}
                     </span>
                     <div className="min-w-0">
-                      <h3 className={`text-[14px] font-semibold ${s.done ? "cb-muted line-through decoration-[var(--cb-line-2)]" : ""}`}>{s.title}</h3>
+                      <h3 className={`text-[14px] font-semibold ${s.done ? "cb-muted line-through decoration-(--cb-line-2)" : ""}`}>{s.title}</h3>
                       <p className="cb-muted mt-0.5 text-[12.5px] leading-relaxed">{s.done ? s.doneNote : s.body}</p>
                     </div>
                     <div className="col-start-2 mt-2 flex items-center gap-3 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:flex-col sm:items-end sm:justify-center">
@@ -76,7 +76,7 @@ export function EmptyState({ toast }: Readonly<{ toast: (t: string) => void }>) 
                 </li>
               ))}
             </ul>
-            <p className="cb-muted mt-auto border-t border-[var(--cb-line)] pt-3 text-[12px]">Enabled partners get better terms. Melp shares the figures in your agreement.</p>
+            <p className="cb-muted mt-auto border-t border-(--cb-line) pt-3 text-[12px]">Enabled partners get better terms. Melp shares the figures in your agreement.</p>
           </Land>
 
           {/* empty widgets: explain, then one action */}
@@ -89,7 +89,7 @@ export function EmptyState({ toast }: Readonly<{ toast: (t: string) => void }>) 
               <h2 className="mt-4 text-[15px] font-semibold">{c.title}</h2>
               <p className="cb-muted mt-1.5 flex-1 text-[12.5px] leading-relaxed">{c.body}</p>
               <div className="cb-hatch mt-4 h-14 rounded-xl" aria-hidden="true" />
-              <button type="button" className="mt-4 inline-flex items-center gap-1.5 self-start text-[12.5px] font-semibold underline decoration-[var(--cb-line-2)] underline-offset-[3px] hover:decoration-current" onClick={() => toast(c.cta)}>{c.cta} <ArrowRight size={14} aria-hidden="true" /></button>
+              <button type="button" className="mt-4 inline-flex items-center gap-1.5 self-start text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px] hover:decoration-current" onClick={() => toast(c.cta)}>{c.cta} <ArrowRight size={14} aria-hidden="true" /></button>
             </Land>
           ))}
 
@@ -97,12 +97,12 @@ export function EmptyState({ toast }: Readonly<{ toast: (t: string) => void }>) 
             <h2 className="flex items-center gap-2 text-[15px] font-semibold"><BookOpen size={17} strokeWidth={1.6} aria-hidden="true" />Learn how the program works</h2>
             <ul className="mt-2 grid">
               {LEARN.map((l) => (
-                <li key={l} className="border-t border-[var(--cb-line)] first:border-t-0">
+                <li key={l} className="border-t border-(--cb-line) first:border-t-0">
                   <button type="button" className="cb-row -mx-2 flex w-[calc(100%+16px)] items-center justify-between gap-3 rounded-xl px-2 py-2.5 text-start text-[13px] font-medium" onClick={() => toast(l)}>{l}<ArrowRight size={14} className="flex-none" aria-hidden="true" /></button>
                 </li>
               ))}
             </ul>
-            <div className="mt-auto flex items-center gap-3 border-t border-[var(--cb-line)] pt-3">
+            <div className="mt-auto flex items-center gap-3 border-t border-(--cb-line) pt-3">
               <Avatar m={CHANNEL_MANAGER} size={36} />
               <div className="min-w-0 flex-1"><p className="text-[13px] font-semibold">{CHANNEL_MANAGER.name}</p><p className="cb-faint text-[11.5px]">{CHANNEL_MANAGER.title}</p></div>
               <button type="button" className="cb-btn cb-btn-sm" onClick={() => toast("Message to Arjun opened")}><MessageSquare size={15} strokeWidth={1.6} aria-hidden="true" />Ask</button>

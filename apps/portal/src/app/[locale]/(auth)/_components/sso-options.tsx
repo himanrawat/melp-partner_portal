@@ -22,9 +22,9 @@ export function SsoOptions({ intent }: Readonly<{ intent: "sign-in" | "sign-up" 
   return (
     <div className="flex flex-col">
       <p className="m-faint flex items-center gap-3 text-[12.5px] font-semibold" aria-hidden="true">
-        <span className="h-px flex-1 bg-[var(--m-line-2)]" />
+        <span className="h-px flex-1 bg-(--m-line-2)" />
         {t("divider")}
-        <span className="h-px flex-1 bg-[var(--m-line-2)]" />
+        <span className="h-px flex-1 bg-(--m-line-2)" />
       </p>
       <fieldset className="mt-3 grid min-w-0 gap-2">
         <legend className="sr-only">{t(intent === "sign-in" ? "labelSignIn" : "labelSignUp")}</legend>
@@ -39,7 +39,7 @@ export function SsoOptions({ intent }: Readonly<{ intent: "sign-in" | "sign-up" 
       <output className="mt-3 block empty:mt-0">
         {picked && (
           <span className="m-alert" data-tone="info">
-            <Info size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-[var(--m-blue)]" />
+            <Info size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-blue)" />
             {t(intent === "sign-in" ? "notAvailableSignIn" : "notAvailableSignUp", { provider: t(`${picked}Name`) })}
           </span>
         )}
@@ -57,5 +57,5 @@ function ProviderMark({ provider }: Readonly<{ provider: Provider }>) {
   if (provider === "sso") return <KeyRound size={18} strokeWidth={1.6} aria-hidden="true" />;
   const src = provider === "google" ? "/brand/providers/google-g.svg" : "/brand/providers/microsoft.svg";
   /* eslint-disable-next-line @next/next/no-img-element -- provider mark, shown exactly as supplied */
-  return <img src={src} alt="" width={18} height={18} className="h-[18px] w-[18px]" />;
+  return <img src={src} alt="" width={18} height={18} className="h-4.5 w-4.5" />;
 }

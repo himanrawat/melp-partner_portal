@@ -50,7 +50,7 @@ export function BlocksTile({ accent, reduced }: Readonly<{ accent: string; reduc
         </div>
         <p className="font-mono text-[11px] text-muted-foreground">12s target</p>
       </div>
-      <div className="mt-4 flex flex-1 items-end gap-[3px]" style={{ minHeight: 64 }} aria-hidden>
+      <div className="mt-4 flex flex-1 items-end gap-0.75" style={{ minHeight: 64 }} aria-hidden>
         {blocks.map((b, i) => {
           const isLast = i === blocks.length - 1;
           return (

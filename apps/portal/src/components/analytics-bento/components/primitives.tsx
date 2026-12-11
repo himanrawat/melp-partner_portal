@@ -16,14 +16,14 @@ export function Card({ className = "", children, ...rest }: ComponentProps<"sect
 }
 
 const Arrow = () => (
-  <svg viewBox="0 0 12 12" className="size-[11px]" aria-hidden="true">
+  <svg viewBox="0 0 12 12" className="size-2.75" aria-hidden="true">
     <path d="M6 10.5V1.5M2 5.5l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 export function Delta({ children, className = "" }: Readonly<{ children: ReactNode; className?: string }>) {
   return (
-    <span className={`inline-flex items-center gap-[3px] font-semibold tracking-[-0.02em] text-emerald-600 dark:text-emerald-400 ${className}`}>
+    <span className={`inline-flex items-center gap-0.75 font-semibold tracking-[-0.02em] text-emerald-600 dark:text-emerald-400 ${className}`}>
       <Arrow />
       {children}
     </span>
@@ -77,9 +77,9 @@ export function Segmented({ items, value, onChange, label }: Readonly<{ items: r
     if (b) setThumb({ x: b.offsetLeft, w: b.offsetWidth });
   }, [value, items]);
   return (
-    <div role="tablist" aria-label={label} className="relative inline-grid h-[30px] auto-cols-fr grid-flow-col rounded-[10px] bg-muted p-[2px]">
+    <div role="tablist" aria-label={label} className="relative inline-grid h-7.5 auto-cols-fr grid-flow-col rounded-[10px] bg-muted p-0.5">
       <div
-        className="absolute bottom-[2px] top-[2px] rounded-[8px] bg-background shadow-sm ring-1 ring-border transition-[transform,width] duration-300 [transition-timing-function:cubic-bezier(.2,.9,.25,1)]"
+        className="absolute bottom-0.5 top-0.5 rounded-lg bg-background shadow-sm ring-1 ring-border transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.9,.25,1)]"
         style={{ width: thumb.w, transform: `translateX(${thumb.x - 2}px)`, left: 2 }}
       />
       {items.map((it, i) => (
@@ -92,7 +92,7 @@ export function Segmented({ items, value, onChange, label }: Readonly<{ items: r
           type="button"
           aria-selected={i === value}
           onClick={() => onChange(i)}
-          className={`relative z-10 rounded-[8px] px-3 text-xs font-medium tracking-[-0.01em] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${i === value ? "text-foreground" : "text-muted-foreground"}`}
+          className={`relative z-10 rounded-lg px-3 text-xs font-medium tracking-[-0.01em] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${i === value ? "text-foreground" : "text-muted-foreground"}`}
         >
           {it}
         </button>

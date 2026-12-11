@@ -33,7 +33,7 @@ export function LiquidityTile({ lp, fmt, accent, accent2, reduced }: Readonly<{ 
       <p className="font-mono text-[11px] text-muted-foreground">current price</p>
 
       <div className="relative mt-6 h-10" role="img" aria-label={`Range ${fmt.usd(lp.min)} to ${fmt.usd(lp.max)}, price ${fmt.usd(price, 2)}`}>
-        <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-muted" />
+        <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-muted" />
         <div
           className="absolute top-1/2 h-10 -translate-y-1/2 rounded-[10px]"
           style={{
@@ -44,7 +44,7 @@ export function LiquidityTile({ lp, fmt, accent, accent2, reduced }: Readonly<{ 
           }}
         />
         <div
-          className="absolute top-1/2 h-14 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
+          className="absolute top-1/2 h-14 w-0.75 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
           style={{ left: `${Math.max(2, Math.min(98, pos(price)))}%`, transition: `left 900ms ${EASE}` }}
         />
       </div>

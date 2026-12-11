@@ -22,7 +22,7 @@ export function AllocationTile({ allocation, fmt, accent, accent2 }: Readonly<{ 
           <span
             key={a.symbol}
             onPointerEnter={() => setHover(i)}
-            className="rounded-[8px]"
+            className="rounded-lg"
             style={{
               flexBasis: mounted ? `${(a.value / total) * 100}%` : `${100 / allocation.length}%`,
               background: colorAt(i),

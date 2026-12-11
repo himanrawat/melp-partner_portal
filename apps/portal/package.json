@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "a11y": "node scripts/a11y.mjs",
-    "a11y:full": "node scripts/a11y-full.mjs"
+    "a11y:full": "node scripts/a11y-full.mjs",
+    "check:no-dev-fixtures": "node scripts/check-no-dev-fixtures.mjs"
   },
   "dependencies": {
     "@melp/contracts": "workspace:*",

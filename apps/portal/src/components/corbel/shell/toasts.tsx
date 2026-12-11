@@ -20,19 +20,19 @@ export function useToasts() {
 
 export function Toasts({ toasts }: Readonly<{ toasts: readonly Toast[] }>) {
   return (
-    <div className="pointer-events-none fixed inset-x-3 bottom-[92px] z-[90] grid justify-items-center gap-2 lg:bottom-[18px]" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-3 bottom-23 z-90 grid justify-items-center gap-2 lg:bottom-4.5" role="status" aria-live="polite">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div
             key={t.id}
             layout
-            className="pointer-events-auto flex max-w-[min(400px,calc(100vw-36px))] items-center gap-2.5 rounded-full bg-[var(--cb-pill)] py-2.5 pl-2.5 pr-4 text-[13.5px] font-semibold text-[var(--cb-on-pill)] shadow-[var(--cb-shadow-pop)]"
+            className="pointer-events-auto flex max-w-[min(400px,calc(100vw-36px))] items-center gap-2.5 rounded-full bg-(--cb-pill) py-2.5 pl-2.5 pr-4 text-[13.5px] font-semibold text-(--cb-on-pill) shadow-(--cb-shadow-pop)"
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.2 } }}
             transition={{ duration: 0.45, ease: BACK }}
           >
-            <span className="grid h-[26px] w-[26px] flex-none place-items-center rounded-full bg-[var(--cb-mint)] text-[#14202a] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]">
+            <span className="grid h-6.5 w-6.5 flex-none place-items-center rounded-full bg-(--cb-mint) text-[#14202a] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]">
               <Check size={14} strokeWidth={2.4} aria-hidden="true" />
             </span>
             {t.text}

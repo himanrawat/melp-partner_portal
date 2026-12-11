@@ -42,7 +42,7 @@ export function Treemap({ data, period, mono }: Readonly<{ data: CategoriesData;
   const periodLabel = data.periods[period]?.label;
 
   return (
-    <div ref={ref} className="relative mt-1.5 h-[300px] sm:h-[340px]" role="img" aria-label={`${data.title}, ${periodLabel}`}>
+    <div ref={ref} className="relative mt-1.5 h-75 sm:h-85" role="img" aria-label={`${data.title}, ${periodLabel}`}>
       {rects.map((r) => {
         const g = data.groups.find((x) => x.id === r.group);
         if (!g) return null;
@@ -69,7 +69,7 @@ export function Treemap({ data, period, mono }: Readonly<{ data: CategoriesData;
         return (
           <div
             key={r.name}
-            className={`absolute flex flex-col justify-between overflow-hidden rounded-[14px] p-3 transition-[left,top,width,height,filter] duration-700 [transition-timing-function:cubic-bezier(.2,.9,.25,1)] hover:brightness-[1.08] motion-reduce:transition-none ${ink}`}
+            className={`absolute flex flex-col justify-between overflow-hidden rounded-[14px] p-3 transition-[left,top,width,height,filter] duration-700 ease-[cubic-bezier(.2,.9,.25,1)] hover:brightness-[1.08] motion-reduce:transition-none ${ink}`}
             style={style}
             onPointerMove={(e) =>
               tip.show(e.clientX, e.clientY, {
@@ -92,7 +92,7 @@ export function Treemap({ data, period, mono }: Readonly<{ data: CategoriesData;
                   <CountUp value={r.v} duration={900} />
                 </span>
                 {showPct && (
-                  <span className="rounded-md bg-black/80 px-[5px] py-[3px] text-[10px] font-medium tracking-[-0.02em] text-white" style={{ fontFamily: mono }}>
+                  <span className="rounded-md bg-black/80 px-1.25 py-0.75 text-[10px] font-medium tracking-[-0.02em] text-white" style={{ fontFamily: mono }}>
                     {share}
                   </span>
                 )}

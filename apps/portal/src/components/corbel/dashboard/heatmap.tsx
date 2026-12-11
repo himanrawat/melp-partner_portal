@@ -27,12 +27,12 @@ export function Heatmap({ scope }: Readonly<{ scope: Scope }>) {
       <header className="mb-3.5 flex min-h-8 items-center gap-2.5">
         <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">Visits by time <InfoDot text="When people visit the website and walk into the shops, last 4 weeks." /></h2>
         <div className="cb-faint ml-auto flex items-center gap-1 text-[11px]" aria-hidden="true">
-          <span className="mx-[3px]">0</span>
+          <span className="mx-0.75">0</span>
           {[0, 1, 2, 3, 4].map((l) => <i key={l} className={`h-3.5 w-3.5 rounded ${l >= 3 ? "max-sm:hidden" : ""}`} style={{ background: `var(--cb-heat-${l})` }} />)}
-          <span className="mx-[3px]">{max >= 1000 ? `${Math.round(max / 1000)}k+` : max}</span>
+          <span className="mx-0.75">{max >= 1000 ? `${Math.round(max / 1000)}k+` : max}</span>
         </div>
       </header>
-      <div className="grid grid-cols-[98px_repeat(7,minmax(0,1fr))] items-center gap-[7px] max-md:grid-cols-[50px_repeat(7,minmax(0,1fr))] max-md:gap-[5px]" role="img" aria-label={busiest ? `Busiest: ${DAYS[busiest.c]} ${DAYPARTS[busiest.r]} with ${num(busiest.v)} visits.` : "Visits by time"} onPointerLeave={() => setHot(null)}>
+      <div className="grid grid-cols-[98px_repeat(7,minmax(0,1fr))] items-center gap-1.75 max-md:grid-cols-[50px_repeat(7,minmax(0,1fr))] max-md:gap-1.25" role="img" aria-label={busiest ? `Busiest: ${DAYS[busiest.c]} ${DAYPARTS[busiest.r]} with ${num(busiest.v)} visits.` : "Visits by time"} onPointerLeave={() => setHot(null)}>
         <span />
         {DAYS.map((d) => <span key={d} className="cb-faint text-center text-[11px]">{d}</span>)}
         {h.map((row, r) => (
@@ -41,7 +41,7 @@ export function Heatmap({ scope }: Readonly<{ scope: Scope }>) {
             {row.map((v, c) => {
               const dist = Math.hypot(r - 1.5, c - 3);
               return (
-                <span key={DAYS[c]} className="h-8 max-md:h-[26px]" onPointerEnter={(e) => show(r, c, e.currentTarget)}>
+                <span key={DAYS[c]} className="h-8 max-md:h-6.5" onPointerEnter={(e) => show(r, c, e.currentTarget)}>
                   <motion.i
                     key={`${scope}`}
                     className="block h-full rounded-[10px] max-md:rounded-[7px]"
@@ -59,7 +59,7 @@ export function Heatmap({ scope }: Readonly<{ scope: Scope }>) {
       <AnimatePresence>
         {hot && (
           <motion.div
-            className="cb-tip pointer-events-none absolute left-0 top-0 z-[3] grid gap-px whitespace-nowrap rounded-[10px] px-[11px] py-[7px] text-xs"
+            className="cb-tip pointer-events-none absolute left-0 top-0 z-3 grid gap-px whitespace-nowrap rounded-[10px] px-2.75 py-1.75 text-xs"
             initial={{ opacity: 0, scale: 0.94, x: hot.x, y: hot.y - 52 }}
             animate={{ opacity: 1, scale: 1, x: hot.x, y: hot.y - 52 }}
             exit={{ opacity: 0, scale: 0.94 }}

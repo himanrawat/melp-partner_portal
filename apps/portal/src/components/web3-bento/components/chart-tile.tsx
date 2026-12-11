@@ -54,7 +54,7 @@ export function ChartTile({ history, benchmark, fmt, accent, reduced }: Readonly
       <div className="flex flex-wrap items-end gap-x-8 gap-y-2">
         <div>
           <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
-            <span className="h-[3px] w-4 rounded-full" style={{ background: accent }} aria-hidden />
+            <span className="h-0.75 w-4 rounded-full" style={{ background: accent }} aria-hidden />
             <span>Portfolio</span>
           </p>
           <p className="mt-1 font-mono text-[22px] font-semibold tabular-nums">{fmt.usd(a[idx]!)}</p>

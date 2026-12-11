@@ -101,13 +101,13 @@ export function Dock({
       <motion.nav
         aria-label="Workspace and tools"
         data-cb-bell=""
-        className="relative flex gap-1 rounded-full bg-[var(--cb-dock)] p-1.5 text-[var(--cb-on-dock)] shadow-[0_20px_40px_-18px_rgba(10,20,30,.5)] lg:flex-col lg:p-2 [.cb[data-theme=dark]_&]:shadow-[inset_0_0_0_1px_var(--cb-line),0_20px_40px_-18px_rgba(0,0,0,.6)] [.cb[data-theme=dark]_&]:backdrop-blur-[18px]"
+        className="relative flex gap-1 rounded-full bg-(--cb-dock) p-1.5 text-(--cb-on-dock) shadow-[0_20px_40px_-18px_rgba(10,20,30,.5)] lg:flex-col lg:p-2 [.cb[data-theme=dark]_&]:shadow-[inset_0_0_0_1px_var(--cb-line),0_20px_40px_-18px_rgba(0,0,0,.6)] [.cb[data-theme=dark]_&]:backdrop-blur-[18px]"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.7, ease: EXPO, delay: 0.1 }}
       >
         <button type="button" onClick={() => go("dashboard")} aria-current={view === "dashboard" ? "page" : undefined} aria-label="Dashboard" className="cb-dock-btn lg:hidden">
-          <Logo className="h-[18px] w-[18px]" />
+          <Logo className="h-4.5 w-4.5" />
         </button>
         <button type="button" onClick={() => go("orders")} aria-current={view === "orders" ? "page" : undefined} aria-label={`Orders, ${openOrders} open`} className="cb-dock-btn lg:hidden">
           <ShoppingCart size={18} aria-hidden="true" />
@@ -144,8 +144,8 @@ export function Dock({
               >
                 <b.icon size={18} aria-hidden="true" />
               </motion.span>
-              {b.bell && unread.size > 0 && <span className="absolute right-[11px] top-[10px] h-2 w-2 rounded-full bg-[var(--cb-down)] shadow-[0_0_0_2px_var(--cb-dock)]" aria-hidden="true" />}
-              {b.locked && <Lock size={9} strokeWidth={2.6} aria-hidden="true" className="absolute bottom-[8px] right-[8px] opacity-60" />}
+              {b.bell && unread.size > 0 && <span className="absolute right-2.75 top-2.5 h-2 w-2 rounded-full bg-(--cb-down) shadow-[0_0_0_2px_var(--cb-dock)]" aria-hidden="true" />}
+              {b.locked && <Lock size={9} strokeWidth={2.6} aria-hidden="true" className="absolute bottom-2 right-2 opacity-60" />}
               <span className="cb-tipr">{b.id === "theme" ? "Theme" : b.label}</span>
             </button>
           </div>

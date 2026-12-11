@@ -10,9 +10,9 @@ export { ProgressRing as MiniRing } from "../../../component/dashboard/progress-
 export function MiniBars({ values, delay }: Readonly<{ values: readonly number[]; delay: number }>) {
   const max = Math.max(...values);
   return (
-    <span className="flex h-[42px] items-stretch gap-[5px]">
+    <span className="flex h-10.5 items-stretch gap-1.25">
       {values.map((v, i) => (
-        <span key={values.length - i} className="cb-well relative w-[13px] overflow-hidden rounded-[5px]">
+        <span key={values.length - i} className="cb-well relative w-3.25 overflow-hidden rounded-[5px]">
           <motion.span
             className="absolute inset-0 rounded-[5px]"
             style={{ background: i === values.length - 1 ? "var(--cb-primary)" : "var(--cb-c2)" }}
@@ -35,7 +35,7 @@ export function Spark({ scope, delay }: Readonly<{ scope: Scope; delay: number }
   const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
   const end = xy.at(-1) ?? [80, 20];
   return (
-    <svg aria-hidden="true" viewBox="0 0 84 40" className="h-10 w-[84px] overflow-visible" key={scope}>
+    <svg aria-hidden="true" viewBox="0 0 84 40" className="h-10 w-21 overflow-visible" key={scope}>
       <defs>
         <linearGradient id={`${id}g`} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" style={{ stopColor: "var(--cb-c1)", stopOpacity: 0.28 }} />
@@ -51,9 +51,9 @@ export function Spark({ scope, delay }: Readonly<{ scope: Scope; delay: number }
 
 export function Equaliser({ values, delay }: Readonly<{ values: readonly number[]; delay: number }>) {
   return (
-    <span className="flex h-[42px] items-stretch gap-[3px]">
+    <span className="flex h-10.5 items-stretch gap-0.75">
       {values.map((v, i) => (
-        <span key={values.length - i} className="cb-well relative w-[5px] overflow-hidden rounded-[3px]">
+        <span key={values.length - i} className="cb-well relative w-1.25 overflow-hidden rounded-[3px]">
           <motion.span
             className="absolute inset-0 rounded-[3px]"
             style={{ background: i === values.length - 1 ? "var(--cb-primary)" : "var(--cb-c2)" }}

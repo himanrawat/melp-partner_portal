@@ -86,8 +86,8 @@ export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
               {ACTIONS.map((a, i) => {
                 const { label, Icon } = KIND[a.kind];
                 return (
-                  <motion.li key={a.id} className="cb-row -mx-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-2xl border-t border-[var(--cb-line)] px-2 py-3.5 first:border-t-0 sm:grid-cols-[auto_1fr_auto]" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.35 + i * 0.06 }}>
-                    <span className={`grid h-9 w-9 place-items-center rounded-xl ${a.kind === "required" ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "cb-well"}`}><Icon size={17} strokeWidth={1.6} aria-hidden="true" /></span>
+                  <motion.li key={a.id} className="cb-row -mx-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-2xl border-t border-(--cb-line) px-2 py-3.5 first:border-t-0 sm:grid-cols-[auto_1fr_auto]" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.35 + i * 0.06 }}>
+                    <span className={`grid h-9 w-9 place-items-center rounded-xl ${a.kind === "required" ? "bg-(--cb-pill) text-(--cb-on-pill)" : "cb-well"}`}><Icon size={17} strokeWidth={1.6} aria-hidden="true" /></span>
                     <div className="min-w-0">
                       <p className="cb-faint mb-0.5 text-[11.5px] font-semibold uppercase tracking-[0.08em]">{label} · {a.owner}</p>
                       <h3 className="text-[14px] font-semibold">{a.title}</h3>
@@ -114,12 +114,12 @@ export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
               {TIER.criteria.map((c, i) => (
                 <li key={c.label} className="grid gap-1.5">
                   <p className="flex items-baseline justify-between gap-2 text-[12.5px]"><span className="cb-muted">{c.label}</span><b className="font-semibold">{c.value}</b></p>
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-[var(--cb-well)]">
-                    <motion.span className="block h-full rounded-full bg-[var(--cb-text)]" initial={{ width: 0 }} animate={{ width: `${c.share * 100}%` }} transition={{ duration: 1.2, ease: EXPO, delay: 0.6 + i * 0.1 }} />
+                  <span className="block h-1.5 overflow-hidden rounded-full bg-(--cb-well)">
+                    <motion.span className="block h-full rounded-full bg-(--cb-text)" initial={{ width: 0 }} animate={{ width: `${c.share * 100}%` }} transition={{ duration: 1.2, ease: EXPO, delay: 0.6 + i * 0.1 }} />
                   </span>
                 </li>
               ))}
-              <li className="cb-muted border-t border-[var(--cb-line)] pt-3 text-[12px]">{TIER.note}</li>
+              <li className="cb-muted border-t border-(--cb-line) pt-3 text-[12px]">{TIER.note}</li>
             </ul>
           </Land>
 
@@ -127,10 +127,10 @@ export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
           <Land i={3} className="cb-pane col-span-12 p-5 max-sm:p-4" label="Your deals">
             <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">Your deals <InfoDot text="Protection lasts 90 days from acceptance, with one 30-day extension." /></h2>
-              <div className="cb-noscroll -m-[3px] max-w-full overflow-x-auto p-[3px]"><Segmented small tabs label="Deal list" items={DEAL_TABS} value={dealTab} onChange={setDealTab} counts={counts} /></div>
+              <div className="cb-noscroll -m-0.75 max-w-full overflow-x-auto p-0.75"><Segmented small tabs label="Deal list" items={DEAL_TABS} value={dealTab} onChange={setDealTab} counts={counts} /></div>
             </header>
             <div className="cb-scroll overflow-x-auto">
-              <table className="w-full min-w-[760px] text-start text-[13px]">
+              <table className="w-full min-w-190 text-start text-[13px]">
                 <thead>
                   <tr className="cb-faint text-[11.5px] font-semibold uppercase tracking-[0.08em]">
                     <th className="pb-2 text-start font-semibold">Deal</th>
@@ -143,7 +143,7 @@ export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
                 </thead>
                 <tbody>
                   {deals.map((d) => (
-                    <tr key={d.id} className="cb-row border-t border-[var(--cb-line)]">
+                    <tr key={d.id} className="cb-row border-t border-(--cb-line)">
                       <td className="py-3 pe-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar m={{ initials: d.customer.slice(0, 2).toUpperCase(), name: d.customer, hue: d.hue }} size={32} />
@@ -155,7 +155,7 @@ export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
                       <td className="py-3 ps-6 pe-3">
                         <p className="cb-muted text-[12.5px]">{d.protectionNote}</p>
                         {d.protection && (
-                          <span className="mt-1 block h-1 w-28 overflow-hidden rounded-full bg-[var(--cb-well)]">
+                          <span className="mt-1 block h-1 w-28 overflow-hidden rounded-full bg-(--cb-well)">
                             <span className="block h-full rounded-full" style={{ width: `${(d.protection.left / d.protection.of) * 100}%`, background: d.stage === "expiring" ? STAGE_DOT.expiring : "var(--cb-text)" }} />
                           </span>
                         )}
@@ -167,7 +167,7 @@ export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
                 </tbody>
               </table>
             </div>
-            <button type="button" className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold underline decoration-[var(--cb-line-2)] underline-offset-[3px] hover:decoration-current" onClick={() => toast("All deals")}>
+            <button type="button" className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px] hover:decoration-current" onClick={() => toast("All deals")}>
               View all 12 deals <ArrowRight size={14} aria-hidden="true" />
             </button>
           </Land>
@@ -184,7 +184,7 @@ export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
                 <div className="rounded-2xl p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]"><dt className="cb-muted text-[12.5px] font-semibold">Held</dt><dd className="text-[24px] font-semibold tracking-[-0.02em]">{money(EARNINGS.held)}</dd><dd className="cb-faint text-[12px]">{EARNINGS.heldNote}</dd></div>
               </dl>
               <figure className="grid content-end" aria-label="Paid per month, July to December">
-                <div className="flex h-[170px] items-end gap-3">
+                <div className="flex h-42.5 items-end gap-3">
                   {EARNINGS.paid.map((v, i) => {
                     const last = i === EARNINGS.paid.length - 1;
                     return (
@@ -210,7 +210,7 @@ export function WithData({ toast }: Readonly<{ toast: (t: string) => void }>) {
             <h2 className="mb-1 mt-4 text-[15px] font-semibold">Recent activity</h2>
             <ul className="grid">
               {ACTIVITY.map((a) => (
-                <li key={a.text} className="flex items-start gap-2.5 border-t border-[var(--cb-line)] py-2.5 first:border-t-0">
+                <li key={a.text} className="flex items-start gap-2.5 border-t border-(--cb-line) py-2.5 first:border-t-0">
                   <Avatar m={a.who} size={28} />
                   <p className="min-w-0 flex-1 text-[12.5px] leading-relaxed"><b className="font-semibold">{a.who.name}</b> <span className="cb-muted">{a.text}</span></p>
                   <span className="cb-faint whitespace-nowrap text-[11.5px]">{a.ago}</span>

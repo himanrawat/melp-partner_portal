@@ -42,7 +42,7 @@ export function AccountList({ organizations, activeId }: Readonly<{ organization
     <div className="grid gap-3">
       {message && (
         <p role="alert" className="m-alert" data-tone="error">
-          <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-[var(--m-red-700)]" />
+          <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
           {message}
         </p>
       )}

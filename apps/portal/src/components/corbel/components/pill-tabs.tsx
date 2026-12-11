@@ -96,7 +96,7 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
           aria-current={(it.current ?? on) ? "page" : undefined}
           {...it.attrs}
           onClick={() => onSelect(it.id)}
-          className={`${cls} relative z-[1] transition-colors ${tabHoverClass(on, ink)}`}
+          className={`${cls} relative z-1 transition-colors ${tabHoverClass(on, ink)}`}
         >
           {inner}
         </button>
@@ -104,12 +104,12 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
     });
   };
   return (
-    <nav aria-label={label} className={`cb-noscroll min-w-0 max-w-full overflow-x-auto rounded-full ${ink ? "bg-[var(--cb-glass)] shadow-[inset_0_0_0_1px_var(--cb-rim)]" : "bg-[var(--cb-glass)] shadow-[inset_0_0_0_1px_var(--cb-rim),var(--cb-shadow)] backdrop-blur-md"}`}>
+    <nav aria-label={label} className={`cb-noscroll min-w-0 max-w-full overflow-x-auto rounded-full ${ink ? "bg-(--cb-glass) shadow-[inset_0_0_0_1px_var(--cb-rim)]" : "bg-(--cb-glass) shadow-[inset_0_0_0_1px_var(--cb-rim),var(--cb-shadow)] backdrop-blur-md"}`}>
       <div ref={track} className="relative flex w-max gap-0.5 p-1">
         {labelRow(false)}
         <motion.span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-[2] flex gap-0.5 p-1 ${ink ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "bg-[var(--cb-glass-3)] [.cb[data-theme=dark]_&]:bg-white/15"}`}
+          className={`pointer-events-none absolute inset-0 z-2 flex gap-0.5 p-1 ${ink ? "bg-(--cb-pill) text-(--cb-on-pill)" : "bg-(--cb-glass-3) [.cb[data-theme=dark]_&]:bg-white/15"}`}
           style={{ clipPath: clip, opacity: op }}
         >
           {labelRow(true)}

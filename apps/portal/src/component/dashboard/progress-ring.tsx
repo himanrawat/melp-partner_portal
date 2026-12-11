@@ -12,7 +12,7 @@ export function ProgressRing({ share, delay, locale = "en-US" }: Readonly<{
   const formatter = new Intl.NumberFormat(locale, { style: "percent" });
 
   return (
-    <span className="relative h-[46px] w-[46px]">
+    <span className="relative h-11.5 w-11.5">
       <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90" aria-hidden="true">
         <circle cx="22" cy="22" r="17" fill="none" strokeWidth={5} stroke="var(--cb-well)" />
         <motion.circle

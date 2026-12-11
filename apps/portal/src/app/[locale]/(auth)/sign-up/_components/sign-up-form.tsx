@@ -82,7 +82,7 @@ export function SignUpForm() {
       <form onSubmit={submit} className="grid gap-4">
         {message && (
           <p role="alert" id="sign-up-problem" className="m-alert" data-tone="error">
-            <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-[var(--m-red-700)]" />
+            <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
             {message}
           </p>
         )}
@@ -125,7 +125,7 @@ export function SignUpForm() {
         <SsoOptions intent="sign-up" />
         <p className="m-muted text-center text-[13.5px]">
           {t("haveAccount")}{" "}
-          <Link href="/sign-in" className="font-semibold text-[var(--m-text)] underline underline-offset-2">
+          <Link href="/sign-in" className="font-semibold text-(--m-text) underline underline-offset-2">
             {t("signIn")}
           </Link>
         </p>

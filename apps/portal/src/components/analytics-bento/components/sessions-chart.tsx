@@ -59,7 +59,7 @@ export function SessionsChart({ desktop, mobile, labels, colors }: Readonly<{ de
   };
 
   return (
-    <div ref={ref} className="relative min-h-[140px] flex-1 overflow-hidden rounded-[18px] border border-border bg-muted/40 dark:bg-muted/30">
+    <div ref={ref} className="relative min-h-35 flex-1 overflow-hidden rounded-[18px] border border-border bg-muted/40 dark:bg-muted/30">
       {W > 0 && (
         <svg width={W} height={H} className="block" role="img" aria-label={`${labels.desktop} and ${labels.mobile} by hour`}>
           <defs>

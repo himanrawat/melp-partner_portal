@@ -73,7 +73,7 @@ export function PillTabs<T extends string>({ items, value, label }: Readonly<{ i
 
   const cls = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[13.5px] font-semibold";
   return (
-    <nav aria-label={label} className="m-noscroll min-w-0 max-w-full overflow-x-auto rounded-full bg-[var(--m-glass)] shadow-[inset_0_0_0_1px_var(--m-rim)]">
+    <nav aria-label={label} className="m-noscroll min-w-0 max-w-full overflow-x-auto rounded-full bg-(--m-glass) shadow-[inset_0_0_0_1px_var(--m-rim)]">
       <div ref={track} className="relative flex w-max gap-0.5 p-1">
         {items.map((it) => {
           const on = it.id === value;
@@ -83,7 +83,7 @@ export function PillTabs<T extends string>({ items, value, label }: Readonly<{ i
               href={it.href}
               data-tab={it.id}
               aria-current={on ? "page" : undefined}
-              className={`${cls} relative z-[1] transition-colors ${on ? "" : "hover:bg-[var(--m-well)]"}`}
+              className={`${cls} relative z-1 transition-colors ${on ? "" : "hover:bg-(--m-well)"}`}
             >
               {it.label}
             </Link>
@@ -91,7 +91,7 @@ export function PillTabs<T extends string>({ items, value, label }: Readonly<{ i
         })}
         <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[2] flex gap-0.5 bg-[var(--m-ink)] p-1 text-[var(--m-on-ink)]"
+          className="pointer-events-none absolute inset-0 z-2 flex gap-0.5 bg-(--m-ink) p-1 text-(--m-on-ink)"
           style={{ clipPath: clip, opacity: op }}
         >
           {items.map((it) => (

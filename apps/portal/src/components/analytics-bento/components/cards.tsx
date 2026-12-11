@@ -69,13 +69,13 @@ export function CategoriesCard({ categories, currency, mono, className = "" }: S
         <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-xs tracking-[-0.01em] text-muted-foreground">
           {categories.groups.map((g) => (
             <span key={g.id} className="inline-flex items-center gap-1.5">
-              <i className="size-2 rounded-[2px]" style={{ background: g.color }} />
+              <i className="size-2 rounded-xs" style={{ background: g.color }} />
               {g.name}
             </span>
           ))}
         </div>
       </div>
-      <div className="my-[18px] grid grid-cols-3 gap-1.5 sm:gap-3">
+      <div className="my-4.5 grid grid-cols-3 gap-1.5 sm:gap-3">
         {categories.periods.map((p, i) => (
           <button
             key={p.label}
@@ -98,7 +98,7 @@ export function CategoriesCard({ categories, currency, mono, className = "" }: S
       </div>
       <Treemap data={categories} period={period} mono={mono} />
       {categories.table && (
-        <table className="mt-[18px] w-full border-collapse text-sm">
+        <table className="mt-4.5 w-full border-collapse text-sm">
           <thead>
             <tr>
               {categories.table.columns.map((h, i) => (
@@ -111,9 +111,9 @@ export function CategoriesCard({ categories, currency, mono, className = "" }: S
           <tbody>
             {categories.table.rows.map((r) => (
               <tr key={r.label} className="border-t border-border">
-                <td className="py-[11px] text-left tracking-[-0.01em] text-muted-foreground">{r.label}</td>
+                <td className="py-2.75 text-left tracking-[-0.01em] text-muted-foreground">{r.label}</td>
                 {r.values.map((v, i) => (
-                  <td key={categories.table?.columns[i + 1] ?? v} className="py-[11px] text-right" style={monoStyle(mono)}>
+                  <td key={categories.table?.columns[i + 1] ?? v} className="py-2.75 text-right" style={monoStyle(mono)}>
                     {v}
                   </td>
                 ))}
@@ -153,7 +153,7 @@ export function SeasonalityCard({ seasonality, color, currency, mono, className 
       </div>
       <div className="mt-3.5">
         {Y.rows.map((r) => (
-          <div key={r.label} className="flex justify-between border-t border-border py-[11px] text-sm">
+          <div key={r.label} className="flex justify-between border-t border-border py-2.75 text-sm">
             <span className="tracking-[-0.01em] text-muted-foreground">{r.label}</span>
             <span style={monoStyle(mono)}>{r.value}</span>
           </div>

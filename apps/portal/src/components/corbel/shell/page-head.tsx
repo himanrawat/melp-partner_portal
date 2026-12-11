@@ -40,10 +40,10 @@ function LiveShoppers() {
   }, []);
   return (
     <div
-      className="ml-auto inline-flex h-[34px] items-center gap-[7px] rounded-full bg-[var(--cb-mint)] pl-3 pr-[13px] text-[13.5px] font-semibold text-[#14202a] [.cb[data-palette=mono][data-theme=dark]_&]:bg-[var(--cb-glass-2)] [.cb[data-palette=mono][data-theme=dark]_&]:text-[var(--cb-text)] [.cb[data-palette=mono]:not([data-theme=dark])_&]:shadow-[inset_0_0_0_1px_var(--cb-line)]"
+      className="ml-auto inline-flex h-8.5 items-center gap-1.75 rounded-full bg-(--cb-mint) pl-3 pr-3.25 text-[13.5px] font-semibold text-[#14202a] [.cb[data-palette=mono][data-theme=dark]_&]:bg-(--cb-glass-2) [.cb[data-palette=mono][data-theme=dark]_&]:text-(--cb-text) [.cb[data-palette=mono]:not([data-theme=dark])_&]:shadow-[inset_0_0_0_1px_var(--cb-line)]"
       title="Shoppers on the website and in the two stores right now"
     >
-      <span className="cb-ping relative h-[7px] w-[7px] rounded-full bg-current" aria-hidden="true" />
+      <span className="cb-ping relative h-1.75 w-1.75 rounded-full bg-current" aria-hidden="true" />
       <Odometer value={live} />
       <span className="sr-only">{num(live)} shoppers live now</span>
       <span className="font-medium max-md:hidden">live now</span>

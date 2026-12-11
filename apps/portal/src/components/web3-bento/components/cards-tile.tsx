@@ -64,7 +64,7 @@ export function CardsTile({ cards, reduced }: Readonly<{ cards: readonly Web3Car
                 onClick={() => !isFront && setOrder((o) => [...o.filter((x) => x !== id), id])}
                 aria-label={`${c.label} card ending ${c.last4}${isFront ? ", selected" : ", bring to front"}`}
                 aria-pressed={isFront}
-                className="group absolute left-1/2 block w-[calc(100%-32px)] max-w-[300px] rounded-[12px] p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group absolute left-1/2 block w-[calc(100%-32px)] max-w-75 rounded-xl p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 style={{
                   top: (depth - fromFront) * PEEK,
                   zIndex: pos + 1,
@@ -88,7 +88,7 @@ export function CardsTile({ cards, reduced }: Readonly<{ cards: readonly Web3Car
           })}
 
           {/* Spacer: gives the stack its real height so the front card is never squeezed */}
-          <div aria-hidden className="invisible mx-auto w-[calc(100%-32px)] max-w-[300px] shrink-0" style={{ marginTop: depth * PEEK }}>
+          <div aria-hidden className="invisible mx-auto w-[calc(100%-32px)] max-w-75 shrink-0" style={{ marginTop: depth * PEEK }}>
             <div style={{ paddingTop: "30%" }} />
           </div>
         </div>

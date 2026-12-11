@@ -8,10 +8,10 @@ export function RiseTitle({ text }: Readonly<{ text: string }>) {
   const words = text.split(" ");
   let n = 0;
   return (
-    <h1 aria-label={text} className="whitespace-nowrap text-[28px] font-semibold leading-[1.04] tracking-[-0.025em] lg:text-[clamp(28px,2.4vw,38px)]">
+    <h1 aria-label={text} className="whitespace-nowrap text-[28px] font-semibold leading-[1.04] tracking-tight lg:text-[clamp(28px,2.4vw,38px)]">
       {words.map((w, wi) => (
         <span key={`${text}-${wi}`} aria-hidden="true">
-          <span className="inline-block overflow-hidden pb-[.08em] align-top -mb-[.08em]">
+          <span className="inline-block overflow-hidden pb-[.08em] align-top mb-[-0.08em]">
             {[...w].map((c, ci) => {
               const d = n++ * 0.02;
               return (

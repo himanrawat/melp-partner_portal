@@ -39,7 +39,7 @@ export function Web3Bento({
   const fmt = useFormatter(locale);
 
   return (
-    <div className={cn("w-full max-w-[1120px]", className)}>
+    <div className={cn("w-full max-w-280", className)}>
       <style>{`@keyframes orbit-pop { 0% { transform: scaleY(0) } 100% { transform: scaleY(1) } }`}</style>
 
       <nav className="mb-3 flex flex-wrap items-center justify-end gap-3 px-1" aria-label="Dashboard">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { HomeOverview, type HomeSection } from "../../../../../components/home/home-overview";
+import { HomeOverview, type HomeOverviewProps, type HomeSection } from "../../../../../components/home/home-overview";
 import { navFor } from "../../../../../components/shell/nav";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 import { teamPreviewEnabled } from "../../../../../lib/feature-flags";
@@ -22,17 +22,17 @@ export default async function HomePage() {
       {({ account, active }) => {
         const sections = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) })
           .filter((id): id is HomeSection => id !== "home" && id !== "settings");
-        const home = (
-          <HomeOverview
-            name={account.me.user.name}
-            email={account.me.user.email}
-            org={active.name}
-            role={active.role}
-            approval={account.me.user.approvalStatus}
-            sections={sections}
-          />
-        );
-        return DevPreview ? <DevPreview>{home}</DevPreview> : home;
+        const props = {
+          name: account.me.user.name,
+          email: account.me.user.email,
+          org: active.name,
+          role: active.role,
+          approval: account.me.user.approvalStatus,
+          sections,
+          // No actions source until backend phase B-1: an explained empty state.
+          actions: { status: "ready", data: null },
+        } satisfies HomeOverviewProps;
+        return DevPreview ? <DevPreview {...props} /> : <HomeOverview {...props} />;
       }}
     </WorkspaceShell>
   );

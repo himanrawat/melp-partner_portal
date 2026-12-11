@@ -43,7 +43,7 @@ export function TooltipProvider({ mono, children }: Readonly<{ mono: string; chi
             {tip.rows.map((r) => (
               <div key={r.label} className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  {r.color && <i className="inline-block size-2 rounded-[2px]" style={{ background: r.color }} />}
+                  {r.color && <i className="inline-block size-2 rounded-xs" style={{ background: r.color }} />}
                   {r.label}
                 </span>
                 <b className="font-medium" style={{ fontFamily: mono, fontVariantNumeric: "tabular-nums" }}>

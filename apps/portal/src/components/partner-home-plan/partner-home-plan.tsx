@@ -27,7 +27,7 @@ export function PartnerHomePlan() {
         <div className="cb-mesh pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true"><i /><i /><i /></div>
 
         {/* plan controls: not part of the product UI */}
-        <div className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-3 border-b border-[var(--cb-line)] bg-[var(--cb-glass-2)] px-4 py-2 backdrop-blur">
+        <div className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-3 border-b border-(--cb-line) bg-(--cb-glass-2) px-4 py-2 backdrop-blur">
           <span className="cb-faint text-[12px] font-semibold uppercase tracking-[0.12em]">UI plan · sample data</span>
           <Segmented small label="Preview state" items={MODES} value={mode} onChange={setMode} />
         </div>

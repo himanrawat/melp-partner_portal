@@ -40,7 +40,7 @@ export function LockedView({ id }: Readonly<{ id: FullView }>) {
       <Land i={0} className="cb-pane flex flex-col p-3 sm:p-4" label={`${page.label} in the full template`}>
         <div className="cb-callout relative overflow-hidden rounded-[18px] p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-white/15">
+            <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-white/15">
               <Icon size={20} strokeWidth={1.9} aria-hidden="true" />
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-semibold tracking-[0.01em]">
@@ -53,8 +53,8 @@ export function LockedView({ id }: Readonly<{ id: FullView }>) {
         </div>
         <ul className="m-0 mt-5 grid list-none gap-3.5 px-1.5 pb-1.5">
           {FULL[id].map((pt, i) => (
-            <motion.li key={pt} className="flex gap-3 text-[15.5px] font-medium leading-[1.5]" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EXPO, delay: 0.2 + i * 0.06 }}>
-              <span aria-hidden="true" className="mt-[8px] h-2.5 w-2.5 flex-none rounded-full bg-[var(--cb-primary)]" />
+            <motion.li key={pt} className="flex gap-3 text-[15.5px] font-medium leading-normal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EXPO, delay: 0.2 + i * 0.06 }}>
+              <span aria-hidden="true" className="mt-2 h-2.5 w-2.5 flex-none rounded-full bg-(--cb-primary)" />
               {pt}
             </motion.li>
           ))}
@@ -62,7 +62,7 @@ export function LockedView({ id }: Readonly<{ id: FullView }>) {
       </Land>
       <motion.div
         aria-hidden="true"
-        className="cb-pane flex min-h-[440px] min-w-0 flex-col overflow-hidden p-3 sm:p-4"
+        className="cb-pane flex min-h-110 min-w-0 flex-col overflow-hidden p-3 sm:p-4"
         initial={{ opacity: 0, y: 26, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.9, ease: EXPO, delay: 0.12 }}

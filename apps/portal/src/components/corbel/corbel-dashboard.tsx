@@ -134,7 +134,7 @@ export default function CorbelDashboard({
           />
           <TopBar storeName={storeName} team={team} view={view} openOrders={openOrders} onGo={go} />
 
-          <main ref={mainRef} className={`cb-scroll min-w-0 flex-1 px-4 pb-[120px] sm:px-6 lg:overflow-y-auto lg:pb-10 lg:pl-[104px] lg:pr-7 ${locked ? "lg:flex lg:flex-col" : ""}`}>
+          <main ref={mainRef} className={`cb-scroll min-w-0 flex-1 px-4 pb-30 sm:px-6 lg:overflow-y-auto lg:pb-10 lg:pl-26 lg:pr-7 ${locked ? "lg:flex lg:flex-col" : ""}`}>
             <PageHead view={view} onGo={go} />
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={view} className={locked ? "flex flex-col lg:flex-1" : undefined} exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}>

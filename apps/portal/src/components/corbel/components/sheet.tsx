@@ -20,7 +20,7 @@ export function Sheet({ open, onClose, title, children, footer }: Readonly<{ ope
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[70]">
+        <div className="fixed inset-0 z-70">
           <motion.div className="absolute inset-0 bg-[rgba(14,24,32,.28)] backdrop-blur-[6px] [.cb[data-theme=dark]_&]:bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={onClose} />
           <motion.div
             role="dialog"
@@ -32,12 +32,12 @@ export function Sheet({ open, onClose, title, children, footer }: Readonly<{ ope
             exit={{ x: "105%" }}
             transition={{ duration: 0.55, ease: EXPO }}
           >
-            <div className="flex items-center gap-2.5 border-b border-[var(--cb-line)] px-[22px] py-5">
+            <div className="flex items-center gap-2.5 border-b border-(--cb-line) px-5.5 py-5">
               <h2 className="text-[22px] font-bold tracking-[-0.02em]">{title}</h2>
-              <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="cb-muted ml-auto grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-[var(--cb-well)] hover:text-[var(--cb-text)]"><X size={18} aria-hidden="true" /></button>
+              <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="cb-muted ml-auto grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-(--cb-well) hover:text-(--cb-text)"><X size={18} aria-hidden="true" /></button>
             </div>
-            <div className="cb-scroll grid flex-1 content-start gap-[18px] overflow-y-auto p-[22px]">{children}</div>
-            {footer && <div className="flex items-center justify-end gap-2 border-t border-[var(--cb-line)] px-[22px] py-3.5 max-sm:pb-[max(14px,env(safe-area-inset-bottom))]">{footer}</div>}
+            <div className="cb-scroll grid flex-1 content-start gap-4.5 overflow-y-auto p-5.5">{children}</div>
+            {footer && <div className="flex items-center justify-end gap-2 border-t border-(--cb-line) px-5.5 py-3.5 max-sm:pb-[max(14px,env(safe-area-inset-bottom))]">{footer}</div>}
           </motion.div>
         </div>
       )}

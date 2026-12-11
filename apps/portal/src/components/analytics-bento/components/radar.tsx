@@ -88,7 +88,7 @@ export function Radar({ values, axis, year, color, prefix, mono }: Readonly<{ va
   const hp = hover !== null ? valuePoint(values, hover, geo) : null;
 
   return (
-    <div ref={ref} className="mx-auto mt-1.5 w-full max-w-[420px]" style={{ height: S || 300 }}>
+    <div ref={ref} className="mx-auto mt-1.5 w-full max-w-105" style={{ height: S || 300 }}>
       {S > 0 && (
         <svg width={S} height={S} className="mx-auto block" role="img" aria-label={`Sales by month, ${year}`}>
           {[0.33, 0.66, 1].map((k) => (

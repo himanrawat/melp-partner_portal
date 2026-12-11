@@ -34,7 +34,7 @@ export function MoreSheet({ view, onGo, onClose, triggerRef }: Readonly<{ view: 
         tabIndex={-1}
         aria-label="Close more pages"
         onClick={close}
-        className="fixed inset-0 z-[44] cursor-default bg-[rgba(10,16,20,.32)] backdrop-blur-[2px] lg:hidden"
+        className="fixed inset-0 z-44 cursor-default bg-[rgba(10,16,20,.32)] backdrop-blur-[2px] lg:hidden"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -45,7 +45,7 @@ export function MoreSheet({ view, onGo, onClose, triggerRef }: Readonly<{ view: 
         role="dialog"
         aria-modal="true"
         aria-label="More pages"
-        className="cb-float cb-scroll fixed inset-x-3 bottom-[calc(max(12px,env(safe-area-inset-bottom))+68px)] z-[45] mx-auto max-h-[calc(100dvh-110px)] max-w-[380px] overflow-y-auto rounded-[24px] p-2 text-[var(--cb-text)] lg:hidden"
+        className="cb-float cb-scroll fixed inset-x-3 bottom-[calc(max(12px,env(safe-area-inset-bottom))+68px)] z-45 mx-auto max-h-[calc(100dvh-110px)] max-w-95 overflow-y-auto rounded-3xl p-2 text-(--cb-text) lg:hidden"
         initial={{ opacity: 0, y: 16, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
@@ -54,7 +54,7 @@ export function MoreSheet({ view, onGo, onClose, triggerRef }: Readonly<{ view: 
       >
         <div className="flex items-center justify-between px-2.5 pb-0.5 pt-1">
           <p className="text-[15px] font-bold">More</p>
-          <button type="button" onClick={close} aria-label="Close" className="cb-muted grid h-9 w-9 place-items-center rounded-full hover:bg-[var(--cb-well)] hover:text-[var(--cb-text)]">
+          <button type="button" onClick={close} aria-label="Close" className="cb-muted grid h-9 w-9 place-items-center rounded-full hover:bg-(--cb-well) hover:text-(--cb-text)">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -72,7 +72,7 @@ export function MoreSheet({ view, onGo, onClose, triggerRef }: Readonly<{ view: 
                       data-sheet-item=""
                       aria-current={on ? "page" : undefined}
                       onClick={() => { onGo(id); close(); }}
-                      className={`flex h-11 w-full items-center gap-3 rounded-[14px] pr-3 text-left text-[14.5px] font-semibold transition-colors ${sub ? "pl-9" : "pl-3"} ${on ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "hover:bg-[var(--cb-well)]"}`}
+                      className={`flex h-11 w-full items-center gap-3 rounded-[14px] pr-3 text-left text-[14.5px] font-semibold transition-colors ${sub ? "pl-9" : "pl-3"} ${on ? "bg-(--cb-pill) text-(--cb-on-pill)" : "hover:bg-(--cb-well)"}`}
                     >
                       <p.icon size={sub ? 16 : 18} aria-hidden="true" className={on ? "" : "cb-muted"} />
                       {p.label}

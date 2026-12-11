@@ -130,7 +130,7 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
                     onChange={(t) => onTheme(t, document.activeElement instanceof HTMLElement ? document.activeElement : null)}
                   />
                 </Row>
-                <div className="border-t border-[var(--cb-line)] pt-4">
+                <div className="border-t border-(--cb-line) pt-4">
                   <Row id="cb-set-pal" title="Colour" desc="Black and white by default. Status colours keep their meaning in every palette.">
                     <PalettePicker value={palette} onChange={onPalette} />
                   </Row>
@@ -162,7 +162,7 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
               <SetCard i={1} title="Shops" sub="Where customers collect orders and walk in.">
                 <div className="grid gap-4 md:grid-cols-2">
                   {([["main", "Main St shop"], ["harbor", "Harbor shop"]] as const).map(([k, name]) => (
-                    <fieldset key={k} className="grid min-w-0 gap-3 rounded-[16px] bg-[var(--cb-glass-2)] p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]">
+                    <fieldset key={k} className="grid min-w-0 gap-3 rounded-2xl bg-(--cb-glass-2) p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]">
                       <legend className="sr-only">{name}</legend>
                       <b className="flex items-center gap-2 text-[14px] font-semibold"><Store size={16} aria-hidden="true" className="cb-muted" />{name}</b>
                       <Field label="Street address"><input className={INPUT} value={draft.shops[k].street} onChange={(e) => setShop(k, "street", e.target.value)} /></Field>
@@ -179,7 +179,7 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
             <SetCard i={0} title="Email me about" sub="Sent to the email on your profile.">
               <ul className="m-0 grid list-none p-0">
                 {NOTIFY.map((n) => (
-                  <li key={n.id} className="border-b border-[var(--cb-line)] py-3.5 first:pt-0 last:border-b-0 last:pb-0">
+                  <li key={n.id} className="border-b border-(--cb-line) py-3.5 first:pt-0 last:border-b-0 last:pb-0">
                     <Row title={n.label} desc={n.desc}>
                       <Switch on={draft.notify[n.id]} label={n.label} onChange={(v) => set("notify", { ...draft.notify, [n.id]: v })} />
                     </Row>
@@ -192,7 +192,7 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
           {tab === "team" && (
             <SetCard i={0} title="Team" sub={`${mates.length} of ${SEATS} seats used · ${pending} pending`}>
               <div className="cb-well h-2 overflow-hidden rounded-full" role="img" aria-label={`${mates.length} of ${SEATS} seats used`}>
-                <motion.span className="block h-full origin-left rounded-full bg-[var(--cb-primary)]" initial={{ scaleX: 0 }} animate={{ scaleX: mates.length / SEATS }} transition={{ duration: 0.8, ease: CALM }} />
+                <motion.span className="block h-full origin-left rounded-full bg-(--cb-primary)" initial={{ scaleX: 0 }} animate={{ scaleX: mates.length / SEATS }} transition={{ duration: 0.8, ease: CALM }} />
               </div>
               <form onSubmit={sendInvite} noValidate className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,180px)_auto] sm:items-start">
                 <Field label="Invite by email" err={invErr}>
@@ -203,7 +203,7 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
                     {ROLES.map((r) => <option key={r}>{r}</option>)}
                   </select>
                 </Field>
-                <button type="submit" className="cb-btn cb-btn-ink sm:mt-[25px]"><Plus size={16} aria-hidden="true" />Invite</button>
+                <button type="submit" className="cb-btn cb-btn-ink sm:mt-6.25"><Plus size={16} aria-hidden="true" />Invite</button>
               </form>
               <ul className="m-0 grid list-none gap-0 p-0">
                 <AnimatePresence initial={false}>
@@ -213,7 +213,7 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
                       <motion.li
                         key={m.email}
                         layout
-                        className="flex flex-wrap items-center gap-3 border-b border-[var(--cb-line)] py-3 last:border-b-0"
+                        className="flex flex-wrap items-center gap-3 border-b border-(--cb-line) py-3 last:border-b-0"
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -222,7 +222,7 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
                         {m.pending
                           ? <span className="cb-well grid h-9 w-9 flex-none place-items-center rounded-full" aria-hidden="true"><Mail size={16} /></span>
                           : <Avatar m={{ initials: initialsOf(m.name) || "MR", name: m.name, hue: m.hue }} size={36} />}
-                        <span className="grid min-w-0 flex-1 basis-[160px]">
+                        <span className="grid min-w-0 flex-1 basis-40">
                           <b className="truncate font-semibold">{m.pending ? m.email : m.name}{you ? <span className="cb-well ml-2 rounded-full px-2 py-0.5 text-[11px]">You</span> : null}</b>
                           <small className="cb-faint truncate text-[12.5px]">{m.pending ? "Invite pending" : m.email}</small>
                         </span>
@@ -232,11 +232,11 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
                           <span className="flex items-center gap-1.5">
                             <label>
                               <span className="sr-only">Role for {m.name}</span>
-                              <select className={`${INPUT} h-9 w-[150px] text-[13px]`} value={m.role} onChange={(e) => { const r = e.target.value; setMates((ms) => ms.map((x) => (x.email === m.email ? { ...x, role: r } : x))); toast(`${m.pending ? m.email : m.name} is now ${r}`); }}>
+                              <select className={`${INPUT} h-9 w-37.5 text-[13px]`} value={m.role} onChange={(e) => { const r = e.target.value; setMates((ms) => ms.map((x) => (x.email === m.email ? { ...x, role: r } : x))); toast(`${m.pending ? m.email : m.name} is now ${r}`); }}>
                                 {ROLES.map((r) => <option key={r}>{r}</option>)}
                               </select>
                             </label>
-                            <button type="button" aria-label={m.pending ? `Cancel invite for ${m.email}` : `Remove ${m.name}`} onClick={() => { setMates((ms) => ms.filter((x) => x.email !== m.email)); toast(m.pending ? "Invite cancelled" : `${m.name} removed`); }} className="cb-muted grid h-9 w-9 place-items-center rounded-full hover:bg-[var(--cb-well)] hover:text-[var(--cb-text)]">
+                            <button type="button" aria-label={m.pending ? `Cancel invite for ${m.email}` : `Remove ${m.name}`} onClick={() => { setMates((ms) => ms.filter((x) => x.email !== m.email)); toast(m.pending ? "Invite cancelled" : `${m.name} removed`); }} className="cb-muted grid h-9 w-9 place-items-center rounded-full hover:bg-(--cb-well) hover:text-(--cb-text)">
                               <X size={16} aria-hidden="true" />
                             </button>
                           </span>
@@ -257,7 +257,7 @@ export function SettingsView({ theme, palette, onTheme, onPalette, owner, store,
           <motion.div
             role="region"
             aria-label="Unsaved changes"
-            className="cb-float sticky bottom-[96px] z-20 flex items-center gap-2 rounded-full p-1.5 pl-4 lg:bottom-3"
+            className="cb-float sticky bottom-24 z-20 flex items-center gap-2 rounded-full p-1.5 pl-4 lg:bottom-3"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30, transition: { duration: 0.25 } }}
