@@ -15,7 +15,7 @@ import { Land } from "../corbel/components/land";
 export type WorkspaceContext = { account: Account; active: MemberOrganization };
 
 /** Pages every role reaches, beyond the role's own navigation. */
-const ALWAYS = new Set<PageId>(["home", "settings"]);
+const ALWAYS = new Set<PageId>(["home", "support", "settings"]);
 
 /**
  * Every workspace page renders through this, so the account is resolved on

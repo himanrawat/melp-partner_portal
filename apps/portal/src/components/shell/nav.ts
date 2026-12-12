@@ -1,6 +1,6 @@
 import type { MemberOrganization } from "@melp/contracts";
 
-export type PageId = "home" | "deals" | "customers" | "quotes" | "earnings" | "enablement" | "brand" | "affiliates" | "team" | "settings";
+export type PageId = "home" | "deals" | "customers" | "quotes" | "earnings" | "enablement" | "brand" | "affiliates" | "team" | "support" | "settings";
 export type PartnerRole = MemberOrganization["role"];
 
 /** Route of each workspace page (locale prefix added by next-intl's Link). */
@@ -14,6 +14,7 @@ export const HREF: Record<PageId, `/${PageId}`> = {
   brand: "/brand",
   affiliates: "/affiliates",
   team: "/team",
+  support: "/support",
   settings: "/settings",
 };
 
@@ -26,7 +27,8 @@ const PAGES_BY_ROLE: Record<PartnerRole, PageId[]> = {
 
 /**
  * The pages a role sees in the navigation. Presentation only: the API decides
- * what each role may do. Settings is a tool, always shown in the dock.
+ * what each role may do. Settings and Support are tools every role reaches
+ * from the person menu, not dock pages.
  */
 export function navFor(role: PartnerRole, options: { teamPreviewEnabled?: boolean } = {}): PageId[] {
   const pages = PAGES_BY_ROLE[role];

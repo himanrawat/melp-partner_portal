@@ -253,8 +253,36 @@
       align-items: center;
     }
   }
+  /* the dock's buttons: a row below lg that scrolls when it can't fit, a column beside the page on lg+ */
+  .m-dock-track {
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+  }
+  @media (min-width: 1024px) {
+    .m-dock-track {
+      flex-direction: column;
+      padding: 8px;
+    }
+  }
+  @media (max-width: 1023.98px) {
+    .m-dock {
+      padding-inline: 12px;
+    }
+    .m-dock-track {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      border-radius: inherit;
+      mask-image: linear-gradient(to right, transparent 0, #000 var(--dock-fade-l, 0px), #000 calc(100% - var(--dock-fade-r, 0px)), transparent 100%);
+    }
+    .m-dock-track::-webkit-scrollbar {
+      display: none;
+    }
+  }
   .m-dock-btn {
     position: relative;
+    flex: none;
     display: grid;
     place-items: center;
     width: 44px;

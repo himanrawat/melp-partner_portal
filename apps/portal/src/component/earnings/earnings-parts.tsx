@@ -82,9 +82,9 @@ export function SectionProblem({ failure, onRetry }: Readonly<{ failure: Failure
 export function SectionLoading({ label, rows = 3, tall = false }: Readonly<{ label: string; rows?: number; tall?: boolean }>) {
   const keys = Array.from({ length: rows }, (_, n) => `row-${n}`);
   return (
-    <div role="status" aria-label={label} className="grid gap-3 p-5 max-sm:p-4">
+    <output aria-label={label} className="grid gap-3 p-5 max-sm:p-4">
       {keys.map((key) => <div key={key} aria-hidden="true" className={`cb-well animate-pulse rounded-2xl ${tall ? "h-20" : "h-10"}`} />)}
-    </div>
+    </output>
   );
 }
 

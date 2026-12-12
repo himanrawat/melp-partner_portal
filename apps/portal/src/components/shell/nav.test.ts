@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasOnboarding, navFor, settingsTabsFor } from "./nav";
+import { HREF, hasOnboarding, navFor, settingsTabsFor } from "./nav";
 
 describe("navFor", () => {
   it("gives each role its own pages, Home first", () => {
@@ -48,6 +48,13 @@ describe("navFor", () => {
     expect(navFor("partner_marketing")).toContain("affiliates");
     expect(navFor("partner_sales")).not.toContain("affiliates");
     expect(navFor("partner_finance")).not.toContain("affiliates");
+  });
+
+  it("keeps Support out of the dock: like Settings, every role reaches it from the person menu", () => {
+    for (const role of ["partner_admin", "partner_sales", "partner_finance", "partner_marketing"] as const) {
+      expect(navFor(role)).not.toContain("support");
+    }
+    expect(HREF.support).toBe("/support");
   });
 
   it("hides the optional Team preview when its flag is off", () => {

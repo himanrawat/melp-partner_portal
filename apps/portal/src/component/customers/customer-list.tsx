@@ -32,7 +32,7 @@ export type ListProps = Readonly<{
 export function CustomerList(props: ListProps) {
   const { list } = props;
   // the newest read failed: say so (with Try again) before anything an earlier answer said
-  const ungranted = list === null || !list.access.granted;
+  const ungranted = !list?.access.granted;
   if (props.failure !== null && ungranted) return <FailedList failure={props.failure} onRetry={props.onRetry} />;
   if (list === null) return <PilotScope access={null} />;
   if (!list.access.granted) return <PilotScope access={list.access} />;
@@ -52,7 +52,7 @@ function Granted({ list, query, onQuery, loading, failure, onRetry, onOpen }: Li
           <label htmlFor={ids.status} className="cb-muted text-[12px] font-semibold">{t("statusFilter")}</label>
           <SelectMenu<StatusChoice> id={ids.status} size="sm" className="w-44" options={statusOptions} value={query.status ?? ALL} onChange={(s) => onQuery({ status: s === ALL ? null : s })} />
         </div>
-        <div className="grid min-w-0 flex-[1_1_220px] gap-1 sm:max-w-[340px]">
+        <div className="grid min-w-0 flex-[1_1_220px] gap-1 sm:max-w-85">
           <label htmlFor={ids.search} className="cb-muted text-[12px] font-semibold">{t("search")}</label>
           <span className="relative">
             <Search size={15} className="cb-faint pointer-events-none absolute inset-s-3 top-1/2 -translate-y-1/2" aria-hidden="true" />

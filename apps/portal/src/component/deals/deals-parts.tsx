@@ -20,7 +20,7 @@ export function StatusBadge({ status }: Readonly<{ status: DealStatus }>) {
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${tone}`}>{t(`status_${status}`)}</span>;
 }
 
-type ProblemKept = "kept" | "keptValues" | "keptFilters" | "noRowsShown" | "registrationClosed" | undefined;
+type ProblemKept = "kept" | "keptValues" | "keptFilters" | "noRowsShown" | "registrationClosed";
 
 /**
  * A failed request: why, and what stayed as it was (`kept`, left out when
@@ -37,7 +37,7 @@ export function Problem({ id, failure, kept, change = false }: Readonly<{ id?: s
   );
 }
 
-type ProblemTextOptions = Readonly<{ t: (key: "changeUnconfirmed" | FailureKey | NonNullable<ProblemKept>) => string; failure: FailureKey; kept: ProblemKept; change: boolean }>;
+type ProblemTextOptions = Readonly<{ t: (key: "changeUnconfirmed" | FailureKey | ProblemKept) => string; failure: FailureKey; kept: ProblemKept | undefined; change: boolean }>;
 
 /**
  * A change whose answer never arrived (an outage) may have gone through, so
@@ -68,7 +68,7 @@ export function Fact({ label, children }: Readonly<{ label: string; children: Re
 export function Skeleton() {
   const t = useTranslations("Deals");
   return (
-    <div role="status" aria-label={t("loading")} className="grid gap-4">
+    <output aria-label={t("loading")} className="grid gap-4">
       <div aria-hidden="true" className="grid gap-4">
         <div className="flex flex-wrap gap-3">
           <div className="cb-well h-9 w-72 animate-pulse rounded-full" />
@@ -78,7 +78,7 @@ export function Skeleton() {
           {["a", "b", "c", "d"].map((k) => <div key={k} className="cb-well h-12 animate-pulse rounded-2xl" />)}
         </div>
       </div>
-    </div>
+    </output>
   );
 }
 

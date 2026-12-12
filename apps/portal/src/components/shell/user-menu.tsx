@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Settings } from "lucide-react";
+import { LifeBuoy, Settings } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "../../i18n/navigation";
 import { initialsOf } from "../../lib/initials";
@@ -10,7 +10,7 @@ import { CALM } from "./motion";
 import { SignOutButton } from "./sign-out-button";
 import { useDismiss } from "./use-dismiss";
 
-/** The signed-in person: initials that open a menu with their details, Settings and Sign out. */
+/** The signed-in person: initials that open a menu with their details, Settings, Support and Sign out. */
 export function UserMenu({ name, email, showSettings = true }: Readonly<{ name: string; email: string; showSettings?: boolean }>) {
   const locale = useLocale();
   const t = useTranslations("UserMenu");
@@ -55,6 +55,12 @@ export function UserMenu({ name, email, showSettings = true }: Readonly<{ name: 
               <Link href="/settings" data-menu-item="" className="m-menu-item" onClick={close}>
                 <Settings size={16} strokeWidth={1.6} aria-hidden="true" />
                 {tNav("settings")}
+              </Link>
+            )}
+            {showSettings && (
+              <Link href="/support" data-menu-item="" className="m-menu-item" onClick={close}>
+                <LifeBuoy size={16} strokeWidth={1.6} aria-hidden="true" />
+                {tNav("support")}
               </Link>
             )}
             <SignOutButton className="m-menu-item" onDone={close} />

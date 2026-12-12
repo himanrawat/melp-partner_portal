@@ -58,7 +58,7 @@ export function Fact({ label, children }: Readonly<{ label: string; children: Re
 export function Skeleton() {
   const t = useTranslations("Customers");
   return (
-    <div role="status" aria-label={t("loading")} className="grid gap-4">
+    <output aria-label={t("loading")} className="grid gap-4">
       <div aria-hidden="true" className="grid gap-4">
         <div className="flex flex-wrap gap-3">
           <div className="cb-well h-9 w-48 animate-pulse rounded-full" />
@@ -68,7 +68,7 @@ export function Skeleton() {
           {["a", "b", "c"].map((k) => <div key={k} className="cb-well h-12 animate-pulse rounded-2xl" />)}
         </div>
       </div>
-    </div>
+    </output>
   );
 }
 

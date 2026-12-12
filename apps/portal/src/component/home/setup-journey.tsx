@@ -76,7 +76,7 @@ function Track({ steps, focus }: Readonly<{ steps: readonly JourneyStep[]; focus
         >
           {/* the line joining this step to the next */}
           {n < steps.length - 1 && (
-            <span className="absolute start-4 top-8 h-[calc(100%-1rem)] w-px bg-(--cb-line-2) @[760px]:top-4 @[760px]:start-10 @[760px]:h-px @[760px]:w-[calc(100%-2rem)]" aria-hidden="true" />
+            <span className="absolute inset-s-4 top-8 h-[calc(100%-1rem)] w-px bg-(--cb-line-2) @[760px]:top-4 @[760px]:inset-s-10 @[760px]:h-px @[760px]:w-[calc(100%-2rem)]" aria-hidden="true" />
           )}
           <StepDot state={s.state} n={n + 1} />
           <span className="grid min-w-0 gap-0.5">
@@ -252,7 +252,7 @@ function Path({ steps, focus, finale }: Readonly<{ steps: readonly JourneyStep[]
             transition={{ duration: 0.6, ease: EXPO, delay: 0.3 + n * 0.06 }}
           >
             {/* the line down to the next step */}
-            <span className="absolute start-4 top-8 bottom-0 w-px bg-(--cb-line-2)" aria-hidden="true" />
+            <span className="absolute inset-s-4 top-8 bottom-0 w-px bg-(--cb-line-2)" aria-hidden="true" />
             <StepDot state={s.state} n={n + 1} />
             <div className="grid min-w-0 gap-0.5 pt-1">
               <p className="flex flex-wrap items-baseline justify-between gap-x-3">

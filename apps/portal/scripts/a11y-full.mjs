@@ -7,7 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 const require = createRequire(import.meta.url);
 const { chromium } = createRequire(require.resolve("@axe-core/playwright"))("playwright-core");
 const locales = ["en", "ar", "de", "es", "fr", "hi", "pt", "vi"];
-const routes = ["home", "settings", "deals", "earnings", "enablement", "brand", "affiliates", "team", "select-account"];
+const routes = ["home", "settings", "deals", "earnings", "enablement", "brand", "affiliates", "support", "team", "select-account"];
 const port = Number(process.env.A11Y_FULL_PORT ?? 3101);
 const apiPort = Number(process.env.A11Y_MOCK_API_PORT ?? 3102);
 const base = `http://127.0.0.1:${port}`;
@@ -21,15 +21,15 @@ let portal;
 function mockApi() {
   return createServer((request, response) => {
     const state = /(?:^|;\s*)a11y-state=([^;]+)/.exec(request.headers.cookie ?? "")?.[1] ?? "active";
-    const status = state === "outage" ? 503 : state === "ended" ? 401 : 200;
+    let status = 200;
+    if (state === "outage") status = 503;
+    if (state === "ended") status = 401;
     const chosen = state === "sales" ? salesOrg : org;
     const organizations = state === "empty" ? [] : [chosen];
     const activeOrganization = state === "picker" || state === "empty" ? null : chosen;
-    const data = request.url === "/me"
-      ? { user, activeOrganization }
-      : request.url === "/me/organizations"
-        ? { organizations }
-        : { error: "Not found" };
+    let data = { error: "Not found" };
+    if (request.url === "/me") data = { user, activeOrganization };
+    if (request.url === "/me/organizations") data = { organizations };
     response.writeHead(request.url === "/me" || request.url === "/me/organizations" ? status : 404, {
       "content-type": "application/json",
     });
@@ -37,15 +37,18 @@ function mockApi() {
   });
 }
 
-async function ready() {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    if (portal?.exitCode !== null && portal?.exitCode !== undefined) throw new Error(`Portal exited: ${portal.exitCode}`);
-    try {
-      if ((await fetch(`${base}/en/sign-in`)).ok) return;
-    } catch { /* Wait for Next to start. */ }
-    await delay(300);
-  }
-  throw new Error("Portal did not start");
+async function ready(attempt = 0) {
+  if (attempt >= 100) throw new Error("Portal did not start");
+  if (portal?.exitCode !== null && portal?.exitCode !== undefined) throw new Error(`Portal exited: ${portal.exitCode}`);
+  try {
+    if ((await fetch(`${base}/en/sign-in`)).ok) return;
+  } catch { /* Wait for Next to start. */ }
+  await delay(300);
+  return ready(attempt + 1);
+}
+
+function runSequentially(tasks) {
+  return tasks.reduce((pending, task) => pending.then(task), Promise.resolve());
 }
 
 async function scan(locale, route, width, state = "active") {
@@ -79,10 +82,49 @@ async function scan(locale, route, width, state = "active") {
       const focused = await page.evaluate(() => document.activeElement !== document.body && document.activeElement !== document.documentElement);
       if (!focused) throw new Error(`${locale}/${route} (${state}): keyboard focus did not enter page`);
     }
+    await checkDock(page, `${locale}/${route} (${state}) ${width}px`, width);
     scanned += 1;
     process.stdout.write(`PASS ${locale}/${route} ${state} ${width}px\n`);
   } finally {
     await context.close();
+  }
+}
+
+/**
+ * The dock is fixed, so it never widens the document and the overflow check
+ * above can't see it run off the screen. It must fit the viewport with
+ * 44px buttons and the current page in view; below lg, a role with more
+ * pages than fit scrolls the bar, and a focused button scrolls into view.
+ */
+async function checkDock(page, where, width) {
+  if ((await page.locator(".m-dock nav").count()) === 0) return;
+  const inView = () => page.evaluate(() => {
+    const nav = document.querySelector(".m-dock nav").getBoundingClientRect();
+    const fits = (el) => {
+      const r = el?.getBoundingClientRect();
+      return r ? r.left >= nav.left - 1 && r.right <= nav.right + 1 && r.top >= nav.top - 1 && r.bottom <= nav.bottom + 1 : true;
+    };
+    const sizes = [...document.querySelectorAll(".m-dock-btn")].map((b) => Math.round(b.getBoundingClientRect().width));
+    return {
+      onScreen: nav.left >= 0 && nav.right <= innerWidth && nav.top >= 0 && nav.bottom <= innerHeight,
+      current: fits(document.querySelector('.m-dock [aria-current="page"]')),
+      focused: fits(document.activeElement?.closest(".m-dock") ? document.activeElement : null),
+      small: sizes.filter((w) => w < 44).length,
+    };
+  });
+  const first = await inView();
+  if (!first.onScreen || !first.current || first.small > 0) throw new Error(`${where}: dock ${JSON.stringify(first)}`);
+  if (width >= 1024) return;
+  await page.locator(".m-dock-btn").last().focus();
+  await page.waitForTimeout(150);
+  const last = await inView();
+  if (!last.focused) {
+    const debug = await page.evaluate(() => {
+      const r = (el) => { const b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; };
+      const t = document.querySelector(".m-dock-track");
+      return { nav: r(document.querySelector(".m-dock nav")), focused: r(document.activeElement), active: document.activeElement.className, scroll: t.scrollLeft, sw: t.scrollWidth, cw: t.clientWidth };
+    });
+    throw new Error(`${where}: focused dock button scrolled out of view ${JSON.stringify(debug)}`);
   }
 }
 
@@ -151,19 +193,18 @@ try {
   await ready();
   browser = await chromium.launch({ headless: true });
   if (process.env.A11Y_FULL_INTERACTIONS_ONLY !== "1") {
-    for (const locale of locales) {
-      for (const width of [390, 1280]) {
-        for (const route of routes) await scan(locale, route, width);
-        await scan(locale, "home", width, "empty");
-        await scan(locale, "home", width, "outage");
-        await scan(locale, "earnings", width, "sales");
-        await scan(locale, "home", width, "picker");
-      }
-    }
+    const scanTasks = locales.flatMap((locale) => [390, 1280].flatMap((width) => [
+      ...routes.map((route) => () => scan(locale, route, width)),
+      () => scan(locale, "home", width, "empty"),
+      () => scan(locale, "home", width, "outage"),
+      () => scan(locale, "earnings", width, "sales"),
+      () => scan(locale, "home", width, "picker"),
+    ]));
+    await runSequentially(scanTasks);
     process.stdout.write(`Full portal accessibility scan passed: ${scanned} page/state/viewport combinations.\n`);
   }
   await interactionChecks();
-  for (const locale of ["en", "ar"]) await scan(locale, "home", 320);
+  await runSequentially(["en", "ar"].map((locale) => () => scan(locale, "home", 320)));
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.stack : String(error)}\n`);
   process.exitCode = 1;
