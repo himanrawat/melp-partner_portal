@@ -7,7 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 const require = createRequire(import.meta.url);
 const { chromium } = createRequire(require.resolve("@axe-core/playwright"))("playwright-core");
 const locales = ["en", "ar", "de", "es", "fr", "hi", "pt", "vi"];
-const routes = ["home", "settings", "deals", "earnings", "enablement", "brand", "team", "select-account"];
+const routes = ["home", "settings", "deals", "earnings", "enablement", "brand", "affiliates", "team", "select-account"];
 const port = Number(process.env.A11Y_FULL_PORT ?? 3101);
 const apiPort = Number(process.env.A11Y_MOCK_API_PORT ?? 3102);
 const base = `http://127.0.0.1:${port}`;
@@ -15,6 +15,7 @@ const org = { id: "11111111-1111-4111-8111-111111111111", name: "Local Demo Part
 const salesOrg = { ...org, role: "partner_sales" };
 const user = { id: "22222222-2222-4222-8222-222222222222", name: "Accessibility Reviewer", email: "reviewer@example.test", approvalStatus: "approved" };
 let browser;
+let scanned = 0;
 let portal;
 
 function mockApi() {
@@ -78,6 +79,7 @@ async function scan(locale, route, width, state = "active") {
       const focused = await page.evaluate(() => document.activeElement !== document.body && document.activeElement !== document.documentElement);
       if (!focused) throw new Error(`${locale}/${route} (${state}): keyboard focus did not enter page`);
     }
+    scanned += 1;
     process.stdout.write(`PASS ${locale}/${route} ${state} ${width}px\n`);
   } finally {
     await context.close();
@@ -90,7 +92,8 @@ async function interactionChecks() {
   const page = await context.newPage();
   try {
     await page.goto(`${base}/en/home`, { waitUntil: "networkidle" });
-    const menu = page.locator("header button[aria-expanded]").first();
+    // the avatar button: the top bar also has other expandable buttons (notifications)
+    const menu = page.locator("header button.m-av[aria-expanded]").first();
     await menu.focus();
     await page.keyboard.press("Enter");
     await page.waitForTimeout(250);
@@ -157,7 +160,7 @@ try {
         await scan(locale, "home", width, "picker");
       }
     }
-    process.stdout.write("Full portal accessibility scan passed: 192 page/state/viewport combinations.\n");
+    process.stdout.write(`Full portal accessibility scan passed: ${scanned} page/state/viewport combinations.\n`);
   }
   await interactionChecks();
   for (const locale of ["en", "ar"]) await scan(locale, "home", 320);

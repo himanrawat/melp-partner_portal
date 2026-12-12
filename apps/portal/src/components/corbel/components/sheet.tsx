@@ -27,6 +27,15 @@ export function Sheet({ open, onClose, title, children, footer, closeLabel = "Cl
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
+  /*
+   * The latest onClose, read by the key handler: the effect below runs only
+   * when the sheet opens or closes, so a caller passing a new function each
+   * render does not move focus back to the page and on to the close button.
+   */
+  const closeLatest = useRef(onClose);
+  useEffect(() => {
+    closeLatest.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     if (!open) return;
     back.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -34,12 +43,12 @@ export function Sheet({ open, onClose, title, children, footer, closeLabel = "Cl
     const onKey = (e: KeyboardEvent) => {
       // a control inside (an open menu) that handled Escape keeps the sheet open
       if (e.defaultPrevented) return;
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeLatest.current();
       else containFocus(e, panelRef.current);
     };
     window.addEventListener("keydown", onKey);
     return () => { window.clearTimeout(t); window.removeEventListener("keydown", onKey); back.current?.focus(); };
-  }, [open, onClose]);
+  }, [open]);
   return (
     <AnimatePresence>
       {open && (
@@ -60,7 +69,8 @@ export function Sheet({ open, onClose, title, children, footer, closeLabel = "Cl
               <h2 className="text-[22px] font-bold tracking-[-0.02em]">{title}</h2>
               <button ref={closeRef} type="button" onClick={onClose} aria-label={closeLabel} className="cb-muted ms-auto grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-(--cb-well) hover:text-(--cb-text)"><X size={18} aria-hidden="true" /></button>
             </div>
-            <div className="cb-scroll grid flex-1 content-start gap-4.5 overflow-y-auto p-5.5">{children}</div>
+            {/* tabIndex 0: a scrolling body with no control inside must still scroll from the keyboard (WCAG 2.1.1) */}
+            <div tabIndex={0} role="region" aria-label={typeof title === "string" ? title : "Details"} className="cb-scroll grid flex-1 content-start gap-4.5 overflow-y-auto p-5.5 focus-visible:-outline-offset-2">{children}</div>
             {footer && <div className="flex items-center justify-end gap-2 border-t border-(--cb-line) px-5.5 py-3.5 max-sm:pb-[max(14px,env(safe-area-inset-bottom))]">{footer}</div>}
           </motion.div>
         </div>

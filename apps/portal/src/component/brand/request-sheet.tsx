@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, CircleAlert, Clock, Megaphone, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { BrandDecision, BrandRequest, BrandRevocation } from "@melp/contracts/draft";
+import type { BrandDecision, BrandRequest, BrandRequestStatus, BrandRevocation } from "@melp/contracts/draft";
 import { Sheet } from "../../components/corbel/components/sheet";
 import { useDateFormat } from "../format/use-date-format";
 import { localDay, reviewSteps, stopUseState, type Step } from "./brand-model";
@@ -48,7 +48,7 @@ function SheetBody({ request }: Readonly<{ request: BrandRequest }>) {
         <time dateTime={request.submittedAt}>{t("submittedOn", { date: fmt.day(request.submittedAt) })}</time>
       </div>
       {request.revocation && <StopUseNotice revocation={request.revocation} />}
-      <Stepper steps={reviewSteps(request)} />
+      <Stepper steps={reviewSteps(request)} status={request.status} />
       <DecisionNote decision={request.decision} />
       <section className="grid gap-1 border-t border-(--cb-line) pt-4" aria-labelledby="brand-sheet-use">
         <h3 id="brand-sheet-use" className="text-[15px] font-semibold">{t("useTitle")}</h3>
@@ -89,8 +89,11 @@ function StopUseNotice({ revocation }: Readonly<{ revocation: BrandRevocation }>
 
 const STEP_ICON = { done: Check, blocked: X, current: Clock } as const;
 
-/** The review steps in words, drawn like the Corbel order stepper. */
-function Stepper({ steps }: Readonly<{ steps: readonly Step[] }>) {
+/**
+ * The review steps in words, drawn like the Corbel order stepper. A blocked
+ * decision names what happened (changes requested, declined, stop use).
+ */
+function Stepper({ steps, status }: Readonly<{ steps: readonly Step[]; status: BrandRequestStatus }>) {
   const t = useTranslations("Brand");
   return (
     <ol className="grid grid-cols-3 gap-2" aria-label={t("stepsLabel")}>
@@ -103,7 +106,7 @@ function Stepper({ steps }: Readonly<{ steps: readonly Step[] }>) {
               {Icon ? <Icon size={14} strokeWidth={2.4} /> : i + 1}
             </span>
             <span className="text-[11.5px] font-semibold">{t(`step_${step.id}`)}</span>
-            <span className="cb-faint text-[11px]">{t(`stepState_${step.state}`)}</span>
+            <span className="cb-faint text-[11px]">{step.state === "blocked" ? t(`status_${status}`) : t(`stepState_${step.state}`)}</span>
           </li>
         );
       })}

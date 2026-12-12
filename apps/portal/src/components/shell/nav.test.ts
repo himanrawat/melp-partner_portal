@@ -3,10 +3,10 @@ import { hasOnboarding, navFor, settingsTabsFor } from "./nav";
 
 describe("navFor", () => {
   it("gives each role its own pages, Home first", () => {
-    expect(navFor("partner_admin")).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand", "team"]);
+    expect(navFor("partner_admin")).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand", "affiliates", "team"]);
     expect(navFor("partner_sales")).toEqual(["home", "deals", "customers", "quotes", "enablement"]);
     expect(navFor("partner_finance")).toEqual(["home", "earnings", "enablement"]);
-    expect(navFor("partner_marketing")).toEqual(["home", "enablement", "brand"]);
+    expect(navFor("partner_marketing")).toEqual(["home", "enablement", "brand", "affiliates"]);
   });
 
   it("shows Team only to partner admins", () => {
@@ -43,8 +43,15 @@ describe("navFor", () => {
     }
   });
 
+  it("shows Affiliate links to admins and marketing, who promote Melp; the API decides whether the track is eligible", () => {
+    expect(navFor("partner_admin")).toContain("affiliates");
+    expect(navFor("partner_marketing")).toContain("affiliates");
+    expect(navFor("partner_sales")).not.toContain("affiliates");
+    expect(navFor("partner_finance")).not.toContain("affiliates");
+  });
+
   it("hides the optional Team preview when its flag is off", () => {
-    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand"]);
+    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand", "affiliates"]);
     expect(navFor("partner_admin", { teamPreviewEnabled: true })).toContain("team");
   });
 });
