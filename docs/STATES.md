@@ -63,7 +63,7 @@ Rules:
 
 ## 4. Where it is used
 
-Deals, Customers, Quotes and Earnings lists and sections, Team, Onboarding, the Home Action Center, the notifications popover, the workspace error page, and the locale `error` and `not-found` pages. Search for `StatePanel` to see each call.
+Deals, Customers, Quotes, Earnings and Brand lists and sections, Team, Onboarding, the Home Action Center, the notifications popover, the workspace error page, and the locale `error` and `not-found` pages. Search for `StatePanel` to see each call.
 
 Not migrated yet: `component/enablement/` (in progress in a parallel change when this guide was written) and `components/partner-home-plan/` (a reference template). Migrate them when you next touch them.
 

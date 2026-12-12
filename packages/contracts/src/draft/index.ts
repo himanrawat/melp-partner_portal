@@ -8,3 +8,4 @@ export * from "./quotes.js";
 export * from "./home.js";
 export * from "./earnings.js";
 export * from "./enablement.js";
+export * from "./brand.js";

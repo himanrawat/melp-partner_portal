@@ -5,15 +5,38 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { EXPO } from "../lib/motion";
 
-/** A side sheet that floats inside the window, like a drawer card. */
-export function Sheet({ open, onClose, title, children, footer }: Readonly<{ open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode }>) {
+const FOCUSABLE = "a[href],button,input,select,textarea,[tabindex]:not([tabindex='-1'])";
+
+/** Keeps Tab and Shift+Tab inside the open sheet, as a modal dialog requires. */
+function containFocus(e: KeyboardEvent, panel: HTMLElement | null) {
+  if (e.key !== "Tab" || !panel) return;
+  const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+  const first = items.at(0);
+  const last = items.at(-1);
+  if (!first || !last) return;
+  const inside = panel.contains(document.activeElement);
+  if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+}
+
+/**
+ * A side sheet that floats inside the window, like a drawer card. Pass
+ * `closeLabel` with translated copy outside the template.
+ */
+export function Sheet({ open, onClose, title, children, footer, closeLabel = "Close" }: Readonly<{ open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; closeLabel?: string }>) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!open) return;
     back.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const t = window.setTimeout(() => closeRef.current?.focus(), 60);
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      // a control inside (an open menu) that handled Escape keeps the sheet open
+      if (e.defaultPrevented) return;
+      if (e.key === "Escape") onClose();
+      else containFocus(e, panelRef.current);
+    };
     window.addEventListener("keydown", onKey);
     return () => { window.clearTimeout(t); window.removeEventListener("keydown", onKey); back.current?.focus(); };
   }, [open, onClose]);
@@ -23,6 +46,7 @@ export function Sheet({ open, onClose, title, children, footer }: Readonly<{ ope
         <div className="fixed inset-0 z-70">
           <motion.div className="absolute inset-0 bg-[rgba(14,24,32,.28)] backdrop-blur-[6px] [.cb[data-theme=dark]_&]:bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={onClose} />
           <motion.div
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-label={typeof title === "string" ? title : "Details"}
@@ -34,7 +58,7 @@ export function Sheet({ open, onClose, title, children, footer }: Readonly<{ ope
           >
             <div className="flex items-center gap-2.5 border-b border-(--cb-line) px-5.5 py-5">
               <h2 className="text-[22px] font-bold tracking-[-0.02em]">{title}</h2>
-              <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="cb-muted ml-auto grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-(--cb-well) hover:text-(--cb-text)"><X size={18} aria-hidden="true" /></button>
+              <button ref={closeRef} type="button" onClick={onClose} aria-label={closeLabel} className="cb-muted ms-auto grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-(--cb-well) hover:text-(--cb-text)"><X size={18} aria-hidden="true" /></button>
             </div>
             <div className="cb-scroll grid flex-1 content-start gap-4.5 overflow-y-auto p-5.5">{children}</div>
             {footer && <div className="flex items-center justify-end gap-2 border-t border-(--cb-line) px-5.5 py-3.5 max-sm:pb-[max(14px,env(safe-area-inset-bottom))]">{footer}</div>}
