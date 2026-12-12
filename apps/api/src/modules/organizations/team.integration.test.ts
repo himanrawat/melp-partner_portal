@@ -125,15 +125,31 @@ describe("GET /team", () => {
     }
   });
 
-  it("returns 403 when an admin's current session has not selected an organization", async () => {
+  it("acts for an admin's only organization when the session has not chosen one", async () => {
     const { res } = await call("/api/auth/sign-in/email", {
       method: "POST", body: { email: "admin@northwind.example", password: PASSWORD },
     });
     expect(res.status).toBe(200);
     const cookie = res.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
-    const team = await call("/team", { cookie });
-    expect(team.res.status).toBe(403);
-    expect(team.body.error.code).toBe("forbidden");
+    expect((await call("/me", { cookie })).body.activeOrganization).toMatchObject({ name: expect.any(String) });
+    expect((await call("/team", { cookie })).res.status).toBe(200);
+  });
+
+  it("asks someone in two organizations to choose first", async () => {
+    const other = (await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Second Partner Co') RETURNING id")).rows[0]!.id;
+    const user = (await db.owner.query<{ user_id: string }>("SELECT user_id FROM organization_membership WHERE id = $1", [adminId])).rows[0]!.user_id;
+    await db.owner.query("INSERT INTO organization_membership (organization_id, user_id, role) VALUES ($1, $2, 'partner_sales')", [other, user]);
+    try {
+      const { res } = await call("/api/auth/sign-in/email", { method: "POST", body: { email: "admin@northwind.example", password: PASSWORD } });
+      const cookie = res.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+      expect((await call("/me", { cookie })).body.activeOrganization).toBeNull();
+      const team = await call("/team", { cookie });
+      expect(team.res.status).toBe(403);
+      expect(team.body.error.message).toBe("Choose an organization first.");
+    } finally {
+      await db.owner.query("DELETE FROM organization_membership WHERE organization_id = $1", [other]);
+      await db.owner.query("DELETE FROM organization WHERE id = $1", [other]);
+    }
   });
 
   it("returns 403 as soon as the active membership is removed", async () => {

@@ -31,6 +31,7 @@ The product owner asked for the following:
   - **Payout details.** Account holder (from the legal name), tax ID, IBAN or account number, and SWIFT or bank code, sent for Melp to verify. Alternatively "Add later" opens the workspace with status `deferred`. Statuses in `partner_payout`: `deferred`, `in_review`, `verified`, `rejected` (with a reason). Admins and finance members send details. Only Melp staff verify or reject them. Partners see the account and tax ID masked to their last four characters; staff see them in full.
   - **Introduction video.** Optional: shown after setup when `ONBOARDING_INTRO_VIDEO_URL` is set (a video file, not a page). One button: "Go to dashboard". No state is kept for it.
 - **The gate** (`onboardingRequired`, the API's access check): an admin whose organization's application is a draft, or approved while the agreement or the payout answer (details or "Add later") is missing.
+- **One organization, no chooser.** When the session has not chosen an organization and the person has exactly one active membership, the API acts for it (`GET /me` reports it as active). So nobody picks from a list of one after onboarding. With two or more, the portal still asks.
 - **Training** is removed from onboarding. Enablement keeps its own course states.
 - **Settings › Partner setup is removed:**
   - Company details and the accepted agreement are read-only cards in Settings › Workspace.

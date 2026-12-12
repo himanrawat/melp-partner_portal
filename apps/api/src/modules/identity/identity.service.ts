@@ -65,29 +65,36 @@ export class IdentityService {
 
   /**
    * The tenant context for an organization-scoped request: the session's
-   * active organization, re-checked against an active membership on every
-   * request so a removed member loses access immediately.
+   * active organization (or the only one), re-checked against an active
+   * membership on every request so a removed member loses access immediately.
    */
   async tenantContext(identity: RequestIdentity): Promise<TenantContext> {
-    if (!identity.workspaceSlug && !identity.activeOrganizationId) throw new ApiError("forbidden", "Choose an organization first.");
     const membership = await this.database.withUser(identity.userId, async (tx) => {
       await this.assertReady(tx, identity.userId);
       return this.chosenMembership(tx, identity);
     });
-    if (!membership) throw new ApiError("forbidden", "You no longer have access to that organization.");
+    if (!membership) {
+      const chose = identity.workspaceSlug || identity.activeOrganizationId;
+      throw new ApiError("forbidden", chose ? "You no longer have access to that organization." : "Choose an organization first.");
+    }
     return { organizationId: membership.id, userId: identity.userId, actorKind: "partner_member" };
   }
 
   /**
    * The organization this request acts for: the one whose subdomain it came
    * from (ADR 0012), otherwise the session's choice; only while the person is
-   * an active member of it.
+   * an active member of it. With no choice made, someone with exactly one
+   * active membership acts for it, so they are never asked to pick from a
+   * list of one (for example right after onboarding).
    */
   private async chosenMembership(tx: Tx, identity: RequestIdentity): Promise<MemberOrganization | undefined> {
     if (identity.workspaceSlug) {
       return (await this.memberships(tx, identity.userId)).find((m) => m.slug === identity.workspaceSlug);
     }
-    if (!identity.activeOrganizationId) return undefined;
+    if (!identity.activeOrganizationId) {
+      const memberships = await this.memberships(tx, identity.userId);
+      return memberships.length === 1 ? memberships[0] : undefined;
+    }
     return this.activeMembership(tx, identity.userId, identity.activeOrganizationId);
   }
 

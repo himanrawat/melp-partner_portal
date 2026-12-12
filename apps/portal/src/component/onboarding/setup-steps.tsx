@@ -105,11 +105,12 @@ export function AgreementStep({ data, api, titleId, progress, onLeave, leaving, 
 
   const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Every problem at once, the unticked box included, so the count is right the first time.
     const found = validateAgreement(values);
     setErrors(found);
+    setUnticked(!accepted);
     if (focusFirstError(found, agreementId, AGREEMENT_KEYS)) return;
     if (!accepted) {
-      setUnticked(true);
       document.getElementById(`${AGREEMENT_FORM}-accept`)?.focus();
       return;
     }
