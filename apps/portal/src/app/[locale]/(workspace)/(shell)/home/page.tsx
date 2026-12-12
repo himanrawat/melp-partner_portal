@@ -5,9 +5,16 @@ import { HomeOverview, type HomeOverviewProps, type HomeSection } from "../../..
 import { WELCOMED_COOKIE } from "../../../../../component/home/welcome-cookie";
 import { loadTeam } from "../../../../../component/team/team-source";
 import { ONBOARDING_NOT_CONNECTED } from "../../../../../component/onboarding/onboarding-view";
-import { hasOnboarding, navFor } from "../../../../../components/shell/nav";
+import { hasOnboarding, navFor, type PageId } from "../../../../../components/shell/nav";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 import { teamPreviewEnabled } from "../../../../../lib/feature-flags";
+
+/** The nav pages Home shows a section for; listed here because home-overview is a client module. */
+const HOME_SECTIONS: ReadonlySet<PageId> = new Set<HomeSection>(["deals", "earnings", "brand", "team"]);
+
+function isHomeSection(id: PageId): id is HomeSection {
+  return HOME_SECTIONS.has(id);
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("Home"))("title") };
@@ -28,8 +35,8 @@ export default async function HomePage() {
     <WorkspaceShell current="home">
       {({ account, active }) => {
         const pages = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) });
-        // Customers is a pilot-only page, so it gets no section card.
-        const sections = pages.filter((id): id is HomeSection => id !== "home" && id !== "settings" && id !== "customers" && id !== "quotes");
+        // Only pages Home has a section card for; any other nav page (pilot-only or newer) gets none.
+        const sections = pages.filter(isHomeSection);
         const props = {
           name: account.me.user.name,
           org: active.name,
