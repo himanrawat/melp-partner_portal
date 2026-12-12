@@ -50,10 +50,14 @@ export function Problem({ failure, kept }: Readonly<{ failure: FailureKey; kept?
   );
 }
 
-/** Placeholders in the shape of what is loading, announced once. */
+/**
+ * Placeholders in the shape of what is loading, announced once. It carries
+ * the case list heading's id while loading, so focus moved by Try again lands
+ * here (tabIndex -1: focusable by script only) and then on the loaded heading.
+ */
 export function Placeholder({ label }: Readonly<{ label: string }>) {
   return (
-    <div role="status" aria-label={label} className="grid gap-4">
+    <div id={HEADING.cases} tabIndex={-1} role="status" aria-label={label} className="grid gap-4 rounded-[22px]">
       <div aria-hidden="true" className="grid grid-cols-2 gap-4 max-sm:gap-2.5 xl:grid-cols-4">
         {["a", "b", "c", "d"].map((k) => <div key={k} className="cb-well h-24 animate-pulse rounded-[22px]" />)}
       </div>

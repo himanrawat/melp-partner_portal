@@ -20,10 +20,10 @@ function cases(now: Date): SupportCase[] {
   return [
     {
       id: uuid(1), reference: "SAMPLE-104", subject: "Sample question about a payout", topic: "earnings", status: "waiting_on_partner",
-      createdAt: at(now, -30), updatedAt: at(now, -3),
+      createdAt: at(now, -30), updatedAt: at(now, -1),
       messages: [
         message("a1", "partner", "Sample description of the question.\nA second sample line.", at(now, -30)),
-        message("a2", "melp", "Sample answer asking for one more detail.", at(now, -3)),
+        message("a2", "melp", "Sample answer asking for one more detail.", at(now, -1)),
       ],
     },
     {

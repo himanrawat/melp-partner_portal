@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { boundedText, characterCount } from "./text.js";
 
 /*
  * DRAFT — Support (docs/PHASES.md, Module map row 11; built in B-11 with
@@ -18,10 +19,26 @@ import { z } from "zod";
 const Timestamp = z.iso.datetime({ offset: true });
 const HttpsUrl = z.url({ protocol: /^https$/ });
 
+/** Times in the order given: oldest first ("asc") or newest first ("desc"). */
+function ordered<T>(items: readonly T[], at: (item: T) => string, direction: "asc" | "desc"): boolean {
+  return items.every((item, n) => {
+    const before = n === 0 ? undefined : items.at(n - 1);
+    if (before === undefined) return true;
+    const gap = Date.parse(at(item)) - Date.parse(at(before));
+    return direction === "asc" ? gap >= 0 : gap <= 0;
+  });
+}
+
 /** Each record once: ids are React keys in the portal. */
 const uniqueIds = (items: readonly Readonly<{ id: string }>[]) => new Set(items.map((i) => i.id)).size === items.length;
 
-/** Longest subject and description Melp accepts, in UTF-16 code units (the browser's maxLength counts the same way). */
+/**
+ * Longest subject and description Melp accepts, in user-perceived characters
+ * (an emoji or accented letter counts once). This contract is their one
+ * source: the B-11 API validates with the same schema, so portal and API
+ * cannot disagree. The values are draft limits for Melp support to confirm
+ * when B-11 is built (docs/PHASES.md, UI-11); change them here only.
+ */
 export const SupportCaseLimits = { subject: 120, description: 5000 } as const;
 
 /** What a case is about, so Melp routes it to the right team. */
@@ -66,17 +83,23 @@ export const SupportCaseSchema = z.strictObject({
   id: z.uuid(),
   /** The reference Melp quotes in emails, e.g. on a support notice. */
   reference: z.string().min(1),
-  subject: z.string().min(1).max(SupportCaseLimits.subject),
+  subject: z.string().min(1).refine((text) => characterCount(text) <= SupportCaseLimits.subject, { message: "subject too long" }),
   topic: SupportTopicSchema,
   status: SupportCaseStatusSchema,
   createdAt: Timestamp,
   updatedAt: Timestamp,
   /** Oldest first; the first is the partner's own description. */
-  messages: z.array(SupportMessageSchema).min(1).refine(uniqueIds, { message: "each message once" }),
+  messages: z.array(SupportMessageSchema).min(1).refine(uniqueIds, { message: "each message once" })
+    .refine((list) => ordered(list, (m) => m.sentAt, "asc"), { message: "messages oldest first" }),
 }).refine((c) => c.messages[0]?.from === "partner", {
   message: "a case starts with the partner's description",
-}).refine((c) => c.status !== "waiting_on_partner" || c.messages.some((m) => m.from === "melp"), {
-  message: "Melp waits on the partner only after answering",
+}).refine((c) => c.status !== "waiting_on_partner" || c.messages.at(-1)?.from === "melp", {
+  message: "Melp waits on the partner only while its answer is the latest message",
+}).refine((c) => {
+  const last = c.messages.at(-1);
+  return last === undefined || Date.parse(c.updatedAt) >= Date.parse(last.sentAt);
+}, {
+  message: "a case is updated no earlier than its latest message",
 }).refine((c) => Date.parse(c.updatedAt) >= Date.parse(c.createdAt), {
   message: "a case is updated no earlier than it was opened",
 });
@@ -102,16 +125,17 @@ export const SupportCasesResponseSchema = z.strictObject({
   /** The API's decision: this member may open a case now. */
   canCreate: z.boolean(),
   contact: SupportContactSchema,
-  items: z.array(SupportCaseSchema).refine(uniqueIds, { message: "each case once" }),
+  items: z.array(SupportCaseSchema).refine(uniqueIds, { message: "each case once" })
+    .refine((list) => ordered(list, (c) => c.updatedAt, "desc"), { message: "newest activity first" }),
   refreshedAt: Timestamp,
 });
 export type SupportCasesResponse = z.infer<typeof SupportCasesResponseSchema>;
 
 /** Field rules the portal checks before sending, and the API checks again. */
 export const SupportCaseFieldSchemas = {
-  subject: z.string().trim().min(1).max(SupportCaseLimits.subject),
+  subject: boundedText(1, SupportCaseLimits.subject),
   topic: SupportTopicSchema,
-  description: z.string().trim().min(1).max(SupportCaseLimits.description),
+  description: boundedText(1, SupportCaseLimits.description),
 } as const;
 
 /** POST /support-cases. */

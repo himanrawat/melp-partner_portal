@@ -1,12 +1,13 @@
 "use client";
 
-import { GraduationCap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CourseListResponse, CourseSummary, NoCoursesReason } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { Link } from "../../i18n/navigation";
 import { settingsHref } from "../../components/shell/nav";
 import { useDateFormat } from "../format/use-date-format";
+import { StatePanel } from "../state/state-panel";
+import type { StateKind } from "../state/state-kind";
 import { groupCourses, requiredProgress } from "./enablement-model";
 import { CourseStatusBadge, Freshness, HEADING, ProgressLine } from "./enablement-parts";
 
@@ -80,21 +81,30 @@ export function CourseMeta({ course }: Readonly<{ course: CourseSummary }>) {
   );
 }
 
+/** Each reason drawn as the state it is: a step the member can take, a review under way, or nothing assigned. */
+const NO_COURSES_KIND: Readonly<Record<NoCoursesReason, StateKind>> = {
+  finish_onboarding: "locked",
+  await_approval: "pending",
+  none_assigned: "empty",
+};
+
 /**
  * No course to show: the API's reason, and the next step it means. `setupLink`:
  * this member's role takes part in onboarding, so Partner setup is theirs to open.
  */
 function NoCourses({ reason, setupLink }: Readonly<{ reason: NoCoursesReason; setupLink: boolean }>) {
   const t = useTranslations("Enablement");
+  const setup = reason === "finish_onboarding";
+  const description = (
+    <>
+      <p>{t(`noCourses_${reason}`)}</p>
+      {setup && !setupLink && <p>{t("setupByAdmin")}</p>}
+    </>
+  );
+  const action = setup && setupLink ? <Link href={settingsHref("setup")} className="m-btn m-btn-primary w-fit">{t("openSetup")}</Link> : undefined;
   return (
-    <Land i={1} className="cb-pane grid max-w-3xl gap-3 p-6 max-sm:p-5" aria-labelledby={HEADING.courses}>
-      <span className="cb-well grid h-10 w-10 place-items-center rounded-xl"><GraduationCap size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-      <h2 id={HEADING.courses} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("noCoursesTitle")}</h2>
-      <p className="text-[13.5px] leading-relaxed">{t(`noCourses_${reason}`)}</p>
-      {reason === "finish_onboarding" && !setupLink && <p className="cb-muted text-[13px]">{t("setupByAdmin")}</p>}
-      {reason === "finish_onboarding" && setupLink && (
-        <Link href={settingsHref("setup")} className="m-btn w-fit">{t("openSetup")}</Link>
-      )}
+    <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={HEADING.courses}>
+      <StatePanel kind={NO_COURSES_KIND[reason]} layout="split" headingId={HEADING.courses} focusableHeading title={t("noCoursesTitle")} description={description} actions={action} />
     </Land>
   );
 }

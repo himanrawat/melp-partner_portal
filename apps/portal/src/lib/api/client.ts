@@ -11,10 +11,22 @@ export const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localho
  * (the data is missing), but a refusal keeps its status (401, 403, 404…), so
  * a known denial is never mistaken for an outage.
  */
-async function request<S extends z.ZodType>(path: string, init: RequestInit, schema: S): Promise<ApiResult<z.infer<S>>> {
+/**
+ * Headers for every call, in the portal's chosen language (the root layout
+ * sets `<html lang>` from the locale route), not the browser's default: text
+ * the API returns for display (course titles, asset names, link
+ * destinations…) then comes back in that language.
+ */
+export function requestHeaders(base: Readonly<Record<string, string>>, lang: string | null): Record<string, string> {
+  return lang ? { ...base, "accept-language": lang } : { ...base };
+}
+
+const pageLanguage = () => (typeof document === "undefined" ? null : document.documentElement.lang || null);
+
+async function request<S extends z.ZodType>(path: string, init: RequestInit & { headers: Record<string, string> }, schema: S): Promise<ApiResult<z.infer<S>>> {
   let res: Response;
   try {
-    res = await fetch(`${PUBLIC_API_URL}${path}`, { ...init, credentials: "include" });
+    res = await fetch(`${PUBLIC_API_URL}${path}`, { ...init, headers: requestHeaders(init.headers, pageLanguage()), credentials: "include" });
   } catch {
     return { kind: "unavailable" };
   }

@@ -11,7 +11,7 @@ import { BrandView, type BrandViewProps } from "./brand-view";
 import { sample, type BrandSample, type SampleId } from "./fixtures/brand";
 
 type Mode = "real" | SampleId | "loading";
-type Failure = "none" | "assets" | "requests" | "submit" | "invalid" | "session";
+type Failure = "none" | "assets" | "requests" | "submit" | "invalid" | "download" | "session";
 
 const MODES: readonly { id: Mode; label: string }[] = [
   { id: "real", label: "Real account" },
@@ -29,14 +29,17 @@ const FAILURES: readonly { id: Failure; label: string }[] = [
   { id: "requests", label: "Requests fail" },
   { id: "submit", label: "Send fails" },
   { id: "invalid", label: "Send refused" },
+  { id: "download", label: "Download link fails" },
   { id: "session", label: "Session ends" },
 ];
 
+/** How long a sample signed link lasts; the real lifetime is set by `files`. */
+const LINK_LIFETIME_MS = 5 * 60_000;
 /** Simulated network time, so loading states are visible. */
 const LATENCY_MS = 600;
 const settle = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
 const never = <T,>() => new Promise<T>(() => undefined);
-type Call = "assets" | "requests" | "submit";
+type Call = "assets" | "requests" | "submit" | "download";
 type Refusal = Exclude<ApiResult<never>, { kind: "ok" }>;
 
 /** The failure the chosen switch puts on one call, or null when that call works. */
@@ -57,6 +60,7 @@ function createDevApi(data: BrandSample, failure: Failure, loading: boolean): Br
   };
   return {
     assets: () => answer("assets", () => data.assets),
+    downloadLink: (assetId) => answer("download", () => ({ url: `https://files.example/${assetId}`, expiresAt: new Date(Date.now() + LINK_LIFETIME_MS).toISOString() })),
     requests: () => answer("requests", () => ({ items, refreshedAt: new Date().toISOString() })),
     submit: (body) => answer("submit", () => {
       const now = new Date().toISOString();

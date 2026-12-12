@@ -6,32 +6,37 @@ import { useTranslations } from "next-intl";
 import type { BrandDecision, BrandRequest, BrandRequestStatus, BrandRevocation } from "@melp/contracts/draft";
 import { Sheet } from "../../components/corbel/components/sheet";
 import { useDateFormat } from "../format/use-date-format";
-import { localDay, reviewSteps, stopUseState, type Step } from "./brand-model";
+import { useLocalDay } from "./use-local-day";
+import { reviewSteps, stopUseState, type Step, type StopUse } from "./brand-model";
 import { Fact, StatusDot } from "./brand-parts";
 
 type Props = Readonly<{
+  /** Where focus goes once the sheet has closed: see useReturnFocus. */
+  returnFocusTo?: () => string | false | null;
   /** The request shown, or null when the sheet is closed. */
   request: BrandRequest | null;
   onClose: () => void;
   /** Opens the request form prefilled from this request, to send a revision. */
   onRevise: (request: BrandRequest) => void;
+  /** Access ended: the sheet empties at once instead of keeping the request on screen while it slides away. */
+  cleared?: boolean;
 }>;
 
 /** One request in the Corbel side sheet: status, review steps, Melp's decision, any stop-use notice and history. */
-export function RequestSheet({ request, onClose, onRevise }: Props) {
+export function RequestSheet({ returnFocusTo, request, onClose, onRevise, cleared = false }: Props) {
   const t = useTranslations("Brand");
   const tCommon = useTranslations("Common");
   /* hold the last request so the sheet keeps its content while it slides away */
   const [held, setHeld] = useState<BrandRequest | null>(request);
   if (request !== null && request !== held) setHeld(request);
-  const r = request ?? held;
+  const r = cleared ? null : (request ?? held);
   const footer = r === null ? undefined : (
     r.canRevise
       ? <button type="button" className="m-btn m-btn-ink" onClick={() => onRevise(r)}>{t("revise")}</button>
       : <button type="button" className="m-btn" onClick={onClose}>{t("done")}</button>
   );
   return (
-    <Sheet open={request !== null} onClose={onClose} title={r?.assetName ?? t("requestTitle")} closeLabel={tCommon("close")} footer={footer}>
+    <Sheet open={request !== null} onClose={onClose} returnFocusTo={returnFocusTo} title={r?.assetName ?? t("requestTitle")} closeLabel={tCommon("close")} footer={footer}>
       {r && <SheetBody request={r} />}
     </Sheet>
   );
@@ -73,18 +78,26 @@ function SheetBody({ request }: Readonly<{ request: BrandRequest }>) {
 function StopUseNotice({ revocation }: Readonly<{ revocation: BrandRevocation }>) {
   const t = useTranslations("Brand");
   const fmt = useDateFormat();
-  const state = stopUseState(revocation, localDay(new Date()));
+  const today = useLocalDay();
   const date = fmt.calendarDay(revocation.stopUseBy);
+  const deadline = deadlineText({ state: today === null ? null : stopUseState(revocation, today), date, t });
   return (
     <div className="m-alert grid gap-1 text-[13px]" data-tone="error">
       <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
       <div className="grid gap-1">
-        <p className="font-semibold">{state.kind === "passed" ? t("stopUsePassed", { date }) : t("stopUseBy", { date, count: state.daysLeft })}</p>
+        <p className="font-semibold">{deadline}</p>
         <p dir="auto">{revocation.reason}</p>
+        <p className="cb-muted text-[12px]">{t("revokedBy", { name: revocation.revokedBy })}</p>
         <p className="cb-muted text-[12px]">{t("stopUseRule")}</p>
       </div>
     </div>
   );
+}
+
+/** The deadline in words: days left once the member's own day is known, the day alone before then. */
+function deadlineText({ state, date, t }: Readonly<{ state: StopUse | null; date: string; t: ReturnType<typeof useTranslations<"Brand">> }>): string {
+  if (state === null) return t("stopUseByShort", { date });
+  return state.kind === "passed" ? t("stopUsePassed", { date }) : t("stopUseBy", { date, count: state.daysLeft });
 }
 
 const STEP_ICON = { done: Check, blocked: X, current: Clock } as const;
@@ -124,7 +137,10 @@ function DecisionNote({ decision }: Readonly<{ decision: BrandDecision }>) {
   return (
     <section className="grid gap-1.5 rounded-2xl p-4 shadow-[inset_0_0_0_1px_var(--cb-line)]" aria-labelledby="brand-sheet-decision">
       <h3 id="brand-sheet-decision" className="text-[14px] font-semibold">{t(`decision_${decision.state}`)}</h3>
-      <time dateTime={decision.decidedAt} className="cb-faint text-[12px]">{t("decidedOn", { date: fmt.moment(decision.decidedAt) })}</time>
+      <p className="cb-faint flex flex-wrap gap-x-2 text-[12px]">
+        <span>{t("decidedBy", { name: decision.decidedBy })}</span>
+        <time dateTime={decision.decidedAt}>{t("decidedOn", { date: fmt.moment(decision.decidedAt) })}</time>
+      </p>
       {decision.note !== null && <p className="text-[13px] leading-relaxed" dir="auto">{decision.note}</p>}
       {decision.state === "approved" && <p className="cb-muted text-[12.5px]">{t("approvalRef", { ref: decision.approvalRef })}</p>}
     </section>

@@ -3,9 +3,11 @@
 import { useTranslations } from "next-intl";
 import type { BrandRequest, BrandRequestListResponse } from "@melp/contracts/draft";
 import { useDateFormat } from "../format/use-date-format";
+import { ScrollRegion } from "../layout/scroll-region";
+import { useLocalDay } from "./use-local-day";
 import { StatePanel } from "../state/state-panel";
 import { RequestFlow } from "./asset-library";
-import { localDay, stopUseState } from "./brand-model";
+import { stopUseState } from "./brand-model";
 import { Freshness, HEADING, StatusDot } from "./brand-parts";
 
 type Props = Readonly<{
@@ -34,7 +36,8 @@ export function RequestList({ list, onOpen, onBrowse }: Props) {
         <h2 id={HEADING.requests} tabIndex={-1} className="text-[15px] font-semibold">{t("requestsTitle", { count: list.items.length })}</h2>
         <Freshness at={list.refreshedAt} />
       </header>
-      <div className="cb-scroll -mx-5 overflow-x-auto max-sm:-mx-4">
+      <div className="-mx-5 max-sm:-mx-4">
+        <ScrollRegion labelledBy={HEADING.requests}>
         <table className="w-full border-collapse text-[13.5px]">
           <caption className="sr-only">{t("tableCaption")}</caption>
           <thead>
@@ -49,6 +52,7 @@ export function RequestList({ list, onOpen, onBrowse }: Props) {
             {list.items.map((request) => <Row key={request.id} request={request} onOpen={onOpen} />)}
           </tbody>
         </table>
+        </ScrollRegion>
       </div>
     </div>
   );
@@ -68,6 +72,8 @@ function Row({ request, onOpen }: Readonly<{ request: BrandRequest; onOpen: (id:
           <b className="font-semibold" dir="auto">{request.assetName}</b>
           <small className="cb-faint text-xs" dir="auto">{request.reference}</small>
         </button>
+        {/* the When column is hidden on a phone: a stop-use day, the one date that asks something of the partner, shows here instead */}
+        {request.revocation !== null && <small className="block text-xs sm:hidden"><When request={request} /></small>}
       </td>
       <td className="cb-muted whitespace-nowrap px-3.5 py-2 max-md:hidden">{t(`channel_${request.channel}`)}</td>
       <td className="whitespace-nowrap px-3.5 py-2"><StatusDot status={request.status} /></td>
@@ -80,10 +86,11 @@ function Row({ request, onOpen }: Readonly<{ request: BrandRequest; onOpen: (id:
 function When({ request }: Readonly<{ request: BrandRequest }>) {
   const t = useTranslations("Brand");
   const fmt = useDateFormat();
+  const today = useLocalDay();
   if (request.revocation === null) {
     return <time dateTime={request.updatedAt} className="cb-muted">{fmt.day(request.updatedAt)}</time>;
   }
-  const state = stopUseState(request.revocation, localDay(new Date()));
   const date = fmt.calendarDay(request.revocation.stopUseBy);
-  return <span className="font-semibold text-(--cb-down)">{state.kind === "passed" ? t("stopUsePassedShort", { date }) : t("stopUseByShort", { date })}</span>;
+  const passed = today !== null && stopUseState(request.revocation, today).kind === "passed";
+  return <span className="font-semibold text-(--cb-down)">{passed ? t("stopUsePassedShort", { date }) : t("stopUseByShort", { date })}</span>;
 }

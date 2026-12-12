@@ -26,18 +26,18 @@ const DEAL = (n: number) => `5e2c7a90-1b3d-4f5e-8a6c-${String(n).padStart(12, "0
 function sampleLedger(now: Date): LedgerEntry[] {
   const deal = (reference: string, n: number) => ({ kind: "deal" as const, reference, dealId: DEAL(n) });
   return [
-    { id: uuid(1), postedAt: at(now, -1), amount: usd("42000"), status: "accrued", source: deal("Brennwald Freight", 1), next: { kind: "cash_pending" }, reversalOf: null },
-    { id: uuid(2), postedAt: at(now, -3), amount: usd("18500"), status: "accrued", source: { kind: "referral", reference: "Marisol Health Network", dealId: DEAL(2) }, next: { kind: "refund_hold", until: day(now, 41) }, reversalOf: null },
-    { id: uuid(3), postedAt: at(now, -6), amount: usd("-7500"), status: "accrued", source: deal("Kestrel Engineering", 3), next: { kind: "refund_hold", until: day(now, 38) }, reversalOf: uuid(9) },
-    { id: uuid(4), postedAt: at(now, -9), amount: usd("26000"), status: "held", source: deal("Oakridge Logistics", 4), next: { kind: "held", reason: "dispute" }, reversalOf: null },
-    { id: uuid(5), postedAt: at(now, -14), amount: usd("31250"), status: "eligible", source: { kind: "order", reference: "Sample order SO-1042", dealId: null }, next: { kind: "next_payout", on: day(now, 9) }, reversalOf: null },
-    { id: uuid(6), postedAt: at(now, -20), amount: usd("4800"), status: "eligible", source: { kind: "affiliate", reference: "Sample affiliate link", dealId: null }, next: { kind: "below_minimum" }, reversalOf: null },
-    { id: uuid(7), postedAt: at(now, -27), amount: usd("12000"), status: "accrued", source: deal("Larkspur Studios", 5), next: { kind: "verification" }, reversalOf: null },
-    { id: uuid(8), postedAt: at(now, -33), amount: usd("2500"), status: "held", source: { kind: "adjustment", reference: "Sample adjustment", dealId: null }, next: { kind: "held", reason: "review" }, reversalOf: null },
-    { id: uuid(9), postedAt: at(now, -40), amount: usd("7500"), status: "accrued", source: deal("Kestrel Engineering", 3), next: { kind: "refund_hold", until: day(now, 38) }, reversalOf: null },
-    { id: uuid(10), postedAt: at(now, -52), amount: usd("56000"), status: "paid", source: deal("Brennwald Freight", 1), next: { kind: "paid", payoutId: uuid(101), paidOn: day(now, -22) }, reversalOf: null },
-    { id: uuid(11), postedAt: at(now, -61), amount: usd("21000"), status: "paid", source: { kind: "referral", reference: "Fernhill Dental", dealId: DEAL(6) }, next: { kind: "paid", payoutId: uuid(101), paidOn: day(now, -22) }, reversalOf: null },
-    { id: uuid(12), postedAt: at(now, -88), amount: usd("39000"), status: "paid", source: deal("Oakridge Logistics", 4), next: { kind: "paid", payoutId: uuid(102), paidOn: day(now, -53) }, reversalOf: null },
+    { id: uuid(1), reference: "SAMPLE-LE-0001", postedAt: at(now, -1), amount: usd("42000"), status: "accrued", source: deal("Brennwald Freight", 1), next: { kind: "cash_pending" }, reversalOf: null },
+    { id: uuid(2), reference: "SAMPLE-LE-0002", postedAt: at(now, -3), amount: usd("18500"), status: "accrued", source: { kind: "referral", reference: "Marisol Health Network", dealId: DEAL(2) }, next: { kind: "refund_hold", until: day(now, 41) }, reversalOf: null },
+    { id: uuid(3), reference: "SAMPLE-LE-0003", postedAt: at(now, -6), amount: usd("-7500"), status: "accrued", source: deal("Kestrel Engineering", 3), next: { kind: "refund_hold", until: day(now, 38) }, reversalOf: { id: uuid(9), reference: "SAMPLE-LE-0009", postedAt: at(now, -40), amount: usd("7500") } },
+    { id: uuid(4), reference: "SAMPLE-LE-0004", postedAt: at(now, -9), amount: usd("26000"), status: "held", source: deal("Oakridge Logistics", 4), next: { kind: "held", reason: "dispute" }, reversalOf: null },
+    { id: uuid(5), reference: "SAMPLE-LE-0005", postedAt: at(now, -14), amount: usd("31250"), status: "eligible", source: { kind: "order", reference: "Sample order SO-1042", dealId: null }, next: { kind: "next_payout", on: day(now, 9) }, reversalOf: null },
+    { id: uuid(6), reference: "SAMPLE-LE-0006", postedAt: at(now, -20), amount: usd("4800"), status: "eligible", source: { kind: "affiliate", reference: "Sample affiliate link", dealId: null }, next: { kind: "below_minimum" }, reversalOf: null },
+    { id: uuid(7), reference: "SAMPLE-LE-0007", postedAt: at(now, -27), amount: usd("12000"), status: "accrued", source: deal("Larkspur Studios", 5), next: { kind: "verification" }, reversalOf: null },
+    { id: uuid(8), reference: "SAMPLE-LE-0008", postedAt: at(now, -33), amount: usd("2500"), status: "held", source: { kind: "adjustment", reference: "Sample adjustment", dealId: null }, next: { kind: "held", reason: "review" }, reversalOf: null },
+    { id: uuid(9), reference: "SAMPLE-LE-0009", postedAt: at(now, -40), amount: usd("7500"), status: "accrued", source: deal("Kestrel Engineering", 3), next: { kind: "refund_hold", until: day(now, 38) }, reversalOf: null },
+    { id: uuid(10), reference: "SAMPLE-LE-0010", postedAt: at(now, -52), amount: usd("56000"), status: "paid", source: deal("Brennwald Freight", 1), next: { kind: "paid", payoutId: uuid(101), paidOn: day(now, -22) }, reversalOf: null },
+    { id: uuid(11), reference: "SAMPLE-LE-0011", postedAt: at(now, -61), amount: usd("21000"), status: "paid", source: { kind: "referral", reference: "Fernhill Dental", dealId: DEAL(6) }, next: { kind: "paid", payoutId: uuid(101), paidOn: day(now, -22) }, reversalOf: null },
+    { id: uuid(12), reference: "SAMPLE-LE-0012", postedAt: at(now, -88), amount: usd("39000"), status: "paid", source: deal("Oakridge Logistics", 4), next: { kind: "paid", payoutId: uuid(102), paidOn: day(now, -53) }, reversalOf: null },
   ];
 }
 

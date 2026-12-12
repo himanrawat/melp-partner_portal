@@ -2,11 +2,12 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { CircleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { EarningStatusSchema, type EarningStatus, type LedgerEntry, type LedgerPage, type NextStep } from "@melp/contracts/draft";
+import { useLocale, useTranslations } from "next-intl";
+import { EarningStatusSchema, type EarningStatus, type LedgerEntry, type LedgerPage, type NextStep, type ReversedEntry } from "@melp/contracts/draft";
 import { Link } from "../../i18n/navigation";
 import { SelectMenu } from "../form/select-menu";
 import { Amount } from "../format/amount";
+import { formatMoney } from "../format/money";
 import { useDateFormat } from "../format/use-date-format";
 import { StatePanel } from "../state/state-panel";
 import { ScrollRegion } from "../layout/scroll-region";
@@ -23,7 +24,8 @@ type Rows =
   | Readonly<{ status: "ready"; page: LedgerPage }>
   | Readonly<{ status: "failed"; failure: FailureKey }>;
 
-type More = Readonly<{ status: "idle" }> | Readonly<{ status: "loading" }> | Readonly<{ status: "failed"; failure: FailureKey }>;
+/** "added": a further page arrived with `count` new rows, announced to screen readers. */
+type More = Readonly<{ status: "idle" }> | Readonly<{ status: "loading" }> | Readonly<{ status: "added"; count: number }> | Readonly<{ status: "failed"; failure: FailureKey }>;
 
 type Props = Readonly<{ api: EarningsApi; onAccessLost: (loss: AccessLoss) => void }>;
 
@@ -42,6 +44,10 @@ export function LedgerSection({ api, onAccessLost }: Props) {
   const [more, setMore] = useState<More>({ status: "idle" });
   /** Bumped by every first-page read, so a further page asked for under an older filter is dropped. */
   const generation = useRef(0);
+  /* leaving the page (or Try again after lost access remounting it) drops a further page still on its way */
+  useEffect(() => () => {
+    generation.current += 1;
+  }, []);
 
   useEffect(() => {
     generation.current += 1;
@@ -86,9 +92,11 @@ export function LedgerSection({ api, onAccessLost }: Props) {
     if (result.kind === "ok") {
       const seen = new Set(page.items.map((e) => e.id));
       // an entry posted between pages can shift one onto the next page: show it once
-      const items = [...page.items, ...result.data.items.filter((e) => !seen.has(e.id))];
-      setRows({ status: "ready", page: { ...result.data, items } });
-      setMore({ status: "idle" });
+      const added = result.data.items.filter((e) => !seen.has(e.id));
+      setRows({ status: "ready", page: { ...result.data, items: [...page.items, ...added] } });
+      setMore({ status: "added", count: added.length });
+      // the last page removes the focused Show more: focus moves to the section heading
+      if (result.data.nextCursor === null) window.requestAnimationFrame(() => document.getElementById(HEADING.ledger)?.focus());
       return;
     }
     const failure = failureKey(result);
@@ -108,7 +116,7 @@ export function LedgerSection({ api, onAccessLost }: Props) {
   return (
     <Section id={HEADING.ledger} title={t("ledgerTitle")} i={2} busy={rows.status === "loading" || more.status === "loading"} aside={aside}>
       {rows.status === "loading" && <SectionLoading label={t("loadingLedger")} />}
-      {rows.status === "failed" && <SectionProblem failure={rows.failure} onRetry={again} />}
+      {rows.status === "failed" && <SectionProblem title={t("ledgerFailedTitle")} failure={rows.failure} onRetry={again} />}
       {rows.status === "ready" && (
         <LedgerBody page={rows.page} filtered={filter !== null} onClear={() => changeFilter(ALL)} more={more} onMore={() => void loadMore(rows.page)} />
       )}
@@ -122,7 +130,7 @@ function LedgerBody({ page, filtered, onClear, more, onMore }: BodyProps) {
   const t = useTranslations("Earnings");
   if (page.items.length === 0 && filtered) {
     return (
-      <StatePanel kind="noResults" size="compact" headingLevel={3} className="px-5 py-8 max-sm:px-4" title={t("noMatchTitle")}
+      <StatePanel kind="noResults" size="compact" headingLevel={3} live className="px-5 py-8 max-sm:px-4" title={t("noMatchTitle")} description={t("noMatchBody")}
         actions={<button type="button" className="m-btn m-btn-ink" onClick={onClear}>{t("clearFilter")}</button>} />
     );
   }
@@ -136,6 +144,7 @@ function LedgerBody({ page, filtered, onClear, more, onMore }: BodyProps) {
       <ScrollRegion labelledBy={HEADING.ledger}>
         <LedgerTable items={page.items} />
       </ScrollRegion>
+      <p role="status" className="sr-only">{more.status === "added" ? t("moreAdded", { count: more.count }) : ""}</p>
       {page.nextCursor !== null && (
         <div className="flex flex-wrap items-center gap-3 border-t border-(--cb-line) px-5 py-3 max-sm:px-4">
           {/* aria-disabled, not disabled: the button keeps focus while the page loads */}
@@ -195,10 +204,18 @@ function SourceCell({ entry }: Readonly<{ entry: LedgerEntry }>) {
       {source.dealId === null
         ? <b className="font-semibold" dir="auto">{source.reference}</b>
         : <Link href={{ pathname: "/deals", query: { deal: source.dealId } }} className="font-semibold underline-offset-[3px] hover:underline" dir="auto">{source.reference}</Link>}
-      <small className="cb-faint text-xs">{t(`source_${source.kind}`)}</small>
-      {entry.reversalOf !== null && <small className="cb-muted text-xs">{t("correction")}</small>}
+      <small className="cb-faint text-xs">{t(`source_${source.kind}`)} · <span dir="auto">{entry.reference}</span></small>
+      {entry.reversalOf !== null && <Correction reversed={entry.reversalOf} />}
     </div>
   );
+}
+
+/** Which entry a correction reverses: its reference, amount and the day it was posted. */
+function Correction({ reversed }: Readonly<{ reversed: ReversedEntry }>) {
+  const t = useTranslations("Earnings");
+  const locale = useLocale();
+  const fmt = useDateFormat();
+  return <small className="cb-muted text-xs">{t("correctionOf", { ref: reversed.reference, amount: formatMoney(locale, reversed.amount), date: fmt.day(reversed.postedAt) })}</small>;
 }
 
 /** What has to happen next for the entry to move on, in words. */

@@ -3,14 +3,17 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { ApiResult } from "../../lib/api/result";
 import { useSearchParams } from "next/navigation";
-import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DealKindSchema, type DealDetail, type DealKind, type DealListResponse, type DealSummary, type RegisterRequest } from "@melp/contracts/draft";
 import { DealList } from "./deal-list";
 import { DealDetailView, BackButton, DETAIL_HEADING, type DetailAction } from "./deal-detail";
 import { dealsApi, type DealQuery, type DealsApi } from "./deals-api";
 import { failureKey, listFailureKey, toSummary, withFavorite, without, type FailureKey } from "./deals-model";
-import { LIST_HEADING, Problem, Skeleton, Unavailable } from "./deals-parts";
+import { Land } from "../../components/corbel/components/land";
+import { RetryButton } from "../state/retry-button";
+import { StatePanel } from "../state/state-panel";
+import type { StateKind } from "../state/state-kind";
+import { LIST_HEADING, problemText, Skeleton, Unavailable } from "./deals-parts";
 import { REGISTER_HEADING, RegisterForm, type RegisterOutcome } from "./register-form";
 import { useFocusRecovery } from "../layout/use-focus-recovery";
 import { nextListFailure } from "../../lib/api/failure";
@@ -607,6 +610,13 @@ type FailedProps = Readonly<{
   loading?: boolean;
 }>;
 
+/** Each failure drawn as the state it is: missing, refused, or not loaded. */
+function failedKind(failure: FailureKey): StateKind {
+  if (failure === "failNotFound") return "notFound";
+  if (failure === "failSession" || failure === "failDenied") return "noAccess";
+  return "loadFailed";
+}
+
 /** A deal or the registration form that cannot be shown (missing, denied, signed out, unavailable): why, and a way back or to try again. */
 function Failed({ heading, title, failure, kept, onBack, onRetry, loading = false }: FailedProps) {
   const t = useTranslations("Deals");
@@ -614,12 +624,12 @@ function Failed({ heading, title, failure, kept, onBack, onRetry, loading = fals
   return (
     <div className="grid max-w-3xl gap-3">
       <BackButton onBack={onBack} />
-      {/* tabIndex -1: focus moves here when the view opens; it is not a tab stop */}
-      <h2 id={heading} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
-      <Problem failure={failure} kept={kept} />
-      <button type="button" className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={loading || undefined} aria-busy={loading || undefined} onClick={() => { if (!loading) onRetry(); }}>
-        <RotateCw size={14} aria-hidden="true" />{loading ? t("loading") : tCommon("retry")}
-      </button>
+      <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={heading}>
+        {/* focus moves to the heading when the view opens */}
+        <StatePanel kind={failedKind(failure)} layout="split" live headingId={heading} focusableHeading title={title}
+          description={problemText({ t, failure, kept, change: false })}
+          actions={<RetryButton label={tCommon("retry")} busy={loading} busyLabel={t("loading")} onRetry={onRetry} />} />
+      </Land>
     </div>
   );
 }

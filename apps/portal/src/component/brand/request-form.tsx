@@ -15,6 +15,8 @@ import { FIELD_ORDER, emptyRequest, toRequest, validate, type FieldError, type F
 export type RequestTarget = Readonly<{ assetId: string; revises: BrandRequest | null }>;
 
 type Props = Readonly<{
+  /** Where focus goes once the sheet has closed: see useReturnFocus. */
+  returnFocusTo?: () => string | false | null;
   /** null: the form is closed. */
   target: RequestTarget | null;
   /** The assets in the library now; only those the API lets this member request are offered. */
@@ -22,6 +24,12 @@ type Props = Readonly<{
   onSubmit: (request: BrandRequestCreate) => Promise<ApiResult<BrandRequest>>;
   /** The request was recorded; called only while this form is still open on the same target. */
   onSent: (request: BrandRequest) => void;
+  /** The session ended or access was withdrawn while sending: the page stops showing the kit. */
+  onAccessLost: (failure: FailureKey) => void;
+  /** A send met a conflict: the caller reads the list again; the form stays open with what was typed. */
+  onConflict: () => void;
+  /** Access ended: the form empties at once instead of keeping what was typed on screen while it slides away. */
+  cleared?: boolean;
   onClose: () => void;
 }>;
 
@@ -35,13 +43,15 @@ function initialValues(target: RequestTarget): RequestValues {
 }
 
 /** Ask to use an asset: which asset, where, and how. A failure keeps what was typed. */
-export function RequestForm({ target, assets, onSubmit, onSent, onClose }: Props) {
+export function RequestForm({ returnFocusTo, target, assets, onSubmit, onSent, onAccessLost, onConflict, onClose, cleared = false }: Props) {
   const t = useTranslations("Brand");
   const tCommon = useTranslations("Common");
   const [opened, setOpened] = useState<RequestTarget | null>(target);
   const [values, setValues] = useState<RequestValues>(() => (target === null ? emptyRequest() : initialValues(target)));
   const [errors, setErrors] = useState<RequestErrors>({});
   const [busy, setBusy] = useState(false);
+  /* set at once when a send starts (state lags a render), so no close path slips past while it is in flight */
+  const sending = useRef(false);
   const [failure, setFailure] = useState<FailureKey | null>(null);
   /* a newly opened form starts from its target; the last one stays on screen while the sheet slides away */
   if (target !== opened) {
@@ -59,8 +69,11 @@ export function RequestForm({ target, assets, onSubmit, onSent, onClose }: Props
     current.current = target;
   }, [target]);
 
-  const requestable = assets.filter((a) => a.canRequest);
-  const assetOptions = requestable.map((a) => ({ value: a.id, label: a.name }));
+  const revising = opened?.revises ?? null;
+  // a revision is about its own asset only, under the name it was requested by (it may have left the library since)
+  const assetOptions = revising === null
+    ? assets.filter((a) => a.canRequest).map((a) => ({ value: a.id, label: a.name }))
+    : [{ value: revising.assetId, label: revising.assetName }];
   const channelOptions = BrandUseChannelSchema.options.map((c) => ({ value: c, label: t(`channel_${c}`) }));
 
   const set = (name: FieldName, value: string) => {
@@ -71,13 +84,13 @@ export function RequestForm({ target, assets, onSubmit, onSent, onClose }: Props
 
   const close = () => {
     // waits while sending, so the answer (the new request, or why it failed) is shown with what was typed
-    if (!busy) onClose();
+    if (!busy && !sending.current) onClose();
   };
 
   const submit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || target === null) return;
-    const found = validate(values, assets);
+    const found = validate(values, assets, target.revises?.assetId ?? null);
     setErrors(found);
     const first = FIELD_ORDER.find((name) => found[name]);
     if (first) {
@@ -85,16 +98,27 @@ export function RequestForm({ target, assets, onSubmit, onSent, onClose }: Props
       requestAnimationFrame(() => document.getElementById(fieldId(first))?.focus());
       return;
     }
-    const request = toRequest(values, assets, target.revises?.id ?? null);
+    const request = toRequest(values, assets, target.revises);
     if (request === null) return;
     const sentFrom = target;
     setFailure(null);
     setBusy(true);
+    sending.current = true;
     const result = await onSubmit(request);
+    sending.current = false;
     if (current.current !== sentFrom) return;
     setBusy(false);
-    if (result.kind === "ok") onSent(result.data);
-    else setFailure(failureKey(result));
+    if (result.kind === "ok") {
+      onSent(result.data);
+      return;
+    }
+    const failed = failureKey(result);
+    if (failed === "failSession" || failed === "failDenied") {
+      onAccessLost(failed);
+      return;
+    }
+    setFailure(failed);
+    if (failed === "failConflict") onConflict();
   };
 
   const errorCount = Object.values(errors).filter(Boolean).length;
@@ -109,8 +133,8 @@ export function RequestForm({ target, assets, onSubmit, onSent, onClose }: Props
   );
 
   return (
-    <Sheet open={target !== null} onClose={close} title={title} closeLabel={tCommon("close")} footer={footer}>
-      <form id={FORM_ID} onSubmit={(e) => void submit(e)} noValidate className="grid gap-4.5" aria-describedby="brand-request-intro">
+    <Sheet open={target !== null} onClose={close} returnFocusTo={returnFocusTo} title={title} closeLabel={tCommon("close")} footer={cleared ? undefined : footer}>
+      {!cleared && <form id={FORM_ID} onSubmit={(e) => void submit(e)} noValidate className="grid gap-4.5" aria-describedby="brand-request-intro">
         <p id="brand-request-intro" className="cb-muted text-[13px] leading-relaxed">{opened?.revises ? t("reviseIntro", { ref: opened.revises.reference }) : t("requestIntro")}</p>
         {errorCount > 0 && (
           <p role="alert" className="m-alert text-[13px]" data-tone="error">
@@ -136,8 +160,8 @@ export function RequestForm({ target, assets, onSubmit, onSent, onClose }: Props
         <Field name="publishOn" label={t("field_publishOn")} optional error={errors.publishOn}>
           {(common) => <input id={common.id} name="publishOn" type="date" className="m-input" readOnly={busy} aria-invalid={common.invalid || undefined} aria-describedby={common.describedBy} value={values.publishOn} onChange={(e) => set("publishOn", e.target.value)} />}
         </Field>
-        {failure && <Problem failure={failure} kept="keptValues" />}
-      </form>
+        {failure && <Problem failure={failure === "failConflict" ? "failConflictForm" : failure} kept="keptValues" />}
+      </form>}
     </Sheet>
   );
 }

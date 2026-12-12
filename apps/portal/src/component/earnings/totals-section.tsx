@@ -30,7 +30,7 @@ export function TotalsSection({ api, onAccessLost }: Props) {
   return (
     <Section id={HEADING.totals} title={t("totalsTitle")} i={1} busy={read.status === "loading"} aside={aside}>
       {read.status === "loading" && <SectionLoading label={t("loadingTotals")} rows={1} tall />}
-      {read.status === "failed" && <SectionProblem failure={read.failure} onRetry={again} />}
+      {read.status === "failed" && <SectionProblem title={t("totalsFailedTitle")} failure={read.failure} onRetry={again} />}
       {read.status === "ready" && <TotalsBody totals={read.data} />}
     </Section>
   );

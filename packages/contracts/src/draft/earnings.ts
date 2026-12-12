@@ -119,21 +119,40 @@ export const NEXT_STEPS_FOR_STATUS: Readonly<Record<EarningStatus, readonly Next
 };
 
 /** One posting as the partner sees it. Never edited: a correction is a new, negative entry that names the one it reverses. */
+/** The entry a correction reverses, as the partner saw it. */
+/** Short reference shown to people for one ledger entry, e.g. on a call with Melp finance. */
+const EntryReference = z.string().min(1).max(32);
+
+export const ReversedEntrySchema = z.strictObject({
+  id: z.uuid(),
+  reference: EntryReference,
+  postedAt: Timestamp,
+  amount: MoneySchema,
+});
+export type ReversedEntry = z.infer<typeof ReversedEntrySchema>;
+
 export const LedgerEntrySchema = z.strictObject({
   id: z.uuid(),
+  reference: EntryReference,
   postedAt: Timestamp,
   amount: SignedMoneySchema,
   status: EarningStatusSchema,
   source: EarningSourceSchema,
   next: NextStepSchema,
-  /** The entry this one reverses, for a correction. */
-  reversalOf: z.uuid().nullable(),
+  /**
+   * The entry this one reverses, for a correction: enough for the partner to
+   * tell it apart from other entries for the same source, even when it is on
+   * another page.
+   */
+  reversalOf: ReversedEntrySchema.nullable(),
 }).refine((e) => NEXT_STEPS_FOR_STATUS[e.status].includes(e.next.kind), {
   message: "the next step must fit the status",
 }).refine((e) => e.amount.amountMinor.startsWith("-") === (e.reversalOf !== null), {
   message: "an amount is negative exactly when it reverses an earlier entry",
-}).refine((e) => e.reversalOf !== e.id, {
-  message: "an entry cannot reverse itself",
+}).refine((e) => e.reversalOf === null || (e.reversalOf.id !== e.id && e.reversalOf.reference !== e.reference && Date.parse(e.reversalOf.postedAt) <= Date.parse(e.postedAt)), {
+  message: "an entry reverses another, earlier entry",
+}).refine((e) => e.reversalOf === null || (e.reversalOf.amount.currency === e.amount.currency && `-${e.reversalOf.amount.amountMinor}` === e.amount.amountMinor), {
+  message: "a correction is the exact negative of the entry it reverses, in its currency",
 });
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>;
 
@@ -166,8 +185,8 @@ export const PayoutSchema = z.strictObject({
   message: "a period starts before it ends",
 }).refine((p) => p.status === "paid" || (p.status === "scheduled") === (p.scheduledOn !== null), {
   message: "a scheduled payout has a send day; one still preparing or failed has none",
-}).refine((p) => (p.status === "paid") === (p.paidOn !== null) && (p.status === "paid" || p.reference === null), {
-  message: "only a paid payout has a paid day and a reference",
+}).refine((p) => (p.status === "paid") === (p.paidOn !== null) && (p.status === "paid") === (p.reference !== null), {
+  message: "a paid payout, and only a paid one, has a paid day and Melp's payment reference",
 }).refine((p) => (p.status === "failed") === (p.failure !== null), {
   message: "only a failed payout has a failure reason",
 });
@@ -183,7 +202,8 @@ export const PayoutsResponseSchema = z.strictObject({
 export type PayoutsResponse = z.infer<typeof PayoutsResponseSchema>;
 
 /** A rate in basis points (1% = 100). */
-const Bps = z.int().min(0).max(10_000);
+/** A rate in basis points as the approved schedule states it; any cap is the commercial rule's to apply, not the response's. */
+const Bps = z.int().min(0);
 
 const TermsVersionBase = {
   id: z.uuid(),

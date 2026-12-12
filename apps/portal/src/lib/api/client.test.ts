@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { apiRead } from "./client";
+import { apiRead, requestHeaders } from "./client";
 
 /** A response whose headers arrived but whose body breaks off. */
 function brokenBody(status: number): Response {
@@ -27,5 +27,15 @@ describe("apiRead", () => {
   it("treats a network failure as an outage", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     expect(await apiRead("/x", z.object({}))).toEqual({ kind: "unavailable" });
+  });
+});
+
+describe("requestHeaders", () => {
+  it("asks the API for the portal's language, so display text comes back in it", () => {
+    expect(requestHeaders({ accept: "application/json" }, "ar")).toEqual({ accept: "application/json", "accept-language": "ar" });
+  });
+
+  it("leaves the browser's default when the page has no language", () => {
+    expect(requestHeaders({ accept: "application/json" }, null)).toEqual({ accept: "application/json" });
   });
 });

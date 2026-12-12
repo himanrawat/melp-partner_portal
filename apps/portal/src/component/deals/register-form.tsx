@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { StatePanel } from "../state/state-panel";
 import type { DealKind, DealListResponse, Eligibility, RegisterRequest } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { SelectMenu } from "../form/select-menu";
@@ -160,17 +161,13 @@ function NotAllowed({ kind, reason, allowed, onKind, onCancel }: Readonly<{
   return (
     <div className="grid gap-4 max-sm:gap-3">
       <BackButton onBack={onCancel} />
-      <Land immediate className="cb-pane grid max-w-3xl gap-3 p-5 sm:p-6" aria-labelledby={REGISTER_HEADING}>
-        {/* tabIndex -1: focus moves here when the view opens; it is not a tab stop */}
-        <h2 id={REGISTER_HEADING} tabIndex={-1} className="text-[20px] font-semibold tracking-[-0.02em]">{t(`registerTitle_${kind}`)}</h2>
-        <p className="cb-muted text-[13.5px] leading-relaxed">{t(`cannot_${reason}`, { kind: t(`kind_${kind}`) })}</p>
-        {allowed.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {allowed.map((k) => (
-              <button key={k} type="button" className="m-btn m-btn-primary" onClick={() => onKind(k)}>{t(REGISTER_LABEL[k])}</button>
-            ))}
-          </div>
-        )}
+      <Land immediate className="cb-pane max-w-3xl p-5 sm:p-6" aria-labelledby={REGISTER_HEADING}>
+        {/* focus moves to the heading when the view opens; the kinds this account may register are the way forward */}
+        <StatePanel kind="noAccess" layout="split" headingId={REGISTER_HEADING} focusableHeading title={t(`registerTitle_${kind}`)}
+          description={t(`cannot_${reason}`, { kind: t(`kind_${kind}`) })}
+          actions={allowed.length === 0 ? undefined : allowed.map((k) => (
+            <button key={k} type="button" className="m-btn m-btn-primary" onClick={() => onKind(k)}>{t(REGISTER_LABEL[k])}</button>
+          ))} />
       </Land>
     </div>
   );

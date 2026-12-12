@@ -1,17 +1,21 @@
 import type { BrandRequest, BrandRequestStatus, BrandRevocation } from "@melp/contracts/draft";
 
 /** Message keys (namespace Brand) explaining why a call showed or changed nothing. */
-export { failureKey, listFailureKey, type FailureKey } from "../../lib/api/failure";
+export { accessLost, failureKey, listFailureKey, nextListFailure, type FailureKey } from "../../lib/api/failure";
 
 /** Statuses still waiting on someone: Melp's review, or the partner's revision. */
 const OPEN: ReadonlySet<BrandRequestStatus> = new Set(["submitted", "changes_requested"]);
 
 export type RequestCounts = Readonly<{ open: number; approved: number; stopUse: number }>;
 
-/** The figures above the tabs, counted from the requests the API returned. */
+/**
+ * The figures above the tabs, counted from the requests the API returned. A
+ * request a later one revises is no longer open: its revision is the one waiting.
+ */
 export function requestCounts(items: readonly BrandRequest[]): RequestCounts {
+  const revised = new Set(items.flatMap((r) => (r.revises === null ? [] : [r.revises])));
   return {
-    open: items.filter((r) => OPEN.has(r.status)).length,
+    open: items.filter((r) => OPEN.has(r.status) && !revised.has(r.id)).length,
     approved: items.filter((r) => r.status === "approved").length,
     stopUse: items.filter((r) => r.status === "revoked").length,
   };
@@ -65,4 +69,19 @@ function decisionStep(request: BrandRequest): StepState {
 /** A request newly sent goes first, as the list is newest first; one it revises keeps its place. */
 export function addRequest(items: readonly BrandRequest[], next: BrandRequest): BrandRequest[] {
   return [next, ...items.filter((r) => r.id !== next.id)];
+}
+
+/**
+ * The requests to show: the last read, plus any request sent since that the
+ * read does not include yet (sent while the list was loading, or before a
+ * read that started earlier answered). The read's own copy wins.
+ */
+export function withSent(items: readonly BrandRequest[], sent: readonly BrandRequest[]): BrandRequest[] {
+  const known = new Set(items.map((r) => r.id));
+  return [...sent.filter((r) => !known.has(r.id)), ...items];
+}
+
+/** Requests already revised on this visit can't be revised again: the API has closed them. */
+export function closeRevised(items: readonly BrandRequest[], revised: ReadonlySet<string>): BrandRequest[] {
+  return items.map((r) => (revised.has(r.id) && r.canRevise ? { ...r, canRevise: false } : r));
 }

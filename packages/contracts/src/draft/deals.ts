@@ -103,6 +103,8 @@ export const ReviewSchema = z.strictObject({
   decidedAt: Timestamp.nullable(),
   reason: DealReasonSchema.nullable(),
   note: z.string().min(1).nullable(),
+}).refine((r) => (r.state === "rejected" || r.state === "conflict") === (r.reason !== null), {
+  message: "manual review records a reason for a rejection or conflict, and only then",
 });
 export type Review = z.infer<typeof ReviewSchema>;
 

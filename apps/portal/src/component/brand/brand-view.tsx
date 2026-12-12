@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import type { BrandAssetsResponse, BrandRequest, BrandRequestListResponse } from "@melp/contracts/draft";
@@ -13,7 +13,9 @@ import { RetryButton } from "../state/retry-button";
 import { StatePanel } from "../state/state-panel";
 import { AssetLibrary, RequestFlow } from "./asset-library";
 import type { BrandApi } from "./brand-api";
-import { addRequest, listFailureKey, requestCounts, type FailureKey } from "./brand-model";
+import { useFocusRecovery } from "../layout/use-focus-recovery";
+import { useReturnFocus } from "../layout/use-return-focus";
+import { accessLost, closeRevised, listFailureKey, nextListFailure, requestCounts, withSent, type FailureKey } from "./brand-model";
 import { HEADING, Placeholder, TAB_PANEL } from "./brand-parts";
 import { RequestForm, type RequestTarget } from "./request-form";
 import { RequestList } from "./request-list";
@@ -35,38 +37,91 @@ type Read<T> =
   | Readonly<{ status: "ready"; data: T }>
   | Readonly<{ status: "failed"; failure: FailureKey }>;
 
-/** Reads once when mounted and again on retry; an answer that arrives after a newer read started is dropped. */
-function useRead<T>(read: () => Promise<ApiResult<T>>): [Read<T>, (data: T) => void, () => void] {
+type ReadControl<T> = Readonly<{
+  state: Read<T>;
+  /** A lost session or access, held through retries (loading included) until a read succeeds. */
+  held: FailureKey | null;
+  retry: () => void;
+  fail: (failure: FailureKey) => void;
+}>;
+
+/**
+ * Reads once when mounted and again on retry. Each read or failure starts a
+ * new generation; an answer from an older one is dropped, so a slow read
+ * can't overwrite a newer read or a lost access.
+ */
+function useRead<T>(read: () => Promise<ApiResult<T>>): ReadControl<T> {
   const [state, setState] = useState<Read<T>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const generation = useRef(0);
+  const lastFailure = useRef<FailureKey | null>(null);
+  const [held, setHeld] = useState<FailureKey | null>(null);
   useEffect(() => {
-    let live = true;
+    generation.current += 1;
+    const mine = generation.current;
     void read().then((result) => {
-      if (!live) return;
-      setState(result.kind === "ok" ? { status: "ready", data: result.data } : { status: "failed", failure: listFailureKey(result) });
+      if (generation.current !== mine) return;
+      if (result.kind === "ok") {
+        lastFailure.current = null;
+        setHeld(null);
+        setState({ status: "ready", data: result.data });
+        return;
+      }
+      // a lost session or access stays in force until a read succeeds, even if a retry then meets an outage
+      lastFailure.current = nextListFailure(lastFailure.current, listFailureKey(result));
+      setHeld(accessLost(lastFailure.current) ? lastFailure.current : null);
+      setState({ status: "failed", failure: lastFailure.current });
     });
     return () => {
-      live = false;
+      generation.current += 1;
     };
   }, [read, attempt]);
-  const replace = useCallback((data: T) => setState({ status: "ready", data }), []);
   const retry = useCallback(() => {
     setState({ status: "loading" });
     setAttempt((n) => n + 1);
   }, []);
-  return [state, replace, retry];
+  /* access lost elsewhere (a send or a download): show no access until a read succeeds */
+  const fail = useCallback((failure: FailureKey) => {
+    generation.current += 1;
+    lastFailure.current = failure;
+    setHeld(failure);
+    setState({ status: "failed", failure });
+  }, []);
+  return useMemo(() => ({ state, held, retry, fail }), [state, held, retry, fail]);
+}
+
+/** While access is lost: a read that is loading again shows as loading, anything else as the lost access. */
+function masked<T>(read: Read<T>, lost: FailureKey | null): Read<T> {
+  if (lost === null || read.status === "loading") return read;
+  return { status: "failed", failure: lost };
 }
 
 type Tab = "library" | "requests";
 
 function Connected({ api }: Readonly<{ api: BrandApi }>) {
   const t = useTranslations("Brand");
-  const [assets, , retryAssets] = useRead<BrandAssetsResponse>(api.assets);
-  const [requests, replaceRequests, retryRequests] = useRead<BrandRequestListResponse>(api.requests);
+  const assetsRead = useRead<BrandAssetsResponse>(api.assets);
+  const requestsRead = useRead<BrandRequestListResponse>(api.requests);
   const [tab, setTab] = useState<Tab>("library");
   const [openId, setOpenId] = useState<string | null>(null);
   const [target, setTarget] = useState<RequestTarget | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  /* requests sent on this visit, kept until a read includes them */
+  const [sentItems, setSentItems] = useState<readonly BrandRequest[]>([]);
+  useFocusRecovery(tab === "library" ? HEADING.library : HEADING.requests);
+  const { focusAfterClose, keepFocus, returnFocusTo } = useReturnFocus();
+
+  /* requests revised on this visit: the API closes them for further revision, so the page does too */
+  const [revised, setRevised] = useState<ReadonlySet<string>>(() => new Set());
+  const requests: Read<BrandRequestListResponse> = requestsRead.state.status === "ready"
+    ? { status: "ready", data: { ...requestsRead.state.data, items: closeRevised(withSent(requestsRead.state.data.items, sentItems), revised) } }
+    : requestsRead.state;
+
+  /* a lost session or access on either read ends the whole kit: no section, count, sheet or form stays from the other */
+  /* held through a retry's loading too, so Try again never briefly shows the other section before access is checked */
+  const lost = assetsRead.held ?? requestsRead.held;
+  const assets = masked(assetsRead.state, lost);
+  const shownRequests = masked(requests, lost);
 
   const closeSheet = useCallback(() => setOpenId(null), []);
   const closeForm = useCallback(() => setTarget(null), []);
@@ -79,21 +134,74 @@ function Connected({ api }: Readonly<{ api: BrandApi }>) {
     setTarget({ assetId, revises: null });
   };
   const revise = (request: BrandRequest) => {
+    // the form sheet opens as the request sheet closes: focus stays with the form
+    keepFocus();
     setOpenId(null);
     setTarget({ assetId: request.assetId, revises: request });
   };
-  /** The new request goes to the top of the list, the Requests tab opens and its heading takes focus. */
+  /** The new request goes to the top of the list (even one still loading), the Requests tab opens and its heading takes focus. */
   const onSent = (request: BrandRequest) => {
-    if (requests.status === "ready") replaceRequests({ ...requests.data, items: addRequest(requests.data.items, request) });
+    setSentItems((items) => [request, ...items.filter((r) => r.id !== request.id)]);
+    const predecessor = request.revises;
+    if (predecessor !== null) setRevised((ids) => new Set(ids).add(predecessor));
     setTarget(null);
     setTab("requests");
     setSent(request.reference);
-    // after the sheet hands focus back, so the confirmation is read from the list it belongs to
-    window.setTimeout(() => document.getElementById(HEADING.requests)?.focus(), 120);
+    // a failed list is read again, so the new request appears with the rest instead of behind the failure
+    if (requestsRead.state.status === "failed") requestsRead.retry();
+    // once the form sheet has gone, so the confirmation is read from the list it belongs to
+    focusAfterClose(HEADING.requests);
+  };
+  /*
+   * When access ends, focus goes to the no-access heading in the open tab: once
+   * a sheet that was open has finished closing, or at once when none was.
+   */
+  /* set when an action inside a sheet lost access, as that sheet is already closing by the time the effect below runs */
+  const sheetClosing = useRef(false);
+  const sheetOpen = target !== null || openId !== null;
+  useEffect(() => {
+    if (lost === null) return;
+    const heading = tab === "library" ? HEADING.library : HEADING.requests;
+    if (sheetOpen || sheetClosing.current) {
+      sheetClosing.current = false;
+      focusAfterClose(heading);
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => document.getElementById(heading)?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [lost, tab, sheetOpen, focusAfterClose]);
+  /** A send met a conflict: the list is read again while the form keeps what was typed. */
+  const rereadRequests = () => requestsRead.retry();
+  /** The session ended or access was withdrawn mid-action: nothing the access covered stays on screen. */
+  const onAccessLost = (failure: FailureKey) => {
+    sheetClosing.current = sheetOpen;
+    setTarget(null);
+    setOpenId(null);
+    setSent(null);
+    setSentItems([]);
+    assetsRead.fail(failure);
+    requestsRead.fail(failure);
+  };
+  /* Try again starts afresh: nothing opened before access was lost comes back on its own */
+  const startOver = () => {
+    setTarget(null);
+    setOpenId(null);
+    setSent(null);
+  };
+  /* after a lost access both reads are checked again, so one section's success can't leave the other masked */
+  const retryAssets = () => {
+    startOver();
+    assetsRead.retry();
+    if (lost !== null) requestsRead.retry();
+  };
+  const retryRequests = () => {
+    startOver();
+    requestsRead.retry();
+    if (lost !== null) assetsRead.retry();
   };
 
   const assetItems = assets.status === "ready" ? assets.data.items : [];
-  const requestItems = requests.status === "ready" ? requests.data.items : [];
+  const requestItems = shownRequests.status === "ready" ? shownRequests.data.items : [];
   const openRequestRecord = openId === null ? null : (requestItems.find((r) => r.id === openId) ?? null);
   const canBrowse = assetItems.some((a) => a.canRequest);
   const tabs = [
@@ -102,11 +210,11 @@ function Connected({ api }: Readonly<{ api: BrandApi }>) {
   ];
   const counts: Partial<Record<Tab, number>> = {};
   if (assets.status === "ready") counts.library = assetItems.length;
-  if (requests.status === "ready") counts.requests = requestItems.length;
+  if (shownRequests.status === "ready") counts.requests = requestItems.length;
 
   return (
     <div className="flex flex-col gap-4 max-sm:gap-3">
-      <Figures assets={assets} requests={requests} />
+      <Figures assets={assets} requests={shownRequests} />
 
       <motion.div className="cb-noscroll -m-0.75 overflow-x-auto p-0.75" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}>
         <div className="min-w-max">
@@ -114,24 +222,34 @@ function Connected({ api }: Readonly<{ api: BrandApi }>) {
         </div>
       </motion.div>
 
-      <p role="status" className="text-[13px] font-semibold empty:hidden">{sent === null ? "" : t("sentNow", { ref: sent })}</p>
+      <p role="status" className="text-[13px] font-semibold empty:hidden">{sent === null || lost !== null ? "" : t("sentNow", { ref: sent })}</p>
 
       <Land i={4} id={TAB_PANEL} role="tabpanel" aria-labelledby={segmentTabId(TAB_PANEL, tab)} className="cb-pane min-w-0 p-5 max-sm:p-4">
-        {tab === "library" && <LibraryPanel read={assets} onRetry={retryAssets} onRequest={startRequest} />}
-        {tab === "requests" && <RequestsPanel read={requests} onRetry={retryRequests} onOpen={openRequest} onBrowse={canBrowse ? () => setTab("library") : null} />}
+        {tab === "library" && <LibraryPanel read={assets} onRetry={retryAssets} onRequest={startRequest} downloadLink={api.downloadLink} onAccessLost={onAccessLost} />}
+        {tab === "requests" && <RequestsPanel read={shownRequests} onRetry={retryRequests} onOpen={openRequest} onBrowse={canBrowse ? () => setTab("library") : null} />}
       </Land>
 
-      <RequestSheet request={openRequestRecord} onClose={closeSheet} onRevise={revise} />
-      <RequestForm target={target} assets={assetItems} onSubmit={api.submit} onSent={onSent} onClose={closeForm} />
+      <RequestSheet request={lost === null ? openRequestRecord : null} cleared={lost !== null} onClose={closeSheet} onRevise={revise} returnFocusTo={returnFocusTo} />
+      <RequestForm target={lost === null ? target : null} cleared={lost !== null} assets={assetItems} onSubmit={api.submit} onSent={onSent} onAccessLost={onAccessLost} onConflict={rereadRequests} onClose={closeForm} returnFocusTo={returnFocusTo} />
     </div>
   );
 }
 
-function LibraryPanel({ read, onRetry, onRequest }: Readonly<{ read: Read<BrandAssetsResponse>; onRetry: () => void; onRequest: (assetId: string) => void }>) {
+function LibraryPanel({ read, onRetry, onRequest, downloadLink, onAccessLost }: Readonly<{
+  read: Read<BrandAssetsResponse>; onRetry: () => void; onRequest: (assetId: string) => void; downloadLink: BrandApi["downloadLink"]; onAccessLost: (failure: FailureKey) => void;
+}>) {
   const t = useTranslations("Brand");
-  if (read.status === "loading") return <Placeholder label={t("loadingAssets")} tall />;
+  if (read.status === "loading") {
+    return (
+      <div className="grid gap-3">
+        {/* the heading is here while loading too, so focus moved by Try again has somewhere to land */}
+        <h2 id={HEADING.library} tabIndex={-1} className="text-[15px] font-semibold">{t("tab_library")}</h2>
+        <Placeholder label={t("loadingAssets")} tall />
+      </div>
+    );
+  }
   if (read.status === "failed") return <ReadFailed failure={read.failure} headingId={HEADING.library} title={t("assetsFailedTitle")} onRetry={onRetry} />;
-  return <AssetLibrary list={read.data} onRequest={onRequest} />;
+  return <AssetLibrary list={read.data} onRequest={onRequest} downloadLink={downloadLink} onAccessLost={onAccessLost} />;
 }
 
 function RequestsPanel({ read, onRetry, onOpen, onBrowse }: Readonly<{ read: Read<BrandRequestListResponse>; onRetry: () => void; onOpen: (id: string) => void; onBrowse: (() => void) | null }>) {
@@ -156,7 +274,8 @@ function ReadFailed({ failure, headingId, title, onRetry }: Readonly<{ failure: 
   const kind = failure === "failSession" || failure === "failDenied" ? "noAccess" : "loadFailed";
   const again = () => {
     onRetry();
-    document.getElementById(headingId)?.focus();
+    // after the loading state has replaced this panel, onto its heading; useFocusRecovery then carries focus to the loaded heading
+    requestAnimationFrame(() => document.getElementById(headingId)?.focus());
   };
   return (
     <StatePanel kind={kind} layout="split" live headingId={headingId} focusableHeading title={title} description={t(failure)}

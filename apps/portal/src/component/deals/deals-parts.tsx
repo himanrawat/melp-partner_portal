@@ -44,7 +44,7 @@ type ProblemTextOptions = Readonly<{ t: (key: "changeUnconfirmed" | FailureKey |
  * it does not say "nothing has changed": it says the outcome is being
  * checked (the record is read again). What was typed is still kept.
  */
-function problemText({ t, failure, kept, change }: ProblemTextOptions): string {
+export function problemText({ t, failure, kept, change }: ProblemTextOptions): string {
   if (change && failure === "failUnavailable") return kept === "keptValues" ? `${t("changeUnconfirmed")} ${t("keptValues")}` : t("changeUnconfirmed");
   return kept === undefined ? t(failure) : `${t(failure)} ${t(kept)}`;
 }

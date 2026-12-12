@@ -42,3 +42,8 @@ export function nextListFailure(current: FailureKey | null, next: FailureKey): F
   const lost = current === "failSession" || current === "failDenied";
   return lost && next !== "failSession" && next !== "failDenied" ? current : next;
 }
+
+/** The session ended or access was withdrawn: the view stops showing what that access covered. */
+export function accessLost(key: FailureKey): boolean {
+  return key === "failSession" || key === "failDenied";
+}

@@ -7,11 +7,13 @@ import type { AffiliateDestination, AffiliateLink, AffiliateLinkCreate } from "@
 import { Sheet } from "../../components/corbel/components/sheet";
 import type { ApiResult } from "../../lib/api/result";
 import { SelectMenu } from "../form/select-menu";
-import { failureKey, type FailureKey } from "./affiliates-model";
+import { accessLost, failureKey, type FailureKey } from "./affiliates-model";
 import { Problem } from "./affiliates-parts";
 import { EMPTY_LINK, FIELD_ORDER, toRequest, validate, type FieldError, type FieldName, type LinkErrors, type LinkValues } from "./link-fields";
 
 type Props = Readonly<{
+  /** Where focus goes once the sheet has closed: see useReturnFocus. */
+  returnFocusTo?: () => string | false | null;
   open: boolean;
   destinations: readonly AffiliateDestination[];
   /** Days after a click that a sign-up is credited, when a policy is in force. */
@@ -19,6 +21,8 @@ type Props = Readonly<{
   onSubmit: (request: AffiliateLinkCreate) => Promise<ApiResult<AffiliateLink>>;
   /** The link was created; called only while this form is still open. */
   onCreated: (link: AffiliateLink) => void;
+  /** The session ended or access was withdrawn while creating: the page stops showing the links. */
+  onAccessLost: (failure: FailureKey) => void;
   onClose: () => void;
 }>;
 
@@ -26,13 +30,15 @@ const FORM_ID = "affiliate-link-form";
 const fieldId = (name: FieldName) => `affiliate-link-${name}`;
 
 /** Create a tracking link: a name the partner recognises, and the Melp page it points to. */
-export function LinkForm({ open, destinations, windowDays, onSubmit, onCreated, onClose }: Props) {
+export function LinkForm({ returnFocusTo, open, destinations, windowDays, onSubmit, onCreated, onAccessLost, onClose }: Props) {
   const t = useTranslations("Affiliates");
   const tCommon = useTranslations("Common");
   const [wasOpen, setWasOpen] = useState(open);
   const [values, setValues] = useState<LinkValues>(EMPTY_LINK);
   const [errors, setErrors] = useState<LinkErrors>({});
   const [busy, setBusy] = useState(false);
+  /* set at once when a send starts (state lags a render), so no close path slips past while it is in flight */
+  const sending = useRef(false);
   const [failure, setFailure] = useState<FailureKey | null>(null);
   /* each opening starts empty; the last values stay on screen while the sheet slides away */
   if (open !== wasOpen) {
@@ -57,7 +63,7 @@ export function LinkForm({ open, destinations, windowDays, onSubmit, onCreated, 
   };
   const close = () => {
     // waits while sending, so the answer (the new link, or why it failed) is shown with what was typed
-    if (!busy) onClose();
+    if (!busy && !sending.current) onClose();
   };
 
   const submit = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -75,11 +81,18 @@ export function LinkForm({ open, destinations, windowDays, onSubmit, onCreated, 
     const sentFrom = opening.current;
     setFailure(null);
     setBusy(true);
+    sending.current = true;
     const result = await onSubmit(request);
+    sending.current = false;
     if (opening.current !== sentFrom) return;
     setBusy(false);
-    if (result.kind === "ok") onCreated(result.data);
-    else setFailure(failureKey(result));
+    if (result.kind === "ok") {
+      onCreated(result.data);
+      return;
+    }
+    const failed = failureKey(result);
+    if (accessLost(failed)) onAccessLost(failed);
+    else setFailure(failed);
   };
 
   const errorCount = Object.values(errors).filter(Boolean).length;
@@ -93,7 +106,7 @@ export function LinkForm({ open, destinations, windowDays, onSubmit, onCreated, 
   );
 
   return (
-    <Sheet open={open} onClose={close} title={t("createTitle")} closeLabel={tCommon("close")} footer={footer}>
+    <Sheet open={open} onClose={close} returnFocusTo={returnFocusTo} title={t("createTitle")} closeLabel={tCommon("close")} footer={footer}>
       <form id={FORM_ID} onSubmit={(e) => void submit(e)} noValidate className="grid gap-4.5" aria-describedby="affiliate-link-intro">
         <p id="affiliate-link-intro" className="cb-muted text-[13px] leading-relaxed">
           {windowDays === null ? t("createIntroNoPolicy") : t("createIntro", { days: windowDays })}
@@ -105,7 +118,7 @@ export function LinkForm({ open, destinations, windowDays, onSubmit, onCreated, 
           </p>
         )}
         <Field name="name" label={t("field_name")} hint={t("nameHint")} error={errors.name}>
-          {(common) => <input id={common.id} name="name" className="m-input" autoComplete="off" dir="auto" required maxLength={80} readOnly={busy} aria-invalid={common.invalid || undefined} aria-describedby={common.describedBy} value={values.name} onChange={(e) => set("name", e.target.value)} />}
+          {(common) => <input id={common.id} name="name" className="m-input" autoComplete="off" dir="auto" required readOnly={busy} aria-invalid={common.invalid || undefined} aria-describedby={common.describedBy} value={values.name} onChange={(e) => set("name", e.target.value)} />}
         </Field>
         <Field name="destinationId" label={t("field_destination")} error={errors.destinationId}>
           {(common) => <SelectMenu {...common} options={destinations.map((d) => ({ value: d.id, label: d.label }))} value={values.destinationId} placeholder={t("choose")} busy={busy} onChange={(v) => set("destinationId", v)} />}

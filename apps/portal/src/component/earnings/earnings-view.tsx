@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Land } from "../../components/corbel/components/land";
 import { RetryButton } from "../state/retry-button";
 import { StatePanel } from "../state/state-panel";
 import type { EarningsApi } from "./earnings-api";
-import type { AccessLoss } from "./earnings-model";
+import type { ApiResult } from "../../lib/api/result";
+import { failureKey, isAccessLoss, type AccessLoss } from "./earnings-model";
 import { HEADING } from "./earnings-parts";
 import { LedgerSection } from "./ledger-section";
 import { PayoutsSection } from "./payouts-section";
@@ -27,35 +28,72 @@ export function EarningsView({ api }: EarningsViewProps) {
   return <Connected api={api} />;
 }
 
+type SectionId = "totals" | "ledger" | "payouts" | "terms";
+type Lost = Readonly<{ loss: AccessLoss; section: SectionId }>;
+
+/** The read that confirms access to a section again: its first read, as the section makes it. */
+function checkRead(api: EarningsApi, section: SectionId): Promise<ApiResult<unknown>> {
+  switch (section) {
+    case "totals":
+      return api.totals();
+    case "ledger":
+      return api.ledger({ status: null, cursor: null });
+    case "payouts":
+      return api.payouts();
+    case "terms":
+      return api.terms();
+  }
+}
+
 /**
  * The four sections read in parallel and fail on their own. A lost session or
  * a denial from any of them removes every section, so no amount stays on
- * screen; Try again mounts them afresh, which reads everything again.
+ * screen. Try again first reads the section that was refused: only when that
+ * read succeeds do the sections return (mounted afresh, so they read again).
+ * Any other answer keeps the page hidden, so an outage on retry never brings
+ * back amounts the denial covered.
  */
 function Connected({ api }: Readonly<{ api: EarningsApi }>) {
-  const [lost, setLost] = useState<AccessLoss | null>(null);
+  const [lost, setLost] = useState<Lost | null>(null);
+  const [checking, setChecking] = useState(false);
   const [round, setRound] = useState(0);
+  const lose = useMemo(() => {
+    const at = (section: SectionId) => (loss: AccessLoss) => setLost((current) => current ?? { loss, section });
+    return { totals: at("totals"), ledger: at("ledger"), payouts: at("payouts"), terms: at("terms") };
+  }, []);
   if (lost !== null) {
-    const again = () => {
+    const again = async () => {
+      setChecking(true);
+      const result = await checkRead(api, lost.section);
+      setChecking(false);
+      if (result.kind !== "ok") {
+        const failure = failureKey(result);
+        // still refused: say why now; an outage leaves the reason that hid the page
+        if (isAccessLoss(failure)) setLost({ loss: failure, section: lost.section });
+        window.requestAnimationFrame(() => document.getElementById(HEADING.lost)?.focus());
+        return;
+      }
       setLost(null);
       setRound((n) => n + 1);
+      // the focused Try again is gone once the sections return: focus moves to the first section's heading
+      window.requestAnimationFrame(() => document.getElementById(HEADING.totals)?.focus());
     };
-    return <AccessLost loss={lost} onRetry={again} />;
+    return <AccessLost loss={lost.loss} checking={checking} onRetry={() => void again()} />;
   }
   return (
     <div key={round} className="grid gap-4 max-sm:gap-3">
-      <TotalsSection api={api} onAccessLost={setLost} />
-      <LedgerSection api={api} onAccessLost={setLost} />
+      <TotalsSection api={api} onAccessLost={lose.totals} />
+      <LedgerSection api={api} onAccessLost={lose.ledger} />
       <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-12">
-        <PayoutsSection api={api} onAccessLost={setLost} className="lg:col-span-6" />
-        <TermsSection api={api} onAccessLost={setLost} className="lg:col-span-6" />
+        <PayoutsSection api={api} onAccessLost={lose.payouts} className="lg:col-span-6" />
+        <TermsSection api={api} onAccessLost={lose.terms} className="lg:col-span-6" />
       </div>
     </div>
   );
 }
 
 /** Access ended part way: why, that nothing is shown, and Try again. Its heading takes focus, as the section that had it is gone. */
-function AccessLost({ loss, onRetry }: Readonly<{ loss: AccessLoss; onRetry: () => void }>) {
+function AccessLost({ loss, checking, onRetry }: Readonly<{ loss: AccessLoss; checking: boolean; onRetry: () => void }>) {
   const t = useTranslations("Earnings");
   const tCommon = useTranslations("Common");
   useEffect(() => {
@@ -66,7 +104,7 @@ function AccessLost({ loss, onRetry }: Readonly<{ loss: AccessLoss; onRetry: () 
       {/* focus moves to the heading when the sections are removed */}
       <StatePanel kind="noAccess" layout="split" live headingId={HEADING.lost} focusableHeading title={t("lostTitle")}
         description={`${t(loss)} ${t("noAmountShown")}`}
-        actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
+        actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} busy={checking} busyLabel={t("checkingAccess")} />} />
     </Land>
   );
 }

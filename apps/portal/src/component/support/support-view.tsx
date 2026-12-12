@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -8,6 +8,7 @@ import type { SupportCase, SupportCasesResponse, SupportContact } from "@melp/co
 import { Count } from "../../components/corbel/components/count";
 import { Land } from "../../components/corbel/components/land";
 import { EXPO } from "../../components/corbel/lib/motion";
+import { useReturnFocus } from "../layout/use-return-focus";
 import { RetryButton } from "../state/retry-button";
 import { StatePanel } from "../state/state-panel";
 import { CaseForm } from "./case-form";
@@ -15,7 +16,8 @@ import { EMPTY_DRAFT, hasDraft, type CaseDraft } from "./case-fields";
 import { CaseSheet } from "./case-sheet";
 import { CaseTable } from "./case-table";
 import type { SupportApi } from "./support-api";
-import { addCase, caseTotals, listFailureKey, type FailureKey } from "./support-model";
+import { useFocusRecovery } from "../layout/use-focus-recovery";
+import { addCase, caseTotals, listFailureKey, nextListFailure, type FailureKey } from "./support-model";
 import { ContactCard, Freshness, HEADING, Placeholder } from "./support-parts";
 
 export type SupportViewProps = Readonly<{
@@ -44,23 +46,46 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
   const [draft, setDraft] = useState<CaseDraft>(EMPTY_DRAFT);
   const [openId, setOpenId] = useState<string | null>(null);
   const [sent, setSent] = useState<SupportCase | null>(null);
+  /* each read or lost access starts a generation; an older read's answer is dropped */
+  const generation = useRef(0);
+  const lastFailure = useRef<FailureKey | null>(null);
+  useFocusRecovery(HEADING.cases);
 
   useEffect(() => {
-    let live = true;
+    generation.current += 1;
+    const mine = generation.current;
     void api.cases().then((result) => {
-      if (!live) return;
-      setRead(result.kind === "ok" ? { status: "ready", data: result.data } : { status: "failed", failure: listFailureKey(result) });
+      if (generation.current !== mine) return;
+      if (result.kind === "ok") {
+        lastFailure.current = null;
+        setRead({ status: "ready", data: result.data });
+        return;
+      }
+      // a lost session or access stays in force until a read succeeds, even if a retry then meets an outage
+      lastFailure.current = nextListFailure(lastFailure.current, listFailureKey(result));
+      setRead({ status: "failed", failure: lastFailure.current });
     });
     return () => {
-      live = false;
+      generation.current += 1;
     };
   }, [api, attempt]);
 
   const retry = () => {
     setRead({ status: "loading" });
     setAttempt((n) => n + 1);
-    document.getElementById(HEADING.cases)?.focus();
+    // after the loading state replaces the failed one; focus then follows the heading as it loads
+    requestAnimationFrame(() => document.getElementById(HEADING.cases)?.focus());
   };
+  /** The session ended or access was withdrawn while sending: no case stays on screen; the draft is kept for later. */
+  const onAccessLost = (failure: FailureKey) => {
+    generation.current += 1;
+    lastFailure.current = failure;
+    setComposing(false);
+    setOpenId(null);
+    setSent(null);
+    setRead({ status: "failed", failure });
+  };
+  const { focusAfterClose, returnFocusTo } = useReturnFocus();
   const closeForm = useCallback(() => setComposing(false), []);
   const closeCase = useCallback(() => setOpenId(null), []);
   /** The new case goes first, the draft is cleared, and the list heading takes focus with the confirmation. */
@@ -69,8 +94,8 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
     setDraft(EMPTY_DRAFT);
     setComposing(false);
     setSent(item);
-    // after the sheet hands focus back, so the confirmation is read from the list it belongs to
-    window.setTimeout(() => document.getElementById(HEADING.cases)?.focus(), 120);
+    // once the sheet has gone, so the confirmation is read from the list it belongs to
+    focusAfterClose(HEADING.cases);
   };
 
   if (read.status === "loading") return <Placeholder label={t("loading")} />;
@@ -125,7 +150,7 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
         </Land>
       </div>
       <CaseSheet item={openCase} contact={data.contact} onClose={closeCase} />
-      <CaseForm open={composing} draft={draft} onDraftChange={setDraft} contact={data.contact} onSubmit={api.create} onCreated={onCreated} onClose={closeForm} />
+      <CaseForm open={composing} draft={draft} onDraftChange={setDraft} contact={data.contact} onSubmit={api.create} onCreated={onCreated} onAccessLost={onAccessLost} onClose={closeForm} returnFocusTo={returnFocusTo} />
     </div>
   );
 }

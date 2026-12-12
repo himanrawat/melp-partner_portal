@@ -8,11 +8,13 @@ import type { AffiliateIneligibleReason, AffiliateLink, AffiliateLinksResponse }
 import { Count } from "../../components/corbel/components/count";
 import { Land } from "../../components/corbel/components/land";
 import { EXPO } from "../../components/corbel/lib/motion";
+import { useReturnFocus } from "../layout/use-return-focus";
 import { RetryButton } from "../state/retry-button";
 import { StatePanel } from "../state/state-panel";
 import type { StateKind } from "../state/state-kind";
 import type { AffiliatesApi } from "./affiliates-api";
-import { addLink, linkTotals, listFailureKey, type FailureKey } from "./affiliates-model";
+import { useFocusRecovery } from "../layout/use-focus-recovery";
+import { addLink, linkTotals, listFailureKey, nextListFailure, type FailureKey } from "./affiliates-model";
 import { Freshness, HEADING, LinkFlow, Placeholder } from "./affiliates-parts";
 import { copyText } from "./copy-text";
 import { LinkForm } from "./link-form";
@@ -46,36 +48,68 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
   const [attempt, setAttempt] = useState(0);
   const [creating, setCreating] = useState(false);
   const [outcome, setOutcome] = useState<CopyOutcome | null>(null);
+  /* each read or lost access starts a generation; an older read's answer is dropped */
+  const generation = useRef(0);
+  const lastFailure = useRef<FailureKey | null>(null);
+  /* copies run one after another, so the clipboard ends with the last link asked for; only that copy is announced */
+  const lastCopy = useRef(0);
+  const copyQueue = useRef<Promise<unknown>>(Promise.resolve());
+  useFocusRecovery(HEADING.links);
 
   useEffect(() => {
-    let live = true;
+    generation.current += 1;
+    const mine = generation.current;
     void api.links().then((result) => {
-      if (!live) return;
-      setRead(result.kind === "ok" ? { status: "ready", data: result.data } : { status: "failed", failure: listFailureKey(result) });
+      if (generation.current !== mine) return;
+      if (result.kind === "ok") {
+        lastFailure.current = null;
+        setRead({ status: "ready", data: result.data });
+        return;
+      }
+      // a lost session or access stays in force until a read succeeds, even if a retry then meets an outage
+      lastFailure.current = nextListFailure(lastFailure.current, listFailureKey(result));
+      setRead({ status: "failed", failure: lastFailure.current });
     });
     return () => {
-      live = false;
+      generation.current += 1;
     };
   }, [api, attempt]);
 
   const retry = () => {
     setRead({ status: "loading" });
     setAttempt((n) => n + 1);
-    document.getElementById(HEADING.links)?.focus();
+    // after the loading state replaces the failed one; focus then follows the heading as it loads
+    requestAnimationFrame(() => document.getElementById(HEADING.links)?.focus());
   };
   const closeForm = useCallback(() => setCreating(false), []);
   const onCopy = async (link: AffiliateLink) => {
+    lastCopy.current += 1;
+    const mine = lastCopy.current;
     setOutcome(null);
-    const ok = await copy(link.url);
+    const write = copyQueue.current.then(() => copy(link.url));
+    copyQueue.current = write.catch(() => undefined);
+    const ok = await write.catch(() => false);
+    if (lastCopy.current !== mine) return;
     setOutcome({ kind: ok ? "copied" : "failed", link });
   };
+  /** The session ended or access was withdrawn while creating: no link or Copy button stays on screen. */
+  const onAccessLost = (failure: FailureKey) => {
+    generation.current += 1;
+    // a copy still in flight belongs to the access that was lost: its result is dropped
+    lastCopy.current += 1;
+    lastFailure.current = failure;
+    setCreating(false);
+    setOutcome(null);
+    setRead({ status: "failed", failure });
+  };
+  const { focusAfterClose, returnFocusTo } = useReturnFocus();
   /** The new link goes first, the sheet closes and the list heading takes focus, with the link ready to copy. */
   const onCreated = (link: AffiliateLink) => {
     setRead((r) => (r.status === "ready" ? { status: "ready", data: { ...r.data, items: addLink(r.data.items, link) } } : r));
     setCreating(false);
     setOutcome({ kind: "created", link });
-    // after the sheet hands focus back, so the confirmation is read from the list it belongs to
-    window.setTimeout(() => document.getElementById(HEADING.links)?.focus(), 120);
+    // once the sheet has gone, so the confirmation is read from the list it belongs to
+    focusAfterClose(HEADING.links);
   };
 
   if (read.status === "loading") return <Placeholder label={t("loading")} />;
@@ -124,7 +158,7 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
           </div>
         )}
       </Land>
-      <LinkForm open={creating} destinations={data.destinations} windowDays={windowDays} onSubmit={api.create} onCreated={onCreated} onClose={closeForm} />
+      <LinkForm open={creating} destinations={data.destinations} windowDays={windowDays} onSubmit={api.create} onCreated={onCreated} onAccessLost={onAccessLost} onClose={closeForm} returnFocusTo={returnFocusTo} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { AffiliateLink } from "@melp/contracts/draft";
 
 /** Message keys (namespace Affiliates) explaining why a call showed or changed nothing. */
-export { failureKey, listFailureKey, type FailureKey } from "../../lib/api/failure";
+export { accessLost, failureKey, listFailureKey, nextListFailure, type FailureKey } from "../../lib/api/failure";
 
 export type LinkTotals = Readonly<{
   active: number;

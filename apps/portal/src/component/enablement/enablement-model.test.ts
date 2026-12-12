@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CourseSummary } from "@melp/contracts/draft";
-import { failureKey, groupCourses, replaceCourse, requiredProgress } from "./enablement-model";
+import { confirmsCompletion, failureKey, groupCourses, replaceCourse, requiredProgress } from "./enablement-model";
 
 const course = (id: string, required: boolean, status: CourseSummary["status"]): CourseSummary => ({
   id, title: id, summary: "s", required, status,
@@ -35,5 +35,13 @@ describe("courses", () => {
   it("replaces only the completed course", () => {
     const next = replaceCourse(items, course("c", true, "completed"));
     expect(next.map((c) => c.status)).toEqual(["not_started", "completed", "completed"]);
+  });
+});
+
+describe("confirmsCompletion", () => {
+  it("accepts only the requested course, completed", () => {
+    expect(confirmsCompletion("a", course("a", true, "completed"))).toBe(true);
+    expect(confirmsCompletion("a", course("b", true, "completed"))).toBe(false);
+    expect(confirmsCompletion("a", course("a", true, "in_progress"))).toBe(false);
   });
 });

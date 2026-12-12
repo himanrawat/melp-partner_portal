@@ -6,6 +6,7 @@ import { Amount } from "../format/amount";
 import { useDateFormat } from "../format/use-date-format";
 import type { EarningsApi } from "./earnings-api";
 import type { AccessLoss } from "./earnings-model";
+import { StatePanel } from "../state/state-panel";
 import { Freshness, HEADING, Section, SectionLoading, SectionProblem } from "./earnings-parts";
 import { useRead } from "./use-read";
 
@@ -23,7 +24,7 @@ export function PayoutsSection({ api, onAccessLost, className }: Props) {
   return (
     <Section id={HEADING.payouts} title={t("payoutsTitle")} i={3} busy={read.status === "loading"} aside={aside} className={className}>
       {read.status === "loading" && <SectionLoading label={t("loadingPayouts")} rows={2} />}
-      {read.status === "failed" && <SectionProblem failure={read.failure} onRetry={again} />}
+      {read.status === "failed" && <SectionProblem title={t("payoutsFailedTitle")} failure={read.failure} onRetry={again} />}
       {read.status === "ready" && <PayoutsBody payouts={read.data} />}
     </Section>
   );
@@ -37,10 +38,9 @@ function PayoutsBody({ payouts }: Readonly<{ payouts: PayoutsResponse }>) {
   );
   if (payouts.items.length === 0) {
     return (
-      <div className="grid gap-1 pb-5">
+      <div className="grid gap-1">
         {nextRun}
-        <p className="px-5 pt-4 text-[14px] font-semibold max-sm:px-4">{t("noPayoutsTitle")}</p>
-        <p className="cb-muted px-5 text-[13px] leading-relaxed max-sm:px-4">{t("noPayoutsBody")}</p>
+        <StatePanel kind="empty" size="compact" layout="split" headingLevel={3} className="p-5 max-sm:p-4" title={t("noPayoutsTitle")} description={t("noPayoutsBody")} />
       </div>
     );
   }
@@ -71,9 +71,8 @@ function PayoutRow({ payout }: Readonly<{ payout: Payout }>) {
 function PayoutState({ payout }: Readonly<{ payout: Payout }>) {
   const t = useTranslations("Earnings");
   const fmt = useDateFormat();
-  if (payout.status === "paid" && payout.paidOn !== null) {
-    const paid = t("payout_paid", { date: fmt.calendarDay(payout.paidOn) });
-    return <>{payout.reference === null ? paid : t("withReference", { text: paid, reference: payout.reference })}</>;
+  if (payout.status === "paid" && payout.paidOn !== null && payout.reference !== null) {
+    return <>{t("withReference", { text: t("payout_paid", { date: fmt.calendarDay(payout.paidOn) }), reference: payout.reference })}</>;
   }
   if (payout.status === "scheduled" && payout.scheduledOn !== null) return <>{t("payout_scheduled", { date: fmt.calendarDay(payout.scheduledOn) })}</>;
   if (payout.status === "failed" && payout.failure !== null) return <>{t(`payout_failed_${payout.failure}`)}</>;

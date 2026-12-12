@@ -7,6 +7,7 @@ import { CountryRegionSchema, type QuoteRequest, type RequestOptions, type Reque
 import { Land } from "../../components/corbel/components/land";
 import { SelectMenu } from "../form/select-menu";
 import type { FailureKey } from "./quotes-model";
+import { StatePanel } from "../state/state-panel";
 import { BackButton, ManualPath, Problem, REQUEST_HEADING } from "./quotes-parts";
 import { emptyLine, emptyRequest, lineField, validate, toRequest, type FieldError, type LineValues, type RequestErrors, type RequestValues } from "./request-fields";
 
@@ -304,10 +305,10 @@ function NotAllowed({ reason, onCancel }: Readonly<{ reason: Extract<RequestPerm
   return (
     <div className="grid gap-4 max-sm:gap-3">
       <BackButton onBack={onCancel} />
-      <Land immediate className="cb-pane grid gap-4 p-5 sm:p-6" aria-labelledby={REQUEST_HEADING}>
-        {/* tabIndex -1: focus moves here when the view opens; it is not a tab stop */}
-        <h2 id={REQUEST_HEADING} tabIndex={-1} className="text-[20px] font-semibold tracking-[-0.02em]">{t("requestTitle")}</h2>
-        <p className="cb-muted max-w-2xl text-[13.5px] leading-relaxed">{reason === null ? t("requestNotConnected") : t(`cannot_${reason}`)}</p>
+      <Land immediate className="cb-pane grid gap-6 p-5 sm:p-6" aria-labelledby={REQUEST_HEADING}>
+        {/* focus moves to the heading when the view opens; before B-6 nothing is refused, there is just nothing to request from yet */}
+        <StatePanel kind={reason === null ? "empty" : "noAccess"} layout="split" headingId={REQUEST_HEADING} focusableHeading title={t("requestUnavailableTitle")}
+          description={reason === null ? t("requestNotConnected") : t(`cannot_${reason}`)} />
         <ManualPath />
       </Land>
     </div>

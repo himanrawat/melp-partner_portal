@@ -44,12 +44,13 @@ export function QuoteList(props: ListProps) {
 function NoQuotes({ access, request, onRequest }: Readonly<{ access: QuoteAccess | null; request: RequestPermission | null; onRequest: () => void }>) {
   const t = useTranslations("Quotes");
   let body = t("notConnected");
+  const denied = access !== null && !access.granted;
   if (access !== null && !access.granted) body = t(`denied_${access.reason}`);
   else if (request !== null) body = t("noneBody");
   return (
     <Land immediate className="cb-pane grid gap-6 p-5 sm:p-6" aria-labelledby={LIST_HEADING}>
       {/* focus returns to the heading from a quote or the form */}
-      <StatePanel kind="empty" layout="split" headingId={LIST_HEADING} focusableHeading title={t("noneTitle")} description={body}
+      <StatePanel kind={denied ? "noAccess" : "empty"} layout="split" headingId={LIST_HEADING} focusableHeading title={denied ? t("deniedTitle") : t("noneTitle")} description={body}
         actions={request === null ? undefined : <RequestControl request={request} onRequest={onRequest} />} />
       <ManualPath />
     </Land>

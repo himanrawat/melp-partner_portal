@@ -5,18 +5,20 @@ import { useTranslations } from "next-intl";
 import type { CourseContent, CourseSummary, Lesson } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { CourseMeta } from "./course-list";
-import type { FailureKey } from "./enablement-model";
-import { BackButton, CourseStatusBadge, Freshness, HEADING, Placeholder, Problem, ProgressLine } from "./enablement-parts";
+import { RetryButton } from "../state/retry-button";
+import { StatePanel } from "../state/state-panel";
+import type { CompletionFailure, FailureKey } from "./enablement-model";
+import { BackButton, CourseStatusBadge, Freshness, HEADING, Placeholder, Problem, ProgressLine, StaleNotice } from "./enablement-parts";
 
 export type ContentRead =
   | Readonly<{ status: "loading" }>
-  | Readonly<{ status: "ready"; content: CourseContent }>
+  | Readonly<{ status: "ready"; content: CourseContent; stale?: FailureKey }>
   | Readonly<{ status: "failed"; failure: FailureKey }>;
 
 export type Completion =
   | Readonly<{ status: "idle" }>
   | Readonly<{ status: "saving" }>
-  | Readonly<{ status: "failed"; failure: FailureKey }>
+  | Readonly<{ status: "failed"; failure: CompletionFailure }>
   | Readonly<{ status: "done" }>;
 
 type Props = Readonly<{
@@ -24,6 +26,9 @@ type Props = Readonly<{
   course: CourseSummary;
   content: ContentRead;
   onRetryContent: () => void;
+  /** A quiet refresh of the course or its lessons failed: what is shown is from the last read that worked. */
+  stale: FailureKey | null;
+  onRetryStale: () => void;
   completion: Completion;
   onComplete: () => void;
   onBack: () => void;
@@ -34,11 +39,13 @@ type Props = Readonly<{
  * from a separate read. A content failure leaves the status and progress in
  * place (docs/PHASES.md, Screens: course failure keeps completion state).
  */
-export function CourseDetail({ course, content, onRetryContent, completion, onComplete, onBack }: Props) {
+export function CourseDetail({ course, content, onRetryContent, stale, onRetryStale, completion, onComplete, onBack }: Props) {
   const t = useTranslations("Enablement");
+  const tCommon = useTranslations("Common");
   return (
     <div className="grid gap-4 max-sm:gap-3">
       <BackButton onBack={onBack} />
+      {stale !== null && <Land immediate className="cb-pane p-5 max-sm:p-4"><StaleNotice failure={stale} onRetry={onRetryStale} /></Land>}
       <Land immediate className="cb-pane grid gap-3 p-5 max-sm:p-4" aria-labelledby={HEADING.course}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           {/* tabIndex -1: focus moves here when the course opens; it is not a tab stop */}
@@ -62,13 +69,16 @@ export function CourseDetail({ course, content, onRetryContent, completion, onCo
           {content.status === "ready" && <Freshness at={content.content.refreshedAt} />}
         </header>
         {content.status === "loading" && <Placeholder label={t("loadingLessons")} />}
-        {content.status === "failed" && <Problem failure={content.failure} kept="progressKept" onRetry={onRetryContent} />}
+        {content.status === "failed" && (
+          <StatePanel kind={content.failure === "failDenied" ? "noAccess" : "loadFailed"} size="compact" headingLevel={3} live title={t("lessonsFailedTitle")} description={`${t(content.failure)} ${t("progressKept")}`}
+            actions={<RetryButton label={tCommon("retry")} onRetry={onRetryContent} />} />
+        )}
         {content.status === "ready" && (
           <>
             <ol className="grid">
               {content.content.lessons.map((lesson) => <LessonRow key={lesson.id} lesson={lesson} />)}
             </ol>
-            {content.content.canComplete && completion.status !== "done" && (
+            {content.content.canComplete && course.status !== "completed" && completion.status !== "done" && (
               <CompleteAction completion={completion} onComplete={onComplete} />
             )}
           </>
@@ -109,8 +119,7 @@ function CompleteAction({ completion, onComplete }: Readonly<{ completion: Compl
       <button type="button" className="m-btn m-btn-primary w-fit" aria-disabled={saving} onClick={() => !saving && onComplete()}>
         {saving ? t("completing") : t("markComplete")}
       </button>
-      {/* an outage while saving is not a failed read: say the completion wasn't recorded */}
-      {completion.status === "failed" && <Problem failure={completion.failure === "failUnavailable" ? "failSaveUnavailable" : completion.failure} kept="nothingChanged" />}
+      {completion.status === "failed" && <CompletionProblem failure={completion.failure} />}
     </div>
   );
 }
@@ -119,4 +128,10 @@ function CompleteAction({ completion, onComplete }: Readonly<{ completion: Compl
 function CompletionStatus({ completion }: Readonly<{ completion: Completion }>) {
   const t = useTranslations("Enablement");
   return <p role="status" className="text-[13px] font-semibold empty:hidden">{completion.status === "done" ? t("completedNow") : ""}</p>;
+}
+
+/** Why a completion was not recorded. An outage while saving is not a failed read; an unconfirmed reply has had the course read again. */
+function CompletionProblem({ failure }: Readonly<{ failure: CompletionFailure }>) {
+  if (failure === "failUnconfirmed") return <Problem failure={failure} kept={null} />;
+  return <Problem failure={failure === "failUnavailable" ? "failSaveUnavailable" : failure} kept="nothingChanged" />;
 }

@@ -3,7 +3,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { RequestValues } from "./request-fields";
 import { useSearchParams } from "next/navigation";
-import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { QuoteDetail, QuoteListResponse, QuoteRequest } from "@melp/contracts/draft";
 import type { ApiResult } from "../../lib/api/result";
@@ -11,7 +10,11 @@ import { QuoteDetailView, type DetailAction } from "./quote-detail";
 import { QuoteList } from "./quote-list";
 import { quotesApi, type QuoteQuery, type QuotesApi } from "./quotes-api";
 import { failureKey, listFailureKey, type FailureKey } from "./quotes-model";
-import { BackButton, DETAIL_HEADING, LIST_HEADING, Problem, REQUEST_HEADING, Skeleton, Unavailable, type Kept } from "./quotes-parts";
+import { Land } from "../../components/corbel/components/land";
+import { RetryButton } from "../state/retry-button";
+import { StatePanel } from "../state/state-panel";
+import type { StateKind } from "../state/state-kind";
+import { BackButton, DETAIL_HEADING, LIST_HEADING, problemText, REQUEST_HEADING, Skeleton, Unavailable, type Kept } from "./quotes-parts";
 import { RequestForm, type RequestOutcome } from "./request-form";
 import { useFocusRecovery } from "../layout/use-focus-recovery";
 import { nextListFailure } from "../../lib/api/failure";
@@ -557,6 +560,13 @@ type FailedProps = Readonly<{
   loading?: boolean;
 }>;
 
+/** Each failure drawn as the state it is: missing, refused, or not loaded. */
+function failedKind(failure: FailureKey): StateKind {
+  if (failure === "failNotFound") return "notFound";
+  if (failure === "failSession" || failure === "failDenied") return "noAccess";
+  return "loadFailed";
+}
+
 /** A quote or the request form that cannot be shown (missing, denied, signed out, unavailable): why, and a way back or to try again. */
 function Failed({ heading, title, failure, kept, onBack, onRetry, loading = false }: FailedProps) {
   const t = useTranslations("Quotes");
@@ -564,12 +574,12 @@ function Failed({ heading, title, failure, kept, onBack, onRetry, loading = fals
   return (
     <div className="grid max-w-3xl gap-3">
       <BackButton onBack={onBack} />
-      {/* tabIndex -1: focus moves here when the view opens; it is not a tab stop */}
-      <h2 id={heading} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
-      <Problem failure={failure} kept={kept} />
-      <button type="button" className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={loading || undefined} aria-busy={loading || undefined} onClick={() => { if (!loading) onRetry(); }}>
-        <RotateCw size={14} aria-hidden="true" />{loading ? t("loading") : tCommon("retry")}
-      </button>
+      <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={heading}>
+        {/* focus moves to the heading when the view opens */}
+        <StatePanel kind={failedKind(failure)} layout="split" live headingId={heading} focusableHeading title={title}
+          description={problemText({ t, failure, kept, change: false })}
+          actions={<RetryButton label={tCommon("retry")} busy={loading} busyLabel={t("loading")} onRetry={onRetry} />} />
+      </Land>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CircleAlert, RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { EarningStatus } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { useDateFormat } from "../format/use-date-format";
+import { RetryButton } from "../state/retry-button";
+import { StatePanel } from "../state/state-panel";
 import type { FailureKey } from "./earnings-model";
 
 /** Headings of the page's sections; each names its section landmark and takes focus when the section is read again. */
@@ -62,19 +63,12 @@ export function Section({ id, title, i, busy = false, aside, className = "", chi
 }
 
 /** A section read that showed nothing: why, that no amount is shown, and Try again. */
-export function SectionProblem({ failure, onRetry }: Readonly<{ failure: FailureKey; onRetry: () => void }>) {
+export function SectionProblem({ title, failure, onRetry }: Readonly<{ title: string; failure: FailureKey; onRetry: () => void }>) {
   const t = useTranslations("Earnings");
   const tCommon = useTranslations("Common");
   return (
-    <div className="flex flex-wrap items-start gap-3 p-5 max-sm:p-4">
-      <p role="alert" className="m-alert min-w-0 flex-1 text-[13px]" data-tone="error">
-        <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
-        <span>{t(failure)} {t("noAmountShown")}</span>
-      </p>
-      <button type="button" onClick={onRetry} className="m-btn">
-        <RotateCw size={14} aria-hidden="true" />{tCommon("retry")}
-      </button>
-    </div>
+    <StatePanel kind="loadFailed" size="compact" layout="split" headingLevel={3} live className="p-5 max-sm:p-4" title={title}
+      description={`${t(failure)} ${t("noAmountShown")}`} actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
   );
 }
 

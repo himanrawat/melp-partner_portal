@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Copy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { AffiliateLink, LinkPerformance } from "@melp/contracts/draft";
@@ -60,6 +59,11 @@ function Row({ link, onCopy }: Readonly<{ link: AffiliateLink; onCopy: (link: Af
             </button>
           </div>
           <span className="text-[12px] lg:hidden"><Status link={link} /></span>
+          {/* below md the clicks and sign-ups columns are hidden: each link's own counts are shown here instead */}
+          <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] md:hidden">
+            <div className="flex items-baseline gap-1.5"><dt className="cb-faint">{t("colClicks")}</dt><dd><FigureValue performance={link.performance} pick="clicks" /></dd></div>
+            <div className="flex items-baseline gap-1.5"><dt className="cb-faint">{t("colSignUps")}</dt><dd><FigureValue performance={link.performance} pick="signUps" /></dd></div>
+          </dl>
         </div>
       </td>
       <td className="whitespace-nowrap px-3.5 py-3 max-lg:hidden"><Status link={link} /></td>
@@ -82,13 +86,17 @@ function Status({ link }: Readonly<{ link: AffiliateLink }>) {
   );
 }
 
+type Pick = "clicks" | "signUps" | "conversions";
+
 /** One count, or why there is none: never a zero that wasn't measured. */
-function Figure({ performance, pick, className }: Readonly<{ performance: LinkPerformance; pick: "clicks" | "signUps" | "conversions"; className: string }>) {
+function FigureValue({ performance, pick }: Readonly<{ performance: LinkPerformance; pick: Pick }>) {
   const t = useTranslations("Affiliates");
   const locale = useLocale();
-  let content: ReactNode;
-  if (performance.state === "ready") content = <span className="font-semibold tabular-nums">{new Intl.NumberFormat(locale).format(performance[pick])}</span>;
-  else if (performance.state === "pending") content = <span className="cb-faint text-[12px]">{t("figuresPending")}</span>;
-  else content = <span className="text-[12px] font-semibold text-(--cb-down)">{t("figuresFailed")}</span>;
-  return <td className={`whitespace-nowrap px-3.5 py-3 text-end ${className}`}>{content}</td>;
+  if (performance.state === "ready") return <span className="font-semibold tabular-nums">{new Intl.NumberFormat(locale).format(performance[pick])}</span>;
+  if (performance.state === "pending") return <span className="cb-faint text-[12px]">{t("figuresPending")}</span>;
+  return <span className="text-[12px] font-semibold text-(--cb-down)">{t("figuresFailed")}</span>;
+}
+
+function Figure({ performance, pick, className }: Readonly<{ performance: LinkPerformance; pick: Pick; className: string }>) {
+  return <td className={`whitespace-nowrap px-3.5 py-3 text-end ${className}`}><FigureValue performance={performance} pick={pick} /></td>;
 }

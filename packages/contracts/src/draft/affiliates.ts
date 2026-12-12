@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { boundedText, characterCount } from "./text.js";
 
 /*
  * DRAFT — Affiliate links (docs/PHASES.md, Module map row 10; built in B-10
@@ -20,6 +21,9 @@ const Timestamp = z.iso.datetime({ offset: true });
 const HttpsUrl = z.url({ protocol: /^https$/ });
 
 /** Each record once: ids are React keys in the portal. */
+/** Longest link name, in user-perceived characters. */
+const NAME_MAX = 80;
+
 const uniqueIds = (items: readonly Readonly<{ id: string }>[]) => new Set(items.map((i) => i.id)).size === items.length;
 
 /** Why this organization cannot have affiliate links, and what it does next. */
@@ -39,7 +43,7 @@ export const AffiliateEligibilitySchema = z.discriminatedUnion("eligible", [
 ]);
 export type AffiliateEligibility = z.infer<typeof AffiliateEligibilitySchema>;
 
-/** A Melp page a link can point to, as Melp offers them. */
+/** A Melp page a link can point to, as Melp offers them. `label` is in the language the portal asks for (Accept-Language). */
 export const AffiliateDestinationSchema = z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
@@ -78,7 +82,7 @@ export type AffiliateLinkStatus = z.infer<typeof AffiliateLinkStatusSchema>;
 export const AffiliateLinkSchema = z.strictObject({
   id: z.uuid(),
   /** The partner's own name for the link, e.g. the campaign it is for. */
-  name: z.string().min(1).max(80),
+  name: z.string().min(1).refine((text) => characterCount(text) <= NAME_MAX, { message: `at most ${NAME_MAX} characters` }),
   destination: AffiliateDestinationSchema,
   /** The tracking link to share; HTTPS only. */
   url: HttpsUrl,
@@ -108,7 +112,7 @@ export type AffiliateLinksResponse = z.infer<typeof AffiliateLinksResponseSchema
 
 /** Field rules the portal checks before sending, and the API checks again. */
 export const AffiliateLinkFieldSchemas = {
-  name: z.string().trim().min(1).max(80),
+  name: boundedText(1, NAME_MAX),
 } as const;
 
 /** POST /affiliate-links. */

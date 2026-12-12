@@ -6,19 +6,22 @@ import type { Certificate, Certification, CertificationsResponse } from "@melp/c
 import { Land } from "../../components/corbel/components/land";
 import { useDateFormat } from "../format/use-date-format";
 import type { FailureKey } from "./enablement-model";
-import { Freshness, HEADING, Placeholder, Problem, ProgressLine } from "./enablement-parts";
+import { RetryButton } from "../state/retry-button";
+import { StatePanel } from "../state/state-panel";
+import { Freshness, HEADING, Placeholder, ProgressLine, StaleNotice } from "./enablement-parts";
 
 export type CertificationsRead =
   | Readonly<{ status: "loading" }>
-  | Readonly<{ status: "ready"; data: CertificationsResponse }>
+  | Readonly<{ status: "ready"; data: CertificationsResponse; stale?: FailureKey }>
   | Readonly<{ status: "failed"; failure: FailureKey }>;
 
 /**
  * The member's certifications, read apart from the courses: a failed read
  * here leaves every course and its completion on screen.
  */
-export function CertificationsSection({ read, onRetry }: Readonly<{ read: CertificationsRead; onRetry: () => void }>) {
+export function CertificationsSection({ read, onRetry, onRetryStale }: Readonly<{ read: CertificationsRead; onRetry: () => void; onRetryStale: () => void }>) {
   const t = useTranslations("Enablement");
+  const tCommon = useTranslations("Common");
   return (
     <Land i={2} className="cb-pane grid gap-3 p-5 max-sm:p-4" aria-labelledby={HEADING.certifications} aria-busy={read.status === "loading"}>
       <header className="flex flex-wrap items-center justify-between gap-2">
@@ -27,8 +30,14 @@ export function CertificationsSection({ read, onRetry }: Readonly<{ read: Certif
         {read.status === "ready" && <Freshness at={read.data.refreshedAt} />}
       </header>
       {read.status === "loading" && <Placeholder label={t("loadingCertifications")} rows={2} />}
-      {read.status === "failed" && <Problem failure={read.failure} kept="progressKept" onRetry={onRetry} />}
-      {read.status === "ready" && read.data.items.length === 0 && <p className="cb-muted text-[13px] leading-relaxed">{t("noCertifications")}</p>}
+      {read.status === "failed" && (
+        <StatePanel kind="loadFailed" size="compact" headingLevel={3} live title={t("certificationsFailedTitle")} description={`${t(read.failure)} ${t("progressKept")}`}
+          actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
+      )}
+      {read.status === "ready" && read.stale !== undefined && <StaleNotice failure={read.stale} onRetry={onRetryStale} />}
+      {read.status === "ready" && read.data.items.length === 0 && (
+        <StatePanel kind="empty" size="compact" headingLevel={3} title={t("noCertificationsTitle")} description={t("noCertificationsBody")} />
+      )}
       {read.status === "ready" && read.data.items.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {read.data.items.map((c) => <CertificationCard key={c.id} certification={c} />)}
@@ -51,9 +60,7 @@ function CertificationCard({ certification }: Readonly<{ certification: Certific
           <p className="cb-muted text-[12.5px]">{t(`cert_${c.status}`)}</p>
         </div>
       </div>
-      {c.status === "in_progress" && (
-        <ProgressLine done={c.coursesDone} total={c.coursesTotal} label={t("coursesProgress", { done: c.coursesDone, total: c.coursesTotal })} />
-      )}
+      <ProgressLine done={c.coursesDone} total={c.coursesTotal} label={t("coursesProgress", { done: c.coursesDone, total: c.coursesTotal })} />
       <ul className="cb-faint grid gap-0.5 text-[12px]">
         {c.earnedOn !== null && <li>{t("earnedOn", { date: fmt.calendarDay(c.earnedOn) })}</li>}
         {c.expiresOn !== null && <li>{t(c.status === "expired" ? "expiredOn" : "expiresOn", { date: fmt.calendarDay(c.expiresOn) })}</li>}

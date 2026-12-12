@@ -1,11 +1,14 @@
 "use client";
 
-import { BookOpen, Download, Handshake, Image as ImageIcon, LayoutTemplate, Shapes, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, CircleAlert, Download, Handshake, Image as ImageIcon, LayoutTemplate, Shapes, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { BrandAsset, BrandAssetKind, BrandAssetsResponse, NoAssetsReason } from "@melp/contracts/draft";
 import { useDateFormat } from "../format/use-date-format";
 import { StatePanel } from "../state/state-panel";
 import type { StateKind } from "../state/state-kind";
+import type { BrandApi } from "./brand-api";
+import { accessLost, failureKey, type FailureKey } from "./brand-model";
 import { Freshness, HEADING } from "./brand-parts";
 
 const KIND_ICON: Readonly<Record<BrandAssetKind, LucideIcon>> = {
@@ -16,8 +19,17 @@ const KIND_ICON: Readonly<Record<BrandAssetKind, LucideIcon>> = {
   image: ImageIcon,
 };
 
+type LibraryProps = Readonly<{
+  list: BrandAssetsResponse;
+  onRequest: (assetId: string) => void;
+  /** Makes a fresh signed link when the member downloads. */
+  downloadLink: BrandApi["downloadLink"];
+  onAccessLost: (failure: FailureKey) => void;
+}>;
+type CardActions = Omit<LibraryProps, "list">;
+
 /** The approved assets, each with its download and a way to ask to use it. */
-export function AssetLibrary({ list, onRequest }: Readonly<{ list: BrandAssetsResponse; onRequest: (assetId: string) => void }>) {
+export function AssetLibrary({ list, ...actions }: LibraryProps) {
   const t = useTranslations("Brand");
   if (list.noAssets !== null) return <NoAssets reason={list.noAssets} />;
   return (
@@ -28,13 +40,13 @@ export function AssetLibrary({ list, onRequest }: Readonly<{ list: BrandAssetsRe
         <Freshness at={list.refreshedAt} />
       </header>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {list.items.map((asset) => <AssetCard key={asset.id} asset={asset} onRequest={onRequest} />)}
+        {list.items.map((asset) => <AssetCard key={asset.id} asset={asset} {...actions} />)}
       </ul>
     </div>
   );
 }
 
-function AssetCard({ asset, onRequest }: Readonly<{ asset: BrandAsset; onRequest: (assetId: string) => void }>) {
+function AssetCard({ asset, onRequest, downloadLink, onAccessLost }: Readonly<{ asset: BrandAsset } & CardActions>) {
   const t = useTranslations("Brand");
   const fmt = useDateFormat();
   const Icon = KIND_ICON[asset.kind];
@@ -58,7 +70,7 @@ function AssetCard({ asset, onRequest }: Readonly<{ asset: BrandAsset; onRequest
         <span className="cb-faint ms-auto text-[12px]">{t("updatedOn", { date: fmt.day(asset.updatedAt) })}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t border-(--cb-line) pt-3">
-        <DownloadControl asset={asset} />
+        <DownloadControl asset={asset} downloadLink={downloadLink} onAccessLost={onAccessLost} />
         {asset.canRequest && (
           <button type="button" className="m-btn m-btn-ink" onClick={() => onRequest(asset.id)}>
             {t("requestUse")}<span className="sr-only">: {asset.name}</span>
@@ -69,21 +81,50 @@ function AssetCard({ asset, onRequest }: Readonly<{ asset: BrandAsset; onRequest
   );
 }
 
-/** The signed download, or why there is none. The asset stays listed either way. */
-function DownloadControl({ asset }: Readonly<{ asset: BrandAsset }>) {
+/**
+ * The download, or why there is none. The asset stays listed either way.
+ * The signed link is made on click, so a page left open never offers an
+ * expired one; a link that can't be made says so, with Try again.
+ */
+function DownloadControl({ asset, downloadLink, onAccessLost }: Readonly<{ asset: BrandAsset; downloadLink: BrandApi["downloadLink"]; onAccessLost: (failure: FailureKey) => void }>) {
   const t = useTranslations("Brand");
-  switch (asset.download.state) {
-    case "ready":
-      return (
-        <a href={asset.download.url} target="_blank" rel="noopener noreferrer" className="m-btn">
-          <Download size={14} aria-hidden="true" />{t("download")}<span className="sr-only">: {asset.name}, {t("opensInNewTab")}</span>
-        </a>
-      );
-    case "partnership_only":
-      return <p className="cb-muted text-[12.5px] leading-snug">{t("partnershipOnly")}</p>;
-    case "failed":
-      return <p className="text-[12.5px] leading-snug">{t("downloadFailed")}</p>;
-  }
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<FailureKey | null>(null);
+  if (asset.download.state === "partnership_only") return <p className="cb-muted text-[12.5px] leading-snug">{t("partnershipOnly")}</p>;
+  if (asset.download.state === "failed") return <p className="text-[12.5px] leading-snug">{t("downloadFailed")}</p>;
+
+  const download = async () => {
+    if (busy) return;
+    // the tab opens inside the click, so a popup blocker allows it; it gets the file once the link is made
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    setBusy(true);
+    setFailure(null);
+    const result = await downloadLink(asset.id);
+    setBusy(false);
+    if (result.kind === "ok") {
+      if (tab) tab.location.href = result.data.url;
+      else window.location.assign(result.data.url);
+      return;
+    }
+    tab?.close();
+    const key = failureKey(result);
+    if (accessLost(key)) onAccessLost(key);
+    else setFailure(key);
+  };
+  return (
+    <>
+      <button type="button" className="m-btn aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={() => void download()}>
+        <Download size={14} aria-hidden="true" />{busy ? t("downloadPreparing") : t("download")}<span className="sr-only">: {asset.name}, {t("opensInNewTab")}</span>
+      </button>
+      {failure && (
+        <p role="alert" className="m-alert basis-full text-[12.5px]" data-tone="error">
+          <CircleAlert size={16} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
+          <span>{t("downloadLinkFailed", { name: asset.name })} {t(failure)}</span>
+        </p>
+      )}
+    </>
+  );
 }
 
 const NO_ASSETS_KIND: Readonly<Record<NoAssetsReason, StateKind>> = {

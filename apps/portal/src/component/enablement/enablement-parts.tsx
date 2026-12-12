@@ -1,16 +1,20 @@
 "use client";
 
-import { ArrowLeft, CircleAlert, RotateCw } from "lucide-react";
+import { ArrowLeft, CircleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CourseStatus } from "@melp/contracts/draft";
 import { useDateFormat } from "../format/use-date-format";
-import type { FailureKey } from "./enablement-model";
+import { RetryButton } from "../state/retry-button";
+import { StatePanel } from "../state/state-panel";
+import type { CompletionFailure, FailureKey } from "./enablement-model";
 
 /** Headings the page moves focus to: the list view, a course, and the certifications section. */
 export const HEADING = {
   courses: "enablement-courses-title",
   course: "enablement-course-title",
   certifications: "enablement-certifications-title",
+  /** The page-level notice when the session ends or access is withdrawn. */
+  access: "enablement-access-title",
 } as const;
 
 /** Statuses that ask something of the member, shown in the stronger pill. */
@@ -50,23 +54,15 @@ export function Freshness({ at }: Readonly<{ at: string }>) {
   return <time dateTime={at} className="cb-faint text-[12px]">{t("refreshed", { time: fmt.moment(at) })}</time>;
 }
 
-/** A failed read or change: why, what stayed as it was, and Try again when there is one. */
-export function Problem({ failure, kept, onRetry }: Readonly<{ failure: FailureKey | "failSaveUnavailable"; kept: "progressKept" | "nothingChanged" | null; onRetry?: () => void }>) {
+/** A failed change inside a working card: why, and what stayed as it was. Failed reads use StatePanel. */
+export function Problem({ failure, kept }: Readonly<{ failure: CompletionFailure | "failSaveUnavailable"; kept: "progressKept" | "nothingChanged" | null }>) {
   const t = useTranslations("Enablement");
-  const tCommon = useTranslations("Common");
   const text = kept === null ? t(failure) : `${t(failure)} ${t(kept)}`;
   return (
-    <div className="flex flex-wrap items-start gap-3">
-      <p role="alert" className="m-alert min-w-0 flex-1 text-[13px]" data-tone="error">
-        <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
-        <span>{text}</span>
-      </p>
-      {onRetry && (
-        <button type="button" onClick={onRetry} className="m-btn">
-          <RotateCw size={14} aria-hidden="true" />{tCommon("retry")}
-        </button>
-      )}
-    </div>
+    <p role="alert" className="m-alert text-[13px]" data-tone="error">
+      <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
+      <span>{text}</span>
+    </p>
   );
 }
 
@@ -86,5 +82,15 @@ export function BackButton({ onBack }: Readonly<{ onBack: () => void }>) {
     <button type="button" onClick={onBack} className="cb-muted inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold hover:text-(--cb-text)">
       <ArrowLeft size={15} aria-hidden="true" className="rtl:-scale-x-100" />{t("back")}
     </button>
+  );
+}
+
+/** A quiet refresh failed while earlier data is on screen: that data stays, and the page says so with Try again. */
+export function StaleNotice({ failure, onRetry }: Readonly<{ failure: FailureKey; onRetry: () => void }>) {
+  const t = useTranslations("Enablement");
+  const tCommon = useTranslations("Common");
+  return (
+    <StatePanel kind="loadFailed" size="compact" layout="split" headingLevel={3} live title={t("staleTitle")} description={`${t(failure)} ${t("staleBody")}`}
+      actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
   );
 }

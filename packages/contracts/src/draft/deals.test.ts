@@ -34,6 +34,15 @@ describe("DealListResponseSchema", () => {
   });
 });
 
+describe("DealDetailSchema review", () => {
+  it("records a reason exactly for a rejection or conflict", () => {
+    const review = (state: string, reason: string | null) => ({ ...dealDetail, review: { ...dealDetail.review, state, decidedAt: AT, reason } });
+    expect(DealDetailSchema.safeParse(review("rejected", null)).success).toBe(false);
+    expect(DealDetailSchema.safeParse(review("conflict", null)).success).toBe(false);
+    expect(DealDetailSchema.safeParse(review("in_review", "other")).success).toBe(false);
+  });
+});
+
 describe("DealDetailSchema", () => {
   it("accepts a deal with protection and workspace", () => {
     expect(DealDetailSchema.safeParse(dealDetail).success).toBe(true);

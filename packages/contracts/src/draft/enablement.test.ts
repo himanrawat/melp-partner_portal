@@ -60,4 +60,9 @@ describe("CertificationSchema", () => {
     expect(CertificationSchema.safeParse({ ...earned, status: "expired", expiresOn: null }).success).toBe(false);
     expect(CertificationSchema.safeParse({ ...earned, expiresOn: "2026-10-01" }).success).toBe(false);
   });
+
+  it("refuses an earned or expired certification with courses still to do", () => {
+    expect(CertificationSchema.safeParse({ ...earned, coursesDone: 0 }).success).toBe(false);
+    expect(CertificationSchema.safeParse({ ...earned, status: "expired", coursesDone: 1, certificate: { state: "failed" } }).success).toBe(false);
+  });
 });

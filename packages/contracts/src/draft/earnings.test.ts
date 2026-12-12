@@ -27,7 +27,7 @@ describe("EarningsTotalsSchema", () => {
 
 describe("LedgerEntrySchema", () => {
   const entry = {
-    id: ID(1), postedAt: AT, amount: usd("2500"), status: "accrued",
+    id: ID(1), reference: "LE-1", postedAt: AT, amount: usd("2500"), status: "accrued",
     source: { kind: "deal", reference: "Northwind Test", dealId: ID(9) },
     next: { kind: "refund_hold", until: "2027-01-20" }, reversalOf: null,
   };
@@ -44,9 +44,15 @@ describe("LedgerEntrySchema", () => {
 
   it("allows a negative amount only for a correction", () => {
     expect(LedgerEntrySchema.safeParse({ ...entry, amount: usd("-2500") }).success).toBe(false);
-    expect(LedgerEntrySchema.safeParse({ ...entry, id: ID(2), amount: usd("-2500"), reversalOf: ID(1) }).success).toBe(true);
-    expect(LedgerEntrySchema.safeParse({ ...entry, reversalOf: ID(3) }).success).toBe(false);
-    expect(LedgerEntrySchema.safeParse({ ...entry, amount: usd("-0"), reversalOf: ID(3) }).success).toBe(false);
+    expect(LedgerEntrySchema.safeParse({ ...entry, id: ID(2), amount: usd("-2500"), reference: "LE-2", reversalOf: { id: ID(1), reference: "LE-1", postedAt: entry.postedAt, amount: usd("2500") } }).success).toBe(true);
+    // an earlier instant written with another offset
+    expect(LedgerEntrySchema.safeParse({ ...entry, id: ID(2), reference: "LE-2", postedAt: "2026-12-12T09:00:00Z", amount: usd("-2500"), reversalOf: { id: ID(1), reference: "LE-1", postedAt: "2026-12-12T10:00:00+02:00", amount: usd("2500") } }).success).toBe(true);
+    const reversed = { id: ID(3), reference: "LE-3", postedAt: entry.postedAt, amount: usd("2500") };
+    expect(LedgerEntrySchema.safeParse({ ...entry, reversalOf: reversed }).success).toBe(false);
+    expect(LedgerEntrySchema.safeParse({ ...entry, amount: usd("-0"), reversalOf: reversed }).success).toBe(false);
+    expect(LedgerEntrySchema.safeParse({ ...entry, id: ID(2), amount: usd("-2500"), reversalOf: { ...reversed, postedAt: "2099-01-01T00:00:00Z" } }).success).toBe(false);
+    expect(LedgerEntrySchema.safeParse({ ...entry, id: ID(2), amount: usd("-2500"), reversalOf: { ...reversed, amount: { amountMinor: "2500", currency: "EUR" } } }).success).toBe(false);
+    expect(LedgerEntrySchema.safeParse({ ...entry, id: ID(2), amount: usd("-50"), reversalOf: { ...reversed, amount: usd("100") } }).success).toBe(false);
   });
 
   it("lists each entry once on a page", () => {
@@ -66,6 +72,7 @@ describe("PayoutSchema", () => {
 
   it("refuses dates or reasons the status rules out", () => {
     expect(PayoutSchema.safeParse({ ...payout, paidOn: null }).success).toBe(false);
+    expect(PayoutSchema.safeParse({ ...payout, reference: null }).success).toBe(false);
     expect(PayoutSchema.safeParse({ ...payout, status: "scheduled", scheduledOn: null, paidOn: null, reference: null }).success).toBe(false);
     expect(PayoutSchema.safeParse({ ...payout, status: "failed", scheduledOn: null, paidOn: null, reference: null }).success).toBe(false);
     expect(PayoutSchema.safeParse({ ...payout, periodStart: "2026-12-01" }).success).toBe(false);
@@ -84,10 +91,10 @@ describe("MyTermsResponseSchema", () => {
     expect(MyTermsResponseSchema.safeParse({ versions: [{ ...policy, approvedAt: "2026-12-13T00:00:00Z" }], refreshedAt: AT }).success).toBe(false);
   });
 
-  it("refuses a commission schedule without rates or with rates above 100%", () => {
+  it("refuses a commission schedule without rates or with a negative rate", () => {
     const commission = { id: ID(8), kind: "commission", name: "Sample schedule", version: 1, effectiveFrom: "2026-10-01", effectiveTo: null, approvedAt: "2026-09-20T10:00:00Z" };
     expect(MyTermsResponseSchema.safeParse({ versions: [{ ...commission, rates: [] }], refreshedAt: AT }).success).toBe(false);
-    expect(MyTermsResponseSchema.safeParse({ versions: [{ ...commission, rates: [{ id: "r", label: "Sample", bps: 10_001 }] }], refreshedAt: AT }).success).toBe(false);
+    expect(MyTermsResponseSchema.safeParse({ versions: [{ ...commission, rates: [{ id: "r", label: "Sample", bps: -1 }] }], refreshedAt: AT }).success).toBe(false);
     expect(MyTermsResponseSchema.safeParse({ versions: [{ ...commission, rates: [{ id: "r", label: "Sample", bps: 1_000 }] }], refreshedAt: AT }).success).toBe(true);
   });
 });

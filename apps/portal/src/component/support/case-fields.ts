@@ -1,4 +1,4 @@
-import { SupportCaseCreateSchema, SupportCaseFieldSchemas, SupportCaseLimits, type SupportCaseCreate } from "@melp/contracts/draft";
+import { SupportCaseCreateSchema, SupportCaseFieldSchemas, type SupportCaseCreate } from "@melp/contracts/draft";
 
 /** The form as typed; topic is "" until one is chosen. */
 export type CaseDraft = Readonly<{ subject: string; topic: string; description: string }>;
@@ -8,7 +8,6 @@ export type CaseErrors = Readonly<Partial<Record<FieldName, FieldError>>>;
 
 export const FIELD_ORDER: readonly FieldName[] = ["subject", "topic", "description"];
 export const EMPTY_DRAFT: CaseDraft = { subject: "", topic: "", description: "" };
-export { SupportCaseLimits as CASE_LIMITS };
 
 /** True once anything has been typed or chosen: the draft is worth keeping. */
 export function hasDraft(draft: CaseDraft): boolean {

@@ -44,7 +44,7 @@ export function Freshness({ at }: Readonly<{ at: string }>) {
 }
 
 /** A failed call: why, and what stayed as it was. */
-export function Problem({ failure, kept, id }: Readonly<{ failure: FailureKey; kept?: "keptValues"; id?: string }>) {
+export function Problem({ failure, kept, id }: Readonly<{ failure: FailureKey | "failConflictForm"; kept?: "keptValues"; id?: string }>) {
   const t = useTranslations("Brand");
   const text = kept === undefined ? t(failure) : `${t(failure)} ${t(kept)}`;
   return (

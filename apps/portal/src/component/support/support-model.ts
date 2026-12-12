@@ -1,7 +1,7 @@
 import type { SupportCase, SupportCaseStatus } from "@melp/contracts/draft";
 
 /** Message keys (namespace Support) explaining why a call showed or changed nothing. */
-export { failureKey, listFailureKey, type FailureKey } from "../../lib/api/failure";
+export { accessLost, failureKey, listFailureKey, nextListFailure, type FailureKey } from "../../lib/api/failure";
 
 export type CaseTotals = Readonly<{
   /** Open or in progress: with Melp. */

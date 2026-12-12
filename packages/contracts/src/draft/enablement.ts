@@ -132,6 +132,8 @@ export const CertificationSchema = z.strictObject({
   certificate: CertificateSchema.nullable(),
 }).refine((c) => c.coursesDone <= c.coursesTotal, {
   message: "no more courses done than it needs",
+}).refine((c) => c.status === "in_progress" || c.coursesDone === c.coursesTotal, {
+  message: "an earned or expired certification had every course it needs done",
 }).refine((c) => (c.status === "in_progress") === (c.earnedOn === null), {
   message: "an earned or expired certification has the day it was earned",
 }).refine((c) => (c.status === "in_progress") === (c.certificate === null), {

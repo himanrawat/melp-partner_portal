@@ -7,6 +7,7 @@ import { formatBasisPoints } from "../format/percent";
 import { useDateFormat } from "../format/use-date-format";
 import type { EarningsApi } from "./earnings-api";
 import type { AccessLoss } from "./earnings-model";
+import { StatePanel } from "../state/state-panel";
 import { Fact, Freshness, HEADING, Section, SectionLoading, SectionProblem } from "./earnings-parts";
 import { useRead } from "./use-read";
 
@@ -28,7 +29,7 @@ export function TermsSection({ api, onAccessLost, className }: Props) {
   return (
     <Section id={HEADING.terms} title={t("termsTitle")} i={4} busy={read.status === "loading"} aside={aside} className={className}>
       {read.status === "loading" && <SectionLoading label={t("loadingTerms")} rows={2} tall />}
-      {read.status === "failed" && <SectionProblem failure={read.failure} onRetry={again} />}
+      {read.status === "failed" && <SectionProblem title={t("termsFailedTitle")} failure={read.failure} onRetry={again} />}
       {read.status === "ready" && <TermsBody terms={read.data} />}
     </Section>
   );
@@ -38,10 +39,7 @@ function TermsBody({ terms }: Readonly<{ terms: MyTermsResponse }>) {
   const t = useTranslations("Earnings");
   if (terms.versions.length === 0) {
     return (
-      <div className="grid gap-1 p-5 max-sm:p-4">
-        <p className="text-[14px] font-semibold">{t("noTermsTitle")}</p>
-        <p className="cb-muted text-[13px] leading-relaxed">{t("noTermsBody")}</p>
-      </div>
+      <StatePanel kind="empty" size="compact" layout="split" headingLevel={3} className="p-5 max-sm:p-4" title={t("noTermsTitle")} description={t("noTermsBody")} />
     );
   }
   return (
@@ -51,13 +49,21 @@ function TermsBody({ terms }: Readonly<{ terms: MyTermsResponse }>) {
   );
 }
 
+/** The calendar day before a YYYY-MM-DD day. */
+export function dayBefore(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
 function TermsCard({ version }: Readonly<{ version: TermsVersion }>) {
   const t = useTranslations("Earnings");
   const fmt = useDateFormat();
   const from = fmt.calendarDay(version.effectiveFrom);
   const span = version.effectiveTo === null
     ? t("effectiveSince", { date: from })
-    : t("effectiveBetween", { start: from, end: fmt.calendarDay(version.effectiveTo) });
+    // effectiveTo is the day the next version takes over, so this one's last day is the day before
+    : t("effectiveBetween", { start: from, end: fmt.calendarDay(dayBefore(version.effectiveTo)) });
   return (
     <li className="grid gap-2 border-t border-(--cb-line) px-5 py-4 first:border-t-0 max-sm:px-4">
       <div className="grid gap-0.5">

@@ -4,6 +4,9 @@ import type { ApiResult } from "../../lib/api/result";
 /** Message key (namespace Enablement) explaining why a call showed or changed nothing. */
 export type FailureKey = "failSession" | "failDenied" | "failNotFound" | "failConflict" | "failUnavailable";
 
+/** Why a completion was not recorded: a failed call, or a reply that did not confirm the course as completed. */
+export type CompletionFailure = FailureKey | "failUnconfirmed";
+
 export function failureKey(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): FailureKey {
   if (result.kind === "unauthenticated") return "failSession";
   if (result.kind === "unavailable") return "failUnavailable";
@@ -17,6 +20,21 @@ export function failureKey(result: Exclude<ApiResult<unknown>, { kind: "ok" }>):
     default:
       return "failUnavailable";
   }
+}
+
+/** For a list read (all courses, all certifications): no single course was asked for, so a 404 is an outage. */
+export function listFailureKey(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): FailureKey {
+  const key = failureKey(result);
+  return key === "failNotFound" ? "failUnavailable" : key;
+}
+
+/**
+ * Only an ended session hides the whole page. A denial on one course's
+ * lessons or completion stays with that course: the list and its progress
+ * come from a separate read, which says on its own if access to it ended.
+ */
+export function sessionEnded(key: FailureKey): boolean {
+  return key === "failSession";
 }
 
 /** Courses in the two groups the page shows: required first, then recommended, each in the API's order. */
@@ -33,4 +51,9 @@ export function requiredProgress(items: readonly CourseSummary[]): Readonly<{ do
 /** A course after a successful completion replaces the one the list held; the others stay as they were. */
 export function replaceCourse(items: readonly CourseSummary[], next: CourseSummary): CourseSummary[] {
   return items.map((c) => (c.id === next.id ? next : c));
+}
+
+/** The completion reply confirms what was asked: the same course, now completed. */
+export function confirmsCompletion(requestedId: string, reply: CourseSummary): boolean {
+  return reply.id === requestedId && reply.status === "completed";
 }

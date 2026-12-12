@@ -51,3 +51,12 @@ describe("AffiliateLinkCreateSchema", () => {
     expect(AffiliateLinkCreateSchema.safeParse({ name: "  ", destinationId: "pricing" }).success).toBe(false);
   });
 });
+
+describe("link names", () => {
+  it("count user-perceived characters, not UTF-16 units", () => {
+    const emoji = "👩🏽‍💻".repeat(80);
+    expect(AffiliateLinkCreateSchema.safeParse({ name: emoji, destinationId: "pricing" }).success).toBe(true);
+    expect(AffiliateLinkSchema.safeParse({ ...link, name: emoji }).success).toBe(true);
+    expect(AffiliateLinkCreateSchema.safeParse({ name: "a".repeat(81), destinationId: "pricing" }).success).toBe(false);
+  });
+});

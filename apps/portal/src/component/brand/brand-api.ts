@@ -1,7 +1,9 @@
 import {
+  AssetDownloadLinkSchema,
   BrandAssetsResponseSchema,
   BrandRequestListResponseSchema,
   BrandRequestSchema,
+  type AssetDownloadLink,
   type BrandAssetsResponse,
   type BrandRequest,
   type BrandRequestCreate,
@@ -19,10 +21,13 @@ export type BrandApi = Readonly<{
   assets: () => Promise<ApiResult<BrandAssetsResponse>>;
   requests: () => Promise<ApiResult<BrandRequestListResponse>>;
   submit: (request: BrandRequestCreate) => Promise<ApiResult<BrandRequest>>;
+  /** A fresh signed link to an asset's file, made when the member downloads it. */
+  downloadLink: (assetId: string) => Promise<ApiResult<AssetDownloadLink>>;
 }>;
 
 export const brandApi: BrandApi = {
   assets: () => apiRead("/brand-assets", BrandAssetsResponseSchema),
   requests: () => apiRead("/brand-requests", BrandRequestListResponseSchema),
   submit: (request) => apiSend("POST", "/brand-requests", request, BrandRequestSchema),
+  downloadLink: (assetId) => apiSend("POST", `/brand-assets/${encodeURIComponent(assetId)}/download-link`, {}, AssetDownloadLinkSchema),
 };
