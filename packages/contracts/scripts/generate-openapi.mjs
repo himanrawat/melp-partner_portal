@@ -2,13 +2,37 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
+  AcceptPartnerRequestSchema,
+  ApplicationAnswersSchema,
+  ApplicationDraftSchema,
+  OnboardingResponseSchema,
+  AgreementAcceptanceSchema,
+  PayoutDetailsSchema,
+  StaffSetupResponseSchema,
+  RejectPayoutRequestSchema,
+  StaffApplicationResponseSchema,
   AuditEventsResponseSchema,
+  ChangePasswordRequestSchema,
+  CreatePartnerRequestSchema,
+  CreatePartnerResponseSchema,
+  PartnerRequestsResponseSchema,
+  SignUpRequestSchema,
   ErrorResponseSchema,
   HealthResponseSchema,
   MeResponseSchema,
   MemberOrganizationSchema,
   MyOrganizationsResponseSchema,
   SetActiveOrganizationRequestSchema,
+  AcceptJoinRequestSchema,
+  AddMemberRequestSchema,
+  AddMemberResponseSchema,
+  RoleChangeRequestSchema,
+  TeamResponseSchema,
+  StaffOrganizationSchema,
+  StaffOrganizationsResponseSchema,
+  StaffMembersResponseSchema,
+  UpdateMembershipRequestSchema,
+  UpdateOrganizationRequestSchema,
 } from "../dist/index.js";
 
 const output = fileURLToPath(new URL("../openapi/openapi.json", import.meta.url));
@@ -26,6 +50,9 @@ const errors = {
   500: { description: "Unexpected error", ...json("ErrorResponse") },
 };
 const secured = [{ sessionCookie: [] }];
+const staff = [{ staffToken: [] }];
+const conflict = (description) => ({ description, ...json("ErrorResponse") });
+const uuidParam = (name) => ({ name, in: "path", required: true, schema: { type: "string", format: "uuid" } });
 
 const document = {
   openapi: "3.1.0",
@@ -85,6 +112,298 @@ const document = {
         },
       },
     },
+    "/sign-up": {
+      post: {
+        operationId: "signUp",
+        summary: "Self sign-up: creates a pending account and organization and starts a session (ADR 0010)",
+        requestBody: { required: true, ...json("SignUpRequest") },
+        responses: {
+          200: { description: "Signed up and signed in; the session cookie is set" },
+          400: errors[400],
+          409: conflict("The email has an account (conflict), or its company domain belongs to an organization (company_has_account)"),
+          500: errors[500],
+        },
+      },
+    },
+    "/me/password": {
+      post: {
+        operationId: "changePassword",
+        summary: "Replace the current password; clears the temporary-password flag",
+        security: secured,
+        requestBody: { required: true, ...json("ChangePasswordRequest") },
+        responses: { 204: { description: "Password changed" }, 400: errors[400], 401: errors[401], 500: errors[500] },
+      },
+    },
+    "/onboarding": {
+      get: {
+        operationId: "getOnboarding",
+        summary: "The organization's partner application and onboarding progress (its admin, pending or approved; or an active member)",
+        security: secured,
+        responses: { 200: { description: "Onboarding progress", ...json("OnboardingResponse") }, 401: errors[401], 403: errors[403], 500: errors[500] },
+      },
+    },
+    "/onboarding/application": {
+      put: {
+        operationId: "saveApplicationDraft",
+        summary: "Save partner application progress (the organization's admin)",
+        security: secured,
+        requestBody: { required: true, ...json("ApplicationDraft") },
+        responses: {
+          200: { description: "Saved", ...json("OnboardingResponse") },
+          400: errors[400],
+          401: errors[401],
+          403: errors[403],
+          409: conflict("The application was already submitted"),
+          500: errors[500],
+        },
+      },
+    },
+    "/onboarding/application/submit": {
+      post: {
+        operationId: "submitApplication",
+        summary: "Submit the partner application: approved at once if Melp already accepted the partner (the organization's admin)",
+        security: secured,
+        requestBody: { required: true, ...json("ApplicationAnswers") },
+        responses: {
+          200: { description: "Submitted", ...json("OnboardingResponse") },
+          400: errors[400],
+          401: errors[401],
+          403: errors[403],
+          409: conflict("The application was already submitted"),
+          500: errors[500],
+        },
+      },
+    },
+    "/onboarding/agreement": {
+      post: {
+        operationId: "acceptAgreement",
+        summary: "Accept the partner agreement, once Melp approved the application (the organization's admin)",
+        security: secured,
+        requestBody: { required: true, ...json("AgreementAcceptance") },
+        responses: {
+          200: { description: "Accepted", ...json("OnboardingResponse") },
+          400: errors[400],
+          401: errors[401],
+          403: errors[403],
+          409: conflict("Not approved yet, already accepted, or the agreement version changed"),
+          500: errors[500],
+        },
+      },
+    },
+    "/onboarding/payout": {
+      put: {
+        operationId: "sendPayoutDetails",
+        summary: "Send or replace payout details for Melp to verify (admins and finance members, after the agreement)",
+        security: secured,
+        requestBody: { required: true, ...json("PayoutDetails") },
+        responses: {
+          200: { description: "Sent; numbers come back masked", ...json("OnboardingResponse") },
+          400: errors[400],
+          401: errors[401],
+          403: errors[403],
+          409: conflict("The agreement is not accepted yet"),
+          500: errors[500],
+        },
+      },
+    },
+    "/onboarding/payout/later": {
+      post: {
+        operationId: "deferPayoutDetails",
+        summary: "Add later: finish onboarding without payout details (the organization's admin)",
+        security: secured,
+        responses: {
+          200: { description: "Put off", ...json("OnboardingResponse") },
+          401: errors[401],
+          403: errors[403],
+          409: conflict("The agreement is not accepted yet, or details were already sent"),
+          500: errors[500],
+        },
+      },
+    },
+    "/staff/organizations/{organizationId}/setup": {
+      get: {
+        operationId: "getPartnerSetup",
+        summary: "The accepted agreement and payout details in full (Melp staff)",
+        security: staff,
+        parameters: [uuidParam("organizationId")],
+        responses: { 200: { description: "Agreement and payout details", ...json("StaffSetupResponse") }, 401: errors[401], 404: conflict("No such organization"), 500: errors[500] },
+      },
+    },
+    "/staff/organizations/{organizationId}/payout/verify": {
+      post: {
+        operationId: "verifyPayoutDetails",
+        summary: "Verify sent payout details (Melp staff)",
+        security: staff,
+        parameters: [uuidParam("organizationId")],
+        responses: { 204: { description: "Verified" }, 401: errors[401], 404: conflict("No payout details to decide on"), 500: errors[500] },
+      },
+    },
+    "/staff/organizations/{organizationId}/payout/reject": {
+      post: {
+        operationId: "rejectPayoutDetails",
+        summary: "Reject sent payout details with a reason the partner sees (Melp staff)",
+        security: staff,
+        parameters: [uuidParam("organizationId")],
+        requestBody: { required: true, ...json("RejectPayoutRequest") },
+        responses: { 204: { description: "Rejected" }, 400: errors[400], 401: errors[401], 404: conflict("No payout details to decide on"), 500: errors[500] },
+      },
+    },
+    "/staff/organizations/{organizationId}/application": {
+      get: {
+        operationId: "getPartnerApplication",
+        summary: "An organization's partner application (Melp staff)",
+        security: staff,
+        parameters: [{ name: "organizationId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { 200: { description: "The application", ...json("StaffApplicationResponse") }, 401: errors[401], 404: conflict("No application for this organization"), 500: errors[500] },
+      },
+    },
+    "/staff/partner-requests": {
+      get: {
+        operationId: "listPartnerRequests",
+        summary: "People waiting for Melp to accept their partner request (Melp staff)",
+        security: staff,
+        responses: { 200: { description: "Oldest first", ...json("PartnerRequestsResponse") }, 401: errors[401], 500: errors[500] },
+      },
+    },
+    "/staff/partner-requests/{userId}/accept": {
+      post: {
+        operationId: "acceptPartnerRequest",
+        summary: "Accept a partner request (Melp staff)",
+        security: staff,
+        parameters: [{ name: "userId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, ...json("AcceptPartnerRequest") },
+        responses: { 204: { description: "Accepted" }, 400: errors[400], 401: errors[401], 404: conflict("No pending request for this person"), 500: errors[500] },
+      },
+    },
+    "/staff/partner-requests/{userId}/decline": {
+      post: {
+        operationId: "declinePartnerRequest",
+        summary: "Decline a partner request and close the account (Melp staff)",
+        security: staff,
+        parameters: [{ name: "userId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { 204: { description: "Declined" }, 401: errors[401], 404: conflict("No pending request for this person"), 500: errors[500] },
+      },
+    },
+    "/staff/organizations": {
+      get: {
+        operationId: "listOrganizations",
+        summary: "Every partner organization with member counts and application status (Melp staff)",
+        security: staff,
+        responses: { 200: { description: "Newest first", ...json("StaffOrganizationsResponse") }, 401: errors[401], 500: errors[500] },
+      },
+    },
+    "/staff/organizations/{organizationId}/members": {
+      get: {
+        operationId: "listOrganizationMembers",
+        summary: "Everyone with a membership in an organization, pending and removed included (Melp staff)",
+        security: staff,
+        parameters: [uuidParam("organizationId")],
+        responses: { 200: { description: "Oldest first", ...json("StaffMembersResponse") }, 401: errors[401], 404: conflict("No such organization"), 500: errors[500] },
+      },
+    },
+    "/staff/organizations/{organizationId}": {
+      patch: {
+        operationId: "updateOrganization",
+        summary: "Allow or stop more members, or change the subdomain (Melp staff)",
+        security: staff,
+        parameters: [uuidParam("organizationId")],
+        requestBody: { required: true, ...json("UpdateOrganizationRequest") },
+        responses: {
+          200: { description: "The organization", ...json("StaffOrganization") },
+          400: errors[400],
+          401: errors[401],
+          404: conflict("No such organization"),
+          409: conflict("The subdomain belongs to another organization"),
+          500: errors[500],
+        },
+      },
+    },
+    "/staff/organizations/{organizationId}/members/{userId}": {
+      patch: {
+        operationId: "updateMembership",
+        summary: "Change a member's role, admin included (Melp staff)",
+        security: staff,
+        parameters: [uuidParam("organizationId"), uuidParam("userId")],
+        requestBody: { required: true, ...json("UpdateMembershipRequest") },
+        responses: { 204: { description: "Changed" }, 400: errors[400], 401: errors[401], 404: conflict("No active membership"), 500: errors[500] },
+      },
+    },
+    "/team": {
+      get: {
+        operationId: "getTeam",
+        summary: "The active organization's members; join requests for its admin",
+        security: secured,
+        responses: { 200: { description: "The team", ...json("TeamResponse") }, 401: errors[401], 403: errors[403], 500: errors[500] },
+      },
+    },
+    "/team/members": {
+      post: {
+        operationId: "addMember",
+        summary: "Add a basic user with a temporary password (partner admin)",
+        security: secured,
+        requestBody: { required: true, ...json("AddMemberRequest") },
+        responses: {
+          200: { description: "Added; the temporary password is returned once", ...json("AddMemberResponse") },
+          400: errors[400],
+          401: errors[401],
+          403: errors[403],
+          409: conflict("Members are not allowed, the email has an account, or it is not from the organization's domain"),
+          500: errors[500],
+        },
+      },
+    },
+    "/team/members/{membershipId}": {
+      patch: {
+        operationId: "changeMemberRole",
+        summary: "Change a basic member's role (partner admin)",
+        security: secured,
+        parameters: [uuidParam("membershipId")],
+        requestBody: { required: true, ...json("RoleChangeRequest") },
+        responses: { 200: { description: "The team", ...json("TeamResponse") }, 400: errors[400], 401: errors[401], 403: errors[403], 404: conflict("No such basic member"), 500: errors[500] },
+      },
+    },
+    "/team/join-requests/{membershipId}/accept": {
+      post: {
+        operationId: "acceptJoinRequest",
+        summary: "Accept someone from the company's domain (partner admin)",
+        security: secured,
+        parameters: [uuidParam("membershipId")],
+        requestBody: { required: true, ...json("AcceptJoinRequest") },
+        responses: {
+          200: { description: "The team", ...json("TeamResponse") },
+          400: errors[400],
+          401: errors[401],
+          403: errors[403],
+          404: conflict("No such join request"),
+          409: conflict("Members are not allowed"),
+          500: errors[500],
+        },
+      },
+    },
+    "/team/join-requests/{membershipId}/decline": {
+      post: {
+        operationId: "declineJoinRequest",
+        summary: "Decline a join request and close that account (partner admin)",
+        security: secured,
+        parameters: [uuidParam("membershipId")],
+        responses: { 200: { description: "The team", ...json("TeamResponse") }, 401: errors[401], 403: errors[403], 404: conflict("No such join request"), 500: errors[500] },
+      },
+    },
+    "/staff/partners": {
+      post: {
+        operationId: "createPartner",
+        summary: "Create an approved partner with a temporary password (Melp staff)",
+        security: staff,
+        requestBody: { required: true, ...json("CreatePartnerRequest") },
+        responses: {
+          200: { description: "Created; the temporary password is returned once", ...json("CreatePartnerResponse") },
+          400: errors[400],
+          401: errors[401],
+          409: conflict("The email has an account, or its company domain belongs to an organization"),
+          500: errors[500],
+        },
+      },
+    },
     "/audit-events": {
       get: {
         operationId: "listAuditEvents",
@@ -102,15 +421,40 @@ const document = {
   components: {
     securitySchemes: {
       sessionCookie: { type: "apiKey", in: "cookie", name: "better-auth.session_token", description: "Better Auth session cookie; name may be configured by the auth library." },
+      staffToken: { type: "http", scheme: "bearer", description: "Melp staff API token (MELP_STAFF_API_TOKEN) until staff sign-in is designed (ADR 0010)." },
     },
     schemas: {
+      AcceptPartnerRequest: component(AcceptPartnerRequestSchema, "input"),
+      ApplicationAnswers: component(ApplicationAnswersSchema, "input"),
+      ApplicationDraft: component(ApplicationDraftSchema, "input"),
       AuditEventsResponse: component(AuditEventsResponseSchema),
+      OnboardingResponse: component(OnboardingResponseSchema),
+      AgreementAcceptance: component(AgreementAcceptanceSchema, "input"),
+      PayoutDetails: component(PayoutDetailsSchema, "input"),
+      StaffSetupResponse: component(StaffSetupResponseSchema),
+      RejectPayoutRequest: component(RejectPayoutRequestSchema, "input"),
+      StaffApplicationResponse: component(StaffApplicationResponseSchema),
+      ChangePasswordRequest: component(ChangePasswordRequestSchema, "input"),
+      CreatePartnerRequest: component(CreatePartnerRequestSchema, "input"),
+      CreatePartnerResponse: component(CreatePartnerResponseSchema),
+      PartnerRequestsResponse: component(PartnerRequestsResponseSchema),
+      SignUpRequest: component(SignUpRequestSchema, "input"),
       ErrorResponse: component(ErrorResponseSchema),
       HealthResponse: component(HealthResponseSchema),
       MeResponse: component(MeResponseSchema),
       MemberOrganization: component(MemberOrganizationSchema),
       MyOrganizationsResponse: component(MyOrganizationsResponseSchema),
       SetActiveOrganizationRequest: component(SetActiveOrganizationRequestSchema, "input"),
+      AcceptJoinRequest: component(AcceptJoinRequestSchema, "input"),
+      AddMemberRequest: component(AddMemberRequestSchema, "input"),
+      AddMemberResponse: component(AddMemberResponseSchema),
+      RoleChangeRequest: component(RoleChangeRequestSchema, "input"),
+      TeamResponse: component(TeamResponseSchema),
+      StaffOrganization: component(StaffOrganizationSchema),
+      StaffOrganizationsResponse: component(StaffOrganizationsResponseSchema),
+      StaffMembersResponse: component(StaffMembersResponseSchema),
+      UpdateMembershipRequest: component(UpdateMembershipRequestSchema, "input"),
+      UpdateOrganizationRequest: component(UpdateOrganizationRequestSchema, "input"),
     },
   },
 };

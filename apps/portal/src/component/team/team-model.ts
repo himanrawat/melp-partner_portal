@@ -1,9 +1,8 @@
-import type { TeamInvitation, TeamMember, TeamResponse } from "@melp/contracts/draft";
-import { PARTNER_ROLES } from "@melp/contracts";
+import { BASIC_ROLES, PARTNER_ROLES, type BasicRole, type JoinRequest, type TeamMember, type TeamResponse } from "@melp/contracts";
 import type { PartnerRole } from "../../components/shell/nav";
 import type { ApiResult } from "../../lib/api/result";
 
-export { PARTNER_ROLES };
+export { BASIC_ROLES, PARTNER_ROLES };
 
 /** The signed-in person, from the account record the shell already loaded. */
 export type Me = Readonly<{ userId: string; name: string; email: string; role: PartnerRole }>;
@@ -20,8 +19,8 @@ export type MemberRow = Readonly<{
 }>;
 
 /**
- * Members to show. Without a team source (before B-3) the list holds only
- * the signed-in person, from real account data; never sample colleagues.
+ * Members to show. Without a team source the list holds only the signed-in
+ * person, from real account data; never sample colleagues.
  */
 export function memberRows(team: TeamResponse | null, me: Me, locale: string): readonly MemberRow[] {
   if (team === null) {
@@ -35,9 +34,14 @@ export function memberRows(team: TeamResponse | null, me: Me, locale: string): r
   return [...rows].sort((a, b) => Number(b.isYou) - Number(a.isYou) || collator.compare(a.name, b.name));
 }
 
-/** Who may invite and change roles. Presentation only, as in nav.ts: the API decides. */
+/** Who may add members, decide join requests and change roles. Presentation only, as in nav.ts: the API decides. */
 export function canManage(role: PartnerRole): boolean {
   return role === "partner_admin";
+}
+
+/** A basic role the admin can change; an admin's role is Melp's to change (ADR 0012). */
+export function isBasicRole(role: PartnerRole): role is BasicRole {
+  return (BASIC_ROLES as readonly string[]).includes(role);
 }
 
 /** Names of the partner admins, to say who can act on a denied change. */
@@ -50,17 +54,15 @@ export function withRole(team: TeamResponse, memberId: string, role: PartnerRole
   return { ...team, members: team.members.map((m) => (m.id === memberId ? { ...m, role } : m)) };
 }
 
-/** The team without one invitation: shown at once while it is cancelled. */
-export function withoutInvitation(team: TeamResponse, id: string): TeamResponse {
-  return { ...team, invitations: team.invitations.filter((i) => i.id !== id) };
+/** The team without one join request: shown at once while it is decided. */
+export function withoutRequest(team: TeamResponse, requestId: string): TeamResponse {
+  return { ...team, joinRequests: team.joinRequests.filter((r: JoinRequest) => r.id !== requestId) };
 }
 
-/** The same address, ignoring case, so a second invite to someone already asked is caught early. */
+/** The same address, ignoring case, so adding someone already in the team or asking to join is caught early. */
 export function alreadyInvolved(team: TeamResponse | null, me: Me, email: string): boolean {
   const target = email.trim().toLocaleLowerCase();
-  const emails = team === null
-    ? [me.email]
-    : [...team.members.map((m) => m.email), ...team.invitations.map((i: TeamInvitation) => i.email)];
+  const emails = team === null ? [me.email] : [...team.members.map((m) => m.email), ...team.joinRequests.map((r) => r.email)];
   return emails.some((e) => e.toLocaleLowerCase() === target);
 }
 
@@ -82,23 +84,16 @@ export function failureKey(result: Exclude<ApiResult<unknown>, { kind: "ok" }>):
  * and a response never erases another change still in flight.
  */
 export type PendingChange =
-  | Readonly<{ kind: "role"; id: string; memberId: string; role: PartnerRole }>
-  | Readonly<{ kind: "cancel"; id: string; invitationId: string }>
-  | Readonly<{ kind: "invite"; id: string; invitation: TeamInvitation }>;
+  | Readonly<{ kind: "role"; id: string; memberId: string; role: BasicRole }>
+  | Readonly<{ kind: "decide"; id: string; requestId: string }>;
 
-/** The confirmed team with the pending role changes and cancellations shown. */
+/** The confirmed team with the pending role changes shown and decided requests hidden. */
 export function withPending(team: TeamResponse | null, pending: readonly PendingChange[]): TeamResponse | null {
   if (team === null) return null;
   return pending.reduce((shown, change) => {
     if (change.kind === "role") return withRole(shown, change.memberId, change.role);
-    if (change.kind === "cancel") return withoutInvitation(shown, change.invitationId);
-    return shown;
+    return withoutRequest(shown, change.requestId);
   }, team);
-}
-
-/** Invitations still being sent, listed after the saved ones. */
-export function sendingInvitations(pending: readonly PendingChange[]): readonly TeamInvitation[] {
-  return pending.flatMap((change) => (change.kind === "invite" ? [change.invitation] : []));
 }
 
 /** Membership ids whose role change is still being saved. */
@@ -106,7 +101,7 @@ export function savingMembers(pending: readonly PendingChange[]): ReadonlySet<st
   return new Set(pending.flatMap((change) => (change.kind === "role" ? [change.memberId] : [])));
 }
 
-/** Failed changes by member or invitation id: each shows with its own item until that item changes again. */
+/** Failed changes by member or request id: each shows with its own item until that item changes again. */
 export type Problems = ReadonlyMap<string, FailureKey>;
 
 /** The problems with one entry set, or cleared when `failure` is null. */

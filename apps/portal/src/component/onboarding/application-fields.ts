@@ -6,7 +6,6 @@ import {
   CompanyVerticalSchema,
   ContactAnswersSchema,
   CountryRegionSchema,
-  DepartmentSchema,
   PartnershipAnswersSchema,
   PromotionChannelSchema,
   type ApplicationAnswers,
@@ -15,11 +14,21 @@ import {
 } from "@melp/contracts/draft";
 import type { z } from "zod";
 
-/** The three answer steps of the existing form; the fourth step is Review. */
+/** The answer groups of the contract (ApplicationDraft): what is saved and sent. */
 export const SECTIONS = ["contact", "company", "partnership"] as const;
 export type Section = (typeof SECTIONS)[number];
-export type StepId = Section | "review";
-export const STEPS: readonly StepId[] = [...SECTIONS, "review"];
+
+/**
+ * The two screens of the application (ADR 0013): the person and their company
+ * on one, the partnership on the other, which ends with a summary instead of
+ * a separate review step.
+ */
+export const SCREENS = ["about", "partnership"] as const;
+export type ScreenId = (typeof SCREENS)[number];
+export const SCREEN_SECTIONS: Readonly<Record<ScreenId, readonly Section[]>> = {
+  about: ["contact", "company"],
+  partnership: ["partnership"],
+};
 
 export type Values = Readonly<Record<Section, Readonly<Record<string, string>>>>;
 export type FieldError = "required" | "invalid";
@@ -35,10 +44,13 @@ export type FieldDef = Readonly<{
   options?: readonly string[];
   /** Asked only of affiliate applicants, as on melp.us. */
   affiliateOnly?: boolean;
+  optional?: boolean;
   wide?: boolean;
+  /** A select shown as radio chips or cards instead of a menu: for short lists. */
+  picker?: "chips" | "cards";
 }>;
 
-/** Fields in the order of melp.us/partners/apply; the track picker opens the Partnership step. */
+/** Fields in the order of melp.us/partners/apply; the track picker opens the Partnership screen. */
 export const FIELDS: Readonly<Record<Section, readonly FieldDef[]>> = {
   contact: [
     { key: "firstName", type: "text", autoComplete: "given-name" },
@@ -46,23 +58,19 @@ export const FIELDS: Readonly<Record<Section, readonly FieldDef[]>> = {
     { key: "workEmail", type: "email", autoComplete: "email" },
     { key: "phone", type: "tel", autoComplete: "tel" },
     { key: "jobTitle", type: "text", autoComplete: "organization-title" },
-    { key: "department", type: "select", options: DepartmentSchema.options },
   ],
   company: [
     { key: "companyName", type: "text", autoComplete: "organization" },
     { key: "companyWebsite", type: "url", autoComplete: "url" },
-    { key: "address", type: "text", autoComplete: "street-address", wide: true },
-    { key: "city", type: "text", autoComplete: "address-level2" },
-    { key: "postalCode", type: "text", autoComplete: "postal-code" },
     { key: "countryRegion", type: "select", options: CountryRegionSchema.options },
-    { key: "companyVertical", type: "select", options: CompanyVerticalSchema.options },
-    { key: "companySize", type: "select", options: CompanySizeSchema.options },
+    { key: "companyVertical", type: "select", options: CompanyVerticalSchema.options, picker: "chips", wide: true },
+    { key: "companySize", type: "select", options: CompanySizeSchema.options, picker: "chips", wide: true },
   ],
   partnership: [
-    { key: "track", type: "select" },
-    { key: "audienceType", type: "select", options: AudienceTypeSchema.options, affiliateOnly: true },
-    { key: "promotionChannels", type: "select", options: PromotionChannelSchema.options, affiliateOnly: true },
-    { key: "goals", type: "textarea", wide: true },
+    { key: "track", type: "select", picker: "cards", wide: true },
+    { key: "audienceType", type: "select", options: AudienceTypeSchema.options, affiliateOnly: true, picker: "chips", wide: true },
+    { key: "promotionChannels", type: "select", options: PromotionChannelSchema.options, affiliateOnly: true, picker: "chips", wide: true },
+    { key: "goals", type: "textarea", wide: true, optional: true },
   ],
 };
 
@@ -83,10 +91,21 @@ export function validateSection(section: Section, values: Values): FieldErrors {
   const errors: Record<string, FieldError> = {};
   for (const field of fieldsFor(section, values.partnership.track)) {
     const value = answers[field.key]?.trim() ?? "";
+    if (field.optional && value === "") continue;
     if (value === "") errors[field.key] = "required";
     else if (!SHAPES[section][field.key]?.safeParse(value).success) errors[field.key] = "invalid";
   }
   return errors;
+}
+
+/** Errors for every field of one screen. */
+export function validateScreen(screen: ScreenId, values: Values): FieldErrors {
+  return Object.assign({}, ...SCREEN_SECTIONS[screen].map((section) => validateSection(section, values)));
+}
+
+/** The section a field belongs to on a screen; keys are unique across the form. */
+export function sectionOf(screen: ScreenId, key: string): Section {
+  return SCREEN_SECTIONS[screen].find((section) => FIELDS[section].some((f) => f.key === key)) ?? "contact";
 }
 
 /** The complete answers, or null while any step is incomplete. */
@@ -100,7 +119,7 @@ export function toAnswers(values: Values): ApplicationAnswers | null {
     company: trimmed("company"),
     partnership: {
       track: partnership.track,
-      goals: partnership.goals,
+      goals: partnership.goals || null,
       audienceType: affiliate ? partnership.audienceType : null,
       promotionChannels: affiliate ? partnership.promotionChannels : null,
     },
@@ -108,13 +127,38 @@ export function toAnswers(values: Values): ApplicationAnswers | null {
   return parsed.success ? parsed.data : null;
 }
 
-/** Starting values: saved progress if any, with the signed-in email offered for a new application. */
-export function initialValues(draft: ApplicationDraft | null, email: string, tracks: readonly PartnerTrack[]): Values {
+/** A saved step's answers, without the fields it has no answer for. */
+function answered(step: Readonly<Record<string, string | undefined>> | undefined): Record<string, string> | undefined {
+  if (step === undefined) return undefined;
+  return Object.fromEntries(Object.entries(step).filter((entry): entry is [string, string] => entry[1] !== undefined));
+}
+
+/** What the portal already knows about the person: the sign-up's name and email. */
+export type Prefill = Readonly<{ name: string; email: string }>;
+
+/** The sign-up name as first and last name: the last word is the last name. */
+export function splitName(name: string): Readonly<{ firstName: string; lastName: string }> {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2) return { firstName: words.join(""), lastName: "" };
+  return { firstName: words.slice(0, -1).join(" "), lastName: words.at(-1) ?? "" };
+}
+
+/** Empty answers do not count, so a prefilled value fills them. */
+const withGaps = (known: Readonly<Record<string, string>>, saved: Readonly<Record<string, string>> | undefined) =>
+  ({ ...known, ...Object.fromEntries(Object.entries(saved ?? {}).filter(([, v]) => v.trim() !== "")) });
+
+/**
+ * Starting values: saved progress (the API prefills it from sign-up), with
+ * gaps filled from what the portal knows. The work email is always the
+ * account's; the only open track is chosen.
+ */
+export function initialValues(draft: ApplicationDraft | null, prefill: Prefill, tracks: readonly PartnerTrack[]): Values {
   const onlyTrack = tracks.length === 1 ? tracks[0] : undefined;
+  const contact = withGaps(splitName(prefill.name), answered(draft?.contact));
   return {
-    contact: draft?.contact ?? { workEmail: email },
-    company: draft?.company ?? {},
-    partnership: draft?.partnership ?? (onlyTrack ? { track: onlyTrack } : {}),
+    contact: { ...contact, workEmail: prefill.email },
+    company: answered(draft?.company) ?? {},
+    partnership: withGaps(onlyTrack ? { track: onlyTrack } : {}, answered(draft?.partnership)),
   };
 }
 

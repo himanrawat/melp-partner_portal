@@ -7,6 +7,12 @@ export interface RequestIdentity {
   readonly sessionId: string;
   /** The organization the session acts for, or null until one is chosen. Not yet checked against memberships. */
   readonly activeOrganizationId: string | null;
+  /**
+   * The organization subdomain the request came from (ADR 0012), when
+   * subdomains are configured: it wins over the session's choice. Not yet
+   * checked against memberships: it only picks among the person's own.
+   */
+  readonly workspaceSlug: string | null;
 }
 
 export type IdentifiedRequest = Request & { identity?: RequestIdentity };

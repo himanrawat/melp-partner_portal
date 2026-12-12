@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PartnerTrackSchema } from "@melp/contracts";
 import { ConfigError, loadConfig } from "./config.js";
 
 const DATABASE_URL = "postgresql://melp_app:secret@localhost:5432/melp_partner_portal";
@@ -19,7 +20,10 @@ describe("loadConfig", () => {
         secret: BETTER_AUTH_SECRET,
         portalOrigin: "http://localhost:3000",
         apiPublicUrl: "http://localhost:3002",
+        portalBaseDomain: null,
+        staffApiToken: null,
       },
+      onboarding: { tracks: PartnerTrackSchema.options, agreementVersion: "1", agreementUrl: null, introVideoUrl: null },
     });
   });
 
@@ -52,6 +56,16 @@ describe("loadConfig", () => {
         API_PUBLIC_URL: "https://api.partners.example",
       }).logFormat,
     ).toBe("json");
+  });
+
+  it("refuses a short staff API token", () => {
+    expect(() => loadConfig({ ...REQUIRED, MELP_STAFF_API_TOKEN: "short" })).toThrow(/MELP_STAFF_API_TOKEN/);
+  });
+
+  it("reads the open partner tracks, refusing unknown ones", () => {
+    expect(loadConfig({ ...REQUIRED, ONBOARDING_TRACKS: "referral, reseller,referral" }).onboarding.tracks).toEqual(["referral", "reseller"]);
+    expect(() => loadConfig({ ...REQUIRED, ONBOARDING_TRACKS: "referral,franchise" })).toThrow(/ONBOARDING_TRACKS/);
+    expect(() => loadConfig({ ...REQUIRED, ONBOARDING_TRACKS: " , " })).toThrow(/ONBOARDING_TRACKS/);
   });
 
   it("fails fast with every problem listed", () => {

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { EnablementView, type EnablementViewProps } from "../../../../../component/enablement/enablement-view";
-import { hasOnboarding } from "../../../../../components/shell/nav";
 import { PageTitle } from "../../../../../components/shell/page-title";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 
@@ -23,7 +22,7 @@ export default async function EnablementPage() {
     <WorkspaceShell current="enablement">
       {({ active }) => {
         // No enablement source until backend phase B-8: the page explains what will appear and shows no course.
-        const props = { api: null, setupLink: hasOnboarding(active.role) } satisfies EnablementViewProps;
+        const props = { api: null } satisfies EnablementViewProps;
         return (
           <>
             <PageTitle title={tNav("enablement")} />

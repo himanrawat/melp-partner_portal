@@ -7,7 +7,7 @@ vi.mock("../../lib/api/server", () => ({ apiGet: () => apiGet() }));
 
 const { loadTeam } = await import("./team-source");
 
-const team = { members: [], invitations: [], refreshedAt: "2026-12-11T09:00:00Z" };
+const team = { members: [], joinRequests: [], allowMembers: true, refreshedAt: "2026-12-11T09:00:00Z" };
 
 describe("loadTeam", () => {
   beforeEach(() => apiGet.mockReset());

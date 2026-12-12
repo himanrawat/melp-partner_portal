@@ -2,17 +2,26 @@
 
 import { useState, useTransition } from "react";
 import { ArrowRight, CircleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { MemberOrganization } from "@melp/contracts";
 import { useRouter } from "../../../../../i18n/navigation";
 import { switchAccount } from "../../../../../lib/switch-account";
+import { workspaceUrl, type WorkspaceHost } from "../../../../../lib/workspace-host";
 import { Land } from "../../../../../components/corbel/components/land";
 
-/** One button per membership; choosing one makes it the session's account and opens Home. */
-export function AccountList({ organizations, activeId }: Readonly<{ organizations: readonly Readonly<MemberOrganization>[]; activeId: string | null }>) {
+/**
+ * One button per membership; choosing one makes it the session's account and
+ * opens Home, on that organization's subdomain when the portal serves them.
+ */
+export function AccountList({
+  organizations,
+  activeId,
+  workspace,
+}: Readonly<{ organizations: readonly Readonly<MemberOrganization>[]; activeId: string | null; workspace: WorkspaceHost | null }>) {
   const t = useTranslations("SelectAccount");
   const tRoles = useTranslations("Roles");
   const router = useRouter();
+  const locale = useLocale();
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [choosing, setChoosing] = useState<string | null>(null);
@@ -22,6 +31,10 @@ export function AccountList({ organizations, activeId }: Readonly<{ organization
     setChoosing(org.id);
     startTransition(async () => {
       const outcome = await switchAccount(org.id);
+      if (outcome.kind === "switched" && workspace) {
+        globalThis.location.assign(workspaceUrl(workspace, outcome.organization.slug, `/${locale}/home`));
+        return;
+      }
       if (outcome.kind === "switched") {
         router.replace("/home");
         return;

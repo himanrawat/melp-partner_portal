@@ -1,0 +1,42 @@
+/* Plain styles for a temporary test tool; not the Melp design system. */
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; font-size: 14px; }
+body { margin: 0; }
+header { display: flex; gap: 16px; align-items: baseline; padding: 12px 24px; border-bottom: 1px solid #8884; }
+header a { font-weight: 700; color: inherit; text-decoration: none; }
+header span { opacity: 0.7; }
+main { padding: 16px 24px 48px; display: grid; gap: 24px; max-width: 1200px; }
+section { border: 1px solid #8884; border-radius: 8px; padding: 16px; }
+h1, h2 { margin: 0 0 12px; }
+h2 { font-size: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-top: 1px solid #8883; vertical-align: top; }
+th { font-weight: 600; opacity: 0.8; }
+.action { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.action + .action { margin-top: 6px; }
+label { display: inline-flex; gap: 4px; align-items: center; }
+input, select, button { font: inherit; padding: 4px 8px; }
+button { cursor: pointer; border-radius: 6px; border: 1px solid #8886; }
+button.primary { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+button.danger { background: #d1242f; color: #fff; border-color: #d1242f; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.result { opacity: 0.85; }
+.result.error { color: #d1242f; }
+code { margin-inline-start: 6px; padding: 2px 6px; border-radius: 4px; background: #8882; user-select: all; }
+.muted { opacity: 0.7; }
+.error-box { color: #d1242f; }
+pre { white-space: pre-wrap; background: #8881; padding: 12px; border-radius: 6px; }
+
+.tabs { display: flex; gap: 4px; }
+.tabs a { padding: 4px 10px; border-radius: 6px; color: inherit; text-decoration: none; font-weight: 400; }
+.tabs a[aria-current="page"] { background: #8883; font-weight: 600; }
+.doc { max-width: 900px; line-height: 1.55; }
+.doc h1 { font-size: 24px; }
+.doc h2 { font-size: 19px; margin-top: 28px; padding-top: 12px; border-top: 1px solid #8884; }
+.doc h3 { font-size: 15px; margin-top: 22px; }
+.doc pre { overflow-x: auto; }
+.doc pre code { margin: 0; padding: 0; background: none; }
+.doc table { margin: 8px 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 12px; }
+dt { color: #666; }
+dd { margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }

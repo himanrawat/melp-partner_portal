@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { MemberOrganization } from "@melp/contracts";
 import { Link } from "../../i18n/navigation";
 import type { Theme } from "../../lib/appearance";
+import type { WorkspaceHost } from "../../lib/workspace-host";
 import { NotificationsButton } from "../../component/shell/notifications-button";
 import { ThemeToggle } from "../../component/shell/theme-toggle";
 import { AccountSwitcher } from "./account-switcher";
@@ -19,7 +20,8 @@ export type ShellUser = { name: string; email: string };
 /**
  * The Corbel frame: primary navigation dock, top bar (account and person) and the page.
  * With no active account (no workspace yet) it shows only the brand and the
- * person menu, so the user can still sign out. The top bar and dock render
+ * person menu, so the user can still sign out. The dock shows whenever
+ * there are pages (the access screens' backdrop passes them with no account). The top bar and dock render
  * visible from the server (no entrance fade): navigation must not depend on
  * JavaScript animation running.
  */
@@ -30,6 +32,7 @@ export function ShellFrame({
   pages,
   current,
   theme,
+  workspace = null,
   children,
 }: Readonly<{
   user: ShellUser;
@@ -39,6 +42,8 @@ export function ShellFrame({
   current: PageId | null;
   /** The theme the server rendered (from the device's cookie), for the theme switch's first render. */
   theme: Theme;
+  /** The organization subdomain the page is on, when the portal serves them; switching accounts then changes host. */
+  workspace?: WorkspaceHost | null;
   children: ReactNode;
 }>) {
   const tCommon = useTranslations("Common");
@@ -56,7 +61,7 @@ export function ShellFrame({
                   {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, shown as supplied */}
                   <img src="/brand/melp-app-mark.svg" alt="" width={40} height={40} className="h-10 w-10" />
                 </Link>
-                {active ? <AccountSwitcher active={active} organizations={organizations} /> : <b className="truncate text-[17px] font-bold tracking-[-0.02em]">{tCommon("appName")}</b>}
+                {active ? <AccountSwitcher active={active} organizations={organizations} workspace={workspace} /> : <b className="truncate text-[17px] font-bold tracking-[-0.02em]">{tCommon("appName")}</b>}
               </div>
               <div className="flex items-center gap-1 justify-self-end">
                 {active && (
@@ -73,7 +78,7 @@ export function ShellFrame({
             </main>
           </div>
           {/* after the page in the DOM: keyboard order is top bar, page, then the dock */}
-          {active && <Dock pages={pages} current={current} />}
+          {pages.length > 0 && <Dock pages={pages} current={current} />}
         </div>
       </ToastProvider>
     </MotionConfig>

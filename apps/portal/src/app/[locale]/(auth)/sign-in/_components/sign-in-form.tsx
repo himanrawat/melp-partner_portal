@@ -11,6 +11,7 @@ import { postAuth, signInOutcome, type SignInOutcome } from "../../../../../lib/
 
 const PROBLEM_MESSAGE = {
   "wrong-credentials": "wrongCredentials",
+  closed: "closed",
   "rate-limited": "rateLimited",
   unavailable: "unavailable",
 } as const satisfies Record<Exclude<SignInOutcome, "ok">, string>;
@@ -31,7 +32,10 @@ export function SignInForm({ sessionEnded }: Readonly<{ sessionEnded: boolean }>
     setBusy(true);
     setProblem(null);
     const outcome = signInOutcome(
-      await postAuth(PUBLIC_API_URL, "sign-in/email", { email: readFormText(form, "email"), password: readFormText(form, "password") }),
+      await postAuth(`${PUBLIC_API_URL}/api/auth/sign-in/email`, {
+        email: readFormText(form, "email"),
+        password: readFormText(form, "password"),
+      }),
     );
     if (outcome === "ok") {
       /* stays set: the page is navigating away */

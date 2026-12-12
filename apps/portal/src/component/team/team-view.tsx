@@ -1,23 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { TeamInvitation, TeamResponse } from "@melp/contracts/draft";
+import type { AddMemberRequest, BasicRole, JoinRequest, TeamResponse } from "@melp/contracts";
 import { Land } from "../../components/corbel/components/land";
-import { navFor, type PartnerRole } from "../../components/shell/nav";
+import { navFor } from "../../components/shell/nav";
 import { useDateFormat } from "../format/use-date-format";
 import { StatePanel } from "../state/state-panel";
 import { RetryButton } from "../state/retry-button";
 import type { ApiResult } from "../../lib/api/result";
-import { InviteCard, PENDING_HEADING_ID, PendingInvitations, cancelButtonId } from "./invite-card";
+import { AddMemberCard } from "./add-member-card";
+import { JoinRequestsCard, REQUESTS_HEADING_ID, acceptButtonId } from "./join-requests-card";
 import { MEMBERS_HEADING_ID, MembersCard } from "./members-card";
 import { teamApi, type TeamApi } from "./team-api";
-import { PARTNER_ROLES, adminNames, alreadyInvolved, canManage, failureKey, memberRows, savingMembers, sendingInvitations, withPending, withProblem, type FailureKey, type Me, type MemberRow, type PendingChange, type Problems } from "./team-model";
+import { PARTNER_ROLES, adminNames, alreadyInvolved, canManage, failureKey, memberRows, savingMembers, withPending, withProblem, type FailureKey, type Me, type MemberRow, type PendingChange, type Problems } from "./team-model";
 
 /**
  * What the Team page shows. `ready` with `data: null` means there is no team
- * source yet (before backend phase B-3): the signed-in person is listed from
- * the account record, and invitations can be tried but are not yet delivered.
+ * source (the API refused it, for example for a role without the team
+ * permission): the signed-in person is listed from the account record.
  */
 export type TeamState =
   | Readonly<{ status: "loading" }>
@@ -38,12 +39,12 @@ export function TeamView({ state, me, onRetry, api = teamApi }: TeamViewProps) {
   return <Team initial={state.data} me={me} api={api} />;
 }
 
-/** A local id for a change, and for an invitation shown while it is being sent. */
+/** A local id for a change still waiting for the API. */
 const PENDING_PREFIX = "pending-";
 
-/** Focus after a cancelled invitation leaves the list: the list's heading, or the members heading once it is empty. */
-function focusAfterCancel(remaining: number) {
-  requestAnimationFrame(() => document.getElementById(remaining > 0 ? PENDING_HEADING_ID : MEMBERS_HEADING_ID)?.focus());
+/** Focus after a decided request leaves the list: the list's heading, or the members heading once it is empty. */
+function focusAfterDecision(remaining: number) {
+  requestAnimationFrame(() => document.getElementById(remaining > 0 ? REQUESTS_HEADING_ID : MEMBERS_HEADING_ID)?.focus());
 }
 
 function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me: Me; api: TeamApi }>) {
@@ -54,30 +55,33 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
   const [confirmed, setConfirmed] = useState(initial);
   const [pending, setPending] = useState<readonly PendingChange[]>([]);
   const [rowProblems, setRowProblems] = useState<Problems>(new Map());
-  const [inviteFailure, setInviteFailure] = useState<FailureKey | null>(null);
-  const [pendingProblems, setPendingProblems] = useState<Problems>(new Map());
+  const [requestProblems, setRequestProblems] = useState<Problems>(new Map());
+  const [addFailure, setAddFailure] = useState<FailureKey | null>(null);
+  const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState("");
   const counter = useRef(0);
   /** Changes reach the API one after another, so each response already includes the earlier ones. */
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const team = withPending(confirmed, pending);
-  const extraInvites = sendingInvitations(pending);
   const rows = memberRows(team, me, locale);
   // who can act on a denial comes from the confirmed team, never from changes still pending
   const admins = adminNames(memberRows(confirmed, me, locale));
   const manage = canManage(me.role);
-  const invitations = [...(team?.invitations ?? []), ...extraInvites];
-  const busyInvites = new Set(extraInvites.map((i) => i.id));
-  const inviteBusy = extraInvites.length > 0;
+  const requests = team?.joinRequests ?? [];
+  const allowMembers = team?.allowMembers ?? false;
 
-  /** Shows a change at once, sends it after any earlier one, and keeps it only if the API confirms it. */
-  const run = async (change: PendingChange, send: () => Promise<ApiResult<TeamResponse>>) => {
-    setPending((list) => [...list, change]);
-    // a thrown request counts as unavailable, so the queue keeps going
-    const sent = queue.current.then(send).catch((): ApiResult<TeamResponse> => ({ kind: "unavailable" }));
+  /** Sends a request after any earlier one; a thrown request counts as unavailable, so the queue keeps going. */
+  const send = <T,>(request: () => Promise<ApiResult<T>>): Promise<ApiResult<T>> => {
+    const sent = queue.current.then(request).catch((): ApiResult<T> => ({ kind: "unavailable" }));
     queue.current = sent;
-    const result = await sent;
+    return sent;
+  };
+
+  /** Shows a change at once, sends it, and keeps it only if the API confirms it. */
+  const run = async (change: PendingChange, request: () => Promise<ApiResult<TeamResponse>>) => {
+    setPending((list) => [...list, change]);
+    const result = await send(request);
     if (result.kind === "ok") setConfirmed(result.data);
     setPending((list) => list.filter((c) => c.id !== change.id));
     return result;
@@ -88,7 +92,7 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
   };
 
   /** Shows the new role at once; drops it again if the save fails. */
-  const changeRole = async (row: MemberRow, role: PartnerRole) => {
+  const changeRole = async (row: MemberRow, role: BasicRole) => {
     if (row.memberId === null || role === row.role) return;
     const memberId = row.memberId;
     setRowProblems((p) => withProblem(p, row.key, null));
@@ -98,35 +102,33 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
     else setRowProblems((p) => withProblem(p, row.key, failureKey(result)));
   };
 
-  /** Lists the invitation as sending; removes it again if the invite fails. */
-  const invite = async (email: string, role: PartnerRole): Promise<boolean> => {
-    const id = nextId();
-    const now = new Date().toISOString();
-    const invitation: TeamInvitation = { id, email, role, invitedAt: now, invitedBy: null, expiresAt: now };
-    setInviteFailure(null);
+  /** Hides the request at once; brings it back, with focus on it, if the decision fails. */
+  const decide = async (request: JoinRequest, accepted: boolean, call: () => Promise<ApiResult<TeamResponse>>) => {
+    setRequestProblems((p) => withProblem(p, request.id, null));
     setNotice("");
-    const result = await run({ kind: "invite", id, invitation }, () => api.invite({ email, role }));
+    focusAfterDecision(requests.length - 1);
+    const result = await run({ kind: "decide", id: nextId(), requestId: request.id }, call);
     if (result.kind === "ok") {
-      setNotice(t("inviteSent", { email }));
-      return true;
-    }
-    setInviteFailure(failureKey(result));
-    return false;
-  };
-
-  /** Hides the invitation at once; brings it back, with focus on it, if cancelling fails. */
-  const cancel = async (invitation: TeamInvitation) => {
-    if (team === null) return;
-    setPendingProblems((p) => withProblem(p, invitation.id, null));
-    setNotice("");
-    focusAfterCancel(invitations.length - 1);
-    const result = await run({ kind: "cancel", id: nextId(), invitationId: invitation.id }, () => api.cancelInvitation(invitation.id));
-    if (result.kind === "ok") {
-      setNotice(t("cancelled", { email: invitation.email }));
+      setNotice(t(accepted ? "requestAccepted" : "requestDeclined", { name: request.name }));
       return;
     }
-    setPendingProblems((p) => withProblem(p, invitation.id, failureKey(result)));
-    requestAnimationFrame(() => document.getElementById(cancelButtonId(invitation.id))?.focus());
+    setRequestProblems((p) => withProblem(p, request.id, failureKey(result)));
+    requestAnimationFrame(() => document.getElementById(acceptButtonId(request.id))?.focus());
+  };
+
+  /** Adds the member; resolves to the temporary password to show once, or null when it failed. */
+  const add = async (request: AddMemberRequest): Promise<string | null> => {
+    setAdding(true);
+    setAddFailure(null);
+    setNotice("");
+    const result = await send(() => api.addMember(request));
+    setAdding(false);
+    if (result.kind !== "ok") {
+      setAddFailure(failureKey(result));
+      return null;
+    }
+    setConfirmed(result.data.team);
+    return result.data.temporaryPassword;
   };
 
   return (
@@ -134,18 +136,40 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
       <p role="status" className="sr-only">{notice}</p>
       <div className="grid grid-cols-12 items-start gap-4 max-sm:gap-3">
         <div className="col-span-12 grid gap-4 max-sm:gap-3 @[1100px]:col-span-8">
+          <JoinRequestsCard
+            requests={requests}
+            allowMembers={allowMembers}
+            problems={requestProblems}
+            admins={admins}
+            onAccept={(request, role) => void decide(request, true, () => api.acceptJoin(request.id, role))}
+            onDecline={(request) => void decide(request, false, () => api.declineJoin(request.id))}
+          />
           <MembersCard rows={rows} manage={manage} saving={savingMembers(pending)} problems={rowProblems} admins={admins} connected={team !== null} onRole={(row, role) => void changeRole(row, role)} />
-          <PendingInvitations invitations={invitations} busy={busyInvites} manage={manage} problems={pendingProblems} admins={admins} onCancel={(inv) => void cancel(inv)} />
         </div>
         <div className="col-span-12 grid gap-4 max-sm:gap-3 @[1100px]:col-span-4">
-          {manage
-            ? <InviteCard busy={inviteBusy} failure={inviteFailure} admins={admins} isTaken={(email) => alreadyInvolved(team, me, email) || extraInvites.some((i) => i.email.toLocaleLowerCase() === email.trim().toLocaleLowerCase())} onInvite={invite} />
-            : <ReadOnlyNote admins={admins} />}
+          <SidePanel manage={manage} allowMembers={allowMembers} connected={team !== null} admins={admins}>
+            <AddMemberCard busy={adding} failure={addFailure} admins={admins} isTaken={(email) => alreadyInvolved(team, me, email)} onAdd={add} />
+          </SidePanel>
           <RoleGuide />
           {confirmed !== null && <Freshness at={confirmed.refreshedAt} />}
         </div>
       </div>
     </div>
+  );
+}
+
+type SidePanelProps = Readonly<{ manage: boolean; allowMembers: boolean; connected: boolean; admins: readonly string[]; children: ReactNode }>;
+
+/** The add-member form for an admin of an organization Melp allows members; otherwise who can add people. */
+function SidePanel({ manage, allowMembers, connected, admins, children }: SidePanelProps) {
+  const t = useTranslations("Team");
+  if (!manage) return <ReadOnlyNote admins={admins} />;
+  if (connected && allowMembers) return <>{children}</>;
+  return (
+    <Land i={1} className="cb-pane p-5 text-[13px] leading-relaxed">
+      <p className="font-semibold">{t("membersNotAllowedTitle")}</p>
+      <p className="cb-muted mt-1">{t("membersNotAllowedBody")}</p>
+    </Land>
   );
 }
 

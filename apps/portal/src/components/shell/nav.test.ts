@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HREF, hasOnboarding, navFor, settingsTabsFor } from "./nav";
+import { HREF, SETTINGS_TABS, hasOnboarding, navFor } from "./nav";
 
 describe("navFor", () => {
   it("gives each role its own pages, Home first", () => {
@@ -15,12 +15,14 @@ describe("navFor", () => {
     }
   });
 
-  it("keeps onboarding in Settings for admins, who apply and sign, and finance, who verifies tax and bank", () => {
+  it("gives onboarding to admins, who apply and accept the agreement, and finance, who sends payout details", () => {
     expect(hasOnboarding("partner_admin")).toBe(true);
     expect(hasOnboarding("partner_finance")).toBe(true);
-    expect(settingsTabsFor("partner_admin")).toEqual(["profile", "preferences", "workspace", "setup"]);
-    expect(settingsTabsFor("partner_sales")).toEqual(["profile", "preferences", "workspace"]);
-    expect(settingsTabsFor("partner_marketing")).not.toContain("setup");
+    expect(hasOnboarding("partner_sales")).toBe(false);
+  });
+
+  it("has no Partner setup tab in Settings: each part lives under its own page", () => {
+    expect(SETTINGS_TABS).toEqual(["profile", "preferences", "workspace"]);
   });
 
   it("shows read-only Customers to admins and sales reps; the API decides whether the account is in the pilot", () => {

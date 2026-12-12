@@ -5,6 +5,7 @@ import { TeamResponseSchema } from "@melp/contracts/draft";
 import { createTestDatabase, type TestDatabase } from "@melp/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../../app.module.js";
+import { createSignedInAccount } from "../../test-fixtures/accounts.js";
 import { configureApp } from "../../platform/http/configure-app.js";
 
 const PORTAL = "http://localhost:3000";
@@ -35,13 +36,7 @@ async function call(path: string, init: { method?: string; body?: unknown; cooki
   return { res, body: text ? JSON.parse(text) : undefined };
 }
 
-async function signUp(email: string, name: string): Promise<{ id: string; cookie: string }> {
-  const { res } = await call("/api/auth/sign-up/email", { method: "POST", body: { email, password: PASSWORD, name } });
-  expect(res.status).toBe(200);
-  const cookie = res.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
-  const user = await db.auth.query<{ id: string }>("SELECT id FROM auth_user WHERE email = $1", [email]);
-  return { id: user.rows[0]!.id, cookie };
-}
+const signUp = (email: string, name: string) => createSignedInAccount(app, base, { email, name });
 
 async function addMember(org: string, user: string, role: string): Promise<string> {
   const result = await db.owner.query<{ id: string }>(
@@ -99,7 +94,7 @@ describe("GET /team", () => {
     expect(team.members).toHaveLength(2);
     expect(team.members.map((member) => member.name)).toEqual(expect.arrayContaining(["Admin", "Teammate"]));
     expect(team.members.map((member) => member.id)).not.toContain(otherMemberId);
-    expect(team.invitations).toEqual([]);
+    expect(team.joinRequests).toEqual([]);
     expect(Date.parse(team.refreshedAt)).toBeLessThanOrEqual(Date.now());
   });
 

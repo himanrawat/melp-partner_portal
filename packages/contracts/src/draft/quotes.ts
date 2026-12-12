@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CustomerAccessSchema } from "./customers.js";
-import { CountryRegionSchema } from "./onboarding.js";
+import { CountryRegionSchema } from "../onboarding.js";
 import { boundedText } from "./text.js";
 
 /*

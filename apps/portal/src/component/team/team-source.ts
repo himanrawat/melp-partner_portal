@@ -1,5 +1,5 @@
 import "server-only";
-import { TeamResponseSchema } from "@melp/contracts/draft";
+import { TeamResponseSchema } from "@melp/contracts";
 import { apiGet } from "../../lib/api/server";
 import type { TeamState } from "./team-view";
 

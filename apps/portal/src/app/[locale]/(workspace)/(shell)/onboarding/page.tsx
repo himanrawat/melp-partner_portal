@@ -1,8 +1,11 @@
 import { getLocale } from "next-intl/server";
-import { settingsHref } from "../../../../../components/shell/nav";
+import { HREF } from "../../../../../components/shell/nav";
 import { redirect } from "../../../../../i18n/navigation";
 
-/** Onboarding moved into Settings (Partner setup tab); old links and bookmarks land there. */
+/**
+ * Onboarding happens in the modal that opens over the workspace (ADR 0013);
+ * old links and bookmarks land on Home, which opens it when anything is left.
+ */
 export default async function OnboardingPage() {
-  return redirect({ href: settingsHref("setup"), locale: await getLocale() });
+  return redirect({ href: HREF.home, locale: await getLocale() });
 }

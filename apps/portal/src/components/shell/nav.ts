@@ -36,9 +36,9 @@ export function navFor(role: PartnerRole, options: { teamPreviewEnabled?: boolea
 }
 
 /**
- * Roles that take part in onboarding (docs/PHASES.md, UI-2): admins apply and
- * sign, finance sends tax and bank details. Onboarding is not a page of its
- * own: it lives in Settings, and Home shows its progress until it is done.
+ * Roles that take part in onboarding (ADR 0013): admins apply and accept the
+ * agreement in the onboarding modal; admins and finance members send payout
+ * details, which Home and Earnings remind them of until they are in.
  */
 const ONBOARDING_ROLES: ReadonlySet<PartnerRole> = new Set(["partner_admin", "partner_finance"]);
 
@@ -46,16 +46,14 @@ export function hasOnboarding(role: PartnerRole): boolean {
   return ONBOARDING_ROLES.has(role);
 }
 
-/** The Settings tabs, in order; `preferences` holds language, look and sign out; `setup` holds onboarding. */
-export const SETTINGS_TABS = ["profile", "preferences", "workspace", "setup"] as const;
+/** The Settings tabs, in order; `preferences` holds language, look and sign out; `workspace` the company and its agreement. */
+export const SETTINGS_TABS = ["profile", "preferences", "workspace"] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
-export function settingsTabsFor(role: PartnerRole): readonly SettingsTab[] {
-  return hasOnboarding(role) ? SETTINGS_TABS : SETTINGS_TABS.filter((tab) => tab !== "setup");
+/** A link to one Settings tab. */
+export function settingsHref(tab: SettingsTab) {
+  return { pathname: HREF.settings, query: { tab } };
 }
 
-/** A link to one Settings tab, optionally to one onboarding step in it. */
-export function settingsHref(tab: SettingsTab, step?: string) {
-  const query: Record<string, string> = step === undefined ? { tab } : { tab, step };
-  return { pathname: HREF.settings, query };
-}
+/** Where payout details are sent and their status shown: the Earnings page's payout card. */
+export const PAYOUT_DETAILS_HREF = { pathname: HREF.earnings, hash: "payout-details" } as const;

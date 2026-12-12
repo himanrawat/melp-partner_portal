@@ -137,6 +137,36 @@ export class Database implements OnModuleInit, OnApplicationShutdown {
     return this.run("", userId, "partner_member", fn);
   }
 
+  /**
+   * A person's own self sign-up (POST /sign-up, ADR 0010): the policies let
+   * this transaction create one organization and the person's own pending
+   * membership, and read nothing else. Same contract as withTenant.
+   */
+  withSignup<T>(userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    assertUserId(userId);
+    return this.run("", userId, "partner_signup", fn);
+  }
+
+  /**
+   * A partner admin's own onboarding (ADR 0011), pending or approved: the
+   * policies let this transaction edit the organization's application while
+   * it is a draft, and nothing else. The caller has checked that the person
+   * is that organization's admin. Same contract as withTenant.
+   */
+  withApplicant<T>(organizationId: string, userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    assertTenantContext({ organizationId, userId, actorKind: "partner_applicant" });
+    return this.run(organizationId, userId, "partner_applicant", fn);
+  }
+
+  /**
+   * Melp staff (the staff API, ADR 0010): the policies let this transaction
+   * read and change any organization and membership. Only the staff guard's
+   * routes may call it. Same contract as withTenant.
+   */
+  withStaff<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.run("", "", "melp_staff", fn);
+  }
+
   private run<T>(orgId: string, userId: string, actorKind: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
     if (this.inTransaction.getStore()) throw new NestedTransactionError();
     return this.inTransaction.run(true, () => this.orm.transaction(async (tx) => {

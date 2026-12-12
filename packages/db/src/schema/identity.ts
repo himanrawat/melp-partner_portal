@@ -12,7 +12,7 @@ import { sql } from "drizzle-orm";
 import { boolean, check, index, pgPolicy, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { melpApp, melpAuth } from "./roles.js";
 import { organization } from "./tenancy.js";
-import { currentOrg, currentUser } from "./types.js";
+import { currentOrg, currentUser, isPartnerAdminOf } from "./types.js";
 
 const authFullAccess = pgPolicy("auth_full_access", {
   for: "all",
@@ -29,8 +29,10 @@ export const authUser = pgTable(
     email: text("email").notNull().unique(),
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
-    /** Set by a Melp admin later (ADR 0008); recorded, not yet enforced. */
+    /** Set by Melp staff (ADR 0010): only an approved account reaches partner data. */
     approvalStatus: text("approval_status").notNull().default("pending"),
+    /** True while the person signs in with a temporary password Melp or their admin issued (ADR 0010). */
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -41,6 +43,10 @@ export const authUser = pgTable(
     pgPolicy("auth_user_app_reads_active_team", { for: "select", to: melpApp,
       using: sql`${t.id} IN (SELECT m.user_id FROM organization_membership m
         WHERE m.organization_id = ${currentOrg} AND m.status = 'active')` }),
+    // An organization's admin sees the people asking to join it (ADR 0012).
+    pgPolicy("auth_user_app_admin_reads_requests", { for: "select", to: melpApp,
+      using: sql`${isPartnerAdminOf(currentOrg)} AND ${t.id} IN (SELECT m.user_id FROM organization_membership m
+        WHERE m.organization_id = ${currentOrg} AND m.status = 'pending')` }),
   ],
 ).enableRLS();
 

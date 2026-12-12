@@ -106,6 +106,69 @@
       "when": 1797066588282,
       "tag": "0014_mixed_revanche",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797098883660,
+      "tag": "0015_partner_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797098884522,
+      "tag": "0016_partner_access_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797100519625,
+      "tag": "0017_partner_onboarding",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797100520379,
+      "tag": "0018_partner_onboarding_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797102111048,
+      "tag": "0019_partner_members_prelude",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797102235687,
+      "tag": "0020_partner_members",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797102236922,
+      "tag": "0021_partner_members_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797107274121,
+      "tag": "0022_partner_setup",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797107274890,
+      "tag": "0023_partner_setup_security",
+      "breakpoints": true
     }
   ]
 }

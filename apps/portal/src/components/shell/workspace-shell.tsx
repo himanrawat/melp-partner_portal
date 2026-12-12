@@ -1,16 +1,21 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
+import { redirect as redirectTo } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { MemberOrganization } from "@melp/contracts";
 import { redirect } from "../../i18n/navigation";
 import { requireAccount, type Account } from "../../lib/account";
 import { THEME_COOKIE, themeFrom } from "../../lib/appearance";
 import { teamPreviewEnabled } from "../../lib/feature-flags";
-import { navFor, type PageId } from "./nav";
+import { workspaceUrl } from "../../lib/workspace-host";
+import { requestWorkspace } from "../../lib/workspace-request";
+import { HREF, navFor, type PageId } from "./nav";
 import { PageTitle } from "./page-title";
 import { ShellFrame } from "./shell-frame";
 import { WorkspaceUnavailable } from "./workspace-unavailable";
 import { Land } from "../corbel/components/land";
+import { accessGate } from "../../component/access/access-gate";
+import { GateScreen } from "../../component/access/gate-screen";
 
 export type WorkspaceContext = { account: Account; active: MemberOrganization };
 
@@ -21,14 +26,23 @@ const ALWAYS = new Set<PageId>(["home", "support", "settings"]);
  * Every workspace page renders through this, so the account is resolved on
  * each navigation (layouts are not re-rendered; see docs/CODE_STRUCTURE.md).
  *  - signed out / session ended → sign-in; API down → outage screen
+ *  - temporary password → change-password; partner application not sent →
+ *    the onboarding modal; request with Melp or declined → the waiting or
+ *    closed screen; never the page (ADR 0010, ADR 0011; the API refuses
+ *    partner data to these accounts as well)
  *  - no memberships → "No workspace yet"
- *  - memberships but none active → account picker
+ *  - memberships but none active → account picker (also on another
+ *    organization's subdomain, where the API finds no membership)
+ *  - organization subdomains on and the page off its organization's host →
+ *    the same page there (ADR 0012)
  *  - a page outside the role → a clear denial (the API enforces access anyway)
  */
 export async function WorkspaceShell({ current, children }: Readonly<{ current: PageId; children: (ctx: WorkspaceContext) => ReactNode }>) {
   const account = await requireAccount();
   if (!account) return <WorkspaceUnavailable />;
   const { me, organizations } = account;
+  const gate = accessGate(me.user);
+  if (gate !== "ready") return <GateScreen gate={gate} person={me.user} joinOrganization={me.joinRequest?.organizationName ?? null} />;
   const user = { name: me.user.name, email: me.user.email };
   const theme = themeFrom((await cookies()).get(THEME_COOKIE)?.value);
 
@@ -47,13 +61,15 @@ export async function WorkspaceShell({ current, children }: Readonly<{ current: 
 
   const active = me.activeOrganization;
   if (!active) return redirect({ href: "/select-account", locale: await getLocale() });
+  const workspace = await requestWorkspace();
+  if (workspace && workspace.slug !== active.slug) return redirectTo(workspaceUrl(workspace, active.slug, `/${await getLocale()}${HREF[current]}`));
 
   const pages = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) });
   const allowed = ALWAYS.has(current) || pages.includes(current);
   const tDenied = await getTranslations("Denied");
   const tRoles = await getTranslations("Roles");
   return (
-    <ShellFrame user={user} active={active} organizations={organizations} pages={pages} current={current} theme={theme}>
+    <ShellFrame user={user} active={active} organizations={organizations} pages={pages} current={current} theme={theme} workspace={workspace}>
       {allowed ? (
         children({ account, active })
       ) : (

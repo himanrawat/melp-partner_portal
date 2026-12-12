@@ -20,14 +20,12 @@ import { BackButton, HEADING, Placeholder, StaleNotice } from "./enablement-part
 export type EnablementViewProps = Readonly<{
   /** null: no enablement source yet (before backend phase B-8); the page explains what will appear. */
   api: EnablementApi | null;
-  /** The member's role takes part in onboarding, so the "finish setup" next step can link to Partner setup. */
-  setupLink: boolean;
 }>;
 
 /** Enablement and certification (docs/PHASES.md, UI-8). */
-export function EnablementView({ api, setupLink }: EnablementViewProps) {
+export function EnablementView({ api }: EnablementViewProps) {
   if (api === null) return <NotConnected />;
-  return <Connected api={api} setupLink={setupLink} />;
+  return <Connected api={api} />;
 }
 
 type CoursesRead =
@@ -77,7 +75,7 @@ function afterFailure<R extends StaleableRead>(current: R, failure: FailureKey):
   return (current.status === "ready" ? { ...current, stale: failure } : { status: "failed", failure }) as R;
 }
 
-function Connected({ api, setupLink }: Readonly<{ api: EnablementApi; setupLink: boolean }>) {
+function Connected({ api }: Readonly<{ api: EnablementApi }>) {
   const t = useTranslations("Enablement");
   const tCommon = useTranslations("Common");
   const [openId, open] = useOpenCourse();
@@ -333,7 +331,7 @@ function Connected({ api, setupLink }: Readonly<{ api: EnablementApi; setupLink:
       {courses.status === "ready" && courses.stale !== undefined && (
         <Land immediate className="cb-pane p-5 max-sm:p-4"><StaleNotice failure={courses.stale} onRetry={retryStale} /></Land>
       )}
-      {courses.status === "ready" && <CourseList list={courses.list} onOpen={open} setupLink={setupLink} />}
+      {courses.status === "ready" && <CourseList list={courses.list} onOpen={open} />}
       <CertificationsSection read={certifications} onRetry={retryCertifications} onRetryStale={retryStale} />
     </div>
   );

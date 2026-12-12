@@ -27,6 +27,7 @@ export const HTTP_STATUS_BY_CODE: Record<ErrorCode, number> = {
   forbidden: 403,
   not_found: 404,
   conflict: 409,
+  company_has_account: 409,
   rule_not_found: 422,
   internal_error: 500,
 };

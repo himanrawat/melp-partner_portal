@@ -44,7 +44,7 @@ function Faces({ rows }: Readonly<{ rows: ReturnType<typeof memberRows> }>) {
 
 /**
  * Who the partner works with, compact enough to sit under the deal mix: the
- * team's faces, how many hold each role, and invitations still open. Reads
+ * team's faces, how many hold each role, and join requests waiting. Reads
  * the same source as the Team page (team-source.ts): without a team source it
  * shows the signed-in person from the account record, as that page does.
  */
@@ -88,8 +88,8 @@ export function TeamCard({ team, className = "" }: Readonly<{ team: HomeTeam; cl
       </header>
       {body}
       <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-(--cb-line) pt-3">
-        {/* Only a team source knows about invitations; the account record alone says nothing either way. */}
-        <span className="cb-faint text-[12.5px]">{data ? t("teamInvites", { count: data.invitations.length }) : null}</span>
+        {/* Only a team source knows about join requests; the account record alone says nothing either way. */}
+        <span className="cb-faint text-[12.5px]">{data ? t("teamRequests", { count: data.joinRequests.length }) : null}</span>
         <Link href={HREF.team} className="inline-flex items-center gap-1 text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px] hover:decoration-current">
           {t("teamManage")}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
         </Link>

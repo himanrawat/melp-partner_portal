@@ -34,7 +34,7 @@ type Overrides = Partial<Pick<HomeOverviewProps, "approval" | "actions" | "onboa
  *  - Account review: the same, for a role without onboarding (sales,
  *    member): only the account and Melp's review are on the path.
  *  - Setup left: approved and working (the dashboard with sample figures),
- *    verification still open, so "Continue setup" carries a dot.
+ *    payout details put off ("Add later"), so the payout reminder carries a dot.
  *  - All filled in: approved, every onboarding gate done, a full Action
  *    Center and the dashboard with sample figures.
  * Loading and Error show the Action Center's own states. Roles without
@@ -71,7 +71,7 @@ export function HomeDevPreview(props: HomeOverviewProps) {
       },
       setupLeft: {
         approval: "approved",
-        onboarding: withOnboarding("verify"),
+        onboarding: withOnboarding("deferred"),
         actions: { status: "ready", data: actions },
         summary,
         team,

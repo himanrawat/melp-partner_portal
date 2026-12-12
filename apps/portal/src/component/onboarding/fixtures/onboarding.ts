@@ -1,22 +1,36 @@
-import type { ApplicationDraft, OnboardingResponse } from "@melp/contracts/draft";
+import type { ApplicationAnswers, ApplicationDraft, OnboardingResponse } from "@melp/contracts";
 
 /*
- * DEVELOPMENT FIXTURES — never imported by production code. Only the
- * onboarding dev preview (loaded when NODE_ENV is not "production") uses
- * them, and it marks its markup with DEV_FIXTURE_MARKER, which the CI build
- * check looks for. Companies, people, versions and masked numbers are
- * fictional (PRODUCT.md §Evidence on Hand); no business figure appears.
+ * DEVELOPMENT FIXTURES — never imported by production code. Only the dev
+ * previews (loaded when NODE_ENV is not "production") use them, and they mark
+ * their markup with DEV_FIXTURE_MARKER, which the CI build check looks for.
+ * Companies, people, versions and masked numbers are fictional
+ * (PRODUCT.md §Evidence on Hand); no business figure appears.
  */
 
 const DAY = 86_400_000;
 
-export type SampleId =
-  | "new" | "apply" | "changes" | "review" | "rejected" | "sign" | "sent" | "verify" | "training" | "done";
+/** The fictional applicant of these fixtures. */
+export const SAMPLE_PERSON = { name: "Mira Okafor", email: "mira@quayside.example" } as const;
 
-/** Partial answers from someone who stopped after the Contact step. */
-const draft: ApplicationDraft = {
-  contact: { firstName: "Mira", lastName: "Okafor", workEmail: "mira@quayside.example", phone: "+44 20 7946 0000", jobTitle: "Head of partnerships", department: "partnerships" },
+export type SampleId = "new" | "apply" | "review" | "agreement" | "payout" | "deferred" | "rejected" | "done";
+
+/** What the API prefills from sign-up, as a new application's draft. */
+export const SIGN_UP_DRAFT: ApplicationDraft = {
+  contact: { firstName: "Mira", lastName: "Okafor", workEmail: SAMPLE_PERSON.email },
   company: { companyName: "Quayside Studios", companyWebsite: "https://quayside.example" },
+};
+
+/** Someone who stopped after the first screen. */
+const draft: ApplicationDraft = {
+  contact: { ...SIGN_UP_DRAFT.contact, phone: "+44 20 7946 0000", jobTitle: "Head of partnerships" },
+  company: { ...SIGN_UP_DRAFT.company, countryRegion: "united-kingdom", companyVertical: "it-services", companySize: "11-50" },
+};
+
+const answers: ApplicationAnswers = {
+  contact: { firstName: "Mira", lastName: "Okafor", workEmail: SAMPLE_PERSON.email, phone: "+44 20 7946 0000", jobTitle: "Head of partnerships" },
+  company: { companyName: "Quayside Studios", companyWebsite: "https://quayside.example", countryRegion: "united-kingdom", companyVertical: "it-services", companySize: "11-50" },
+  partnership: { track: "referral", audienceType: null, promotionChannels: null, goals: "Introduce Melp App to our clients." },
 };
 
 /** One onboarding record per preview state, dated relative to `now`. */
@@ -26,54 +40,33 @@ export function sampleOnboarding(id: SampleId, now: Date): OnboardingResponse {
     tracks: ["affiliate", "referral", "reseller", "services_partner"],
     application: { status: "not_started" },
     agreement: { status: "locked" },
-    tax: { status: "locked" },
-    bank: { status: "locked" },
-    training: { status: "locked" },
+    payout: { status: "locked" },
+    introVideoUrl: null,
     refreshedAt: new Date(now.getTime() - 3 * 60_000).toISOString(),
   };
-  const approved = { status: "approved", track: "referral", decidedAt: at(-6), reviewer: "Arjun Mehta" } as const;
-  const signed = { status: "signed", version: "Referral 2026.2 (sample)", signedAt: at(-4), signer: "Mira Okafor" } as const;
+  const approved = { ...base, application: { status: "approved", track: "referral", answers, decidedAt: at(-6), reviewer: null } } as const;
+  const accepted = {
+    status: "accepted", version: "2026.2 (sample)", documentUrl: null, legalName: "Quayside Studios Ltd", address: "1 Harbour Row", city: "London",
+    postalCode: "E14 5AB", signerName: "Mira Okafor", signerTitle: "Head of partnerships", acceptedAt: at(-4),
+  } as const;
+  const sent = { holder: "Quayside Studios Ltd", account: "•••• 7710", taxId: "•••• 4821", bankCode: "QUAYGB2L", submittedAt: at(-2) } as const;
 
   switch (id) {
     case "new":
-      return base;
+      return { ...base, application: { status: "draft", draft: SIGN_UP_DRAFT, savedAt: at(0) } };
     case "apply":
       return { ...base, application: { status: "draft", draft, savedAt: at(-1) } };
-    case "changes":
-      return {
-        ...base,
-        application: {
-          status: "changes_requested", draft: { ...draft, partnership: { track: "referral", goals: "Introduce Melp App to our clients." } },
-          note: "Please add your company's full address and say which clients you expect to refer.", reviewer: "Arjun Mehta", requestedAt: at(-1),
-        },
-      };
     case "review":
-      return { ...base, application: { status: "submitted", track: "referral", submittedAt: at(-1), reviewer: "Arjun Mehta", expectedBy: at(1) } };
+      return { ...base, application: { status: "submitted", track: "referral", answers, submittedAt: at(-1), reviewer: null, expectedBy: null } };
+    case "agreement":
+      return { ...approved, agreement: { status: "ready", version: "2026.2 (sample)", documentUrl: null } };
+    case "payout":
+      return { ...approved, agreement: accepted, payout: { status: "not_started" } };
+    case "deferred":
+      return { ...approved, agreement: accepted, payout: { status: "deferred" } };
     case "rejected":
-      return { ...base, application: { status: "rejected", track: "reseller", decidedAt: at(-2), reason: "The reseller pilot is full. You can apply for the referral track instead." } };
-    case "sign":
-      return { ...base, application: approved, agreement: { status: "ready", version: "Referral 2026.2 (sample)" } };
-    case "sent":
-      return { ...base, application: approved, agreement: { status: "sent", version: "Referral 2026.2 (sample)", sentAt: at(0) } };
-    case "verify":
-      return {
-        ...base, application: approved, agreement: signed,
-        tax: { status: "not_started", forms: ["w8ben_e", "w9"] },
-        bank: { status: "rejected", holder: "Quayside Studios Ltd", masked: "•••• 0193", reason: "The account holder name does not match the company name.", rejectedAt: at(-1) },
-      };
-    case "training":
-      return {
-        ...base, application: approved, agreement: signed,
-        tax: { status: "verified", form: "w8ben_e", masked: "•••• 4821", verifiedAt: at(-2) },
-        bank: { status: "in_review", holder: "Quayside Studios Ltd", masked: "•••• 7710", submittedAt: at(-1) },
-        training: { status: "assigned", completed: 1, required: 3 },
-      };
+      return { ...approved, agreement: accepted, payout: { status: "rejected", ...sent, reason: "The account holder name does not match the company name.", rejectedAt: at(-1) } };
     case "done":
-      return {
-        ...base, application: approved, agreement: signed,
-        tax: { status: "verified", form: "w8ben_e", masked: "•••• 4821", verifiedAt: at(-3) },
-        bank: { status: "verified", holder: "Quayside Studios Ltd", masked: "•••• 7710", verifiedAt: at(-2) },
-        training: { status: "complete", completedAt: at(-1) },
-      };
+      return { ...approved, agreement: accepted, payout: { status: "verified", ...sent, verifiedAt: at(-1) } };
   }
 }

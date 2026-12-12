@@ -3,11 +3,11 @@
 import { CircleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Land } from "../../components/corbel/components/land";
-import type { PartnerRole } from "../../components/shell/nav";
+import type { BasicRole } from "@melp/contracts";
 import { initialsOf } from "../../lib/initials";
 import { SelectMenu } from "../form/select-menu";
 import { useDateFormat } from "../format/use-date-format";
-import { PARTNER_ROLES, type FailureKey, type MemberRow, type Problems } from "./team-model";
+import { BASIC_ROLES, isBasicRole, type FailureKey, type MemberRow, type Problems } from "./team-model";
 
 type Props = Readonly<{
   rows: readonly MemberRow[];
@@ -18,7 +18,7 @@ type Props = Readonly<{
   problems: Problems;
   admins: readonly string[];
   connected: boolean;
-  onRole: (row: MemberRow, role: PartnerRole) => void;
+  onRole: (row: MemberRow, role: BasicRole) => void;
 }>;
 
 export const MEMBERS_HEADING_ID = "team-members";
@@ -30,7 +30,7 @@ export function MembersCard({ rows, manage, saving, problems, admins, connected,
     <Land i={0} className="cb-pane p-5 max-sm:p-4" aria-labelledby={MEMBERS_HEADING_ID}>
       <header className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <div>
-          {/* tabIndex -1: focus lands here when a cancelled invitation leaves an empty list; it is not a tab stop. The shared focus-visible outline shows it. */}
+          {/* tabIndex -1: focus lands here when the last join request is decided; it is not a tab stop. The shared focus-visible outline shows it. */}
           <h2 id={MEMBERS_HEADING_ID} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("membersTitle")}</h2>
           <p className="cb-faint text-[12.5px]">{connected ? t("memberCount", { count: rows.length }) : t("membersNotConnected")}</p>
         </div>
@@ -51,7 +51,7 @@ type MemberProps = Readonly<{
   saving: boolean;
   problem: FailureKey | null;
   admins: readonly string[];
-  onRole: (row: MemberRow, role: PartnerRole) => void;
+  onRole: (row: MemberRow, role: BasicRole) => void;
 }>;
 
 function Member({ row, manage, saving, problem, admins, onRole }: MemberProps) {
@@ -61,8 +61,8 @@ function Member({ row, manage, saving, problem, admins, onRole }: MemberProps) {
   const fmt = useDateFormat();
   const selectId = `role-${row.key}`;
   const problemId = `${selectId}-problem`;
-  // you cannot change your own role here, and a row without a membership id cannot be saved
-  const editable = manage && !row.isYou && row.memberId !== null;
+  // you cannot change your own role here, a row without a membership id cannot be saved, and Melp changes admins (ADR 0012)
+  const editable = manage && !row.isYou && row.memberId !== null && isBasicRole(row.role);
 
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-t border-(--cb-line) py-3.5 first:border-t-0 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
@@ -82,8 +82,8 @@ function Member({ row, manage, saving, problem, admins, onRole }: MemberProps) {
               id={selectId}
               size="sm"
               className="min-w-44"
-              options={PARTNER_ROLES.map((r) => ({ value: r, label: tRoles(r) }))}
-              value={row.role}
+              options={BASIC_ROLES.map((r) => ({ value: r, label: tRoles(r) }))}
+              value={isBasicRole(row.role) ? row.role : ""}
               busy={saving}
               describedBy={problem ? problemId : undefined}
               onChange={(role) => onRole(row, role)}

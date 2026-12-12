@@ -11,7 +11,7 @@ import { EXPO } from "../../corbel/lib/motion";
 import { useDateFormat } from "../../../component/format/use-date-format";
 import { RetryButton } from "../../../component/state/retry-button";
 import { StatePanel } from "../../../component/state/state-panel";
-import { HREF, hasOnboarding, settingsHref, type PageId, type PartnerRole } from "../../shell/nav";
+import { HREF, PAYOUT_DETAILS_HREF, hasOnboarding, type PageId, type PartnerRole } from "../../shell/nav";
 import { orderActions } from "./order";
 
 /**
@@ -121,9 +121,9 @@ function argsOf(item: ActionItem): Record<string, string | number> {
 
 type Target = Readonly<{ href: ComponentProps<typeof Link>["href"]; section: PageId }>;
 
-/** Where an action opens: its module's page, or for onboarding the Settings tab that holds it. Null when this member cannot open it. */
+/** Where an action opens: its module's page, or for onboarding the payout details on Earnings (ADR 0013). Null when this member cannot open it. */
 function targetOf(module: ActionModule, pages: readonly PageId[], role: PartnerRole): Target | null {
-  if (module === "onboarding") return hasOnboarding(role) ? { href: settingsHref("setup"), section: "settings" } : null;
+  if (module === "onboarding") return hasOnboarding(role) ? { href: PAYOUT_DETAILS_HREF, section: "earnings" } : null;
   const page = pages.find((p) => p === module);
   return page ? { href: HREF[page], section: page } : null;
 }

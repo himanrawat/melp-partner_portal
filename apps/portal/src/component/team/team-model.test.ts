@@ -1,6 +1,6 @@
-import type { TeamResponse } from "@melp/contracts/draft";
+import type { TeamResponse } from "@melp/contracts";
 import { describe, expect, it } from "vitest";
-import { adminNames, alreadyInvolved, canManage, failureKey, memberRows, savingMembers, sendingInvitations, withPending, withProblem, withRole, withoutInvitation, type Me, type PendingChange } from "./team-model";
+import { adminNames, alreadyInvolved, canManage, failureKey, isBasicRole, memberRows, savingMembers, withPending, withProblem, withRole, withoutRequest, type Me, type PendingChange } from "./team-model";
 
 const AT = "2026-12-11T09:00:00Z";
 const me: Me = { userId: "u-me", name: "Ana Silva", email: "ana@example.com", role: "partner_admin" };
@@ -10,7 +10,8 @@ const team: TeamResponse = {
     { id: "00000000-0000-4000-8000-000000000003", userId: "u-3", name: "Émile Durand", email: "emile@example.com", role: "partner_admin", joinedAt: AT },
     { id: "00000000-0000-4000-8000-000000000001", userId: "u-me", name: "Ana Silva", email: "ana@example.com", role: "partner_admin", joinedAt: AT },
   ],
-  invitations: [{ id: "00000000-0000-4000-8000-000000000009", email: "New@Example.com", role: "partner_finance", invitedAt: AT, invitedBy: "Ana Silva", expiresAt: AT }],
+  joinRequests: [{ id: "00000000-0000-4000-8000-000000000009", userId: "u-9", name: "Nia New", email: "New@Example.com", requestedAt: AT }],
+  allowMembers: true,
   refreshedAt: AT,
 };
 
@@ -33,11 +34,11 @@ describe("changes", () => {
     expect(team.members.find((m) => m.userId === "u-2")?.role).toBe("partner_sales");
   });
 
-  it("removes a cancelled invitation", () => {
-    expect(withoutInvitation(team, "00000000-0000-4000-8000-000000000009").invitations).toEqual([]);
+  it("removes a decided join request", () => {
+    expect(withoutRequest(team, "00000000-0000-4000-8000-000000000009").joinRequests).toEqual([]);
   });
 
-  it("catches an address already in the team or invited, ignoring case", () => {
+  it("catches an address already in the team or asking to join, ignoring case", () => {
     expect(alreadyInvolved(team, me, "new@example.com")).toBe(true);
     expect(alreadyInvolved(team, me, " ZOE@example.com ")).toBe(true);
     expect(alreadyInvolved(null, me, "ana@example.com")).toBe(true);
@@ -50,6 +51,11 @@ describe("roles", () => {
     expect(canManage("partner_admin")).toBe(true);
     expect(canManage("partner_sales")).toBe(false);
     expect(adminNames(memberRows(team, me, "en"))).toEqual(["Ana Silva", "Émile Durand"]);
+  });
+
+  it("leaves an admin's role to Melp", () => {
+    expect(isBasicRole("partner_finance")).toBe(true);
+    expect(isBasicRole("partner_admin")).toBe(false);
   });
 });
 
@@ -65,19 +71,16 @@ describe("failureKey", () => {
 describe("pending changes", () => {
   const zoe = "00000000-0000-4000-8000-000000000002";
   const emile = "00000000-0000-4000-8000-000000000003";
-  const invitationId = "00000000-0000-4000-8000-000000000009";
-  const sending = { id: "sending-1", email: "x@example.com", role: "partner_sales", invitedAt: AT, invitedBy: null, expiresAt: AT } as const;
+  const requestId = "00000000-0000-4000-8000-000000000009";
   const pending: readonly PendingChange[] = [
     { kind: "role", id: "c1", memberId: zoe, role: "partner_finance" },
-    { kind: "cancel", id: "c2", invitationId },
-    { kind: "invite", id: "c3", invitation: sending },
+    { kind: "decide", id: "c2", requestId },
   ];
 
   it("lays every pending change over the confirmed team", () => {
     const shown = withPending(team, pending);
     expect(shown?.members.find((m) => m.id === zoe)?.role).toBe("partner_finance");
-    expect(shown?.invitations).toHaveLength(0);
-    expect(sendingInvitations(pending)).toEqual([sending]);
+    expect(shown?.joinRequests).toHaveLength(0);
     expect(savingMembers(pending)).toEqual(new Set([zoe]));
   });
 
@@ -85,7 +88,7 @@ describe("pending changes", () => {
     const afterFailure = pending.filter((c) => c.id !== "c2");
     const confirmed = withRole(team, emile, "partner_sales");
     const shown = withPending(confirmed, afterFailure);
-    expect(shown?.invitations.map((i) => i.id)).toEqual([invitationId]);
+    expect(shown?.joinRequests.map((r) => r.id)).toEqual([requestId]);
     expect(shown?.members.find((m) => m.id === zoe)?.role).toBe("partner_finance");
     expect(shown?.members.find((m) => m.id === emile)?.role).toBe("partner_sales");
   });

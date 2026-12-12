@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CountryRegionSchema } from "./onboarding.js";
+import { CountryRegionSchema } from "../onboarding.js";
 
 /*
  * DRAFT — Customers, pilot read-only (docs/PHASES.md, Module map row 5;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CountryRegionSchema, PartnerTrackSchema } from "./onboarding.js";
+import { CountryRegionSchema, PartnerTrackSchema } from "../onboarding.js";
 import { boundedText } from "./text.js";
 
 /*

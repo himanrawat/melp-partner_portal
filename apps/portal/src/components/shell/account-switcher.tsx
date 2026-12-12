@@ -7,12 +7,13 @@ import { useTranslations } from "next-intl";
 import type { MemberOrganization } from "@melp/contracts";
 import { useRouter } from "../../i18n/navigation";
 import { switchAccount } from "../../lib/switch-account";
+import { workspaceUrl, type WorkspaceHost } from "../../lib/workspace-host";
 import { CALM } from "./motion";
 import { useToast } from "./toasts";
 import { useDismiss } from "./use-dismiss";
 
 /** The partner account in the top bar; opens a menu to switch to another membership. */
-export function AccountSwitcher({ active, organizations }: Readonly<{ active: MemberOrganization; organizations: readonly MemberOrganization[] }>) {
+export function AccountSwitcher({ active, organizations, workspace }: Readonly<{ active: MemberOrganization; organizations: readonly MemberOrganization[]; workspace: WorkspaceHost | null }>) {
   const t = useTranslations("Switcher");
   const tSelect = useTranslations("SelectAccount");
   const tRoles = useTranslations("Roles");
@@ -32,7 +33,10 @@ export function AccountSwitcher({ active, organizations }: Readonly<{ active: Me
     if (org.id === active.id) return;
     startTransition(async () => {
       const outcome = await switchAccount(org.id);
-      if (outcome.kind === "switched") {
+      if (outcome.kind === "switched" && workspace) {
+        // Each organization has its own subdomain: the API reads the account from the host (ADR 0012).
+        globalThis.location.assign(workspaceUrl(workspace, outcome.organization.slug, globalThis.location.pathname));
+      } else if (outcome.kind === "switched") {
         toast(t("switched", { name: outcome.organization.name }));
         router.refresh();
       } else if (outcome.kind === "no-longer-member") {

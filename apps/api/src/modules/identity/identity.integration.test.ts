@@ -11,6 +11,7 @@ import { assertAuthLogin } from "../../platform/auth/auth-login.js";
 import { Database } from "../../platform/database/database.js";
 import { UnsafeDatabaseLoginError } from "../../platform/database/login-inspection.js";
 import { configureApp } from "../../platform/http/configure-app.js";
+import { createSignedInAccount } from "../../test-fixtures/accounts.js";
 import { IdentityService } from "./identity.service.js";
 
 /**
@@ -47,15 +48,11 @@ const cookieFrom = (res: Response) =>
     .map((c) => c.split(";")[0])
     .join("; ");
 
+/** Self sign-up (POST /sign-up): each email's domain becomes a new pending organization. */
 async function signUp(email: string, name: string) {
-  const { res } = await call("/api/auth/sign-up/email", { method: "POST", body: { email, password: PASSWORD, name } });
+  const { res } = await call("/sign-up", { method: "POST", body: { email, password: PASSWORD, name, company: `${name} Co` } });
   expect(res.status).toBe(200);
   return cookieFrom(res);
-}
-
-async function userId(email: string): Promise<string> {
-  const row = await db.auth.query<{ id: string }>("SELECT id FROM auth_user WHERE email = $1", [email]);
-  return row.rows[0]!.id;
 }
 
 beforeAll(async () => {
@@ -94,8 +91,9 @@ describe("sign-up and sign-in", () => {
     const { res, body } = await call("/me", { cookie });
     expect(res.status).toBe(200);
     expect(body).toEqual({
-      user: { id: expect.any(String), email: "priya@northwind.example", name: "Priya Raman", approvalStatus: "pending" },
+      user: { id: expect.any(String), email: "priya@northwind.example", name: "Priya Raman", approvalStatus: "pending", mustChangePassword: false, onboardingRequired: true },
       activeOrganization: null,
+      joinRequest: null,
     });
   });
 
@@ -109,9 +107,9 @@ describe("sign-up and sign-in", () => {
   });
 
   it("ignores an approval status sent at sign-up", async () => {
-    await call("/api/auth/sign-up/email", {
+    await call("/sign-up", {
       method: "POST",
-      body: { email: "sneaky@example.com", password: PASSWORD, name: "Sneaky", approvalStatus: "approved" },
+      body: { email: "sneaky@example.com", password: PASSWORD, name: "Sneaky", company: "Sneaky Co", approvalStatus: "approved" },
     });
     const row = await db.auth.query("SELECT approval_status FROM auth_user WHERE email = 'sneaky@example.com'");
     expect(row.rows.map((r) => r.approval_status)).not.toContain("approved");
@@ -132,7 +130,7 @@ describe("sign-up and sign-in", () => {
   });
 
   it("ends the session on sign-out", async () => {
-    const cookie = await signUp("daniel@northwind.example", "Daniel Okafor");
+    const cookie = await signUp("daniel@okafor.example", "Daniel Okafor");
     expect((await call("/me", { cookie })).res.status).toBe(200);
     const out = await call("/api/auth/sign-out", { method: "POST", cookie });
     expect(out.res.status).toBe(200);
@@ -167,7 +165,10 @@ describe("the session guard", () => {
 
   it("never allows another origin (the browser blocks the mismatch)", async () => {
     const res = await fetch(`${base}/me`, { headers: { origin: "https://evil.example" } });
-    expect(res.headers.get("access-control-allow-origin")).toBe(PORTAL);
+    // No allow-origin header at all for a stranger; the portal's own origin is still answered.
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+    const portal = await fetch(`${base}/me`, { headers: { origin: PORTAL } });
+    expect(portal.headers.get("access-control-allow-origin")).toBe(PORTAL);
   });
 });
 
@@ -176,8 +177,7 @@ describe("organizations", () => {
   let mei: string;
 
   beforeAll(async () => {
-    cookie = await signUp("mei@northwind.example", "Mei Tan");
-    mei = await userId("mei@northwind.example");
+    ({ id: mei, cookie } = await createSignedInAccount(app, base, { email: "mei@northwind.example", name: "Mei Tan" }));
     await db.owner.query(
       "INSERT INTO organization_membership (organization_id, user_id, role) VALUES ($1, $2, 'partner_finance')",
       [orgA, mei],
@@ -186,7 +186,7 @@ describe("organizations", () => {
 
   it("lists only the organizations the user belongs to", async () => {
     const { body } = await call("/me/organizations", { cookie });
-    expect(body).toEqual({ organizations: [{ id: orgA, name: "Northwind Systems", role: "partner_finance" }] });
+    expect(body).toEqual({ organizations: [{ id: orgA, name: "Northwind Systems", slug: "northwind-systems", role: "partner_finance" }] });
   });
 
   it("refuses to switch to an organization the user does not belong to", async () => {
@@ -204,9 +204,9 @@ describe("organizations", () => {
   it("switches to a member organization and shows it on /me", async () => {
     const put = await call("/me/active-organization", { method: "PUT", body: { organizationId: orgA }, cookie });
     expect(put.res.status).toBe(200);
-    expect(put.body).toEqual({ id: orgA, name: "Northwind Systems", role: "partner_finance" });
+    expect(put.body).toEqual({ id: orgA, name: "Northwind Systems", slug: "northwind-systems", role: "partner_finance" });
     const me = await call("/me", { cookie });
-    expect(me.body.activeOrganization).toEqual({ id: orgA, name: "Northwind Systems", role: "partner_finance" });
+    expect(me.body.activeOrganization).toEqual({ id: orgA, name: "Northwind Systems", slug: "northwind-systems", role: "partner_finance" });
   });
 
   it("switches only the current session, not the user's other sessions", async () => {
@@ -231,7 +231,7 @@ describe("organizations", () => {
   it("builds a tenant context that shows only that organization's rows", async () => {
     const identity = app.get(IdentityService);
     const session = await db.auth.query<{ id: string }>("SELECT id FROM auth_session WHERE user_id = $1 AND active_organization_id IS NOT NULL", [mei]);
-    const ctx = await identity.tenantContext({ userId: mei, sessionId: session.rows[0]!.id, activeOrganizationId: orgA });
+    const ctx = await identity.tenantContext({ userId: mei, sessionId: session.rows[0]!.id, activeOrganizationId: orgA, workspaceSlug: null });
     expect(ctx).toEqual({ organizationId: orgA, userId: mei, actorKind: "partner_member" });
     const deals = await app.get(Database).withTenant(ctx, (tx) => tx.select().from(schema.dealRegistration));
     expect(deals.map((d) => d.customerName)).toEqual(["Customer of A"]);
@@ -241,7 +241,7 @@ describe("organizations", () => {
     const identity = app.get(IdentityService);
     await expect(
       identity.setActiveOrganization(
-        { userId: mei, sessionId: "00000000-0000-4000-8000-000000000000", activeOrganizationId: null },
+        { userId: mei, sessionId: "00000000-0000-4000-8000-000000000000", activeOrganizationId: null, workspaceSlug: null },
         orgA,
       ),
     ).rejects.toMatchObject({ code: "unauthenticated" });
@@ -249,7 +249,7 @@ describe("organizations", () => {
 
   it("refuses a tenant context for an organization the user does not belong to", async () => {
     const identity = app.get(IdentityService);
-    await expect(identity.tenantContext({ userId: mei, sessionId: "unused", activeOrganizationId: orgB })).rejects.toMatchObject({
+    await expect(identity.tenantContext({ userId: mei, sessionId: "unused", activeOrganizationId: orgB, workspaceSlug: null })).rejects.toMatchObject({
       code: "forbidden",
     });
   });
@@ -261,7 +261,7 @@ describe("organizations", () => {
       expect(me.body.activeOrganization).toBeNull();
       expect((await call("/me/organizations", { cookie })).body).toEqual({ organizations: [] });
       const identity = app.get(IdentityService);
-      await expect(identity.tenantContext({ userId: mei, sessionId: "unused", activeOrganizationId: orgA })).rejects.toMatchObject({
+      await expect(identity.tenantContext({ userId: mei, sessionId: "unused", activeOrganizationId: orgA, workspaceSlug: null })).rejects.toMatchObject({
         code: "forbidden",
       });
     } finally {
@@ -270,7 +270,7 @@ describe("organizations", () => {
   });
 
   it("does not let one user see another user's organizations", async () => {
-    const other = await signUp("eve@quayside.example", "Eve");
+    const { cookie: other } = await createSignedInAccount(app, base, { email: "eve@quayside.example", name: "Eve" });
     const { body } = await call("/me/organizations", { cookie: other });
     expect(body).toEqual({ organizations: [] });
   });

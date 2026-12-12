@@ -4,14 +4,14 @@ import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "../../../../../i18n/navigation";
-import { ONBOARDING_NOT_CONNECTED, OnboardingView, type OnboardingViewProps } from "../../../../../component/onboarding/onboarding-view";
-import { STAGE_IDS, type StageId } from "../../../../../component/onboarding/stages";
+import { loadOnboarding } from "../../../../../component/onboarding/onboarding-source";
 import { AppearanceSetting } from "../../../../../component/settings/appearance-setting";
 import { LanguageSetting } from "../../../../../component/settings/language-setting";
+import { AgreementCard, CompanyDetailsCard } from "../../../../../component/settings/partner-details";
 import { ReadOnlyField } from "../../../../../component/settings/read-only-field";
 import { SettingsTabs } from "../../../../../component/settings/settings-tabs";
 import { SetCard } from "../../../../../components/corbel/settings/form-controls";
-import { HREF, navFor, settingsTabsFor, type SettingsTab } from "../../../../../components/shell/nav";
+import { HREF, SETTINGS_TABS, navFor, type SettingsTab } from "../../../../../components/shell/nav";
 import { PageTitle } from "../../../../../components/shell/page-title";
 import { SignOutButton } from "../../../../../components/shell/sign-out-button";
 import { WorkspaceShell, type WorkspaceContext } from "../../../../../components/shell/workspace-shell";
@@ -30,10 +30,6 @@ type Query = Promise<Readonly<Record<string, string | string[] | undefined>>>;
 /** The tab named in the URL when this member has it, else the first. */
 function tabFrom(value: unknown, tabs: readonly SettingsTab[]): SettingsTab {
   return tabs.find((tab) => tab === value) ?? tabs[0] ?? "profile";
-}
-
-function stepFrom(value: unknown): StageId | undefined {
-  return STAGE_IDS.find((id) => id === value);
 }
 
 async function ProfilePanel({ account, active }: WorkspaceContext) {
@@ -75,11 +71,23 @@ async function PreferencesPanel() {
   );
 }
 
+/** The application's answers and the accepted agreement, when the record has them. */
+async function partnerRecord() {
+  const state = await loadOnboarding();
+  const data = state.status === "ready" ? state.data : null;
+  const application = data?.application;
+  const answers = application?.status === "submitted" || application?.status === "approved" ? application.answers : null;
+  const agreement = data?.agreement.status === "accepted" ? data.agreement : null;
+  return { answers, agreement };
+}
+
+/** The partner account, the company as Melp knows it and the accepted agreement (ADR 0013), then Team. */
 async function WorkspacePanel({ active }: WorkspaceContext) {
   const t = await getTranslations("Settings");
   const tRoles = await getTranslations("Roles");
   const tNav = await getTranslations("Nav");
   const showTeam = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) }).includes("team");
+  const { answers, agreement } = await partnerRecord();
   return (
     <>
       <SetCard i={0} title={t("workspace")} sub={t("workspaceSub")}>
@@ -88,9 +96,11 @@ async function WorkspacePanel({ active }: WorkspaceContext) {
           <ReadOnlyField label={t("role")}>{tRoles(active.role)}</ReadOnlyField>
         </dl>
       </SetCard>
+      {answers && <CompanyDetailsCard i={1} answers={answers} />}
+      {agreement && <AgreementCard i={2} agreement={agreement} />}
       {showTeam && (
         <SetCard
-          i={1}
+          i={3}
           title={tNav("team")}
           sub={t("manageTeamBody")}
           action={
@@ -104,26 +114,11 @@ async function WorkspacePanel({ active }: WorkspaceContext) {
   );
 }
 
-async function SetupPanel({ account, active, step }: WorkspaceContext & Readonly<{ step: StageId | undefined }>) {
-  /*
-   * Development only: a floating switch to every onboarding state with
-   * fictional sample records. The import sits behind the NODE_ENV check so
-   * production builds leave the preview and its fixtures out entirely.
-   */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/onboarding/onboarding-dev-preview")).OnboardingDevPreview;
-  const props = {
-    role: active.role,
-    email: account.me.user.email,
-    initialStep: step,
-    state: ONBOARDING_NOT_CONNECTED,
-  } satisfies OnboardingViewProps;
-  return DevPreview ? <DevPreview {...props} /> : <OnboardingView {...props} />;
-}
-
 /**
- * Profile, preferences (language, look, sign out), workspace and, for roles that onboard, partner setup (onboarding,
- * docs/PHASES.md UI-2). `?tab=` opens a tab and `?step=` an onboarding step,
- * as Home's setup links do.
+ * Profile, preferences (language, look, sign out) and workspace (the
+ * account, company details and agreement). `?tab=` opens a tab. Onboarding
+ * itself happens in the modal over the workspace; payout details are on
+ * Earnings (ADR 0013).
  */
 export default async function SettingsPage({ searchParams }: Readonly<{ searchParams: Query }>) {
   const t = await getTranslations("Settings");
@@ -131,12 +126,11 @@ export default async function SettingsPage({ searchParams }: Readonly<{ searchPa
   return (
     <WorkspaceShell current="settings">
       {(ctx) => {
-        const tabs = settingsTabsFor(ctx.active.role);
+        const tabs = SETTINGS_TABS;
         const panels: Record<SettingsTab, ReactNode> = {
           profile: <ProfilePanel {...ctx} />,
           preferences: <PreferencesPanel />,
           workspace: <WorkspacePanel {...ctx} />,
-          setup: tabs.includes("setup") ? <SetupPanel {...ctx} step={stepFrom(query.step)} /> : null,
         };
         return (
           <>

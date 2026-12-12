@@ -6,7 +6,7 @@ const NOW = new Date("2026-12-11T09:00:00Z");
 
 describe("homeStage", () => {
   it("is established once the application is approved, whatever setup is left", () => {
-    expect(homeStage("pending", sampleOnboarding("verify", NOW))).toBe("established");
+    expect(homeStage("pending", sampleOnboarding("deferred", NOW))).toBe("established");
     expect(homeStage("pending", sampleOnboarding("done", NOW))).toBe("established");
     expect(homeStage("approved", sampleOnboarding("new", NOW))).toBe("joining");
     expect(homeStage("approved", sampleOnboarding("review", NOW))).toBe("joining");

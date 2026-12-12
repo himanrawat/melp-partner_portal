@@ -1,36 +1,34 @@
 import {
   OnboardingResponseSchema,
-  SigningSessionSchema,
+  type AgreementAcceptance,
   type ApplicationAnswers,
   type ApplicationDraft,
-  type BankSubmission,
   type OnboardingResponse,
-  type SigningSession,
-  type TaxSubmission,
-} from "@melp/contracts/draft";
+  type PayoutDetails,
+} from "@melp/contracts";
 import { apiSend } from "../../lib/api/client";
 import type { ApiResult } from "../../lib/api/result";
 
 /**
- * Every onboarding change the portal can ask for. Each returns the API's
- * result; the caller keeps what the person typed unless the result is ok.
- * The endpoints are the draft ones in @melp/contracts/draft (onboarding.ts);
- * until backend phase B-2 builds them, each call fails and progress stays.
+ * Every onboarding change the portal can ask for (ADR 0011, ADR 0013). Each
+ * returns the API's new record; the caller keeps what the person typed
+ * unless the result is ok.
  */
 export type OnboardingApi = Readonly<{
   saveDraft: (draft: ApplicationDraft) => Promise<ApiResult<OnboardingResponse>>;
   submitApplication: (answers: ApplicationAnswers) => Promise<ApiResult<OnboardingResponse>>;
-  startSigning: () => Promise<ApiResult<SigningSession>>;
-  submitTax: (tax: TaxSubmission) => Promise<ApiResult<OnboardingResponse>>;
-  submitBank: (bank: BankSubmission) => Promise<ApiResult<OnboardingResponse>>;
+  acceptAgreement: (acceptance: AgreementAcceptance) => Promise<ApiResult<OnboardingResponse>>;
+  sendPayout: (details: PayoutDetails) => Promise<ApiResult<OnboardingResponse>>;
+  /** "Add later": the workspace opens without payout details. */
+  deferPayout: () => Promise<ApiResult<OnboardingResponse>>;
 }>;
 
 export const onboardingApi: OnboardingApi = {
   saveDraft: (draft) => apiSend("PUT", "/onboarding/application", draft, OnboardingResponseSchema),
   submitApplication: (answers) => apiSend("POST", "/onboarding/application/submit", answers, OnboardingResponseSchema),
-  startSigning: () => apiSend("POST", "/onboarding/agreement/signing", {}, SigningSessionSchema),
-  submitTax: (tax) => apiSend("PUT", "/onboarding/verification/tax", tax, OnboardingResponseSchema),
-  submitBank: (bank) => apiSend("PUT", "/onboarding/verification/bank", bank, OnboardingResponseSchema),
+  acceptAgreement: (acceptance) => apiSend("POST", "/onboarding/agreement", acceptance, OnboardingResponseSchema),
+  sendPayout: (details) => apiSend("PUT", "/onboarding/payout", details, OnboardingResponseSchema),
+  deferPayout: () => apiSend("POST", "/onboarding/payout/later", {}, OnboardingResponseSchema),
 };
 
 /** Message key (namespace Onboarding) explaining why a change did not go through. */

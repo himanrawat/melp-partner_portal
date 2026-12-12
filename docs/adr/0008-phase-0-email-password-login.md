@@ -1,6 +1,6 @@
 # 0008. Phase 0 login is email and password; hardening comes later
 
-- **Status:** Accepted
+- **Status:** Accepted; approval and sign-up superseded by [0010](0010-partner-access-and-approval.md)
 - **Date:** 2026-12-06
 - **Deciders:** Product owner
 

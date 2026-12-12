@@ -4,7 +4,7 @@
  * request input (ARCHITECTURE.md §5). Set transaction-locally, so it ends
  * with the transaction and cannot leak to the next request.
  */
-export type ActorKind = "partner_member" | "melp_staff";
+export type ActorKind = "partner_member" | "melp_staff" | "partner_signup" | "partner_applicant";
 
 export interface TenantContext {
   /** The organization whose rows this transaction may see (app.org_id). */
@@ -16,7 +16,7 @@ export interface TenantContext {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ACTOR_KINDS: readonly ActorKind[] = ["partner_member", "melp_staff"];
+const ACTOR_KINDS: readonly ActorKind[] = ["partner_member", "melp_staff", "partner_signup", "partner_applicant"];
 
 /** Thrown for a malformed context: a programming error, never user input. */
 export class InvalidTenantContextError extends Error {

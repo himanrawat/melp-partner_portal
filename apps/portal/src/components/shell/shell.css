@@ -37,6 +37,8 @@
   --m-green: #176e45;
   --m-amber: #f5a524;
   --m-focus: #1f5fbf;
+  /* dims the page behind a modal dialog */
+  --m-scrim: rgba(34, 32, 32, 0.42);
 
   color-scheme: light;
   color: var(--m-text);
@@ -81,6 +83,7 @@
   --m-blue: #8ab4f0;
   --m-green: #63cf9a;
   --m-focus: #8ab4f0;
+  --m-scrim: rgba(0, 0, 0, 0.6);
 
   color-scheme: dark;
 }

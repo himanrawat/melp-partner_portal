@@ -4,6 +4,7 @@ import type pg from "pg";
 import { APP_CONFIG, type AppConfig } from "../config/config.js";
 import { createPool } from "../database/database.js";
 import { AUTH, AUTH_POOL, createAuth } from "./auth.js";
+import { AuthAccounts } from "./auth-accounts.js";
 import { assertAuthLogin } from "./auth-login.js";
 import { SessionGuard } from "./session.guard.js";
 
@@ -40,8 +41,9 @@ export class AuthPoolLifecycle implements OnModuleInit, OnApplicationShutdown {
       useFactory: createAuth,
     },
     AuthPoolLifecycle,
+    AuthAccounts,
     { provide: APP_GUARD, useClass: SessionGuard },
   ],
-  exports: [AUTH],
+  exports: [AUTH, AuthAccounts],
 })
 export class AuthModule {}

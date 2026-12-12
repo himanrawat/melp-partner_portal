@@ -1,21 +1,27 @@
-import { TeamResponseSchema, type InviteRequest, type TeamResponse } from "@melp/contracts/draft";
-import type { PartnerRole } from "../../components/shell/nav";
+import {
+  AddMemberResponseSchema,
+  TeamResponseSchema,
+  type AddMemberRequest,
+  type AddMemberResponse,
+  type BasicRole,
+  type TeamResponse,
+} from "@melp/contracts";
 import { apiSend } from "../../lib/api/client";
 import type { ApiResult } from "../../lib/api/result";
 
-/**
- * Every team change the portal can ask for. The endpoints are the draft ones
- * in @melp/contracts/draft (team.ts); until backend phase B-3 builds them,
- * each call fails and the page restores what it showed before.
- */
+/** Every team change the portal can ask for (ADR 0012). Each returns the API's result; the page keeps what it showed unless it is ok. */
 export type TeamApi = Readonly<{
-  invite: (request: InviteRequest) => Promise<ApiResult<TeamResponse>>;
-  cancelInvitation: (id: string) => Promise<ApiResult<TeamResponse>>;
-  changeRole: (memberId: string, role: PartnerRole) => Promise<ApiResult<TeamResponse>>;
+  addMember: (request: AddMemberRequest) => Promise<ApiResult<AddMemberResponse>>;
+  changeRole: (memberId: string, role: BasicRole) => Promise<ApiResult<TeamResponse>>;
+  acceptJoin: (requestId: string, role: BasicRole) => Promise<ApiResult<TeamResponse>>;
+  declineJoin: (requestId: string) => Promise<ApiResult<TeamResponse>>;
 }>;
 
+const id = (value: string) => encodeURIComponent(value);
+
 export const teamApi: TeamApi = {
-  invite: (request) => apiSend("POST", "/team/invitations", request, TeamResponseSchema),
-  cancelInvitation: (id) => apiSend("POST", `/team/invitations/${encodeURIComponent(id)}/cancel`, {}, TeamResponseSchema),
-  changeRole: (memberId, role) => apiSend("PATCH", `/team/members/${encodeURIComponent(memberId)}`, { role }, TeamResponseSchema),
+  addMember: (request) => apiSend("POST", "/team/members", request, AddMemberResponseSchema),
+  changeRole: (memberId, role) => apiSend("PATCH", `/team/members/${id(memberId)}`, { role }, TeamResponseSchema),
+  acceptJoin: (requestId, role) => apiSend("POST", `/team/join-requests/${id(requestId)}/accept`, { role }, TeamResponseSchema),
+  declineJoin: (requestId) => apiSend("POST", `/team/join-requests/${id(requestId)}/decline`, {}, TeamResponseSchema),
 };

@@ -8,6 +8,7 @@ export * from "./documents.js";
 export * from "./identity.js";
 export * from "./ledger.js";
 export * from "./membership.js";
+export * from "./onboarding.js";
 export * from "./outbox.js";
 export * from "./permissions.js";
 export * from "./roles.js";

@@ -1,3 +1,4 @@
+import { PartnerTrackSchema, type PartnerTrack } from "@melp/contracts";
 import { z } from "zod";
 
 /**
@@ -34,8 +35,36 @@ const EnvSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   /** The portal's origin: allowed for CORS with credentials and trusted by Better Auth. */
   PORTAL_ORIGIN: z.string().url().default("http://localhost:3000"),
+  /**
+   * The domain organization subdomains live under (`melppartner.com` for
+   * abc.melppartner.com, ADR 0012), set for UAT and staging. The session
+   * cookie is then shared across its subdomains and each one is a trusted
+   * portal origin. Unset (local development): the portal has one address.
+   */
+  PORTAL_BASE_DOMAIN: z.string().regex(/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, "a lower-case domain such as melppartner.com").optional(),
   /** This API's public base URL, used by Better Auth for its routes and cookies. */
   API_PUBLIC_URL: z.string().url().optional(),
+  /**
+   * Bearer token for the Melp staff API (/staff/*) until staff sign-in is
+   * designed (ADR 0010). Unset: the staff API refuses every request.
+   */
+  MELP_STAFF_API_TOKEN: z.string().min(32).optional(),
+  /**
+   * Partner tracks the program accepts applications for (ADR 0011), comma
+   * separated, e.g. "referral,reseller". Unset: all of Melp's public tracks
+   * (docs/PRODUCT.md).
+   */
+  ONBOARDING_TRACKS: z
+    .string()
+    .transform((value) => value.split(",").map((track) => track.trim()).filter((track) => track !== ""))
+    .pipe(z.array(PartnerTrackSchema).min(1))
+    .optional(),
+  /** The partner agreement version partners accept (ADR 0013); change it when the agreement changes. */
+  PARTNER_AGREEMENT_VERSION: z.string().trim().min(1).max(100).default("1"),
+  /** Where partners read the agreement before accepting it. HTTPS. */
+  PARTNER_AGREEMENT_URL: z.url({ protocol: /^https$/ }).optional(),
+  /** A short introduction to Melp shown after onboarding. HTTPS; unset hides that screen. */
+  ONBOARDING_INTRO_VIDEO_URL: z.url({ protocol: /^https$/ }).optional(),
 });
 
 export interface AppConfig {
@@ -53,7 +82,18 @@ export interface AppConfig {
     readonly databaseUrl: string;
     readonly secret: string;
     readonly portalOrigin: string;
+    /** Null: no organization subdomains (one portal address). */
+    readonly portalBaseDomain: string | null;
     readonly apiPublicUrl: string;
+    /** Null: the staff API is switched off. */
+    readonly staffApiToken: string | null;
+  };
+  readonly onboarding: {
+    /** Tracks offered in the partner application, in the order given. */
+    readonly tracks: readonly PartnerTrack[];
+    readonly agreementVersion: string;
+    readonly agreementUrl: string | null;
+    readonly introVideoUrl: string | null;
   };
 }
 
@@ -94,7 +134,15 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
       databaseUrl: e.AUTH_DATABASE_URL,
       secret: e.BETTER_AUTH_SECRET,
       portalOrigin: new URL(e.PORTAL_ORIGIN).origin,
+      portalBaseDomain: e.PORTAL_BASE_DOMAIN ?? null,
       apiPublicUrl: e.API_PUBLIC_URL ?? `http://localhost:${e.PORT}`,
+      staffApiToken: e.MELP_STAFF_API_TOKEN ?? null,
+    }),
+    onboarding: Object.freeze({
+      tracks: Object.freeze([...new Set(e.ONBOARDING_TRACKS ?? PartnerTrackSchema.options)]),
+      agreementVersion: e.PARTNER_AGREEMENT_VERSION,
+      agreementUrl: e.PARTNER_AGREEMENT_URL ?? null,
+      introVideoUrl: e.ONBOARDING_INTRO_VIDEO_URL ?? null,
     }),
   });
 }

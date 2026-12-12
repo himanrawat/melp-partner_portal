@@ -19,3 +19,4 @@ Remove `apps/admin` from this repository. The existing admin app stays a separat
 - Staff sign-in for the admin app, and its browser origin (CORS) if it calls the API from a browser, are decided when staff endpoints are built.
 - Admin screen prototypes and admin screen rows are removed from PHASES.md; the admin API endpoints keep their permission rules and tests.
 - Import-boundary rules now cover only `apps/portal` among frontends.
+- Note (2026-12-13): `apps/melp-admin-test` is a temporary, development-only test page for the staff API ([STAFF_API.md](../STAFF_API.md)). It is not an admin app and is removed once Melp's admin app uses the API.

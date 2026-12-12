@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
-import { HomeOverview, type HomeOverviewProps, type HomeSection } from "../../../../../components/home/home-overview";
+import { HomeOverview, type HomeOverviewProps } from "../../../../../components/home/home-overview";
+import { homeSectionsOf } from "../../../../../component/home/home-sections";
 import { WELCOMED_COOKIE } from "../../../../../component/home/welcome-cookie";
 import { loadTeam } from "../../../../../component/team/team-source";
-import { ONBOARDING_NOT_CONNECTED } from "../../../../../component/onboarding/onboarding-view";
-import { hasOnboarding, navFor, type PageId } from "../../../../../components/shell/nav";
+import { loadOnboarding } from "../../../../../component/onboarding/onboarding-source";
+import { hasOnboarding, navFor } from "../../../../../components/shell/nav";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 import { teamPreviewEnabled } from "../../../../../lib/feature-flags";
-
-/** The nav pages Home shows a section for; listed here because home-overview is a client module. */
-const HOME_SECTIONS: ReadonlySet<PageId> = new Set<HomeSection>(["deals", "earnings", "brand", "team"]);
-
-function isHomeSection(id: PageId): id is HomeSection {
-  return HOME_SECTIONS.has(id);
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("Home"))("title") };
@@ -31,12 +25,12 @@ export default async function HomePage() {
   // The same source the Team page reads; the API decides who may see it.
   const teamState = await loadTeam();
   const welcomed = (await cookies()).has(WELCOMED_COOKIE);
+  const onboarding = await loadOnboarding();
   return (
     <WorkspaceShell current="home">
       {({ account, active }) => {
         const pages = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) });
-        // Only pages Home has a section card for; any other nav page (pilot-only or newer) gets none.
-        const sections = pages.filter(isHomeSection);
+        const sections = homeSectionsOf(pages);
         const props = {
           name: account.me.user.name,
           org: active.name,
@@ -47,7 +41,7 @@ export default async function HomePage() {
           // No actions source until backend phase B-1: an explained empty state.
           actions: { status: "ready", data: null },
           // Onboarding shows here until it is done; its work is in Settings.
-          onboarding: hasOnboarding(active.role) ? ONBOARDING_NOT_CONNECTED : null,
+          onboarding: hasOnboarding(active.role) ? onboarding : null,
           // No GET /home until backend phase B-1: each dashboard widget says it is not connected.
           summary: null,
           welcomed,

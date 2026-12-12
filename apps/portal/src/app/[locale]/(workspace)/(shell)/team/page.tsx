@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("Nav"))("team") };
 }
 
-/** Team (docs/PHASES.md, UI-3): members and roles, invitations and role changes. */
+/** Team (ADR 0012): members and roles, join requests, and members added with a temporary password. */
 export default async function TeamPage() {
   const t = await getTranslations("Team");
   const tNav = await getTranslations("Nav");
@@ -25,7 +25,7 @@ export default async function TeamPage() {
       {({ account, active }) => {
         const props = {
           me: { userId: account.me.user.id, name: account.me.user.name, email: account.me.user.email, role: active.role },
-          // GET /team (team-source.ts); until backend phase B-3 serves it, the list shows you, from the account record.
+          // GET /team (team-source.ts); without it (a role that cannot read the team) the list shows you, from the account record.
           state,
         } satisfies TeamViewProps;
         return (

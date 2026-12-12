@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "../../../../i18n/navigation";
 import { requireAccount } from "../../../../lib/account";
+import { requestWorkspace } from "../../../../lib/workspace-request";
 import { WorkspaceUnavailable } from "../../../../components/shell/workspace-unavailable";
 import { Land } from "../../../../components/corbel/components/land";
 import { AccountList } from "./_components/account-list";
+import { accessGate } from "../../../../component/access/access-gate";
+import { GateScreen } from "../../../../component/access/gate-screen";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("SelectAccount"))("title") };
@@ -19,6 +22,8 @@ export default async function SelectAccountPage() {
   const account = await requireAccount();
   if (!account) return <WorkspaceUnavailable />;
   const { organizations, me } = account;
+  const gate = accessGate(me.user);
+  if (gate !== "ready") return <GateScreen gate={gate} person={me.user} joinOrganization={me.joinRequest?.organizationName ?? null} />;
   if (organizations.length === 0) return redirect({ href: "/home", locale: await getLocale() });
   const t = await getTranslations("SelectAccount");
   return (
@@ -32,7 +37,7 @@ export default async function SelectAccountPage() {
           </h1>
           <p className="m-muted">{t("intro", { count: organizations.length })}</p>
         </div>
-        <AccountList organizations={organizations} activeId={me.activeOrganization?.id ?? null} />
+        <AccountList organizations={organizations} activeId={me.activeOrganization?.id ?? null} workspace={await requestWorkspace()} />
       </Land>
     </main>
   );

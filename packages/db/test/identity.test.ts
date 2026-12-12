@@ -134,7 +134,7 @@ describe("melp_app on identity tables", () => {
           alice,
         ]),
       ),
-    ).rejects.toThrow(/permission denied/);
+    ).rejects.toThrow(/row-level security/);
   });
 
   it("changes the active organization of its own session only", async () => {
@@ -170,6 +170,61 @@ describe("melp_app on identity tables", () => {
     } finally {
       await db.owner.query("UPDATE organization_membership SET status = 'active' WHERE user_id = $1", [alice]);
     }
+  });
+});
+
+describe("partner access (ADR 0010)", () => {
+  it("lets a self sign-up create its organization and own pending membership, and see only that organization", async () => {
+    const [carol] = (await db.auth.query<{ id: string }>(
+      "INSERT INTO auth_user (name, email) VALUES ('Carol', 'carol@c.example') RETURNING id")).rows.map((r) => r.id);
+    const org = "6a1f0b5e-3c4d-4e5f-8a9b-0c1d2e3f4a5b";
+    await inTransaction(db.app, { userId: carol!, actorKind: "partner_signup" }, async (c) => {
+      await c.query("INSERT INTO organization (id, name, email_domain) VALUES ($1, 'Carol Co', 'c.example')", [org]);
+      // Not readable until the person belongs to it: the insert never reads its row back.
+      expect((await c.query("SELECT id FROM organization WHERE id = $1", [org])).rowCount).toBe(0);
+      await c.query("INSERT INTO organization_membership (organization_id, user_id, role, status) VALUES ($1, $2, 'partner_admin', 'pending')", [org, carol]);
+      // A pending member reads the organization it waits on (ADR 0012: the waiting screen names it), and no other.
+      expect((await c.query("SELECT id FROM organization")).rows).toEqual([{ id: org }]);
+    });
+    const row = await db.owner.query("SELECT status FROM organization_membership WHERE user_id = $1", [carol]);
+    expect(row.rows).toEqual([{ status: "pending" }]);
+  });
+
+  it("refuses a self sign-up that joins as active, joins for someone else, or allows itself members", async () => {
+    await expect(inTransaction(db.app, { userId: alice, actorKind: "partner_signup" }, (c) =>
+      c.query("INSERT INTO organization_membership (organization_id, user_id, role, status) VALUES ($1, $2, 'partner_admin', 'active')", [orgB, alice]),
+    )).rejects.toThrow(/row-level security/);
+    await expect(inTransaction(db.app, { userId: alice, actorKind: "partner_signup" }, (c) =>
+      c.query("INSERT INTO organization_membership (organization_id, user_id, role, status) VALUES ($1, $2, 'partner_admin', 'pending')", [orgB, bob]),
+    )).rejects.toThrow(/row-level security/);
+    await expect(inTransaction(db.app, { userId: alice, actorKind: "partner_signup" }, (c) =>
+      c.query("INSERT INTO organization (name, allow_members) VALUES ('Sneaky', true)"),
+    )).rejects.toThrow(/row-level security/);
+  });
+
+  it("keeps a company domain to one organization", async () => {
+    await db.owner.query("INSERT INTO organization (name, email_domain) VALUES ('Dup One', 'dup.example')");
+    await expect(db.owner.query("INSERT INTO organization (name, email_domain) VALUES ('Dup Two', 'dup.example')"))
+      .rejects.toThrow(/organization_email_domain_unique/);
+  });
+
+  it("lets Melp staff read and change any organization and membership, but not other partner data", async () => {
+    const orgs = await inTransaction(db.app, { actorKind: "melp_staff" }, (c) => c.query("SELECT id FROM organization"));
+    expect(orgs.rowCount).toBeGreaterThanOrEqual(2);
+    await inTransaction(db.app, { actorKind: "melp_staff" }, (c) =>
+      c.query("UPDATE organization SET allow_members = true WHERE id = $1", [orgA]));
+    expect((await db.owner.query("SELECT allow_members FROM organization WHERE id = $1", [orgA])).rows[0]).toEqual({ allow_members: true });
+    const deals = await inTransaction(db.app, { actorKind: "melp_staff" }, (c) => c.query("SELECT id FROM deal_registration"));
+    expect(deals.rowCount).toBe(0);
+  });
+
+  it("does not let a partner member change organizations or memberships", async () => {
+    const changed = await inTransaction(db.app, { userId: alice, orgId: orgA }, (c) =>
+      c.query("UPDATE organization SET allow_members = true WHERE id = $1", [orgB]));
+    expect(changed.rowCount).toBe(0);
+    await expect(inTransaction(db.app, { userId: alice }, (c) =>
+      c.query("UPDATE auth_user SET approval_status = 'approved' WHERE id = $1", [alice]),
+    )).rejects.toThrow(/permission denied/);
   });
 });
 

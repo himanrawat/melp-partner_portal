@@ -2,13 +2,13 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { FlaskConical } from "lucide-react";
-import type { TeamResponse } from "@melp/contracts/draft";
+import type { TeamResponse } from "@melp/contracts";
 import { DEV_FIXTURE_MARKER } from "../../components/home/fixtures/actions";
 import type { ApiResult } from "../../lib/api/result";
 import { SelectMenu } from "../form/select-menu";
 import { sampleTeam, type SampleId } from "./fixtures/team";
 import type { TeamApi } from "./team-api";
-import { withRole, withoutInvitation } from "./team-model";
+import { withRole, withoutRequest } from "./team-model";
 import { TeamView, type TeamState, type TeamViewProps } from "./team-view";
 
 type Mode = "real" | SampleId | "loading" | "error";
@@ -16,7 +16,8 @@ type Failure = "none" | "unavailable" | "denied" | "conflict";
 
 const MODES: readonly { id: Mode; label: string }[] = [
   { id: "real", label: "Real account" },
-  { id: "team", label: "Team with invite" },
+  { id: "team", label: "Team with a join request" },
+  { id: "closed", label: "Members not allowed" },
   { id: "alone", label: "Only you" },
   { id: "loading", label: "Loading" },
   { id: "error", label: "Unavailable" },
@@ -38,26 +39,38 @@ const FAILED: Readonly<Record<Exclude<Failure, "none">, Exclude<ApiResult<never>
   conflict: { kind: "failed", status: 409, code: "conflict" },
 };
 
-/** An in-memory stand-in for the B-3 endpoints. */
+/** A fictional temporary password: shown as the API would return one, never a real credential. */
+const SAMPLE_TEMPORARY_PASSWORD = "sample-temporary-password";
+
+/** An in-memory stand-in for the team endpoints. */
 function createDevApi() {
   let current: TeamResponse | null = null;
   let failure: Failure = "none";
-  let invited = 0;
-  const respond = (next: (team: TeamResponse) => TeamResponse): Promise<ApiResult<TeamResponse>> => {
-    if (failure !== "none") return settle(FAILED[failure]);
-    if (current === null) return settle(FAILED.unavailable);
+  let added = 0;
+  const update = (next: (team: TeamResponse) => TeamResponse): ApiResult<TeamResponse> => {
+    if (failure !== "none") return FAILED[failure];
+    if (current === null) return FAILED.unavailable;
     current = { ...next(current), refreshedAt: new Date().toISOString() };
-    return settle({ kind: "ok", data: current });
+    return { kind: "ok", data: current };
   };
+  const respond = (next: (team: TeamResponse) => TeamResponse) => settle(update(next));
   const api: TeamApi = {
     changeRole: (memberId, role) => respond((t) => withRole(t, memberId, role)),
-    cancelInvitation: (id) => respond((t) => withoutInvitation(t, id)),
-    invite: ({ email, role }) => respond((t) => {
-      invited += 1;
-      const now = Date.now();
-      const id = `7c3d4e5f-6a7b-4c8d-9e0f-${String(100 + invited).padStart(12, "0")}`;
-      return { ...t, invitations: [...t.invitations, { id, email, role, invitedAt: new Date(now).toISOString(), invitedBy: null, expiresAt: new Date(now + 7 * 86_400_000).toISOString() }] };
+    declineJoin: (id) => respond((t) => withoutRequest(t, id)),
+    acceptJoin: (id, role) => respond((t) => {
+      const request = t.joinRequests.find((r) => r.id === id);
+      if (!request) return t;
+      const member = { id: request.id, userId: request.userId, name: request.name, email: request.email, role, joinedAt: new Date().toISOString() };
+      return { ...withoutRequest(t, id), members: [...t.members, member] };
     }),
+    addMember: ({ name, email, role }) => {
+      const result = update((t) => {
+        added += 1;
+        const id = `7c3d4e5f-6a7b-4c8d-9e0f-${String(100 + added).padStart(12, "0")}`;
+        return { ...t, members: [...t.members, { id, userId: id, name, email, role, joinedAt: new Date().toISOString() }] };
+      });
+      return settle(result.kind === "ok" ? { kind: "ok", data: { team: result.data, temporaryPassword: SAMPLE_TEMPORARY_PASSWORD } } : result);
+    },
   };
   return {
     api,

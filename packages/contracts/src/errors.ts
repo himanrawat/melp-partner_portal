@@ -11,6 +11,8 @@ export const ERROR_CODES = [
   "forbidden",
   "not_found",
   "conflict",
+  /** Sign-up: the work-email domain already belongs to an organization (docs/PARTNER_ACCESS_PLAN.md). */
+  "company_has_account",
   "rule_not_found",
   "internal_error",
 ] as const;

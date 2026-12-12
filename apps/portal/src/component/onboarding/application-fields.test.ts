@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { fieldsFor, initialValues, sizeBounds, toAnswers, validateSection, type Values } from "./application-fields";
+import { fieldsFor, initialValues, sectionOf, sizeBounds, splitName, toAnswers, validateScreen, validateSection, type Values } from "./application-fields";
 
 const complete: Values = {
-  contact: { firstName: "Ana", lastName: "Silva", workEmail: "ana@example.com", phone: "+351 21 000 0000", jobTitle: "Partnerships lead", department: "partnerships" },
-  company: { companyName: "Example Ltd", companyWebsite: "https://example.com", address: "1 Example Street", city: "Lisbon", postalCode: "1000-001", countryRegion: "europe", companyVertical: "it-services", companySize: "11-50" },
+  contact: { firstName: "Ana", lastName: "Silva", workEmail: "ana@example.com", phone: "+351 21 000 0000", jobTitle: "Partnerships lead" },
+  company: { companyName: "Example Ltd", companyWebsite: "https://example.com", countryRegion: "europe", companyVertical: "it-services", companySize: "11-50" },
   partnership: { track: "referral", goals: "Refer our customers." },
 };
 
@@ -19,6 +19,12 @@ describe("validateSection", () => {
     expect(validateSection("partnership", affiliate)).toEqual({ audienceType: "required", promotionChannels: "required" });
     expect(fieldsFor("partnership", "referral").map((f) => f.key)).toEqual(["track", "goals"]);
   });
+
+  it("allows partnership goals to be empty", () => {
+    const values: Values = { ...complete, partnership: { track: "referral", goals: "" } };
+    expect(validateSection("partnership", values)).toEqual({});
+    expect(toAnswers(values)?.partnership.goals).toBeNull();
+  });
 });
 
 describe("toAnswers", () => {
@@ -33,15 +39,42 @@ describe("toAnswers", () => {
 });
 
 describe("initialValues", () => {
-  it("keeps saved progress", () => {
-    expect(initialValues({ contact: { firstName: "Ana" } }, "x@example.com", ["referral"]).contact).toEqual({ firstName: "Ana" });
+  const person = { name: "Ana Maria Silva", email: "ana@example.com" };
+
+  it("keeps saved progress and fills its gaps from sign-up", () => {
+    const values = initialValues({ contact: { firstName: "Ana", lastName: "" } }, person, ["referral"]);
+    expect(values.contact).toEqual({ firstName: "Ana", lastName: "Silva", workEmail: "ana@example.com" });
   });
 
-  it("offers the signed-in email and the only open track to a new application", () => {
-    const values = initialValues(null, "ana@example.com", ["referral"]);
-    expect(values.contact.workEmail).toBe("ana@example.com");
+  it("splits the sign-up name and offers the only open track to a new application", () => {
+    const values = initialValues(null, person, ["referral"]);
+    expect(values.contact).toMatchObject({ firstName: "Ana Maria", lastName: "Silva", workEmail: "ana@example.com" });
     expect(values.partnership.track).toBe("referral");
-    expect(initialValues(null, "ana@example.com", ["referral", "affiliate"]).partnership.track).toBeUndefined();
+    expect(initialValues(null, person, ["referral", "affiliate"]).partnership.track).toBeUndefined();
+  });
+
+  it("always shows the account's email, whatever was saved", () => {
+    expect(initialValues({ contact: { workEmail: "old@example.com" } }, person, ["referral"]).contact.workEmail).toBe("ana@example.com");
+  });
+});
+
+describe("splitName", () => {
+  it("takes the last word as the last name", () => {
+    expect(splitName("  Mira   Okafor ")).toEqual({ firstName: "Mira", lastName: "Okafor" });
+    expect(splitName("Cher")).toEqual({ firstName: "Cher", lastName: "" });
+  });
+});
+
+describe("validateScreen", () => {
+  it("checks you and your company together on the first screen", () => {
+    expect(validateScreen("about", complete)).toEqual({});
+    expect(validateScreen("about", { ...complete, contact: { ...complete.contact, phone: "" }, company: { ...complete.company, companySize: "" } }))
+      .toEqual({ phone: "required", companySize: "required" });
+  });
+
+  it("finds the section a field of a screen belongs to", () => {
+    expect(sectionOf("about", "companySize")).toBe("company");
+    expect(sectionOf("about", "phone")).toBe("contact");
   });
 });
 

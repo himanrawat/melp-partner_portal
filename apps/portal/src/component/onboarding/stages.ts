@@ -1,29 +1,21 @@
-import type { BankVerification, OnboardingResponse, TaxVerification } from "@melp/contracts/draft";
+import type { OnboardingResponse } from "@melp/contracts";
 import type { PartnerRole } from "../../components/shell/nav";
 
-/** The onboarding gates in order (docs/PHASES.md, UI-2). */
-export const STAGE_IDS = ["application", "approval", "agreement", "verification", "training"] as const;
+/** The onboarding gates in order (ADR 0013): the application, Melp's review, the agreement and payout details. */
+export const STAGE_IDS = ["application", "approval", "agreement", "payout"] as const;
 export type StageId = (typeof STAGE_IDS)[number];
 
 /**
  * - action: the partner has something to do
- * - waiting: with Melp or a provider
- * - blocked: stopped by a decision
+ * - waiting: with Melp
  * - locked: an earlier gate comes first
- * - unknown: no status source yet (before B-2, or training before B-8)
+ * - unknown: no status source (the record could not be read, or the role does not see payout details)
  */
-export type StageStatus = "done" | "action" | "waiting" | "blocked" | "locked" | "unknown";
+export type StageStatus = "done" | "action" | "waiting" | "locked" | "unknown";
 export type Stage = Readonly<{ id: StageId; status: StageStatus }>;
 
 function applicationStatus(data: OnboardingResponse): StageStatus {
-  switch (data.application.status) {
-    case "not_started":
-    case "draft":
-    case "changes_requested":
-      return "action";
-    default:
-      return "done";
-  }
+  return data.application.status === "not_started" || data.application.status === "draft" ? "action" : "done";
 }
 
 function approvalStatus(data: OnboardingResponse): StageStatus {
@@ -32,8 +24,6 @@ function approvalStatus(data: OnboardingResponse): StageStatus {
       return "waiting";
     case "approved":
       return "done";
-    case "rejected":
-      return "blocked";
     default:
       return "locked";
   }
@@ -42,38 +32,26 @@ function approvalStatus(data: OnboardingResponse): StageStatus {
 function agreementStatus(data: OnboardingResponse): StageStatus {
   switch (data.agreement.status) {
     case "ready":
-    case "declined":
       return "action";
-    case "sent":
-      return "waiting";
-    case "signed":
+    case "accepted":
       return "done";
     case "locked":
       return "locked";
   }
 }
 
-type Verification = TaxVerification | BankVerification;
-
-/** Tax and bank are one gate: it needs the partner while either still needs details. */
-function verificationStatus(data: OnboardingResponse): StageStatus {
-  const both: readonly Verification[] = [data.tax, data.bank];
-  if (both.every((v) => v.status === "verified")) return "done";
-  if (both.some((v) => v.status === "not_started" || v.status === "rejected")) return "action";
-  if (both.some((v) => v.status === "in_review")) return "waiting";
-  return "locked";
-}
-
-function trainingStatus(data: OnboardingResponse): StageStatus {
-  switch (data.training.status) {
-    case "assigned":
-      return "action";
-    case "complete":
-      return "done";
-    case "unavailable":
+function payoutStatus(data: OnboardingResponse): StageStatus {
+  switch (data.payout?.status) {
+    case undefined:
       return "unknown";
     case "locked":
       return "locked";
+    case "in_review":
+      return "waiting";
+    case "verified":
+      return "done";
+    default:
+      return "action";
   }
 }
 
@@ -81,14 +59,10 @@ const STATUS_OF: Readonly<Record<StageId, (data: OnboardingResponse) => StageSta
   application: applicationStatus,
   approval: approvalStatus,
   agreement: agreementStatus,
-  verification: verificationStatus,
-  training: trainingStatus,
+  payout: payoutStatus,
 };
 
-/**
- * Each gate's status. With no onboarding source (`null`, before B-2) only the
- * application can be started; every later gate is unknown, never "done".
- */
+/** Each gate's status. Without a record (`null`) only the application can be started; later gates are unknown, never "done". */
 export function stagesOf(data: OnboardingResponse | null): readonly Stage[] {
   return STAGE_IDS.map((id) => {
     if (data === null) return { id, status: id === "application" ? "action" : "unknown" };
@@ -96,29 +70,33 @@ export function stagesOf(data: OnboardingResponse | null): readonly Stage[] {
   });
 }
 
-/** The gate to look at first: the earliest that is not done or locked, or the last one. */
+/** The gate to look at first: the earliest that needs someone, or the last one. */
 export function currentStage(stages: readonly Stage[]): StageId {
-  const open = stages.find((s) => s.status === "action" || s.status === "waiting" || s.status === "blocked");
+  const open = stages.find((s) => s.status === "action" || s.status === "waiting");
   return (open ?? stages.at(-1) ?? { id: "application" }).id;
 }
 
 /**
  * Who may act on each gate. Presentation only, as in nav.ts: the API decides.
- * Partner admins apply and sign; finance may also give tax and bank details.
+ * Partner admins apply and accept the agreement; finance may also send payout details.
  */
 const ACTORS: Readonly<Record<StageId, readonly PartnerRole[]>> = {
   application: ["partner_admin"],
   approval: [],
   agreement: ["partner_admin"],
-  verification: ["partner_admin", "partner_finance"],
-  training: ["partner_admin"],
+  payout: ["partner_admin", "partner_finance"],
 };
 
 export function canAct(role: PartnerRole, stage: StageId): boolean {
   return ACTORS[stage].includes(role);
 }
 
-/** Onboarding is finished only when the source says every gate is done; with no source it never is. */
-export function onboardingDone(data: OnboardingResponse | null): boolean {
-  return stagesOf(data).every((s) => s.status === "done");
+/**
+ * Why Home and Earnings remind this reader about payout details: they were
+ * put off ("Add later") or Melp rejected them. Null when nothing is asked of
+ * the reader, or their role does not see payout details.
+ */
+export function payoutReminder(data: OnboardingResponse | null): "deferred" | "rejected" | null {
+  const status = data?.payout?.status;
+  return status === "deferred" || status === "rejected" ? status : null;
 }

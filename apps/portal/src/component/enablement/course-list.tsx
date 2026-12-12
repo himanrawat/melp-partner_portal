@@ -3,8 +3,6 @@
 import { useTranslations } from "next-intl";
 import type { CourseListResponse, CourseSummary, NoCoursesReason } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
-import { Link } from "../../i18n/navigation";
-import { settingsHref } from "../../components/shell/nav";
 import { useDateFormat } from "../format/use-date-format";
 import { StatePanel } from "../state/state-panel";
 import type { StateKind } from "../state/state-kind";
@@ -12,9 +10,9 @@ import { groupCourses, requiredProgress } from "./enablement-model";
 import { CourseStatusBadge, Freshness, HEADING, ProgressLine } from "./enablement-parts";
 
 /** The assigned courses, required first, each opening its own view. */
-export function CourseList({ list, onOpen, setupLink }: Readonly<{ list: CourseListResponse; onOpen: (id: string) => void; setupLink: boolean }>) {
+export function CourseList({ list, onOpen }: Readonly<{ list: CourseListResponse; onOpen: (id: string) => void }>) {
   const t = useTranslations("Enablement");
-  if (list.noCourses !== null) return <NoCourses reason={list.noCourses} setupLink={setupLink} />;
+  if (list.noCourses !== null) return <NoCourses reason={list.noCourses} />;
   const groups = groupCourses(list.items);
   const required = requiredProgress(list.items);
   return (
@@ -89,22 +87,20 @@ const NO_COURSES_KIND: Readonly<Record<NoCoursesReason, StateKind>> = {
 };
 
 /**
- * No course to show: the API's reason, and the next step it means. `setupLink`:
- * this member's role takes part in onboarding, so Partner setup is theirs to open.
+ * No course to show: the API's reason. Setup that is left is the partner
+ * admin's, in the onboarding modal (ADR 0013), so there is no link to follow.
  */
-function NoCourses({ reason, setupLink }: Readonly<{ reason: NoCoursesReason; setupLink: boolean }>) {
+function NoCourses({ reason }: Readonly<{ reason: NoCoursesReason }>) {
   const t = useTranslations("Enablement");
-  const setup = reason === "finish_onboarding";
   const description = (
     <>
       <p>{t(`noCourses_${reason}`)}</p>
-      {setup && !setupLink && <p>{t("setupByAdmin")}</p>}
+      {reason === "finish_onboarding" && <p>{t("setupByAdmin")}</p>}
     </>
   );
-  const action = setup && setupLink ? <Link href={settingsHref("setup")} className="m-btn m-btn-primary w-fit">{t("openSetup")}</Link> : undefined;
   return (
     <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={HEADING.courses}>
-      <StatePanel kind={NO_COURSES_KIND[reason]} layout="split" headingId={HEADING.courses} focusableHeading title={t("noCoursesTitle")} description={description} actions={action} />
+      <StatePanel kind={NO_COURSES_KIND[reason]} layout="split" headingId={HEADING.courses} focusableHeading title={t("noCoursesTitle")} description={description} />
     </Land>
   );
 }

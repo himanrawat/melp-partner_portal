@@ -6,6 +6,7 @@ import { AuditEventsResponseSchema } from "@melp/contracts";
 import { createTestDatabase, type TestDatabase } from "@melp/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../../app.module.js";
+import { createSignedInAccount } from "../../test-fixtures/accounts.js";
 import { configureApp } from "../../platform/http/configure-app.js";
 
 let db: TestDatabase;
@@ -16,16 +17,7 @@ let orgB: string;
 let adminCookie: string;
 let salesCookie: string;
 
-async function signUp(email: string): Promise<{ id: string; cookie: string }> {
-  const res = await fetch(`${base}/api/auth/sign-up/email`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin: "http://localhost:3000" },
-    body: JSON.stringify({ name: email, email, password: "correct horse battery" }),
-  });
-  expect(res.status).toBe(200);
-  const id = (await db.auth.query<{ id: string }>("SELECT id FROM auth_user WHERE email = $1", [email])).rows[0]!.id;
-  return { id, cookie: res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") };
-}
+const signUp = (email: string) => createSignedInAccount(app, base, { email, name: email });
 
 beforeAll(async () => {
   db = await createTestDatabase();

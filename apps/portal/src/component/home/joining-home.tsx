@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { MeResponse } from "@melp/contracts";
 import type { OnboardingResponse } from "@melp/contracts/draft";
-import { settingsHref, type PageId, type PartnerRole } from "../../components/shell/nav";
+import type { PageId, PartnerRole } from "../../components/shell/nav";
 import { ActionCenter, type ActionsState } from "../../components/home/action-center/action-center";
 import { canAct, currentStage, stagesOf, type StageStatus } from "../onboarding/stages";
 import { SetupCard, UnlocksCard, Welcome, type JourneyStep, type StepState, type Unlock } from "./setup-journey";
@@ -15,7 +15,6 @@ function stepState(status: StageStatus, isCurrent: boolean): StepState {
     case "done": return "done";
     case "action": return isCurrent ? "current" : "upcoming";
     case "waiting": return "waiting";
-    case "blocked": return "blocked";
     case "locked":
     case "unknown":
       return "upcoming";
@@ -24,9 +23,10 @@ function stepState(status: StageStatus, isCurrent: boolean): StepState {
 
 /**
  * The onboarding gates as journey steps, for roles that onboard: who does
- * each, and for the step in hand the way in (Settings, Partner setup) or why
- * there is none. Without an onboarding source the application is the place
- * to start and later gates are simply ahead, never "done".
+ * each, and for the step in hand who it waits for. The work itself happens
+ * in the onboarding modal, which opens for the admin over the workspace
+ * (ADR 0013), so no step links anywhere. Without a record the application
+ * is the place to start and later gates are simply ahead, never "done".
  */
 function useOnboardingSteps(data: OnboardingResponse | null, role: PartnerRole, org: string): readonly JourneyStep[] {
   const t = useTranslations("Home");
@@ -38,9 +38,8 @@ function useOnboardingSteps(data: OnboardingResponse | null, role: PartnerRole, 
     const owner = s.id === "approval" ? "melp" : "you";
     const step = { id: s.id, title: tOnboarding(`stage_${s.id}`), body: t(`journey_${s.id}`, { org }), state, owner } as const;
     if (state === "waiting") return { ...step, note: t("stepWaiting") };
-    if (state !== "current" && state !== "blocked") return step;
-    if (!canAct(role, s.id)) return { ...step, note: t("stepNotYours") };
-    return { ...step, action: { href: settingsHref("setup", s.id), label: t(state === "blocked" ? "stepSeeWhy" : `start_${s.id}`) } };
+    if (state === "current" && !canAct(role, s.id)) return { ...step, note: t("stepNotYours") };
+    return step;
   });
 }
 

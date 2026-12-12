@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
+import { AccessModule } from "./modules/access/access.module.js";
 import { IdentityModule } from "./modules/identity/identity.module.js";
+import { OnboardingModule } from "./modules/onboarding/onboarding.module.js";
 import { OrganizationsModule } from "./modules/organizations/organizations.module.js";
 import { AuditModule } from "./modules/audit/audit.module.js";
 import { AuthModule } from "./platform/auth/auth.module.js";
@@ -14,6 +16,6 @@ import { OpenApiModule } from "./platform/openapi/openapi.module.js";
  * they are built; see docs/CODE_STRUCTURE.md §3.
  */
 @Module({
-  imports: [ConfigModule, DatabaseModule, AuthModule, OutboxModule, HealthModule, OpenApiModule, IdentityModule, OrganizationsModule, AuditModule],
+  imports: [ConfigModule, DatabaseModule, AuthModule, OutboxModule, HealthModule, OpenApiModule, IdentityModule, AccessModule, OnboardingModule, OrganizationsModule, AuditModule],
 })
 export class AppModule {}

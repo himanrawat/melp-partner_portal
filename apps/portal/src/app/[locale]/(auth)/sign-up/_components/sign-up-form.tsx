@@ -7,18 +7,22 @@ import { Link, useRouter } from "../../../../../i18n/navigation";
 import { readFormText } from "../../../../../lib/form-data";
 import { PUBLIC_API_URL } from "../../../../../lib/api/client";
 import { SsoOptions } from "../../_components/sso-options";
+import { NAME_MAX, PASSWORD_MAX, PASSWORD_MIN } from "@melp/contracts";
 import { postAuth, signUpOutcome, type SignUpOutcome } from "../../../../../lib/auth-outcome";
 
-/** Matches Better Auth's default minimum. */
-const MIN_PASSWORD = 8;
 const PROBLEM_MESSAGE = {
   exists: "exists",
+  "company-has-account": "companyHasAccount",
   invalid: "invalid",
   "rate-limited": "rateLimited",
   unavailable: "unavailable",
 } as const satisfies Record<Exclude<SignUpOutcome, "ok">, string>;
 
-/** Creates an account (Better Auth signs the person in); access to a workspace is granted separately. */
+/**
+ * Creates a partner request (ADR 0010): the account, its company organization
+ * and a pending admin membership. The API signs the person in; the workspace
+ * shows the waiting screen until Melp accepts the request.
+ */
 export function SignUpForm() {
   const t = useTranslations("SignUp");
   const router = useRouter();
@@ -36,9 +40,10 @@ export function SignUpForm() {
     setBusy(true);
     setProblem(null);
     const outcome = signUpOutcome(
-      await postAuth(PUBLIC_API_URL, "sign-up/email", {
+      await postAuth(`${PUBLIC_API_URL}/sign-up`, {
         name: readFormText(form, "name").trim(),
         email: readFormText(form, "email").trim(),
+        company: readFormText(form, "company").trim(),
         password: readFormText(form, "password"),
       }),
     );
@@ -71,7 +76,7 @@ export function SignUpForm() {
   }
 
   const message = problem ? t(PROBLEM_MESSAGE[problem]) : null;
-  const invalidEmail = problem === "exists" || problem === "invalid";
+  const invalidEmail = problem === "exists" || problem === "company-has-account" || problem === "invalid";
   const invalidPassword = problem === "invalid";
   return (
     <>
@@ -88,7 +93,11 @@ export function SignUpForm() {
         )}
         <label className="m-label">
           {t("name")}
-          <input className="m-input" name="name" autoComplete="name" required dir="auto" />
+          <input className="m-input" name="name" autoComplete="name" required maxLength={NAME_MAX} dir="auto" />
+        </label>
+        <label className="m-label">
+          {t("company")}
+          <input className="m-input" name="company" autoComplete="organization" required maxLength={NAME_MAX} dir="auto" />
         </label>
         <label className="m-label">
           {t("email")}
@@ -111,7 +120,8 @@ export function SignUpForm() {
             type="password"
             autoComplete="new-password"
             required
-            minLength={MIN_PASSWORD}
+            minLength={PASSWORD_MIN}
+            maxLength={PASSWORD_MAX}
             aria-describedby={invalidPassword ? "sign-up-password-hint sign-up-problem" : "sign-up-password-hint"}
             aria-invalid={invalidPassword || undefined}
           />

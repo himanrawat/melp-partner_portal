@@ -11,12 +11,12 @@ import { DealMixCard, EarningsCard, FigureTiles, TierCard } from "../../componen
 import { JoiningHome, JoiningWelcome } from "../../component/home/joining-home";
 import { rememberWelcomed } from "../../component/home/welcome-cookie";
 import { TeamCard, type HomeTeam } from "../../component/home/team-card";
-import type { OnboardingState } from "../../component/onboarding/onboarding-view";
-import { currentStage, onboardingDone, stagesOf } from "../../component/onboarding/stages";
+import type { OnboardingState } from "../../component/onboarding/onboarding-source";
+import { payoutReminder } from "../../component/onboarding/stages";
 import { Link } from "../../i18n/navigation";
 import { RiseTitle } from "../corbel/components/rise-title";
 import { Segmented } from "../corbel/components/segmented";
-import { HREF, settingsHref, type PageId, type PartnerRole } from "../shell/nav";
+import { HREF, PAYOUT_DETAILS_HREF, type PageId, type PartnerRole } from "../shell/nav";
 import { ACTION_CENTER_ID, ActionCenter, type ActionsState } from "./action-center/action-center";
 
 export type HomeSection = "deals" | "earnings" | "brand" | "team";
@@ -29,8 +29,8 @@ type Approval = MeResponse["user"]["approvalStatus"];
  *    step, what opens after approval, and the Action Center.
  *  - Established: the dashboard. Key figures with mini charts, the Action
  *    Center beside tier progress, the latest deals, earnings beside the
- *    partnership card. Setup that is left (agreement, verification,
- *    training) is only a dot on the header's "Continue setup" button.
+ *    partnership card. Payout details put off or rejected (ADR 0013)
+ *    are a header button with a dot, linking to Earnings.
  * Every value is the signed-in account's own: no example figures
  * (PRODUCT.md principle 3: empty is a starting line).
  */
@@ -63,8 +63,8 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
   const [range, setRange] = useState<HomeRange>("30d");
   const record = onboardingRecord(onboarding);
   const stage = homeStage(approval, record);
-  // Gates left after approval; the work itself is in Settings.
-  const setupLeft = record !== undefined && !onboardingDone(record);
+  // Payout details put off ("Add later") or rejected: the one setup task left after the onboarding modal, sent on Earnings.
+  const reminder = record === undefined ? null : payoutReminder(record);
   const established = stage === "established";
   const [seenWelcome, setSeenWelcome] = useState(welcomed);
   const joining = { name, org, role, approval, record, sections, pages, actions, onRetryActions };
@@ -78,10 +78,10 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
     return <JoiningWelcome {...joining} onDone={done} />;
   }
 
-  // While joining, the setup card carries the next step; the header button is for an established partner's leftover setup.
-  const continueSetup = established && setupLeft && (
-    <Link href={settingsHref("setup", currentStage(stagesOf(record)))} className="cb-btn cb-btn-ink relative max-sm:flex-1">
-      {tOnboarding("homeContinue")}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+  // While joining, the setup card carries the next step; the header button is an established partner's payout reminder.
+  const continueSetup = established && reminder && (
+    <Link href={PAYOUT_DETAILS_HREF} className="cb-btn cb-btn-ink relative max-sm:flex-1">
+      {tOnboarding(`homePayout_${reminder}`)}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
       <SetupDot label={t("setupLeft")} />
     </Link>
   );
