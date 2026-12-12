@@ -1,13 +1,15 @@
 "use client";
 
 import { useId } from "react";
-import { Inbox, RotateCw, Search, Star } from "lucide-react";
+import { Search, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DealStatusSchema, type DealKind, type DealListResponse, type DealStatus, type DealSummary, type DealTab, type Eligibility } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { Segmented, segmentTabId } from "../../components/corbel/components/segmented";
 import { SelectMenu } from "../form/select-menu";
 import { useDateFormat } from "../format/use-date-format";
+import { RetryButton } from "../state/retry-button";
+import { StatePanel } from "../state/state-panel";
 import type { DealQuery } from "./deals-api";
 import type { FailureKey } from "./deals-model";
 import { Freshness, LIST_HEADING, Problem, StatusBadge } from "./deals-parts";
@@ -177,24 +179,17 @@ function FavoriteProblem({ id, failure }: Readonly<{ id: string; failure: Failur
 
 function EmptyList({ filtered, nothingYet, tab, list, onClear }: Readonly<{ filtered: boolean; nothingYet: boolean; tab: DealTab; list: DealListResponse; onClear: () => void }>) {
   const t = useTranslations("Deals");
+  const pane = "px-5 py-10 max-sm:px-4";
   if (filtered) {
     return (
-      <div className="grid place-items-center gap-2 px-4 py-12 text-center">
-        <p className="font-semibold">{t("noMatchTitle")}</p>
-        <p className="cb-muted text-[13px]">{t("noMatchBody")}</p>
-        <button type="button" className="m-btn mt-1" onClick={onClear}>{t("clearFilters")}</button>
-      </div>
+      <StatePanel kind="noResults" headingLevel={3} className={pane} title={t("noMatchTitle")} description={t("noMatchBody")}
+        actions={<button type="button" className="m-btn m-btn-ink" onClick={onClear}>{t("clearFilters")}</button>} />
     );
   }
-  if (!nothingYet) {
-    return <p className="cb-muted px-5 py-12 text-center text-[13px]">{t(`emptyTab_${tab}`)}</p>;
-  }
+  if (!nothingYet) return <StatePanel kind="empty" size="compact" headingLevel={3} className={pane} title={t(`emptyTab_${tab}`)} />;
   return (
-    <div className="grid gap-3 px-5 py-8 max-sm:px-4">
-      <p className="text-[15px] font-semibold">{t("emptyTitle")}</p>
-      <p className="cb-muted max-w-2xl text-[13px] leading-relaxed">{t("emptyBody")}</p>
-      <Eligibilities list={list} />
-    </div>
+    <StatePanel kind="empty" layout="split" headingLevel={3} className={pane} title={t("emptyTitle")}
+      description={<><p>{t("emptyBody")}</p><Eligibilities list={list} /></>} />
   );
 }
 
@@ -234,25 +229,20 @@ function NotConnected({ failure, loading, onRegister, onRetry }: NotConnectedPro
   const tCommon = useTranslations("Common");
   if (failure !== null && HIDES_ROWS.has(failure)) {
     return (
-      <Land i={1} className="cb-pane grid max-w-3xl gap-3 p-6 max-sm:p-5" aria-labelledby={LIST_HEADING} aria-busy={loading}>
-        {/* tabIndex -1: focus moves here when the list view opens; it is not a tab stop */}
-        <h2 id={LIST_HEADING} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("errorTitle")}</h2>
-        <Problem failure={failure} kept="registrationClosed" />
-        {/* stays focusable while the read is on its way (aria-disabled); a repeat press is ignored */}
-        <button type="button" className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={loading || undefined} aria-busy={loading || undefined} onClick={() => { if (!loading) onRetry(); }}>
-          <RotateCw size={14} aria-hidden="true" />{loading ? t("loading") : tCommon("retry")}
-        </button>
+      <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING} aria-busy={loading}>
+        {/* focus moves to the heading when the list view opens; it is not a tab stop */}
+        <StatePanel kind="loadFailed" layout="split" headingId={LIST_HEADING} focusableHeading title={t("errorTitle")}
+          description={<Problem failure={failure} kept="registrationClosed" />}
+          actions={<RetryButton label={tCommon("retry")} busyLabel={t("loading")} busy={loading} onRetry={onRetry} />} />
       </Land>
     );
   }
   return (
-    <Land i={1} className="cb-pane grid max-w-3xl gap-3 p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
-      <span className="cb-well grid h-10 w-10 place-items-center rounded-xl"><Inbox size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-      <h2 id={LIST_HEADING} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("emptyTitle")}</h2>
-      <p className="cb-muted text-[13.5px] leading-relaxed">{t("emptyBody")}</p>
-      <p className="cb-muted text-[13.5px] leading-relaxed">{t("eligibilityUnknown")}</p>
-      <p className="cb-faint text-[12.5px]">{t("notConnected")}</p>
-      <div className="mt-1"><RegisterButtons eligibility={null} onRegister={onRegister} /></div>
+    <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
+      <StatePanel kind="empty" layout="split" headingId={LIST_HEADING} focusableHeading title={t("emptyTitle")}
+        description={<><p>{t("emptyBody")}</p><p>{t("eligibilityUnknown")}</p></>}
+        detail={t("notConnected")}
+        actions={<RegisterButtons eligibility={null} onRegister={onRegister} />} />
     </Land>
   );
 }

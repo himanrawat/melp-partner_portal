@@ -3,10 +3,10 @@ import { hasOnboarding, navFor, settingsTabsFor } from "./nav";
 
 describe("navFor", () => {
   it("gives each role its own pages, Home first", () => {
-    expect(navFor("partner_admin")).toEqual(["home", "deals", "customers", "quotes", "earnings", "brand", "team"]);
-    expect(navFor("partner_sales")).toEqual(["home", "deals", "customers", "quotes"]);
-    expect(navFor("partner_finance")).toEqual(["home", "earnings"]);
-    expect(navFor("partner_marketing")).toEqual(["home", "brand"]);
+    expect(navFor("partner_admin")).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand", "team"]);
+    expect(navFor("partner_sales")).toEqual(["home", "deals", "customers", "quotes", "enablement"]);
+    expect(navFor("partner_finance")).toEqual(["home", "earnings", "enablement"]);
+    expect(navFor("partner_marketing")).toEqual(["home", "enablement", "brand"]);
   });
 
   it("shows Team only to partner admins", () => {
@@ -37,8 +37,14 @@ describe("navFor", () => {
     expect(navFor("partner_marketing")).not.toContain("quotes");
   });
 
+  it("shows Enablement to every role: each member takes their own assigned training", () => {
+    for (const role of ["partner_admin", "partner_sales", "partner_finance", "partner_marketing"] as const) {
+      expect(navFor(role)).toContain("enablement");
+    }
+  });
+
   it("hides the optional Team preview when its flag is off", () => {
-    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "deals", "customers", "quotes", "earnings", "brand"]);
+    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand"]);
     expect(navFor("partner_admin", { teamPreviewEnabled: true })).toContain("team");
   });
 });

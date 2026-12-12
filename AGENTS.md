@@ -32,6 +32,12 @@ Applies to this repository. Read the relevant code and [code structure guide](do
 - Avoid deprecated APIs. For Next.js changes, read the installed docs in `apps/portal/node_modules/next/dist/docs/` as required by `apps/portal/AGENTS.md`; check migration guidance before using older APIs such as `setRequestLocale`.
 - Use explicit types at module boundaries, validate external input, and handle loading, empty, error, and success states. Avoid `any` and unsafe assertions unless a documented boundary requires them.
 
+## Empty, error and other states
+
+- Show every empty, no-results, load-failed, no-access, not-found, locked, pending and success state with `StatePanel` from `apps/portal/src/component/state/`. Do not hand-write a new state block. Read [docs/STATES.md](docs/STATES.md) for the kinds, props and rules; preview them at `/templates/states`.
+- If no existing kind fits, add one with the same design and behaviour by following [docs/prompts/state-panel.prompt.md](docs/prompts/state-panel.prompt.md). Prefer an existing kind with the right copy over a new kind.
+- A one-sentence note inside a working form or card is not a state; keep it as text.
+
 ## Accessibility
 
 - Use semantic elements before ARIA roles: native `button`, `a`, `label`, `table`, and headings where they fit. Preserve keyboard behavior and visible focus states.

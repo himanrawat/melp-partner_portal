@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ChevronRight, CircleAlert, Inbox, RotateCw } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import type { ActionItem, ActionKind, ActionModule, ActionOwner, ActionsResponse } from "@melp/contracts/draft";
@@ -9,6 +9,8 @@ import { Link } from "../../../i18n/navigation";
 import { Land } from "../../corbel/components/land";
 import { EXPO } from "../../corbel/lib/motion";
 import { useDateFormat } from "../../../component/format/use-date-format";
+import { RetryButton } from "../../../component/state/retry-button";
+import { StatePanel } from "../../../component/state/state-panel";
 import { HREF, hasOnboarding, settingsHref, type PageId, type PartnerRole } from "../../shell/nav";
 import { orderActions } from "./order";
 
@@ -191,15 +193,7 @@ function emptyCopy(connected: boolean, context: EmptyContext): EmptyCopy {
 
 function Empty({ copy }: Readonly<{ copy: EmptyCopy }>) {
   const t = useTranslations("Actions");
-  return (
-    <div className="flex items-start gap-3 py-2">
-      <span className="cb-well grid h-10 w-10 flex-none place-items-center rounded-xl"><Inbox size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-      <div>
-        <h3 className="text-[14px] font-semibold">{t(copy.title)}</h3>
-        <p className="cb-muted mt-0.5 text-[12.5px] leading-relaxed">{t(copy.body)}</p>
-      </div>
-    </div>
-  );
+  return <StatePanel kind="empty" size="compact" layout="split" headingLevel={3} className="py-2" title={t(copy.title)} description={t(copy.body)} />;
 }
 
 function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: string | null; onRetry?: () => void }>) {
@@ -207,23 +201,20 @@ function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: s
   const tCommon = useTranslations("Common");
   const fmt = useDateFormat();
   return (
-    <div role="status" className="flex flex-wrap items-start gap-3 py-2">
-      <span className="cb-well grid h-10 w-10 flex-none place-items-center rounded-xl text-(--m-red-700)"><CircleAlert size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-      <div className="min-w-0 flex-1">
-        <h3 className="text-[14px] font-semibold">{t("errorTitle")}</h3>
-        <p className="cb-muted mt-0.5 text-[12.5px] leading-relaxed">{t("errorBody")}</p>
-        <p className="cb-faint mt-1.5 text-[12px]">
-          {lastRefreshedAt === null
-            ? t("neverRefreshed")
-            : <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>}
-        </p>
-      </div>
-      {onRetry && (
-        <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 self-center rounded-full px-3 py-1.5 text-[12.5px] font-semibold shadow-[inset_0_0_0_1px_var(--cb-line-2)]">
-          <RotateCw size={14} aria-hidden="true" />{tCommon("retry")}
-        </button>
-      )}
-    </div>
+    <StatePanel
+      kind="loadFailed"
+      size="compact"
+      layout="split"
+      headingLevel={3}
+      live
+      className="py-2"
+      title={t("errorTitle")}
+      description={t("errorBody")}
+      actions={onRetry ? <RetryButton label={tCommon("retry")} onRetry={onRetry} /> : undefined}
+      detail={lastRefreshedAt === null
+        ? t("neverRefreshed")
+        : <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>}
+    />
   );
 }
 

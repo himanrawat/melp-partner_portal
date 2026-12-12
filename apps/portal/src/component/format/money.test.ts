@@ -16,6 +16,10 @@ describe("formatMoney", () => {
     expect(formatMoney("en", { amountMinor: "123456", currency: "USD" })).toBe("$1,234.56");
     expect(formatMoney("en", { amountMinor: "1500", currency: "JPY" })).toBe("¥1,500");
   });
+  it("keeps the sign of a correction", () => {
+    expect(formatMoney("en", { amountMinor: "-2500", currency: "USD" })).toBe("-$25.00");
+    expect(formatMoney("en", { amountMinor: "-5", currency: "USD" })).toBe("-$0.05");
+  });
   it("keeps amounts beyond a JavaScript number's exact range", () => {
     expect(formatMoney("en", { amountMinor: "900719925474099312", currency: "USD" })).toBe("$9,007,199,254,740,993.12");
   });

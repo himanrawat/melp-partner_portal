@@ -43,9 +43,11 @@ const Note = boundedText(1, 2000);
  */
 const CURRENCIES: ReadonlySet<string> = new Set(Intl.supportedValuesOf("currency"));
 
+export const CurrencyCodeSchema = z.string().regex(/^[A-Z]{3}$/).refine((code) => CURRENCIES.has(code), { message: "an ISO 4217 currency code" });
+
 export const MoneySchema = z.strictObject({
   amountMinor: z.string().regex(/^(0|[1-9]\d*)$/),
-  currency: z.string().regex(/^[A-Z]{3}$/).refine((code) => CURRENCIES.has(code), { message: "an ISO 4217 currency code" }),
+  currency: CurrencyCodeSchema,
 });
 export type Money = z.infer<typeof MoneySchema>;
 

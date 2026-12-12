@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import type { CustomerStatus } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { useDateFormat } from "../format/use-date-format";
+import { StatePanel } from "../state/state-panel";
+import { RetryButton } from "../state/retry-button";
 import type { FailureKey } from "./customers-model";
 
 /** The list view's heading, focused when coming back from a detail. */
@@ -76,22 +78,18 @@ export function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefresh
   const tCommon = useTranslations("Common");
   const fmt = useDateFormat();
   return (
-    <Land immediate className="cb-pane flex max-w-3xl flex-wrap items-start gap-3 p-6">
-      <span className="cb-well grid h-10 w-10 flex-none place-items-center rounded-xl text-(--m-red-700)"><CircleAlert size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-      <div role="status" className="min-w-0 flex-1">
-        <h2 className="text-[15px] font-semibold">{t("errorTitle")}</h2>
-        <p className="cb-muted mt-0.5 text-[13px] leading-relaxed">{t("errorBody")}</p>
-        <p className="cb-faint mt-1.5 text-[12px]">
-          {lastRefreshedAt === null
-            ? t("neverRefreshed")
-            : <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>}
-        </p>
-      </div>
-      {onRetry && (
-        <button type="button" onClick={onRetry} className="m-btn self-center">
-          <RotateCw size={14} aria-hidden="true" />{tCommon("retry")}
-        </button>
-      )}
+    <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5">
+      <StatePanel
+        kind="loadFailed"
+        layout="split"
+        live
+        title={t("errorTitle")}
+        description={t("errorBody")}
+        actions={onRetry ? <RetryButton label={tCommon("retry")} onRetry={onRetry} /> : undefined}
+        detail={lastRefreshedAt === null
+          ? t("neverRefreshed")
+          : <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>}
+      />
     </Land>
   );
 }

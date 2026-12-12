@@ -7,7 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 const require = createRequire(import.meta.url);
 const { chromium } = createRequire(require.resolve("@axe-core/playwright"))("playwright-core");
 const locales = ["en", "ar", "de", "es", "fr", "hi", "pt", "vi"];
-const routes = ["home", "settings", "deals", "earnings", "brand", "team", "select-account"];
+const routes = ["home", "settings", "deals", "earnings", "enablement", "brand", "team", "select-account"];
 const port = Number(process.env.A11Y_FULL_PORT ?? 3101);
 const apiPort = Number(process.env.A11Y_MOCK_API_PORT ?? 3102);
 const base = `http://127.0.0.1:${port}`;
@@ -157,7 +157,7 @@ try {
         await scan(locale, "home", width, "picker");
       }
     }
-    process.stdout.write("Full portal accessibility scan passed: 176 page/state/viewport combinations.\n");
+    process.stdout.write("Full portal accessibility scan passed: 192 page/state/viewport combinations.\n");
   }
   await interactionChecks();
   for (const locale of ["en", "ar"]) await scan(locale, "home", 320);

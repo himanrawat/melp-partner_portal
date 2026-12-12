@@ -146,7 +146,7 @@ apps/portal/src/
 - **Keep route entry files easy to scan.** Add new portal UI under `src/component/<feature>/`. Reuse existing UI under `components/` or route-local `_components/` and move it only when safe and within scope. Keep non-UI logic in its owning feature or library. See [AGENTS.md](../AGENTS.md).
 - `features/` folders import each other only through `index.ts`. (The API uses `*.public.ts` instead, because of the NestJS barrel warning in §3.)
 - Use Server Components by default; add `"use client"` only for interaction.
-- Every data view handles **empty, error and loading** states (`loading.tsx`, `error.tsx`, explicit empty components). PHASES.md lists the required states per screen.
+- Every data view handles **empty, error and loading** states (`loading.tsx`, `error.tsx`, explicit empty components). PHASES.md lists the required states per screen. Draw empty, error, gated, pending and success states with `StatePanel` (`src/component/state/`); see [STATES.md](STATES.md).
 - All user-facing text goes through `next-intl` messages. No hard-coded English in components.
 - Use logical CSS properties (`ms-*`, `me-*`, `start`, `end`) so right-to-left Arabic works without special cases.
 - **Resolve the signed-in account in pages, not layouts.** Layouts are not re-rendered on client navigation, so a removed membership would stay on screen. Every workspace page renders through `components/shell/workspace-shell.tsx`, which calls the request-cached `resolveAccount()` (`lib/account.ts`). Loading and error boundaries sit at `(workspace)/`, above it. Browser Back may re-show an earlier page; the API still checks access on every request.

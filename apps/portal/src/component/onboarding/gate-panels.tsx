@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { MessageSquareText } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { AgreementState, ApplicationState, OnboardingResponse, PartnerTrack, TrainingState } from "@melp/contracts/draft";
+import { Link } from "../../i18n/navigation";
+import { HREF } from "../../components/shell/nav";
 import { ProgressRing } from "../dashboard/progress-ring";
 import { useDateFormat } from "../format/use-date-format";
 import { ApplicationForm } from "./application-form";
@@ -203,6 +205,7 @@ export function TrainingPanel({ training }: Readonly<{ training: TrainingState |
           <div>
             <p className="text-[14px] font-semibold">{t("trainingProgress", { done: training.completed, total: training.required })}</p>
             <p className="cb-muted text-[12.5px]">{t("trainingAssigned")}</p>
+            <Link href={HREF.enablement} className="mt-1 inline-block text-[13px] font-semibold underline underline-offset-[3px]">{t("openEnablement")}</Link>
           </div>
         </div>
       );

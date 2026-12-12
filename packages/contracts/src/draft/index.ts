@@ -6,3 +6,5 @@ export * from "./deals.js";
 export * from "./customers.js";
 export * from "./quotes.js";
 export * from "./home.js";
+export * from "./earnings.js";
+export * from "./enablement.js";

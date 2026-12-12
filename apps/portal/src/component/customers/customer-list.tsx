@@ -1,15 +1,17 @@
 "use client";
 
 import { useId } from "react";
-import { Building2, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { CustomerStatusSchema, type CustomerAccess, type CustomerListResponse, type CustomerStatus, type CustomerSummary } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { SelectMenu } from "../form/select-menu";
 import { useDateFormat } from "../format/use-date-format";
+import { RetryButton } from "../state/retry-button";
+import { StatePanel } from "../state/state-panel";
 import type { CustomerQuery } from "./customers-api";
 import type { FailureKey } from "./customers-model";
-import { Freshness, LIST_HEADING, ReadProblem, StatusBadge } from "./customers-parts";
+import { Freshness, LIST_HEADING, StatusBadge } from "./customers-parts";
 
 const ALL = "all";
 type StatusChoice = CustomerStatus | typeof ALL;
@@ -71,11 +73,8 @@ function Granted({ list, query, onQuery, loading, failure, onRetry, onOpen }: Li
             {list.items.length > 0
               ? <Table items={list.items} onOpen={onOpen} />
               : (
-                <div className="grid place-items-center gap-2 px-4 py-12 text-center">
-                  <p className="font-semibold">{t("noMatchTitle")}</p>
-                  <p className="cb-muted text-[13px]">{t("noMatchBody")}</p>
-                  <button type="button" className="m-btn mt-1" onClick={() => onQuery({ status: null, q: "" })}>{t("clearFilters")}</button>
-                </div>
+                <StatePanel kind="noResults" headingLevel={3} className="px-5 py-10 max-sm:px-4" title={t("noMatchTitle")} description={t("noMatchBody")}
+                  actions={<button type="button" className="m-btn m-btn-ink" onClick={() => onQuery({ status: null, q: "" })}>{t("clearFilters")}</button>} />
               )}
           </Land>
         )}
@@ -132,11 +131,9 @@ function Unknown() {
 function NoneAssigned() {
   const t = useTranslations("Customers");
   return (
-    <Land i={1} className="cb-pane grid max-w-3xl gap-3 p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
-      <span className="cb-well grid h-10 w-10 place-items-center rounded-xl"><Building2 size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-      <h2 id={LIST_HEADING} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("noneTitle")}</h2>
-      <p className="cb-muted text-[13.5px] leading-relaxed">{t("pilotBody")}</p>
-      <p className="cb-muted text-[13.5px] leading-relaxed">{t("noneBody")}</p>
+    <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
+      <StatePanel kind="empty" layout="split" headingId={LIST_HEADING} focusableHeading title={t("noneTitle")}
+        description={<><p>{t("pilotBody")}</p><p>{t("noneBody")}</p></>} />
     </Land>
   );
 }
@@ -145,11 +142,13 @@ function NoneAssigned() {
 /** A list read that failed: no customer data, the reason, and Try again. */
 function FailedList({ failure, onRetry }: Readonly<{ failure: FailureKey; onRetry: () => void }>) {
   const t = useTranslations("Customers");
+  const tCommon = useTranslations("Common");
   return (
-    <section className="grid gap-2" aria-labelledby={LIST_HEADING}>
-      {/* tabIndex -1: focus returns here from a detail when the list could not be read; it is not a tab stop */}
-      <h2 id={LIST_HEADING} tabIndex={-1} className="text-[14px] font-semibold">{t("errorTitle")}</h2>
-      <ReadProblem failure={failure} onRetry={onRetry} />
+    <section className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
+      {/* focus returns to the heading from a detail when the list could not be read */}
+      <StatePanel kind="loadFailed" layout="split" live headingId={LIST_HEADING} focusableHeading title={t("errorTitle")}
+        description={`${t(failure)} ${t("noDataShown")}`}
+        actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
     </section>
   );
 }
@@ -158,11 +157,9 @@ function PilotScope({ access }: Readonly<{ access: CustomerAccess | null }>) {
   const t = useTranslations("Customers");
   const reason = access !== null && !access.granted ? t(`denied_${access.reason}`) : t("notConnected");
   return (
-    <Land i={1} className="cb-pane grid max-w-3xl gap-3 p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
-      <span className="cb-well grid h-10 w-10 place-items-center rounded-xl"><Building2 size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-      <h2 id={LIST_HEADING} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("pilotTitle")}</h2>
-      <p className="cb-muted text-[13.5px] leading-relaxed">{t("pilotBody")}</p>
-      <p className="text-[13.5px] leading-relaxed">{reason}</p>
+    <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
+      <StatePanel kind="noAccess" layout="split" headingId={LIST_HEADING} focusableHeading title={t("pilotTitle")}
+        description={<><p>{t("pilotBody")}</p><p className="text-(--cb-text)">{reason}</p></>} />
     </Land>
   );
 }

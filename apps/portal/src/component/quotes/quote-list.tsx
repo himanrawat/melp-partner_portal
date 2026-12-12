@@ -1,12 +1,13 @@
 "use client";
 
 import { useId } from "react";
-import { FileText, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { QuoteStatusSchema, type QuoteAccess, type QuoteListResponse, type QuoteStatus, type QuoteSummary, type RequestPermission } from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { SelectMenu } from "../form/select-menu";
 import { useDateFormat } from "../format/use-date-format";
+import { StatePanel } from "../state/state-panel";
 import type { QuoteQuery } from "./quotes-api";
 import type { FailureKey } from "./quotes-model";
 import { Amount, Freshness, LIST_HEADING, ManualPath, OrderLabel, Problem, StatusBadge } from "./quotes-parts";
@@ -46,16 +47,10 @@ function NoQuotes({ access, request, onRequest }: Readonly<{ access: QuoteAccess
   if (access !== null && !access.granted) body = t(`denied_${access.reason}`);
   else if (request !== null) body = t("noneBody");
   return (
-    <Land immediate className="cb-pane grid gap-4 p-5 sm:p-6" aria-labelledby={LIST_HEADING}>
-      <div className="flex flex-wrap items-start gap-3">
-        <span className="cb-well grid h-10 w-10 flex-none place-items-center rounded-xl"><FileText size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-        <div className="grid min-w-0 flex-1 gap-1">
-          {/* tabIndex -1: focus returns here from a quote or the form; it is not a tab stop */}
-          <h2 id={LIST_HEADING} tabIndex={-1} className="text-[15px] font-semibold">{t("noneTitle")}</h2>
-          <p className="cb-muted max-w-2xl text-[13.5px] leading-relaxed">{body}</p>
-        </div>
-        {request !== null && <RequestControl request={request} onRequest={onRequest} />}
-      </div>
+    <Land immediate className="cb-pane grid gap-6 p-5 sm:p-6" aria-labelledby={LIST_HEADING}>
+      {/* focus returns to the heading from a quote or the form */}
+      <StatePanel kind="empty" layout="split" headingId={LIST_HEADING} focusableHeading title={t("noneTitle")} description={body}
+        actions={request === null ? undefined : <RequestControl request={request} onRequest={onRequest} />} />
       <ManualPath />
     </Land>
   );
@@ -106,11 +101,8 @@ function Granted({ list, query, onQuery, loading, failure, onOpen, onRequest }: 
         </div>
         {!hideRows && list.items.length > 0 && <Table items={list.items} onOpen={onOpen} />}
         {!hideRows && list.items.length === 0 && (
-          <div className="grid place-items-center gap-2 px-4 py-12 text-center">
-            <p className="font-semibold">{t("noMatchTitle")}</p>
-            <p className="cb-muted text-[13px]">{t("noMatchBody")}</p>
-            <button type="button" className="m-btn mt-1" onClick={() => onQuery({ status: null, q: "" })}>{t("clearFilters")}</button>
-          </div>
+          <StatePanel kind="noResults" headingLevel={3} className="px-5 py-10 max-sm:px-4" title={t("noMatchTitle")} description={t("noMatchBody")}
+            actions={<button type="button" className="m-btn m-btn-ink" onClick={() => onQuery({ status: null, q: "" })}>{t("clearFilters")}</button>} />
         )}
       </Land>
     </div>

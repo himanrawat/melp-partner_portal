@@ -2,10 +2,11 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, BellOff } from "lucide-react";
+import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CALM } from "../../components/shell/motion";
 import { useDismiss } from "../../components/shell/use-dismiss";
+import { StatePanel } from "../state/state-panel";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 
 /**
@@ -55,13 +56,7 @@ export function NotificationsButton() {
               transition={{ duration: 0.3, ease: CALM }}
             >
               <h2 className="border-b border-(--m-line) px-4 py-3.5 text-[14px] font-bold">{t("notifications")}</h2>
-              <div className="flex items-start gap-3 px-4 py-5">
-                <span className="m-well grid h-9 w-9 flex-none place-items-center rounded-full"><BellOff size={16} strokeWidth={1.7} aria-hidden="true" /></span>
-                <div className="grid gap-0.5">
-                  <p className="text-[13.5px] font-semibold">{t("notificationsEmptyTitle")}</p>
-                  <p className="m-muted text-[12.5px] leading-relaxed">{t("notificationsEmptyBody")}</p>
-                </div>
-              </div>
+              <StatePanel kind="empty" size="compact" headingLevel={3} className="px-4 py-5" title={t("notificationsEmptyTitle")} description={t("notificationsEmptyBody")} />
             </motion.section>
           </div>
         )}

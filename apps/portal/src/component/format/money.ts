@@ -1,4 +1,4 @@
-import type { Money } from "@melp/contracts/draft";
+import type { Money, SignedMoney } from "@melp/contracts/draft";
 
 /**
  * The currency's minor-unit digits (2 for USD, 0 for JPY, 3 for BHD), as
@@ -19,16 +19,22 @@ export function toDecimal(amountMinor: string, digits: number): string {
   return `${padded.slice(0, cut)}.${padded.slice(cut)}`;
 }
 
-/** An amount in the reader's locale and the amount's own currency, exactly. */
-export function formatMoney(locale: string, money: Money): string {
+/**
+ * An amount in the reader's locale and the amount's own currency, exactly.
+ * A negative amount (a ledger correction) keeps its sign as the locale writes it.
+ */
+export function formatMoney(locale: string, money: Money | SignedMoney): string {
   const digits = minorDigits(money.currency);
   const format = new Intl.NumberFormat(locale, { style: "currency", currency: money.currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const negative = money.amountMinor.startsWith("-");
+  const magnitude = toDecimal(negative ? money.amountMinor.slice(1) : money.amountMinor, digits);
   /*
    * A decimal string is formatted exactly (Intl.NumberFormat v3, ES2023),
    * never through a JavaScript number. The assertion is safe: the contract
-   * allows only digits in amountMinor, and toDecimal adds one point.
+   * allows only digits (and a leading minus) in amountMinor, and toDecimal adds one point.
    */
-  return format.format(toDecimal(money.amountMinor, digits) as Intl.StringNumericLiteral);
+  const exact = negative ? `-${magnitude}` : magnitude;
+  return format.format(exact as Intl.StringNumericLiteral);
 }
 
 /**
