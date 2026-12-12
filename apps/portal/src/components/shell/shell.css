@@ -23,9 +23,16 @@
   --m-faint: #625d5d;
   --m-ink: #222020;
   --m-on-ink: #ffffff;
+  --m-ink-hover: #3a3737;
+  /* the dock stays a dark pill in both themes */
+  --m-dock: #222020;
+  --m-on-dock: #ffffff;
+  --m-dock-rim: transparent;
   --m-red: #ee4136;
   --m-red-600: #d42f25;
   --m-red-700: #b0241b;
+  /* the primary button's hover; --m-red-700 is also error text, which lightens in dark */
+  --m-red-hover: #b0241b;
   --m-blue: #1f5fbf;
   --m-green: #176e45;
   --m-amber: #f5a524;
@@ -39,6 +46,49 @@
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Dark, chosen in Settings (lib/appearance.ts): Corbel's mono dark look in
+ * Melp's tokens. Ink turns near-white, so ink buttons, pills and avatars
+ * invert; the dock keeps its own dark surface. Text keeps at least 4.5:1.
+ * Nested `.m` elements (the shell frame) would otherwise re-declare the light
+ * tokens, so the rule reaches them too.
+ */
+.m[data-theme="dark"],
+[data-theme="dark"] .m {
+  --m-bg: #0d0d0d;
+  --m-glass: rgba(255, 255, 255, 0.05);
+  --m-glass-2: rgba(255, 255, 255, 0.08);
+  --m-glass-3: #242424;
+  --m-rim: rgba(255, 255, 255, 0.075);
+  --m-float: #1b1b1b;
+  --m-well: rgba(255, 255, 255, 0.07);
+  --m-line: rgba(255, 255, 255, 0.1);
+  --m-line-2: rgba(255, 255, 255, 0.18);
+  --m-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.8);
+  --m-shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --m-text: #ededeb;
+  --m-muted: #b5b3b0;
+  --m-faint: #9c9995;
+  --m-ink: #ededeb;
+  --m-on-ink: #141414;
+  --m-ink-hover: #d2d0cd;
+  --m-dock: #262626;
+  --m-on-dock: #ededeb;
+  --m-dock-rim: rgba(255, 255, 255, 0.12);
+  --m-red-700: #ff8f86;
+  --m-blue: #8ab4f0;
+  --m-green: #63cf9a;
+  --m-focus: #8ab4f0;
+
+  color-scheme: dark;
+}
+
+/* A colour palette other than mono tints the page background, as in Corbel; text and brand tokens stay Melp's. */
+.m.cb[data-palette]:not([data-palette="mono"]),
+[data-palette]:not([data-palette="mono"]) .m {
+  --m-bg: var(--cb-bg);
 }
 
 /* Keep Melp's approved type and base tokens while using Corbel's real card classes. */
@@ -110,7 +160,7 @@
     box-shadow: none;
   }
   .m-btn-primary:hover {
-    background: var(--m-red-700);
+    background: var(--m-red-hover);
   }
   .m-btn-ink {
     background: var(--m-ink);
@@ -118,7 +168,7 @@
     box-shadow: none;
   }
   .m-btn-ink:hover {
-    background: #3a3737;
+    background: var(--m-ink-hover);
   }
   .m-btn-quiet {
     background: transparent;
@@ -210,7 +260,7 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    color: var(--m-on-ink);
+    color: var(--m-on-dock);
     opacity: 0.74;
     transition: opacity 0.2s, background-color 0.2s;
   }
@@ -222,7 +272,7 @@
     background: rgba(255, 255, 255, 0.13);
   }
   .m-dock-btn:focus-visible {
-    outline-color: #ffffff;
+    outline-color: var(--m-on-dock);
   }
   .m-dock-btn[aria-current="page"]::after {
     content: "";
@@ -233,7 +283,7 @@
     height: 5px;
     margin-top: -2.5px;
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--m-on-dock);
   }
   .m-tip {
     position: absolute;
@@ -311,7 +361,7 @@
   /* loading placeholders */
   .m-skel {
     border-radius: 14px;
-    background: linear-gradient(90deg, var(--m-well), rgba(34, 32, 32, 0.1), var(--m-well));
+    background: linear-gradient(90deg, var(--m-well), var(--m-line-2), var(--m-well));
     background-size: 200% 100%;
     animation: m-shimmer 1.4s ease-in-out infinite;
   }

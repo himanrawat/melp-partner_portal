@@ -1,6 +1,6 @@
 import type { OnboardingResponse } from "@melp/contracts/draft";
 import { describe, expect, it } from "vitest";
-import { canAct, currentStage, stagesOf } from "./stages";
+import { canAct, currentStage, onboardingDone, stagesOf } from "./stages";
 
 const AT = "2026-12-11T09:00:00Z";
 const fresh: OnboardingResponse = {
@@ -66,6 +66,12 @@ describe("stagesOf", () => {
     };
     expect(statuses(done).every((s) => s === "done")).toBe(true);
     expect(currentStage(stagesOf(done))).toBe("training");
+    expect(onboardingDone(done)).toBe(true);
+  });
+
+  it("is never done without a source or while a gate is open, so Home keeps showing setup", () => {
+    expect(onboardingDone(null)).toBe(false);
+    expect(onboardingDone(fresh)).toBe(false);
   });
 });
 

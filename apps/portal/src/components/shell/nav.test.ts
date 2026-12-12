@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { navFor } from "./nav";
+import { hasOnboarding, navFor, settingsTabsFor } from "./nav";
 
 describe("navFor", () => {
   it("gives each role its own pages, Home first", () => {
-    expect(navFor("partner_admin")).toEqual(["home", "onboarding", "deals", "customers", "quotes", "earnings", "brand", "team"]);
+    expect(navFor("partner_admin")).toEqual(["home", "deals", "customers", "quotes", "earnings", "brand", "team"]);
     expect(navFor("partner_sales")).toEqual(["home", "deals", "customers", "quotes"]);
-    expect(navFor("partner_finance")).toEqual(["home", "onboarding", "earnings"]);
+    expect(navFor("partner_finance")).toEqual(["home", "earnings"]);
     expect(navFor("partner_marketing")).toEqual(["home", "brand"]);
   });
 
@@ -15,9 +15,12 @@ describe("navFor", () => {
     }
   });
 
-  it("shows onboarding to admins, who apply and sign, and finance, who verifies tax and bank", () => {
-    expect(navFor("partner_sales")).not.toContain("onboarding");
-    expect(navFor("partner_marketing")).not.toContain("onboarding");
+  it("keeps onboarding in Settings for admins, who apply and sign, and finance, who verifies tax and bank", () => {
+    expect(hasOnboarding("partner_admin")).toBe(true);
+    expect(hasOnboarding("partner_finance")).toBe(true);
+    expect(settingsTabsFor("partner_admin")).toEqual(["profile", "preferences", "workspace", "setup"]);
+    expect(settingsTabsFor("partner_sales")).toEqual(["profile", "preferences", "workspace"]);
+    expect(settingsTabsFor("partner_marketing")).not.toContain("setup");
   });
 
   it("shows read-only Customers to admins and sales reps; the API decides whether the account is in the pilot", () => {
@@ -35,7 +38,7 @@ describe("navFor", () => {
   });
 
   it("hides the optional Team preview when its flag is off", () => {
-    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "onboarding", "deals", "customers", "quotes", "earnings", "brand"]);
+    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "deals", "customers", "quotes", "earnings", "brand"]);
     expect(navFor("partner_admin", { teamPreviewEnabled: true })).toContain("team");
   });
 });

@@ -36,7 +36,7 @@ export function Field({ label, children, hint, err, wide = false }: Readonly<{ l
   );
 }
 
-export function SetCard({ i, title, sub, children, action }: Readonly<{ i: number; title: string; sub: string; children: ReactNode; action?: ReactNode }>) {
+export function SetCard({ i, title, sub, children, action }: Readonly<{ i: number; title: string; sub: string; children?: ReactNode; action?: ReactNode }>) {
   return (
     <motion.section
       aria-label={title}

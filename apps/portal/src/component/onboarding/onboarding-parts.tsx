@@ -3,34 +3,53 @@
 import type { ReactNode } from "react";
 import { Check, CircleAlert, Clock3, Lock, Minus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Land } from "../../components/corbel/components/land";
+import { motion } from "motion/react";
+import { CALM } from "../../components/corbel/lib/motion";
 import type { FailureKey } from "./onboarding-api";
 import type { StageId, StageStatus } from "./stages";
 
-export const stageAnchor = (id: StageId) => `stage-${id}`;
-const stageHeading = (id: StageId) => `${stageAnchor(id)}-title`;
+const stageHeading = (id: StageId) => `stage-${id}-title`;
+
+/** Frames to wait for a newly shown step's card to mount (about a quarter second). */
+const FOCUS_FRAMES = 15;
 
 /**
  * Moves focus to a gate's heading after a change replaces the control that
  * had focus, so keyboard and screen-reader users are told where they are.
+ * The gate may only just have been chosen, so it waits a few frames for it.
  */
-export function focusStageHeading(id: StageId) {
-  requestAnimationFrame(() => document.getElementById(stageHeading(id))?.focus());
+export function focusStageHeading(id: StageId, frames = FOCUS_FRAMES) {
+  requestAnimationFrame(() => {
+    const el = document.getElementById(stageHeading(id));
+    if (el) el.focus();
+    else if (frames > 0) focusStageHeading(id, frames - 1);
+  });
 }
 
-/** One onboarding gate's card: heading, status and body. */
-export function StagePanel({ id, i, status, children }: Readonly<{ id: StageId; i: number; status: StageStatus; children: ReactNode }>) {
+/**
+ * One onboarding gate's card, shown as the tab panel of the step switcher.
+ * Its heading names it, with the same words as its tab.
+ */
+export function StagePanel({ id, panelId, status, children }: Readonly<{ id: StageId; panelId: string; status: StageStatus; children: ReactNode }>) {
   const t = useTranslations("Onboarding");
   const heading = stageHeading(id);
   return (
-    <Land i={i} id={stageAnchor(id)} className="cb-pane scroll-mt-24 p-5 sm:p-6" aria-labelledby={heading}>
-      <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <motion.section
+      id={panelId}
+      role="tabpanel"
+      aria-labelledby={heading}
+      className="cb-pane grid scroll-mt-24 gap-4.5 p-4 sm:px-5.5 sm:py-5"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: CALM }}
+    >
+      <header className="flex flex-wrap items-start justify-between gap-3">
         {/* tabIndex -1: focus is moved here programmatically after a change (focusStageHeading); it is not a tab stop */}
-        <h2 id={heading} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t(`stage_${id}`)}</h2>
+        <h2 id={heading} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.01em]">{t(`stage_${id}`)}</h2>
         <StatusBadge status={status} />
       </header>
       {children}
-    </Land>
+    </motion.section>
   );
 }
 

@@ -7,7 +7,17 @@ import { PALETTE_OPTS } from "../data/settings";
 import { CALM } from "../lib/motion";
 import { CorbelPalette } from "../types";
 
-export function PalettePicker({ value, onChange }: Readonly<{ value: CorbelPalette; onChange: (p: CorbelPalette) => void }>) {
+/**
+ * The palette choice as a radio group. `labels` gives each palette its name
+ * (translated in the portal; the template's English names otherwise), and
+ * `labelledBy` the id of the text that names the group.
+ */
+export function PalettePicker({ value, onChange, labels, labelledBy = "cb-set-pal" }: Readonly<{
+  value: CorbelPalette;
+  onChange: (p: CorbelPalette) => void;
+  labels?: Readonly<Record<CorbelPalette, string>>;
+  labelledBy?: string;
+}>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (i: number) => (e: ReactKeyboardEvent<HTMLButtonElement>) => {
     const advances = e.key === "ArrowRight" || e.key === "ArrowDown";
@@ -22,7 +32,7 @@ export function PalettePicker({ value, onChange }: Readonly<{ value: CorbelPalet
     refs.current[n]?.focus();
   };
   return (
-    <div role="radiogroup" aria-labelledby="cb-set-pal" className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-4">
+    <div role="radiogroup" aria-labelledby={labelledBy} className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-4">
       {PALETTE_OPTS.map((p, i) => {
         const on = p.id === value;
         return (
@@ -40,7 +50,7 @@ export function PalettePicker({ value, onChange }: Readonly<{ value: CorbelPalet
             <span aria-hidden="true" className="grid h-8 w-8 flex-none grid-cols-2 overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]">
               {p.sw.map((c) => <i key={c} style={{ background: c }} />)}
             </span>
-            {p.label}
+            {labels?.[p.id] ?? p.label}
             <AnimatePresence initial={false}>
               {on && (
                 <motion.span

@@ -92,10 +92,17 @@ function useView(): [View, (next: View) => void] {
  * `stale`: the last refresh could not reach the API, so the copy on screen may
  * be out of date; its actions wait until a refresh succeeds.
  */
-type DetailEntry = Readonly<{ status: "ready"; deal: DealDetail; stale: boolean }> | Readonly<{ status: "failed"; failure: FailureKey }>;
+type DetailEntry = Readonly<{ status: "ready"; deal: DealDetail; stale: boolean; /** a read of it is on its way: its actions wait for the answer */ checking: boolean }> | Readonly<{ status: "failed"; failure: FailureKey }>;
 type DetailProblem = Readonly<{ action: DetailAction; failure: FailureKey }>;
 
 const HEADINGS: Readonly<Record<View["name"], string>> = { list: LIST_HEADING, detail: DETAIL_HEADING, register: REGISTER_HEADING };
+
+/** The heading of the view a viewKey names. */
+function headingOf(key: string): string {
+  if (key.startsWith("detail:")) return DETAIL_HEADING;
+  if (key.startsWith("register:")) return REGISTER_HEADING;
+  return LIST_HEADING;
+}
 
 /** One string per view, so a change of view (by a link, Back or Forward) can be noticed. */
 function viewKey(view: View): string {
@@ -173,8 +180,12 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
   // keyed by record, so an action still running on one deal never shows on another
   const [detailBusy, setDetailBusy] = useState<Readonly<Record<string, DetailAction>>>({});
   const [detailProblem, setDetailProblem] = useState<Readonly<Record<string, DetailProblem>>>({});
+  /** Notes typed for Melp, by record: kept across refreshes and failed sends, cleared once sent. */
+  const [notes, setNotes] = useState<Readonly<Record<string, string>>>({});
   const now = useNow();
   const latestList = useRef(0);
+  /** Set by Try again: the shown view's heading takes focus once the list comes back (see retryList). */
+  const focusAfterRetry = useRef(false);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
@@ -189,11 +200,17 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
     const result = await api.list(next);
     if (ticket !== latestList.current) return;
     setListLoading(false);
+    const focusHeading = focusAfterRetry.current;
+    focusAfterRetry.current = false;
     if (result.kind === "ok") {
+      // the retry view gives way to the list (or the form): its heading takes focus
+      if (focusHeading) pendingFocus.current = headingOf(shownView.current);
       let data = result.data;
       for (const [id, favorite] of pendingFavorites.current) data = withFavorite(data, id, favorite);
       setList(data);
       setListFailure(null);
+      // a star whose outcome was unknown is settled by this fresh list: its row now shows the real value
+      setFavoriteProblem((p) => Object.fromEntries(Object.entries(p).filter(([, f]) => f !== "failUnavailable")));
       // set with the update, so the render that may remove a focused row sees it
       focusIfLost.current = true;
       return;
@@ -233,11 +250,31 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
     loseAccess(failure);
   };
   const checkSessionOfRead = useEffectEvent(checkSession);
+  /**
+   * A fresh copy read after a failed change: the change may have gone through
+   * (an interrupted answer), so the list is read again too, superseding any
+   * older list request, and the row, tab and counts follow the copy.
+   */
+  const refreshListAfterFailedChange = useEffectEvent((id: string) => {
+    if (detailProblem[id] !== undefined && list !== null) void runQuery(queryRef.current);
+  });
+
+  /**
+   * Try again reads the list; focus stays on the button while it is on its
+   * way (and if it fails), and moves to the shown view's heading only when a
+   * success replaces the retry view.
+   */
+  const retryList = () => {
+    focusAfterRetry.current = true;
+    void runQuery(queryRef.current);
+  };
 
   const changeQuery = (change: Partial<DealQuery>) => {
     const next = { ...queryRef.current, ...change };
     queryRef.current = next;
     setQuery(next);
+    // focus stays with the filters: a retry's focus move is no longer wanted
+    focusAfterRetry.current = false;
     // an answer still on its way is for the old controls: drop it now, not when the next request starts
     latestList.current += 1;
     if (searchTimer.current !== null) clearTimeout(searchTimer.current);
@@ -256,6 +293,23 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
    */
   const openId = view.name === "detail" ? view.id : null;
   const entry = openId === null ? undefined : details[openId];
+  /*
+   * Each read below is keyed by the record and the retry count. When a new
+   * read is due, a copy already here is marked as checking in this render
+   * (before it paints), so its actions and links wait for the answer.
+   */
+  const readKey = openId === null ? null : `${openId}#${retries}`;
+  const [markedRead, setMarkedRead] = useState<string | null>(null);
+  if (readKey !== markedRead) {
+    setMarkedRead(readKey);
+    if (readKey !== null && openId !== null) {
+      const id = openId;
+      setDetails((d) => {
+        const shown = d[id];
+        return shown?.status === "ready" && !shown.checking ? { ...d, [id]: { ...shown, checking: true } } : d;
+      });
+    }
+  }
   useEffect(() => {
     if (openId === null) return;
     let live = true;
@@ -269,8 +323,13 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
       if (!live || inFlight.current.has(openId) || detailTickets.current.get(openId) !== ticket) return;
       // the record's controls go away with the copy (signed out, denied, missing): focus its failed view's heading
       if (result.kind !== "ok" && failureKey(result) !== "failUnavailable") pendingFocus.current = DETAIL_HEADING;
+      // a change whose outcome was unknown (an outage) is settled by this fresh copy: its message goes
+      if (result.kind === "ok") {
+        refreshListAfterFailedChange(openId);
+        setDetailProblem((p) => (p[openId]?.failure === "failUnavailable" ? without(p, openId) : p));
+      }
       setDetails((d) => {
-        if (result.kind === "ok") return { ...d, [openId]: { status: "ready", deal: result.data, stale: false } };
+        if (result.kind === "ok") return { ...d, [openId]: { status: "ready", deal: result.data, stale: false, checking: false } };
         const failure = failureKey(result);
         const shown = d[openId];
         /*
@@ -278,7 +337,7 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
          * A signed-out, denied or missing answer means the record may no longer
          * be the person's to see, so the copy goes.
          */
-        if (failure === "failUnavailable" && shown?.status === "ready") return { ...d, [openId]: { ...shown, stale: true } };
+        if (failure === "failUnavailable" && shown?.status === "ready") return { ...d, [openId]: { ...shown, stale: true, checking: false } };
         return { ...d, [openId]: { status: "failed", failure } };
       });
     });
@@ -297,7 +356,7 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
     // a read started while this change was on its way predates it: it must not replace this answer
     nextTicket(deal.id);
     if (list !== null) void runQuery(queryRef.current);
-    setDetails((d) => ({ ...d, [deal.id]: { status: "ready", deal, stale: false } }));
+    setDetails((d) => ({ ...d, [deal.id]: { status: "ready", deal, stale: false, checking: false } }));
     setList((current) => {
       if (current === null) return current;
       const row = toSummary(deal);
@@ -341,6 +400,8 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
         return current === null || row?.favorite !== wanted ? current : withFavorite(current, item.id, item.favorite);
       });
       setFavoriteProblem((p) => ({ ...p, [item.id]: failureKey(result) }));
+      // a read of this deal's detail that arrived while the star was sending was set aside: read it again if it is open
+      if (shownView.current === `detail:${item.id}`) setRetries((n) => n + 1);
       checkSession(failureKey(result));
       if (accessLost.current.epoch === epoch && list !== null) void runQuery(queryRef.current);
       return;
@@ -366,6 +427,18 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
       return true;
     }
     setDetailProblem((p) => ({ ...p, [id]: { action, failure: failureKey(result) } }));
+    /*
+     * The change did not go through (a conflict, a denial, an outage): the
+     * actions on screen may no longer be the permitted ones, and an
+     * interrupted answer leaves the outcome unknown. The copy is marked stale
+     * (its actions wait) and read again if it is open; the failure message
+     * and anything typed stay.
+     */
+    setDetails((d) => {
+      const shown = d[id];
+      return shown?.status === "ready" ? { ...d, [id]: { ...shown, stale: true, checking: false } } : d;
+    });
+    if (shownView.current === `detail:${id}`) setRetries((n) => n + 1);
     checkSession(failureKey(result));
     return false;
   };
@@ -398,7 +471,7 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
     }
     const deal = result.data;
     setDrafts((d) => (d[request.kind] === sent ? without(d, request.kind) : d));
-    setDetails((d) => ({ ...d, [deal.id]: { status: "ready", deal, stale: false } }));
+    setDetails((d) => ({ ...d, [deal.id]: { status: "ready", deal, stale: false, checking: false } }));
     // the API decides where the new record belongs (tab, filter, search, counts)
     if (list !== null) void runQuery(queryRef.current);
     return { kind: "ok", id: deal.id };
@@ -421,11 +494,7 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
    */
   if (view.name === "register") {
     if (listFailure === "failSession" || listFailure === "failDenied") {
-      const retry = () => {
-        pendingFocus.current = REGISTER_HEADING;
-        void runQuery(queryRef.current);
-      };
-      return <Failed heading={REGISTER_HEADING} title={t(`registerTitle_${view.kind}`)} failure={listFailure} kept="registrationClosed" onBack={back} onRetry={retry} />;
+      return <Failed heading={REGISTER_HEADING} title={t(`registerTitle_${view.kind}`)} failure={listFailure} kept="registrationClosed" onBack={back} onRetry={retryList} loading={listLoading} />;
     }
     return (
       <RegisterForm
@@ -451,9 +520,16 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
   if (view.name === "detail") {
     if (entry === undefined) return <DetailLoading onBack={back} />;
     // dropping the entry fetches the detail again; focus waits for its heading, as the Retry button goes away
+    /*
+     * A failed read is dropped (its view gives way to the loading heading,
+     * which takes focus). A stale copy stays mounted while it is read again,
+     * so nothing typed in it is lost.
+     */
     const retry = () => {
-      pendingFocus.current = DETAIL_HEADING;
-      setDetails((d) => without(d, view.id));
+      if (entry.status === "failed") {
+        pendingFocus.current = DETAIL_HEADING;
+        setDetails((d) => without(d, view.id));
+      }
       setRetries((n) => n + 1);
     };
     if (entry.status === "failed") {
@@ -469,9 +545,16 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
         busy={detailBusy[deal.id] ?? (favoriteBusy.has(deal.id) ? "favorite" : null)}
         problem={detailProblem[deal.id] ?? null}
         stale={entry.stale}
+        checking={entry.checking}
         onRefresh={retry}
         onBack={back}
-        onAddInfo={(note) => act(deal.id, "addInfo", () => api.addInfo(deal.id, { note }))}
+        onAddInfo={async (note) => {
+          const sent = await act(deal.id, "addInfo", () => api.addInfo(deal.id, { note }));
+          if (sent) setNotes((n) => without(n, deal.id));
+          return sent;
+        }}
+        noteDraft={notes[deal.id] ?? ""}
+        onNoteDraft={(note) => setNotes((n) => ({ ...n, [deal.id]: note }))}
         onExtend={() => act(deal.id, "extend", () => api.requestExtension(deal.id))}
         onWorkspace={() => act(deal.id, "workspace", () => api.createWorkspace(deal.id))}
         onFavorite={() => void act(deal.id, "favorite", () => api.setFavorite(deal.id, !deal.favorite))}
@@ -486,11 +569,7 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
       onQuery={changeQuery}
       loading={listLoading}
       failure={listFailure}
-      onRetry={() => {
-        // Try again goes away with the failure: the list heading takes focus
-        pendingFocus.current = LIST_HEADING;
-        void runQuery(queryRef.current);
-      }}
+      onRetry={retryList}
       rowBusy={rowBusy}
       favoriteProblem={favoriteProblem}
       onOpen={(id) => go({ name: "detail", id })}
@@ -524,10 +603,13 @@ type FailedProps = Readonly<{
   kept: "kept" | "registrationClosed";
   onBack: () => void;
   onRetry: () => void;
+  /** a read started by Try again is on its way: the button says so and waits (stays focusable) */
+  loading?: boolean;
 }>;
 
 /** A deal or the registration form that cannot be shown (missing, denied, signed out, unavailable): why, and a way back or to try again. */
-function Failed({ heading, title, failure, kept, onBack, onRetry }: FailedProps) {
+function Failed({ heading, title, failure, kept, onBack, onRetry, loading = false }: FailedProps) {
+  const t = useTranslations("Deals");
   const tCommon = useTranslations("Common");
   return (
     <div className="grid max-w-3xl gap-3">
@@ -535,8 +617,8 @@ function Failed({ heading, title, failure, kept, onBack, onRetry }: FailedProps)
       {/* tabIndex -1: focus moves here when the view opens; it is not a tab stop */}
       <h2 id={heading} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
       <Problem failure={failure} kept={kept} />
-      <button type="button" className="m-btn w-fit" onClick={onRetry}>
-        <RotateCw size={14} aria-hidden="true" />{tCommon("retry")}
+      <button type="button" className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={loading || undefined} aria-busy={loading || undefined} onClick={() => { if (!loading) onRetry(); }}>
+        <RotateCw size={14} aria-hidden="true" />{loading ? t("loading") : tCommon("retry")}
       </button>
     </div>
   );

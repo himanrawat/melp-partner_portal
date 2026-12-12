@@ -21,6 +21,8 @@ export type DetailProps = Readonly<{
   problem: Readonly<{ action: DetailAction; failure: FailureKey }> | null;
   /** The last refresh could not reach the API: the copy may be out of date, so its actions wait for a refresh. */
   stale: boolean;
+  /** A fresh read is on its way: the copy's actions and workspace link wait until it confirms them. */
+  checking: boolean;
   onRefresh: () => void;
   onBack: () => void;
   /** Sends the information Melp asked for; resolves true once the API accepted it. */
@@ -29,16 +31,36 @@ export type DetailProps = Readonly<{
   onExtend: () => Promise<boolean>;
   onWorkspace: () => Promise<boolean>;
   onFavorite: () => void;
+  /** The note typed for Melp, kept by the page per record, so a refresh or a failed send never loses it. */
+  noteDraft: string;
+  onNoteDraft: (note: string) => void;
 }>;
+
+/** Whether the control for an action (and so its failure) is on screen for this record's state. */
+function controlShown(deal: DealDetail, action: DetailAction): boolean {
+  switch (action) {
+    case "addInfo":
+      return deal.actions.addInfo;
+    case "workspace":
+      // shown in the workspace step of a deal; a ready workspace shows its link, not the create control or its failure
+      return deal.kind === "deal" && deal.workspace.state !== "ready" && progressSteps(deal).some((s) => s.id === "workspace");
+    case "extend":
+      return deal.kind === "deal";
+    default:
+      return true;
+  }
+}
 
 const PROTECTION_HEADING = "deal-protection";
 const PROGRESS_HEADING = "deal-progress";
 type Announcement = "addInfoSent" | "extensionSent" | "workspaceSent";
 
-export function DealDetailView({ deal, now, busy, problem, stale, onRefresh, onBack, onAddInfo, onExtend, onWorkspace, onFavorite }: DetailProps) {
+export function DealDetailView({ deal, now, busy, problem, stale, checking, onRefresh, onBack, onAddInfo, onExtend, onWorkspace, onFavorite, noteDraft, onNoteDraft }: DetailProps) {
   const t = useTranslations("Deals");
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   const problemFor = (action: DetailAction) => (problem?.action === action ? problem.failure : null);
+  // a failure shows beside its control; if the record's new state took that control away, it shows at the top
+  const orphan = problem !== null && !controlShown(deal, problem.action) ? problem.failure : null;
   const favoriteFailure = problemFor("favorite");
   /*
    * While any request for this record is sending, or the copy is stale,
@@ -46,7 +68,8 @@ export function DealDetailView({ deal, now, busy, problem, stale, onRefresh, onB
    * keyboard focus is not lost) and a press is ignored here. aria-busy marks
    * only the request in progress.
    */
-  const blocked = busy !== null || stale;
+  const unconfirmed = stale || checking;
+  const blocked = busy !== null || unconfirmed;
   const idle = (run: () => void) => () => {
     if (!blocked) run();
   };
@@ -93,7 +116,7 @@ export function DealDetailView({ deal, now, busy, problem, stale, onRefresh, onB
     <div className="grid gap-4 max-sm:gap-3">
       <BackButton onBack={onBack} />
       {stale && <StaleNote onRefresh={onRefresh} />}
-      <Land immediate className="cb-pane grid gap-3 p-5 sm:p-6" aria-labelledby={DETAIL_HEADING}>
+      <Land immediate className="cb-pane grid gap-3 p-5 sm:p-6" aria-labelledby={DETAIL_HEADING} aria-busy={checking || undefined}>
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid min-w-0 gap-1">
             <p className="cb-faint text-[12px] font-semibold">{t(`kind_${deal.kind}`)} · {t(`direction_${deal.direction}`)}</p>
@@ -116,11 +139,12 @@ export function DealDetailView({ deal, now, busy, problem, stale, onRefresh, onB
             </button>
           </div>
         </header>
-        {favoriteFailure && <Problem failure={favoriteFailure} kept="kept" />}
+        {favoriteFailure && <Problem failure={favoriteFailure} kept="kept" change />}
+        {orphan && <Problem failure={orphan} kept="kept" change />}
         <ReasonNote deal={deal} />
-        {deal.actions.addInfo && <AddInfoForm busy={busy === "addInfo"} blocked={blocked} failure={problemFor("addInfo")} onSend={addInfo} />}
+        {deal.actions.addInfo && <AddInfoForm busy={busy === "addInfo"} blocked={blocked} failure={problemFor("addInfo")} note={noteDraft} onNote={onNoteDraft} onSend={addInfo} />}
         <p role="status" className="sr-only">{announcement === null ? "" : t(announcement)}</p>
-        <Progress deal={deal} busy={busy === "workspace"} blocked={blocked} stale={stale} failure={problemFor("workspace")} onWorkspace={() => void workspace()} />
+        <Progress deal={deal} busy={busy === "workspace"} blocked={blocked} stale={unconfirmed} failure={problemFor("workspace")} onWorkspace={() => void workspace()} />
       </Land>
 
       <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -252,7 +276,7 @@ function WorkspaceControl({ workspace, canCreate, busy, blocked, stale, failure,
           {t(busy || workspace.state === "creating" ? "creatingWorkspace" : "createWorkspace")}
         </button>
       )}
-      {failure && <Problem failure={failure} kept="kept" />}
+      {failure && <Problem failure={failure} kept="kept" change />}
     </>
   );
 }
@@ -262,10 +286,19 @@ function WorkspaceControl({ workspace, canCreate, busy, blocked, stale, failure,
  * permits `addInfo`). What was typed stays if sending fails; once sent, the
  * detail view moves focus to the activity, where the answer now appears.
  */
-function AddInfoForm({ busy, blocked, failure, onSend }: Readonly<{ busy: boolean; blocked: boolean; failure: FailureKey | null; onSend: (note: string) => Promise<boolean> }>) {
+type AddInfoProps = Readonly<{
+  busy: boolean;
+  blocked: boolean;
+  failure: FailureKey | null;
+  /** kept by the page, so it survives a refresh of the record */
+  note: string;
+  onNote: (note: string) => void;
+  onSend: (note: string) => Promise<boolean>;
+}>;
+
+function AddInfoForm({ busy, blocked, failure, note, onNote, onSend }: AddInfoProps) {
   const t = useTranslations("Deals");
   const id = useId();
-  const [note, setNote] = useState("");
   const [error, setError] = useState<"required" | "invalid" | null>(null);
   const errorId = `${id}-error`;
 
@@ -281,7 +314,8 @@ function AddInfoForm({ busy, blocked, failure, onSend }: Readonly<{ busy: boolea
       return;
     }
     setError(null);
-    if (await onSend(parsed.data)) setNote("");
+    // the page clears the kept note once the API accepted it
+    await onSend(parsed.data);
   };
 
   return (
@@ -299,12 +333,12 @@ function AddInfoForm({ busy, blocked, failure, onSend }: Readonly<{ busy: boolea
         aria-describedby={error ? errorId : undefined}
         value={note}
         onChange={(e) => {
-          setNote(e.target.value);
+          onNote(e.target.value);
           if (error) setError(null);
         }}
       />
       {error && <span id={errorId} className="text-[12px] font-semibold text-(--m-red-700)">{t(error === "required" ? "errorRequired" : "errorInvalid_textarea")}</span>}
-      {failure && <Problem failure={failure} kept="keptValues" />}
+      {failure && <Problem failure={failure} kept="keptValues" change />}
       <button type="submit" className="m-btn m-btn-primary w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={blocked || undefined} aria-busy={busy || undefined}>
         {t(busy ? "addInfoSending" : "addInfoSubmit")}
       </button>
@@ -344,7 +378,7 @@ function ProtectionCard({ protection, canExtend, now, busy, blocked, failure, on
         ? <button type="button" className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={blocked || undefined} aria-busy={busy || undefined} onClick={onExtend}>{t("requestExtension", { count: extension.days })}</button>
         : <p className="cb-muted text-[13px]">{t(`extension_${view}`, { count: extension.days })}</p>}
       {view === "denied" && extension.reason !== null && <p className="cb-muted text-[13px]">{t(`reason_${extension.reason}`)}</p>}
-      {failure && <Problem failure={failure} kept="kept" />}
+      {failure && <Problem failure={failure} kept="kept" change />}
     </Land>
   );
 }

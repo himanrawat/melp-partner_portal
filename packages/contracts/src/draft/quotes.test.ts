@@ -32,6 +32,17 @@ describe("MoneySchema", () => {
   });
 });
 
+describe("RequestOptions", () => {
+  const list = { access: { granted: true }, request: { allowed: true, options }, items: [], total: 0, refreshedAt: AT };
+  it("names each product, term, customer and deal once", () => {
+    const product = options.products[0];
+    expect(QuoteListResponseSchema.safeParse({ ...list, request: { allowed: true, options: { ...options, products: [product, product] } } }).success).toBe(false);
+    expect(QuoteListResponseSchema.safeParse({ ...list, request: { allowed: true, options: { ...options, products: [{ ...product, termsMonths: [12, 12] }] } } }).success).toBe(false);
+    const customer = { id: ID(8), name: "Northwind Test" };
+    expect(QuoteListResponseSchema.safeParse({ ...list, request: { allowed: true, options: { ...options, customers: [customer, customer] } } }).success).toBe(false);
+  });
+});
+
 describe("QuoteListResponseSchema", () => {
   const list = { access: { granted: true }, request: { allowed: true, options }, items: [summary], total: 1, refreshedAt: AT };
   it("accepts a pilot account's quotes", () => {
@@ -93,6 +104,12 @@ describe("QuoteDetailSchema", () => {
     expect(QuoteDetailSchema.safeParse({ ...pending, status: "expired" }).success).toBe(false);
     expect(QuoteDetailSchema.safeParse({ ...pending, status: "withdrawn", actions: noActions }).success).toBe(true);
     expect(QuoteDetailSchema.safeParse({ ...pending, decision: { state: "failed", at: AT } }).success).toBe(true);
+  });
+  it("refuses duplicate lines or activity entries", () => {
+    expect(QuoteDetailSchema.safeParse({ ...pending, lines: [line, { ...line, productId: "plan-b" }] }).success).toBe(false);
+    const entry = { id: ID(7), at: AT, actor: "partner", who: "Alex Morgan", text: "Requested." };
+    expect(QuoteDetailSchema.safeParse({ ...pending, activity: [entry] }).success).toBe(true);
+    expect(QuoteDetailSchema.safeParse({ ...pending, activity: [entry, entry] }).success).toBe(false);
   });
   it("offers only the actions the quote's state allows", () => {
     expect(QuoteDetailSchema.safeParse({ ...pending, actions: { ...noActions, reply: true } }).success).toBe(false);

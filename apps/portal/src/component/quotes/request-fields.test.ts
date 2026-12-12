@@ -30,6 +30,14 @@ describe("validate", () => {
     const line = { key: "a", productId: "plan-b", quantity: "2.5", termMonths: "24" };
     expect(validate({ ...filled, lines: [line] }, options)).toEqual({ [lineField("a", "quantity")]: "invalid", [lineField("a", "termMonths")]: "invalid" });
   });
+  it("flags a kept choice the API no longer offers", () => {
+    const gone = "6f1a2b3c-4d5e-4f60-8a1b-000000000010";
+    expect(validate({ ...filled, customerId: gone, dealId: gone, lines: [{ ...LINE, productId: "plan-retired" }] }, options)).toEqual({
+      customerId: "unavailable",
+      dealId: "unavailable",
+      [lineField("a", "productId")]: "unavailable",
+    });
+  });
   it("flags a product named twice on the later line", () => {
     const lines = [LINE, { ...LINE, key: "b" }];
     expect(validate({ ...filled, lines }, options)).toEqual({ [lineField("b", "productId")]: "duplicate" });

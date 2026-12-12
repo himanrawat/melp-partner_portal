@@ -117,3 +117,8 @@ const ACTORS: Readonly<Record<StageId, readonly PartnerRole[]>> = {
 export function canAct(role: PartnerRole, stage: StageId): boolean {
   return ACTORS[stage].includes(role);
 }
+
+/** Onboarding is finished only when the source says every gate is done; with no source it never is. */
+export function onboardingDone(data: OnboardingResponse | null): boolean {
+  return stagesOf(data).every((s) => s.status === "done");
+}

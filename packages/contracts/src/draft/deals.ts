@@ -118,13 +118,16 @@ export const ProtectionSchema = z.strictObject({
     state: z.enum(["none", "requested", "granted", "denied"]),
     reason: DealReasonSchema.nullable(),
   }).refine((e) => e.used <= e.allowed, { message: "more extensions used than allowed" }),
+}).refine((p) => p.state === "not_started" || (p.startedAt !== null && p.endsAt !== null), {
+  // protection that started (active or expired) has the dates its countdown and history show
+  message: "started protection needs startedAt and endsAt",
 });
 export type Protection = z.infer<typeof ProtectionSchema>;
 
 export const WorkspaceSchema = z.strictObject({
   state: z.enum(["not_available", "available", "creating", "ready", "failed"]),
   url: HttpsUrl.nullable(),
-});
+}).refine((w) => w.state !== "ready" || w.url !== null, { message: "a ready workspace needs its url" });
 export type Workspace = z.infer<typeof WorkspaceSchema>;
 
 export const ActivityEventSchema = z.enum([

@@ -66,10 +66,17 @@ function useView(): [View, (next: View) => void] {
 }
 
 /** `stale`: the last refresh could not reach the API; the copy may be out of date and its actions wait. */
-type DetailEntry = Readonly<{ status: "ready"; quote: QuoteDetail; stale: boolean }> | Readonly<{ status: "failed"; failure: FailureKey }>;
+type DetailEntry = Readonly<{ status: "ready"; quote: QuoteDetail; stale: boolean; /** a read of it is on its way: its actions wait for the answer */ checking: boolean }> | Readonly<{ status: "failed"; failure: FailureKey }>;
 type DetailProblem = Readonly<{ action: DetailAction; failure: FailureKey }>;
 
 const HEADINGS: Readonly<Record<View["name"], string>> = { list: LIST_HEADING, detail: DETAIL_HEADING, request: REQUEST_HEADING };
+
+/** The heading of the view a viewKey names. */
+function headingOf(key: string): string {
+  if (key.startsWith("detail:")) return DETAIL_HEADING;
+  if (key === "request") return REQUEST_HEADING;
+  return LIST_HEADING;
+}
 
 /** One string per view, so a change of view (by a link, Back or Forward) can be noticed. */
 function viewKey(view: View): string {
@@ -114,10 +121,15 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
   const [listLoading, setListLoading] = useState(false);
   const [listFailure, setListFailure] = useState<FailureKey | null>(null);
   const latestList = useRef(0);
+  /** Set by Try again: the shown view's heading takes focus once the list comes back (see retryList). */
+  const focusAfterRetry = useRef(false);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [details, setDetails] = useState<Readonly<Record<string, DetailEntry>>>({});
   // keyed by record, so an action still running on one quote never shows on another
   const [detailBusy, setDetailBusy] = useState<Readonly<Record<string, DetailAction>>>({});
+  /** A request was denied: the form's permission is being read again, and submitting waits for it. */
+  const [requestRecheck, setRequestRecheck] = useState(false);
+
   const [detailProblem, setDetailProblem] = useState<Readonly<Record<string, DetailProblem>>>({});
   /** Quotes with a change on its way: one at a time per quote. */
   const inFlight = useRef<Set<string>>(new Set());
@@ -132,6 +144,8 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
     tickets.current.set(id, ticket);
     return ticket;
   };
+  /** The newest read started per quote (changes do not count), so only the newest read's denial applies. */
+  const latestRead = useRef<Map<string, number>>(new Map());
   /** Denials (or a missing quote) per quote: a change sent before one is not cached when its answer arrives. */
   const revoked = useRef<Map<string, number>>(new Map());
   /** Bumped by Retry, so a quote is read again even when nothing else changed. */
@@ -142,6 +156,8 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
    * answer arrives after it.
    */
   const accessLost = useRef(0);
+  /** Whether the screen already shows access as lost; a granted list answer resets it. */
+  const accessShownLost = useRef(false);
 
   /**
    * The quotes on screen may no longer be this person's: every cached quote
@@ -152,6 +168,9 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
     accessLost.current += 1;
     for (const id of tickets.current.keys()) nextTicket(id);
     setDetails({});
+    // already shown as lost (a retry that failed again): focus stays where it is, on Try again
+    if (accessShownLost.current) return;
+    accessShownLost.current = true;
     // the view shown now (a ref, as this may run after an answer arrives): its controls give way to the reason
     if (shownView.current === "request") pendingFocus.current = REQUEST_HEADING;
     else if (shownView.current !== "list") pendingFocus.current = DETAIL_HEADING;
@@ -183,10 +202,17 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
     const result = await api.list(next);
     if (ticket !== latestList.current) return;
     setListLoading(false);
+    // the request permission is settled by this answer (or, after an outage, left to the API, which checks it again)
+    setRequestRecheck(false);
+    const focusHeading = focusAfterRetry.current;
+    focusAfterRetry.current = false;
     if (result.kind === "ok") {
+      // the retry view gives way to the quote, the form or the list: its heading takes focus
+      if (focusHeading) pendingFocus.current = headingOf(shownView.current);
       setList(result.data);
       setListFailure(null);
-      if (!result.data.access.granted) loseAccess();
+      if (result.data.access.granted) accessShownLost.current = false;
+      else loseAccess();
       // set with the update, so the render that may remove a focused row sees it
       focusIfLost.current = true;
       return;
@@ -196,10 +222,28 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
     if (failure === "failSession" || failure === "failDenied") loseAccess();
   };
 
+  /**
+   * A quote whose read was denied (or that is missing) leaves the list at
+   * once, count included, and the list is read again, so its summary is not
+   * shown until the API confirms what this person may see.
+   */
+  const dropFromList = (id: string, failure: FailureKey) => {
+    setList((current) => {
+      if (current === null || !current.items.some((q) => q.id === id)) return current;
+      const items = current.items.filter((q) => q.id !== id);
+      return { ...current, items, total: items.length };
+    });
+    // signed out: the list stays hidden until Try again; a read now could clear that without the person asking
+    if (list !== null && failure !== "failSession") void runQuery(queryRef.current);
+  };
+  const dropFromListOfRead = useEffectEvent(dropFromList);
+
   const changeQuery = (change: Partial<QuoteQuery>) => {
     const next = { ...queryRef.current, ...change };
     queryRef.current = next;
     setQuery(next);
+    // focus stays with the filters: a retry's focus move is no longer wanted
+    focusAfterRetry.current = false;
     // an answer still on its way is for the old controls: drop it now, not when the next request starts
     latestList.current += 1;
     if (searchTimer.current !== null) clearTimeout(searchTimer.current);
@@ -222,6 +266,23 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
   let blocked: FailureKey | null = null;
   if (listFailure === "failSession" || listFailure === "failDenied") blocked = listFailure;
   else if (list !== null && !list.access.granted) blocked = "failDenied";
+  /*
+   * Each read below is keyed by the record and the retry count. When a new
+   * read is due, a copy already here is marked as checking in this render
+   * (before it paints), so its actions and links wait for the answer.
+   */
+  const readKey = openId === null || blocked !== null ? null : `${openId}#${retries}`;
+  const [markedRead, setMarkedRead] = useState<string | null>(null);
+  if (readKey !== markedRead) {
+    setMarkedRead(readKey);
+    if (readKey !== null && openId !== null) {
+      const id = openId;
+      setDetails((d) => {
+        const shown = d[id];
+        return shown?.status === "ready" && !shown.checking ? { ...d, [id]: { ...shown, checking: true } } : d;
+      });
+    }
+  }
   useEffect(() => {
     if (openId === null || blocked !== null) return;
     let live = true;
@@ -229,17 +290,23 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
     const ticket = (tickets.current.get(openId) ?? 0) + 1;
     tickets.current.set(openId, ticket);
     const epoch = accessLost.current;
+    const read = (latestRead.current.get(openId) ?? 0) + 1;
+    latestRead.current.set(openId, read);
     void api.get(openId).then((result) => {
       // a signed-out answer ends the session even if the person has left this quote (not if access was already lost since)
-      if (result.kind !== "ok" && accessLost.current === epoch) checkSessionOfRead(failureKey(result));
       const failure = result.kind === "ok" ? null : failureKey(result);
+      // a denial from before access was regained, or from a read a newer read replaced, is out of date
+      const current = accessLost.current === epoch && latestRead.current.get(openId) === read;
+      // a current signed-out answer ends the session, even if the person has left this quote
+      if (failure !== null && current) checkSessionOfRead(failure);
       /*
        * Denied or missing: the quote may no longer be this person's, whatever
        * else is on its way. Its copy goes now, even if a change is sending or
        * the person has left it, and a change already sent cannot bring it back.
        */
-      if (failure !== null && LOSES_ACCESS.has(failure)) {
+      if (failure !== null && LOSES_ACCESS.has(failure) && current) {
         revoked.current.set(openId, (revoked.current.get(openId) ?? 0) + 1);
+        dropFromListOfRead(openId, failure);
         // the quote's controls go away with the copy: focus its failed view's heading
         if (live) pendingFocus.current = DETAIL_HEADING;
         setDetails((d) => ({ ...d, [openId]: { status: "failed", failure } }));
@@ -247,14 +314,16 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
       }
       if (!live || inFlight.current.has(openId) || tickets.current.get(openId) !== ticket) return;
       if (result.kind === "ok") {
-        setDetails((d) => ({ ...d, [openId]: { status: "ready", quote: result.data, stale: false } }));
+        setDetails((d) => ({ ...d, [openId]: { status: "ready", quote: result.data, stale: false, checking: false } }));
+        // a fresh copy settles an unconfirmed change: the copy itself now shows whether it went through
+        setDetailProblem((p) => (p[openId]?.failure === "failUnavailable" ? without(p, openId) : p));
         return;
       }
       // only an outage is left here: a copy on screen stays, marked stale
       const outage = failureKey(result);
       setDetails((d) => {
         const shown = d[openId];
-        if (shown?.status === "ready") return { ...d, [openId]: { ...shown, stale: true } };
+        if (shown?.status === "ready") return { ...d, [openId]: { ...shown, stale: true, checking: false } };
         return { ...d, [openId]: { status: "failed", failure: outage } };
       });
     });
@@ -271,7 +340,13 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
   const remember = (quote: QuoteDetail) => {
     // a read started while this change was on its way predates it: it must not replace this answer
     nextTicket(quote.id);
-    setDetails((d) => ({ ...d, [quote.id]: { status: "ready", quote, stale: false } }));
+    /*
+     * A read started before this success is out of date too, even a denial:
+     * the API has just accepted a change to this quote. (A denial that arrived
+     * while the change was sending was applied then, and its answer dropped.)
+     */
+    latestRead.current.set(quote.id, (latestRead.current.get(quote.id) ?? 0) + 1);
+    setDetails((d) => ({ ...d, [quote.id]: { status: "ready", quote, stale: false, checking: false } }));
     if (list !== null) void runQuery(queryRef.current);
   };
 
@@ -294,8 +369,30 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
       return true;
     }
     setDetailProblem((p) => ({ ...p, [id]: { action, failure: failureKey(result) } }));
+    /*
+     * The change did not go through (a conflict, a denial, an outage): the
+     * actions on screen may no longer be the permitted ones, and an
+     * interrupted answer leaves the outcome unknown. The copy is marked stale
+     * (its actions wait) and read again if it is open; the failure message
+     * and anything typed stay.
+     */
+    setDetails((d) => {
+      const shown = d[id];
+      return shown?.status === "ready" ? { ...d, [id]: { ...shown, stale: true, checking: false } } : d;
+    });
+    if (shownView.current === `detail:${id}`) setRetries((n) => n + 1);
     checkSession(failureKey(result));
     return false;
+  };
+
+  /** Replies typed for finance, by quote: kept across refreshes and failed sends, cleared once sent. */
+  const [replies, setReplies] = useState<Readonly<Record<string, string>>>({});
+  const sendReply = async (id: string, note: string) => {
+    // the text as typed (the request carries it trimmed): a success clears it, a note typed meanwhile stays
+    const typed = replies[id];
+    const sent = await act(id, "reply", () => api.reply(id, { note }));
+    if (sent) setReplies((r) => (r[id] === typed ? without(r, id) : r));
+    return sent;
   };
 
   /** What was typed in the request form (see the request view below). */
@@ -312,13 +409,23 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
     const result = await api.request(body);
     if (accessLost.current !== epoch) return { kind: "failed", failure: blocked ?? "failSession" };
     if (result.kind !== "ok") {
-      checkSession(failureKey(result));
-      return { kind: "failed", failure: failureKey(result) };
+      const failure = failureKey(result);
+      checkSession(failure);
+      /*
+       * Denied: the permission the form was shown with may be out of date.
+       * The list is read again for the current one; the form keeps what was
+       * typed and its submit waits until the answer arrives.
+       */
+      if (failure === "failDenied" && list !== null) {
+        setRequestRecheck(true);
+        void runQuery(queryRef.current);
+      }
+      return { kind: "failed", failure };
     }
     const quote = result.data;
     setDraft((d) => (d === sent ? undefined : d));
     nextTicket(quote.id);
-    setDetails((d) => ({ ...d, [quote.id]: { status: "ready", quote, stale: false } }));
+    setDetails((d) => ({ ...d, [quote.id]: { status: "ready", quote, stale: false, checking: false } }));
     if (list !== null) void runQuery(queryRef.current);
     return { kind: "ok", id: quote.id };
   };
@@ -328,9 +435,14 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
     go({ name: "list" });
   };
 
-  // the list must be read again, with access, before a quote or the request form shows
+  /*
+   * The list must be read again, with access, before a quote or the request
+   * form shows. Focus stays on Try again while it is on its way (and if it
+   * fails), and moves to the shown view's heading only when a success
+   * replaces the retry view.
+   */
   const retryList = () => {
-    pendingFocus.current = HEADINGS[view.name];
+    focusAfterRetry.current = true;
     void runQuery(queryRef.current);
   };
 
@@ -341,10 +453,11 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
    * form saves only when its values change.
    */
   if (view.name === "request") {
-    if (blocked !== null) return <Failed heading={REQUEST_HEADING} title={t("requestTitle")} failure={blocked} kept="requestClosed" onBack={back} onRetry={retryList} />;
+    if (blocked !== null) return <Failed heading={REQUEST_HEADING} title={t("requestTitle")} failure={blocked} kept="requestClosed" onBack={back} onRetry={retryList} loading={listLoading} />;
     return (
       <RequestForm
         permission={list?.request ?? null}
+        checking={requestRecheck}
         onSubmit={request}
         onRequested={(id) => {
           setDraft(undefined);
@@ -361,15 +474,23 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
   }
 
   if (view.name === "detail") {
-    if (blocked !== null) return <Failed heading={DETAIL_HEADING} title={t("detailFailedTitle")} failure={blocked} kept="noRowsShown" onBack={back} onRetry={retryList} />;
+    if (blocked !== null) return <Failed heading={DETAIL_HEADING} title={t("detailFailedTitle")} failure={blocked} kept="noRowsShown" onBack={back} onRetry={retryList} loading={listLoading} />;
     if (entry === undefined) return <DetailLoading onBack={back} />;
     // dropping the entry reads the quote again; focus waits for its heading, as the Retry button goes away
+    /*
+     * A failed read is dropped (its view gives way to the loading heading,
+     * which takes focus). A stale copy stays mounted while it is read again,
+     * so nothing typed in it is lost.
+     */
     const retry = () => {
-      pendingFocus.current = DETAIL_HEADING;
-      setDetails((d) => without(d, view.id));
+      if (entry.status === "failed") {
+        pendingFocus.current = DETAIL_HEADING;
+        setDetails((d) => without(d, view.id));
+      }
       setRetries((n) => n + 1);
     };
-    if (entry.status === "failed") return <Failed heading={DETAIL_HEADING} title={t("detailFailedTitle")} failure={entry.failure} kept="keptRequest" onBack={back} onRetry={retry} />;
+    // neutral wording: a quote that could not be read says nothing about the request it belongs to
+    if (entry.status === "failed") return <Failed heading={DETAIL_HEADING} title={t("detailFailedTitle")} failure={entry.failure} onBack={back} onRetry={retry} />;
     const quote = entry.quote;
     return (
       <QuoteDetailView
@@ -378,9 +499,12 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
         busy={detailBusy[quote.id] ?? null}
         problem={detailProblem[quote.id] ?? null}
         stale={entry.stale}
+        checking={entry.checking}
         onRefresh={retry}
         onBack={back}
-        onReply={(note) => act(quote.id, "reply", () => api.reply(quote.id, { note }))}
+        onReply={(note) => sendReply(quote.id, note)}
+        replyDraft={replies[quote.id] ?? ""}
+        onReplyDraft={(note) => setReplies((r) => ({ ...r, [quote.id]: note }))}
         onWithdraw={() => void act(quote.id, "withdraw", () => api.withdraw(quote.id))}
         onRetryDocument={() => void act(quote.id, "retryDocument", () => api.retryDocument(quote.id))}
       />
@@ -426,13 +550,16 @@ type FailedProps = Readonly<{
   heading: string;
   title: string;
   failure: FailureKey;
-  kept: Kept;
+  kept?: Kept;
   onBack: () => void;
   onRetry: () => void;
+  /** a read started by Try again is on its way: the button says so and waits (stays focusable) */
+  loading?: boolean;
 }>;
 
 /** A quote or the request form that cannot be shown (missing, denied, signed out, unavailable): why, and a way back or to try again. */
-function Failed({ heading, title, failure, kept, onBack, onRetry }: FailedProps) {
+function Failed({ heading, title, failure, kept, onBack, onRetry, loading = false }: FailedProps) {
+  const t = useTranslations("Quotes");
   const tCommon = useTranslations("Common");
   return (
     <div className="grid max-w-3xl gap-3">
@@ -440,8 +567,8 @@ function Failed({ heading, title, failure, kept, onBack, onRetry }: FailedProps)
       {/* tabIndex -1: focus moves here when the view opens; it is not a tab stop */}
       <h2 id={heading} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
       <Problem failure={failure} kept={kept} />
-      <button type="button" className="m-btn w-fit" onClick={onRetry}>
-        <RotateCw size={14} aria-hidden="true" />{tCommon("retry")}
+      <button type="button" className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={loading || undefined} aria-busy={loading || undefined} onClick={() => { if (!loading) onRetry(); }}>
+        <RotateCw size={14} aria-hidden="true" />{loading ? t("loading") : tCommon("retry")}
       </button>
     </div>
   );

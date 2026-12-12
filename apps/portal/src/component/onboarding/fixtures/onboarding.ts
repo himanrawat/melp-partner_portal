@@ -11,7 +11,7 @@ import type { ApplicationDraft, OnboardingResponse } from "@melp/contracts/draft
 const DAY = 86_400_000;
 
 export type SampleId =
-  | "apply" | "changes" | "review" | "rejected" | "sign" | "sent" | "verify" | "training" | "done";
+  | "new" | "apply" | "changes" | "review" | "rejected" | "sign" | "sent" | "verify" | "training" | "done";
 
 /** Partial answers from someone who stopped after the Contact step. */
 const draft: ApplicationDraft = {
@@ -35,6 +35,8 @@ export function sampleOnboarding(id: SampleId, now: Date): OnboardingResponse {
   const signed = { status: "signed", version: "Referral 2026.2 (sample)", signedAt: at(-4), signer: "Mira Okafor" } as const;
 
   switch (id) {
+    case "new":
+      return base;
     case "apply":
       return { ...base, application: { status: "draft", draft, savedAt: at(-1) } };
     case "changes":

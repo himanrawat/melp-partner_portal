@@ -18,15 +18,33 @@ export function StatusBadge({ status }: Readonly<{ status: DealStatus }>) {
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${tone}`}>{t(`status_${status}`)}</span>;
 }
 
-/** A failed request: why, and what stayed as it was. */
-export function Problem({ id, failure, kept }: Readonly<{ id?: string; failure: FailureKey; kept: "kept" | "keptValues" | "keptFilters" | "noRowsShown" | "registrationClosed" }>) {
+type ProblemKept = "kept" | "keptValues" | "keptFilters" | "noRowsShown" | "registrationClosed" | undefined;
+
+/**
+ * A failed request: why, and what stayed as it was (`kept`, left out when
+ * nothing is known to have stayed). `change`: the failed request was a
+ * change to a record, so an outage leaves its outcome unknown.
+ */
+export function Problem({ id, failure, kept, change = false }: Readonly<{ id?: string; failure: FailureKey; kept?: ProblemKept; change?: boolean }>) {
   const t = useTranslations("Deals");
   return (
     <p role="alert" id={id} className="m-alert text-[13px]" data-tone="error">
       <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
-      <span>{t(failure)} {t(kept)}</span>
+      <span>{problemText({ t, failure, kept, change })}</span>
     </p>
   );
+}
+
+type ProblemTextOptions = Readonly<{ t: (key: "changeUnconfirmed" | FailureKey | NonNullable<ProblemKept>) => string; failure: FailureKey; kept: ProblemKept; change: boolean }>;
+
+/**
+ * A change whose answer never arrived (an outage) may have gone through, so
+ * it does not say "nothing has changed": it says the outcome is being
+ * checked (the record is read again). What was typed is still kept.
+ */
+function problemText({ t, failure, kept, change }: ProblemTextOptions): string {
+  if (change && failure === "failUnavailable") return kept === "keptValues" ? `${t("changeUnconfirmed")} ${t("keptValues")}` : t("changeUnconfirmed");
+  return kept === undefined ? t(failure) : `${t(failure)} ${t(kept)}`;
 }
 
 export function Freshness({ at }: Readonly<{ at: string }>) {

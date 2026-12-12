@@ -33,7 +33,7 @@ Four dashboard references from the 21st.dev registry live alongside product comp
 
 ## Adopted so far
 
-The portal frame adopts Corbel's shell: `shell/` holds the dock, top bar, pill tabs, toasts and menus, restyled to Melp tokens in `shell.css` (`--m-*`, black-and-white palette, Melp Red for the one primary action), logical properties, next-intl text, and real routes instead of in-memory views. Product cards render Corbel's `Land` component and its own card surfaces, with live account context and no sample business figures. Corbel's dashboard, orders, settings palettes, notifications and `locked/` sketches remain preview-only. Credit to Code and Chill is kept in the adapted files.
+The portal frame adopts Corbel's shell: `shell/` holds the dock, top bar, pill tabs, toasts and menus, restyled to Melp tokens in `shell.css` (`--m-*`, black-and-white palette, Melp Red for the one primary action), logical properties, next-intl text, and real routes instead of in-memory views. Product cards render Corbel's `Land` component and its own card surfaces, with live account context and no sample business figures. Settings › Preferences uses Corbel's light/dark switch and colour palettes (`lib/appearance.ts` keeps the choice in cookies, the root layout renders it, and `shell.css` holds the dark `--m-*` tokens). Home reuses the gauge and the KPI tile look. Corbel's dashboard view, orders, notifications and `locked/` sketches remain preview-only. Credit to Code and Chill is kept in the adapted files.
 
 ## Before adopting a piece
 

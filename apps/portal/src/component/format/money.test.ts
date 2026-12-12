@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, toDecimal } from "./money";
+import { formatMoney, formatMoneyCompact, toDecimal } from "./money";
 
 describe("toDecimal", () => {
   it("places the decimal point by the currency's minor digits", () => {
@@ -18,5 +18,12 @@ describe("formatMoney", () => {
   });
   it("keeps amounts beyond a JavaScript number's exact range", () => {
     expect(formatMoney("en", { amountMinor: "900719925474099312", currency: "USD" })).toBe("$9,007,199,254,740,993.12");
+  });
+});
+
+describe("formatMoneyCompact", () => {
+  it("shortens large amounts in the reader's locale", () => {
+    expect(formatMoneyCompact("en-US", { amountMinor: "1250000", currency: "USD" })).toBe("$12.5K");
+    expect(formatMoneyCompact("en-US", { amountMinor: "4200", currency: "USD" })).toBe("$42");
   });
 });

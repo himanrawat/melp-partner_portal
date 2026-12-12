@@ -51,8 +51,11 @@ function documentState(quote: QuoteDetail): StepState {
       return "done";
     case "failed":
       return "blocked";
-    default:
+    case "generating":
       return "current";
+    default:
+      // approved, but Melp has not started the document yet
+      return "waiting";
   }
 }
 
@@ -70,7 +73,7 @@ function orderState(quote: QuoteDetail): StepState {
   }
 }
 
-export type NextAction = "reply" | "retryDocument" | "awaitDecision" | "awaitDocument" | "awaitOperator" | "awaitOrder" | "none";
+export type NextAction = "reply" | "retryDocument" | "awaitDecision" | "awaitDocumentStart" | "awaitDocument" | "documentFailed" | "awaitOperator" | "awaitOrder" | "none";
 
 /** What happens next, and who acts: the person's permitted action first, then what Melp is doing. */
 export function nextAction(quote: QuoteDetail): NextAction {
@@ -78,9 +81,21 @@ export function nextAction(quote: QuoteDetail): NextAction {
   if (quote.actions.retryDocument) return "retryDocument";
   // an order Melp is already making goes on after the quote's validity ends
   if (quote.order.state === "pending") return "awaitOrder";
+  // a document already being prepared goes on after the quote's validity ends
+  if (quote.decision.state === "approved" && quote.document.state === "generating" && quote.order.state === "none") return "awaitDocument";
   if (ENDED.has(quote.status)) return "none";
   if (quote.decision.state === "waiting" || quote.decision.state === "failed") return "awaitDecision";
   if (quote.decision.state !== "approved" || quote.order.state !== "none") return "none";
   // approved, no order yet: the document comes first, then an operator creates the order
-  return quote.document.state === "ready" ? "awaitOperator" : "awaitDocument";
+  switch (quote.document.state) {
+    case "ready":
+      return "awaitOperator";
+    case "generating":
+      return "awaitDocument";
+    case "none":
+      return "awaitDocumentStart";
+    default:
+      // failed, and this person may not ask for it again: Melp follows it up
+      return "documentFailed";
+  }
 }

@@ -1,14 +1,15 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowUpRight, CircleAlert, Inbox, RotateCw } from "lucide-react";
+import { ChevronRight, CircleAlert, Inbox, RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ActionItem, ActionKind, ActionOwner, ActionsResponse } from "@melp/contracts/draft";
+import type { ComponentProps } from "react";
+import type { ActionItem, ActionKind, ActionModule, ActionOwner, ActionsResponse } from "@melp/contracts/draft";
 import { Link } from "../../../i18n/navigation";
 import { Land } from "../../corbel/components/land";
 import { EXPO } from "../../corbel/lib/motion";
 import { useDateFormat } from "../../../component/format/use-date-format";
-import { HREF, type PageId, type PartnerRole } from "../../shell/nav";
+import { HREF, hasOnboarding, settingsHref, type PageId, type PartnerRole } from "../../shell/nav";
 import { orderActions } from "./order";
 
 /**
@@ -28,17 +29,25 @@ type Props = Readonly<{
   pages: readonly PageId[];
   /** Entrance order for the Land animation. */
   i?: number;
+  /** Grid placement; full width by default. */
+  className?: string;
   onRetry?: () => void;
+  /** "setup" while the partner is still joining: an empty list then points at the setup card, not "all caught up". */
+  emptyContext?: EmptyContext;
 }>;
+
+type EmptyContext = "default" | "setup";
 
 const KINDS: readonly ActionKind[] = ["required", "waiting", "recommended"];
 const HEADING_ID = "home-actions";
+/** The Action Center card, for in-page links to it (Home's key figures). */
+export const ACTION_CENTER_ID = "home-actions-card";
 
 /** Home's Action Center: what needs the partner, what waits on Melp, and what is suggested. */
-export function ActionCenter({ state, role, pages, i = 0, onRetry }: Props) {
+export function ActionCenter({ state, role, pages, i = 0, className = "col-span-12", onRetry, emptyContext = "default" }: Props) {
   const t = useTranslations("Actions");
   return (
-    <Land i={i} className="cb-pane col-span-12 p-5 max-sm:p-4" aria-labelledby={HEADING_ID}>
+    <Land i={i} id={ACTION_CENTER_ID} className={`cb-pane scroll-mt-24 p-5 max-sm:p-4 ${className}`} aria-labelledby={HEADING_ID}>
       <header className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 id={HEADING_ID} className="text-[17px] font-semibold tracking-[-0.015em]">{t("title")}</h2>
@@ -46,7 +55,7 @@ export function ActionCenter({ state, role, pages, i = 0, onRetry }: Props) {
         </div>
         <Freshness state={state} />
       </header>
-      <Body state={state} role={role} pages={pages} onRetry={onRetry} />
+      <Body state={state} role={role} pages={pages} onRetry={onRetry} emptyContext={emptyContext} />
     </Land>
   );
 }
@@ -59,14 +68,14 @@ function Freshness({ state }: Readonly<{ state: ActionsState }>) {
   return <p className="cb-faint text-[12px]"><time dateTime={refreshedAt}>{t("refreshed", { time: fmt.moment(refreshedAt) })}</time></p>;
 }
 
-function Body({ state, role, pages, onRetry }: Readonly<{ state: ActionsState; role: PartnerRole; pages: readonly PageId[]; onRetry?: () => void }>) {
+function Body({ state, role, pages, onRetry, emptyContext }: Readonly<{ state: ActionsState; role: PartnerRole; pages: readonly PageId[]; onRetry?: () => void; emptyContext: EmptyContext }>) {
   if (state.status === "loading") return <Skeleton />;
   if (state.status === "error") return <Unavailable lastRefreshedAt={state.lastRefreshedAt} onRetry={onRetry} />;
-  if (state.data === null || state.data.items.length === 0) return <Empty connected={state.data !== null} />;
-  return <Groups items={orderActions(state.data.items, role)} pages={pages} />;
+  if (state.data === null || state.data.items.length === 0) return <Empty copy={emptyCopy(state.data !== null, emptyContext)} />;
+  return <Groups items={orderActions(state.data.items, role)} pages={pages} role={role} />;
 }
 
-function Groups({ items, pages }: Readonly<{ items: readonly ActionItem[]; pages: readonly PageId[] }>) {
+function Groups({ items, pages, role }: Readonly<{ items: readonly ActionItem[]; pages: readonly PageId[]; role: PartnerRole }>) {
   const t = useTranslations("Actions");
   // items are ordered by kind first, so list position is also reading order
   const position = new Map(items.map((a, n) => [a.id, n]));
@@ -82,7 +91,7 @@ function Groups({ items, pages }: Readonly<{ items: readonly ActionItem[]; pages
               {t(`kind_${kind}`)}<span className="cb-well rounded-full px-2 py-px text-[11px] tracking-normal">{t("count", { count: group.length })}</span>
             </h3>
             <ul className="grid">
-              {group.map((item) => <Row key={item.id} item={item} pages={pages} delay={0.25 + (position.get(item.id) ?? 0) * 0.05} />)}
+              {group.map((item) => <Row key={item.id} item={item} target={targetOf(item.module, pages, role)} delay={0.25 + (position.get(item.id) ?? 0) * 0.05} />)}
             </ul>
           </section>
         );
@@ -104,12 +113,20 @@ function argsOf(item: ActionItem): Record<string, string | number> {
   }
 }
 
-function Row({ item, pages, delay }: Readonly<{ item: ActionItem; pages: readonly PageId[]; delay: number }>) {
+type Target = Readonly<{ href: ComponentProps<typeof Link>["href"]; section: PageId }>;
+
+/** Where an action opens: its module's page, or for onboarding the Settings tab that holds it. Null when this member cannot open it. */
+function targetOf(module: ActionModule, pages: readonly PageId[], role: PartnerRole): Target | null {
+  if (module === "onboarding") return hasOnboarding(role) ? { href: settingsHref("setup"), section: "settings" } : null;
+  const page = pages.find((p) => p === module);
+  return page ? { href: HREF[page], section: page } : null;
+}
+
+function Row({ item, target, delay }: Readonly<{ item: ActionItem; target: Target | null; delay: number }>) {
   const t = useTranslations("Actions");
   const tNav = useTranslations("Nav");
   const fmt = useDateFormat();
   const args = argsOf(item);
-  const page = pages.find((p) => p === item.module);
   const dueKey = item.kind === "waiting" ? "expected" : "due";
   return (
     <motion.li
@@ -126,9 +143,9 @@ function Row({ item, pages, delay }: Readonly<{ item: ActionItem; pages: readonl
           {item.dueAt && <span><time dateTime={item.dueAt}>{t(dueKey, { date: fmt.day(item.dueAt) })}</time></span>}
         </p>
       </div>
-      {page ? (
-        <Link href={HREF[page]} className="inline-flex items-center gap-1 self-center whitespace-nowrap text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px]">
-          {t("open", { section: tNav(page) })}<ArrowUpRight size={14} className="rtl:-scale-x-100" aria-hidden="true" />
+      {target ? (
+        <Link href={target.href} className="inline-flex items-center gap-1 self-center whitespace-nowrap text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px]">
+          {t("open", { section: tNav(target.section) })}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
         </Link>
       ) : (
         <span className="cb-well cb-faint self-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold">{t("comingSoon")}</span>
@@ -150,14 +167,22 @@ function Owner({ owner }: Readonly<{ owner: ActionOwner }>) {
   }
 }
 
-function Empty({ connected }: Readonly<{ connected: boolean }>) {
+type EmptyCopy = Readonly<{ title: "emptyTitle" | "notConnectedTitle" | "emptySetupTitle"; body: "emptyBody" | "notConnectedBody" | "emptySetupBody" }>;
+
+function emptyCopy(connected: boolean, context: EmptyContext): EmptyCopy {
+  if (!connected) return { title: "notConnectedTitle", body: "notConnectedBody" };
+  if (context === "setup") return { title: "emptySetupTitle", body: "emptySetupBody" };
+  return { title: "emptyTitle", body: "emptyBody" };
+}
+
+function Empty({ copy }: Readonly<{ copy: EmptyCopy }>) {
   const t = useTranslations("Actions");
   return (
     <div className="flex items-start gap-3 py-2">
       <span className="cb-well grid h-10 w-10 flex-none place-items-center rounded-xl"><Inbox size={19} strokeWidth={1.6} aria-hidden="true" /></span>
       <div>
-        <h3 className="text-[14px] font-semibold">{t("emptyTitle")}</h3>
-        <p className="cb-muted mt-0.5 text-[12.5px] leading-relaxed">{t(connected ? "emptyBody" : "notConnectedBody")}</p>
+        <h3 className="text-[14px] font-semibold">{t(copy.title)}</h3>
+        <p className="cb-muted mt-0.5 text-[12.5px] leading-relaxed">{t(copy.body)}</p>
       </div>
     </div>
   );

@@ -33,7 +33,7 @@ export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
               exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.2 } }}
               transition={{ duration: 0.45, ease: CALM }}
             >
-              <span className="grid h-6.5 w-6.5 flex-none place-items-center rounded-full bg-white text-(--m-ink)">
+              <span className="grid h-6.5 w-6.5 flex-none place-items-center rounded-full bg-(--m-on-ink) text-(--m-ink)">
                 {t.tone === "error" ? <CircleAlert size={15} strokeWidth={2.2} aria-hidden="true" /> : <Check size={14} strokeWidth={2.4} aria-hidden="true" />}
               </span>
               {t.text}

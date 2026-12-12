@@ -5,3 +5,4 @@ export * from "./team.js";
 export * from "./deals.js";
 export * from "./customers.js";
 export * from "./quotes.js";
+export * from "./home.js";

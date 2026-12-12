@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { loadTeam } from "../../../../../component/team/team-source";
 import { TeamView, type TeamViewProps } from "../../../../../component/team/team-view";
 import { PageTitle } from "../../../../../components/shell/page-title";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
@@ -18,13 +19,14 @@ export default async function TeamPage() {
    * builds leave the preview and its fixtures out entirely.
    */
   const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/team/team-dev-preview")).TeamDevPreview;
+  const state = await loadTeam();
   return (
     <WorkspaceShell current="team">
       {({ account, active }) => {
         const props = {
           me: { userId: account.me.user.id, name: account.me.user.name, email: account.me.user.email, role: active.role },
-          // No team source until backend phase B-3: the list shows you, from the account record.
-          state: { status: "ready", data: null },
+          // GET /team (team-source.ts); until backend phase B-3 serves it, the list shows you, from the account record.
+          state,
         } satisfies TeamViewProps;
         return (
           <>

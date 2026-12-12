@@ -26,7 +26,7 @@ export function Dock({ pages, current }: Readonly<{ pages: readonly PageId[]; cu
     <div className="m-dock">
       <nav
         aria-label={t("label")}
-        className="relative flex gap-1 rounded-full bg-(--m-ink) p-1.5 shadow-[0_20px_40px_-18px_rgba(34,32,32,.5)] lg:flex-col lg:p-2"
+        className="relative flex gap-1 rounded-full bg-(--m-dock) p-1.5 shadow-[0_20px_40px_-18px_rgba(34,32,32,.5),inset_0_0_0_1px_var(--m-dock-rim)] lg:flex-col lg:p-2"
       >
         {pages.map(item)}
       </nav>

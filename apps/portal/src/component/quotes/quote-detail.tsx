@@ -22,25 +22,48 @@ export type DetailProps = Readonly<{
   problem: Readonly<{ action: DetailAction; failure: FailureKey }> | null;
   /** The last refresh could not reach the API: the copy may be out of date, so its actions wait for a refresh. */
   stale: boolean;
+  /** A fresh read is on its way: the copy's actions and document link wait until it confirms them. */
+  checking: boolean;
   onRefresh: () => void;
   onBack: () => void;
   /** Sends the answer finance asked for; resolves true once the API accepted it. */
   onReply: (note: string) => Promise<boolean>;
   onWithdraw: () => void;
   onRetryDocument: () => void;
+  /** The reply typed for this quote: the page keeps it, so a refresh or a failed send does not lose it. */
+  replyDraft: string;
+  onReplyDraft: (note: string) => void;
 }>;
 
-export function QuoteDetailView({ quote, busy, problem, stale, onRefresh, onBack, onReply, onWithdraw, onRetryDocument }: DetailProps) {
+/** Whether the control an action's failure belongs to is on screen; otherwise the failure is shown above the detail. */
+function controlShown(quote: QuoteDetail, action: DetailAction): boolean {
+  switch (action) {
+    case "reply":
+      return quote.actions.reply;
+    case "withdraw":
+      return quote.actions.withdraw;
+    case "retryDocument":
+      // shown in the document step; a ready document shows its link, not the retry control or its failure
+      return quote.document.state !== "ready" && progressSteps(quote).some((s) => s.id === "document");
+    default:
+      return true;
+  }
+}
+
+export function QuoteDetailView({ quote, busy, problem, stale, checking, onRefresh, onBack, onReply, onWithdraw, onRetryDocument, replyDraft, onReplyDraft }: DetailProps) {
   const t = useTranslations("Quotes");
   const fmt = useDateFormat();
   const [replySent, setReplySent] = useState(false);
   const problemFor = (action: DetailAction) => (problem?.action === action ? problem.failure : null);
+  // a failure whose control went away (the quote changed meanwhile) must not disappear with it
+  const orphan = problem !== null && !controlShown(quote, problem.action) ? problem.failure : null;
   /*
    * While any request for this quote is sending, or the copy is stale, every
    * action on it is blocked: its buttons stay focusable (aria-disabled, not
    * disabled, so keyboard focus is not lost) and a press is ignored here.
    */
-  const blocked = busy !== null || stale;
+  const unconfirmed = stale || checking;
+  const blocked = busy !== null || unconfirmed;
   const idle = (run: () => void) => () => {
     if (!blocked) run();
   };
@@ -69,7 +92,8 @@ export function QuoteDetailView({ quote, busy, problem, stale, onRefresh, onBack
     <div className="grid gap-4 max-sm:gap-3">
       <BackButton onBack={onBack} />
       {stale && <StaleNote onRefresh={onRefresh} />}
-      <Land immediate className="cb-pane grid gap-3 p-5 sm:p-6" aria-labelledby={DETAIL_HEADING}>
+      {orphan && <Problem failure={orphan} change />}
+      <Land immediate className="cb-pane grid gap-3 p-5 sm:p-6" aria-labelledby={DETAIL_HEADING} aria-busy={checking || undefined}>
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid min-w-0 gap-1">
             <p className="cb-faint text-[12px] font-semibold" dir="auto">{quote.reference}</p>
@@ -81,9 +105,9 @@ export function QuoteDetailView({ quote, busy, problem, stale, onRefresh, onBack
         </header>
         <DecisionNote quote={quote} />
         <NextStep quote={quote} />
-        {quote.actions.reply && <ReplyForm busy={busy === "reply"} blocked={blocked} failure={problemFor("reply")} onSend={reply} />}
+        {quote.actions.reply && <ReplyForm busy={busy === "reply"} blocked={blocked} failure={problemFor("reply")} note={replyDraft} onNote={onReplyDraft} onSend={reply} />}
         <p role="status" className="sr-only">{replySent ? t("replySent") : ""}</p>
-        <Progress quote={quote} busy={busy === "retryDocument"} blocked={blocked} stale={stale} failure={problemFor("retryDocument")} onRetryDocument={idle(onRetryDocument)} />
+        <Progress quote={quote} busy={busy === "retryDocument"} blocked={blocked} stale={unconfirmed} failure={problemFor("retryDocument")} onRetryDocument={idle(onRetryDocument)} />
       </Land>
 
       <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -253,7 +277,7 @@ function DocumentControl({ quote, busy, blocked, stale, failure, onRetry }: Omit
           <RotateCw size={14} aria-hidden="true" />{t(busy ? "retryingDocument" : "retryDocument")}
         </button>
       )}
-      {failure && <Problem failure={failure} kept="keptRequest" />}
+      {failure && <Problem failure={failure} change />}
     </>
   );
 }
@@ -361,10 +385,19 @@ function ActivityCard({ quote }: Readonly<{ quote: QuoteDetail }>) {
 }
 
 /** The answer when finance asked for changes. What was typed stays if sending fails. */
-function ReplyForm({ busy, blocked, failure, onSend }: Readonly<{ busy: boolean; blocked: boolean; failure: FailureKey | null; onSend: (note: string) => Promise<boolean> }>) {
+type ReplyFormProps = Readonly<{
+  busy: boolean;
+  blocked: boolean;
+  failure: FailureKey | null;
+  note: string;
+  onNote: (note: string) => void;
+  /** resolves true once the API accepted the reply; the page then clears the note */
+  onSend: (note: string) => Promise<boolean>;
+}>;
+
+function ReplyForm({ busy, blocked, failure, note, onNote, onSend }: ReplyFormProps) {
   const t = useTranslations("Quotes");
   const id = useId();
-  const [note, setNote] = useState("");
   const [error, setError] = useState<"required" | "invalid" | null>(null);
   const errorId = `${id}-error`;
 
@@ -380,7 +413,7 @@ function ReplyForm({ busy, blocked, failure, onSend }: Readonly<{ busy: boolean;
       return;
     }
     setError(null);
-    if (await onSend(parsed.data)) setNote("");
+    await onSend(parsed.data);
   };
 
   return (
@@ -397,12 +430,12 @@ function ReplyForm({ busy, blocked, failure, onSend }: Readonly<{ busy: boolean;
         aria-describedby={error ? errorId : undefined}
         value={note}
         onChange={(e) => {
-          setNote(e.target.value);
+          onNote(e.target.value);
           if (error) setError(null);
         }}
       />
       {error && <span id={errorId} className="text-[12px] font-semibold text-(--m-red-700)">{t(error === "required" ? "errorRequired" : "errorInvalid_note")}</span>}
-      {failure && <Problem failure={failure} kept="keptValues" />}
+      {failure && <Problem failure={failure} kept="keptValues" change />}
       <button type="submit" className="m-btn m-btn-primary w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={blocked || undefined} aria-busy={busy || undefined}>
         {t(busy ? "replySending" : "replySubmit")}
       </button>
@@ -428,7 +461,8 @@ function Withdraw({ busy, blocked, failure, onWithdraw }: Readonly<{ busy: boole
       {asking
         ? (
           <div className="flex flex-wrap gap-2">
-            <button ref={confirmRef} type="button" className="m-btn m-btn-primary w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={blocked || undefined} aria-busy={busy || undefined} onClick={onWithdraw}>
+            {/* ink, not Melp Red: the reply stays the one primary action of the view */}
+            <button ref={confirmRef} type="button" className="m-btn m-btn-ink w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={blocked || undefined} aria-busy={busy || undefined} onClick={onWithdraw}>
               {t(busy ? "withdrawing" : "withdrawConfirm")}
             </button>
             {/* the withdrawal cannot be called back once sent: Keep waits for its answer (stays focusable) */}
@@ -436,7 +470,7 @@ function Withdraw({ busy, blocked, failure, onWithdraw }: Readonly<{ busy: boole
           </div>
         )
         : <button ref={startRef} type="button" className="m-btn w-fit" onClick={() => ask(true)}>{t("withdraw")}</button>}
-      {failure && <Problem failure={failure} kept="keptRequest" />}
+      {failure && <Problem failure={failure} change />}
     </section>
   );
 }

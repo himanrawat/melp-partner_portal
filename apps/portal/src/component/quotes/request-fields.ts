@@ -14,7 +14,8 @@ export type RequestValues = Readonly<{
   note: string;
 }>;
 
-export type FieldError = "required" | "invalid" | "duplicate";
+/** `unavailable`: a choice (kept in a draft) that the API no longer offers. */
+export type FieldError = "required" | "invalid" | "duplicate" | "unavailable";
 /** Errors by field id: top-level names, and `line:<key>:<field>` for a line. */
 export type RequestErrors = Readonly<Record<string, FieldError>>;
 
@@ -31,25 +32,29 @@ export function emptyRequest(firstLineKey: string, hasCustomers: boolean): Reque
 const WHOLE_NUMBER = /^\d+$/;
 const whole = (raw: string) => (WHOLE_NUMBER.test(raw.trim()) ? Number(raw.trim()) : Number.NaN);
 
-type Check = Readonly<{ id: string; raw: string; schema: { safeParse: (v: unknown) => { success: boolean } }; parse?: (raw: string) => unknown; optional?: boolean }>;
+/** `offered`: a choice from the API's options; a value it no longer offers is "unavailable", not "invalid". */
+type Check = Readonly<{ id: string; raw: string; schema: { safeParse: (v: unknown) => { success: boolean } }; parse?: (raw: string) => unknown; optional?: boolean; offered?: boolean }>;
+
+/** A field that must name one of the API's current options. */
+const oneOf = (ids: readonly Readonly<{ id: string }>[]) => ({ safeParse: (v: unknown) => ({ success: ids.some((o) => o.id === v) }) });
 
 function checksFor(values: RequestValues, options: RequestOptions): readonly Check[] {
   const customer: Check[] = values.customerKind === "existing"
-    ? [{ id: "customerId", raw: values.customerId, schema: QuoteFieldSchemas.customerId }]
+    ? [{ id: "customerId", raw: values.customerId, schema: oneOf(options.customers), offered: true }]
     : [{ id: "company", raw: values.company, schema: QuoteFieldSchemas.company }, { id: "country", raw: values.country, schema: QuoteFieldSchemas.country }];
   const lines = values.lines.flatMap((line): Check[] => {
     const product = options.products.find((p) => p.id === line.productId);
     // a term must be one the chosen product is sold on
     const term = { safeParse: (v: unknown) => ({ success: QuoteFieldSchemas.termMonths.safeParse(v).success && (product === undefined || (typeof v === "number" && product.termsMonths.includes(v))) }) };
     return [
-      { id: lineField(line.key, "productId"), raw: line.productId, schema: { safeParse: (v: unknown) => ({ success: options.products.some((p) => p.id === v) }) } },
+      { id: lineField(line.key, "productId"), raw: line.productId, schema: { safeParse: (v: unknown) => ({ success: options.products.some((p) => p.id === v) }) }, offered: true },
       { id: lineField(line.key, "quantity"), raw: line.quantity, schema: QuoteFieldSchemas.quantity, parse: whole },
       { id: lineField(line.key, "termMonths"), raw: line.termMonths, schema: term, parse: whole },
     ];
   });
   return [
     ...customer,
-    { id: "dealId", raw: values.dealId, schema: QuoteFieldSchemas.dealId, optional: true },
+    { id: "dealId", raw: values.dealId, schema: oneOf(options.deals), optional: true, offered: true },
     ...lines,
     { id: "startOn", raw: values.startOn, schema: QuoteFieldSchemas.startOn },
     { id: "note", raw: values.note, schema: QuoteFieldSchemas.note, optional: true },
@@ -66,7 +71,7 @@ export function validate(values: RequestValues, options: RequestOptions): Reques
       continue;
     }
     const value = check.parse ? check.parse(raw) : raw;
-    if (!check.schema.safeParse(value).success) errors[check.id] = "invalid";
+    if (!check.schema.safeParse(value).success) errors[check.id] = check.offered ? "unavailable" : "invalid";
   }
   // one line per product, as the contract requires: the later line says so
   const seen = new Set<string>();

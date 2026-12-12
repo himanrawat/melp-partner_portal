@@ -40,7 +40,7 @@ export type ListProps = Readonly<{
 
 export function DealList(props: ListProps) {
   const { list } = props;
-  if (list === null) return <NotConnected failure={props.failure} onRegister={props.onRegister} onRetry={props.onRetry} />;
+  if (list === null) return <NotConnected failure={props.failure} loading={props.loading} onRegister={props.onRegister} onRetry={props.onRetry} />;
   return <Connected {...props} list={list} />;
 }
 
@@ -170,7 +170,9 @@ function Table({ items, busy, problem, onOpen, onFavorite }: Readonly<{
 function FavoriteProblem({ id, failure }: Readonly<{ id: string; failure: FailureKey | undefined }>) {
   const t = useTranslations("Deals");
   if (failure === undefined) return null;
-  return <p id={id} role="alert" className="mt-1 text-[12px] font-semibold text-(--m-red-700)">{t(failure)} {t("kept")}</p>;
+  // an outage may follow a star that was saved: the outcome is unknown until the list is read again
+  const text = failure === "failUnavailable" ? t("changeUnconfirmed") : `${t(failure)} ${t("kept")}`;
+  return <p id={id} role="alert" className="mt-1 text-[12px] font-semibold text-(--m-red-700)">{text}</p>;
 }
 
 function EmptyList({ filtered, nothingYet, tab, list, onClear }: Readonly<{ filtered: boolean; nothingYet: boolean; tab: DealTab; list: DealListResponse; onClear: () => void }>) {
@@ -213,26 +215,44 @@ function Eligibilities({ list }: Readonly<{ list: DealListResponse }>) {
   );
 }
 
-/** Before backend phase B-4: explains registration, eligibility and that records will appear here. */
-function NotConnected({ failure, onRegister, onRetry }: Readonly<{ failure: FailureKey | null; onRegister: (kind: DealKind) => void; onRetry: () => void }>) {
+type NotConnectedProps = Readonly<{
+  failure: FailureKey | null;
+  /** a list read (Try again) is on its way */
+  loading: boolean;
+  onRegister: (kind: DealKind) => void;
+  onRetry: () => void;
+}>;
+
+/**
+ * Before backend phase B-4: explains registration, eligibility and that
+ * records will appear here. After a lost session or access (from a detail or
+ * a change) nothing is known about the account's records: the page says why
+ * and offers Try again instead of registration, until a read succeeds.
+ */
+function NotConnected({ failure, loading, onRegister, onRetry }: NotConnectedProps) {
   const t = useTranslations("Deals");
   const tCommon = useTranslations("Common");
-  // a lost session or access (from a detail or a change) closes registration until a read succeeds
-  const closed = failure !== null && HIDES_ROWS.has(failure);
+  if (failure !== null && HIDES_ROWS.has(failure)) {
+    return (
+      <Land i={1} className="cb-pane grid max-w-3xl gap-3 p-6 max-sm:p-5" aria-labelledby={LIST_HEADING} aria-busy={loading}>
+        {/* tabIndex -1: focus moves here when the list view opens; it is not a tab stop */}
+        <h2 id={LIST_HEADING} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("errorTitle")}</h2>
+        <Problem failure={failure} kept="registrationClosed" />
+        {/* stays focusable while the read is on its way (aria-disabled); a repeat press is ignored */}
+        <button type="button" className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={loading || undefined} aria-busy={loading || undefined} onClick={() => { if (!loading) onRetry(); }}>
+          <RotateCw size={14} aria-hidden="true" />{loading ? t("loading") : tCommon("retry")}
+        </button>
+      </Land>
+    );
+  }
   return (
     <Land i={1} className="cb-pane grid max-w-3xl gap-3 p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
       <span className="cb-well grid h-10 w-10 place-items-center rounded-xl"><Inbox size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-      <h2 id={LIST_HEADING} tabIndex={-1} className=" text-[17px] font-semibold tracking-[-0.015em]">{t("emptyTitle")}</h2>
+      <h2 id={LIST_HEADING} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("emptyTitle")}</h2>
       <p className="cb-muted text-[13.5px] leading-relaxed">{t("emptyBody")}</p>
       <p className="cb-muted text-[13.5px] leading-relaxed">{t("eligibilityUnknown")}</p>
       <p className="cb-faint text-[12.5px]">{t("notConnected")}</p>
-      {closed && <Problem failure={failure} kept="registrationClosed" />}
-      {closed && (
-        <button type="button" className="m-btn w-fit" onClick={onRetry}>
-          <RotateCw size={14} aria-hidden="true" />{tCommon("retry")}
-        </button>
-      )}
-      {!closed && <div className="mt-1"><RegisterButtons eligibility={null} onRegister={onRegister} /></div>}
+      <div className="mt-1"><RegisterButtons eligibility={null} onRegister={onRegister} /></div>
     </Land>
   );
 }

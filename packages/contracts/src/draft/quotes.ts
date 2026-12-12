@@ -63,18 +63,21 @@ export type QuoteStatus = z.infer<typeof QuoteStatusSchema>;
 export const OrderStateSchema = z.enum(["none", "pending", "created", "cancelled"]);
 export type OrderState = z.infer<typeof OrderStateSchema>;
 
+/** Each record once: ids are React keys and links in the portal. */
+const uniqueIds = (items: readonly Readonly<{ id: string }>[]) => new Set(items.map((i) => i.id)).size === items.length;
+
 /** What a new request may name, from the price book and this account's records. */
 export const RequestOptionsSchema = z.strictObject({
   /** Products in the approved price book, each with the terms (in months) it is sold on. */
   products: z.array(z.strictObject({
     id: z.string().min(1),
     name: z.string().min(1),
-    termsMonths: z.array(z.int().min(1)).min(1),
-  })).min(1),
+    termsMonths: z.array(z.int().min(1)).min(1).refine((terms) => new Set(terms).size === terms.length, { message: "each term once" }),
+  })).min(1).refine(uniqueIds, { message: "each product once" }),
   /** This account's assigned customers (the Customers grant). */
-  customers: z.array(z.strictObject({ id: z.uuid(), name: z.string().min(1) })),
+  customers: z.array(z.strictObject({ id: z.uuid(), name: z.string().min(1) })).refine(uniqueIds, { message: "each customer once" }),
   /** Accepted deals a quote may be linked to. */
-  deals: z.array(z.strictObject({ id: z.uuid(), company: z.string().min(1) })),
+  deals: z.array(z.strictObject({ id: z.uuid(), company: z.string().min(1) })).refine(uniqueIds, { message: "each deal once" }),
 });
 export type RequestOptions = z.infer<typeof RequestOptionsSchema>;
 
@@ -138,9 +141,6 @@ export const QuoteSummarySchema = z.strictObject({
   message: "a total and an order follow approval; an approved or expired quote has its total",
 });
 export type QuoteSummary = z.infer<typeof QuoteSummarySchema>;
-
-/** Each record once: ids are React keys and links in the portal. */
-const uniqueIds = (items: readonly Readonly<{ id: string }>[]) => new Set(items.map((i) => i.id)).size === items.length;
 
 /** GET /quotes — the list, its total and its refresh time arrive together. */
 export const QuoteListResponseSchema = z.strictObject({
@@ -221,10 +221,10 @@ export const QuoteDetailSchema = z.strictObject({
   /** Set by finance on approval: the last day the priced quote can become an order. */
   validUntil: Day.nullable(),
   note: z.string().nullable(),
-  lines: z.array(QuoteLineSchema).min(1),
+  lines: z.array(QuoteLineSchema).min(1).refine(uniqueIds, { message: "each line once" }),
   decision: DecisionSchema,
   document: QuoteDocumentSchema,
-  activity: z.array(QuoteActivitySchema),
+  activity: z.array(QuoteActivitySchema).refine(uniqueIds, { message: "each activity entry once" }),
   /** What this person may do next, decided by the API. */
   actions: z.strictObject({ reply: z.boolean(), withdraw: z.boolean(), retryDocument: z.boolean() }),
   refreshedAt: Timestamp,

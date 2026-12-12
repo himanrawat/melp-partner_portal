@@ -30,3 +30,13 @@ export function formatMoney(locale: string, money: Money): string {
    */
   return format.format(toDecimal(money.amountMinor, digits) as Intl.StringNumericLiteral);
 }
+
+/**
+ * An amount in short form ("$12K", "₹1.2L"), for chart labels and key
+ * figures where the exact amount is one step away. It goes through a
+ * JavaScript number, which is fine: the compact form is rounded on purpose.
+ */
+export function formatMoneyCompact(locale: string, money: Money): string {
+  const format = new Intl.NumberFormat(locale, { style: "currency", currency: money.currency, notation: "compact", maximumFractionDigits: 1 });
+  return format.format(Number(toDecimal(money.amountMinor, minorDigits(money.currency))));
+}

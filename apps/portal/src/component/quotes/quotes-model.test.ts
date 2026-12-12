@@ -21,6 +21,7 @@ describe("progressSteps", () => {
     expect(states({ ...base, decision: { state: "failed", at: AT } })).toEqual(["done", "blocked", "waiting", "waiting"]);
   });
   it("follows the document and the order after approval", () => {
+    expect(states(approved({}))).toEqual(["done", "done", "waiting", "waiting"]);
     expect(states(approved({ document: { state: "generating", since: AT } }))).toEqual(["done", "done", "current", "waiting"]);
     expect(states(approved({ document: { state: "failed", at: AT } }))).toEqual(["done", "done", "blocked", "waiting"]);
     expect(states(approved({ document: { state: "ready", url: "https://f.example/q.pdf", version: 1, at: AT }, order: { state: "created", reference: "O-1", at: AT } }))).toEqual(["done", "done", "done", "done"]);
@@ -46,9 +47,12 @@ describe("nextAction", () => {
     expect(nextAction(base)).toBe("awaitDecision");
     expect(nextAction(approved({ order: { state: "pending", since: AT } }))).toBe("awaitOrder");
     expect(nextAction(approved({ document: { state: "generating", since: AT } }))).toBe("awaitDocument");
+    expect(nextAction(approved({}))).toBe("awaitDocumentStart");
+    expect(nextAction(approved({ document: { state: "failed", at: AT } }))).toBe("documentFailed");
     expect(nextAction(approved({ document: { state: "ready", url: "https://f.example/q.pdf", version: 1, at: AT } }))).toBe("awaitOperator");
     expect(nextAction({ ...base, status: "withdrawn" })).toBe("none");
     expect(nextAction(approved({ status: "expired", order: { state: "pending", since: AT } }))).toBe("awaitOrder");
     expect(nextAction(approved({ status: "expired" }))).toBe("none");
+    expect(nextAction(approved({ status: "expired", document: { state: "generating", since: AT } }))).toBe("awaitDocument");
   });
 });

@@ -15,8 +15,12 @@ export const TICK_LINES = Array.from({ length: TICKS }, (_, i) => {
   return { x1: r2dp(120 + r1 * Math.cos(a)), y1: r2dp(125 - r1 * Math.sin(a)), x2: r2dp(120 + r2 * Math.cos(a)), y2: r2dp(125 - r2 * Math.sin(a)) };
 });
 
-/** One tweened value drives the arc, the knob, the ticks and the figure. */
-export function Gauge({ score, scoreD, label, unit = "of 100 points" }: Readonly<{ score: number; scoreD: number; label?: string; unit?: string }>) {
+/**
+ * One tweened value drives the arc, the knob, the ticks and the figure.
+ * `score` is 0–100 along the arc; `format` turns it into the figure shown
+ * (e.g. steps done), and without `scoreD` no change badge is drawn.
+ */
+export function Gauge({ score, scoreD, label, unit = "of 100 points", format = (x) => String(Math.round(x)) }: Readonly<{ score: number; scoreD?: number; label?: string; unit?: string; format?: (x: number) => string }>) {
   const id = useId().replaceAll(":", "");
   const reduce = useReducedMotion();
   const v = useMotionValue(0);
@@ -30,7 +34,7 @@ export function Gauge({ score, scoreD, label, unit = "of 100 points" }: Readonly
   const len = useTransform(v, (x) => x / 100);
   const kx = useTransform(v, (x) => 120 + 90 * Math.cos(Math.PI - (x / 100) * Math.PI));
   const ky = useTransform(v, (x) => 125 - 90 * Math.sin(Math.PI - (x / 100) * Math.PI));
-  const txt = useTransform(v, (x) => String(Math.round(x)));
+  const txt = useTransform(v, format);
   const [lit, setLit] = useState(-1);
   useMotionValueEvent(v, "change", (x) => {
     const n = x > 0.5 ? Math.round((x / 100) * (TICKS - 1)) : -1;
@@ -59,7 +63,7 @@ export function Gauge({ score, scoreD, label, unit = "of 100 points" }: Readonly
       <div className="absolute inset-x-0 bottom-0 grid justify-items-center gap-0.5">
         <p className="flex items-center gap-1.5">
           <motion.b className="text-[34px] font-semibold leading-none tracking-[-0.035em]">{txt}</motion.b>
-          <span className={`cb-delta ${scoreD < 0 ? "is-down" : ""}`}><ArrowUp size={12} strokeWidth={2.4} aria-hidden="true" />{scoreD >= 0 ? "+" : "−"}{Math.abs(scoreD)}</span>
+          {scoreD !== undefined && <span className={`cb-delta ${scoreD < 0 ? "is-down" : ""}`}><ArrowUp size={12} strokeWidth={2.4} aria-hidden="true" />{scoreD >= 0 ? "+" : "−"}{Math.abs(scoreD)}</span>}
         </p>
         <small className="cb-faint text-xs">{unit}</small>
       </div>

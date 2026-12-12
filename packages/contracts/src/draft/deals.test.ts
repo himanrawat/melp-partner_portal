@@ -39,6 +39,18 @@ describe("DealDetailSchema", () => {
     expect(DealDetailSchema.safeParse(dealDetail).success).toBe(true);
   });
 
+  it("requires the dates of protection that started", () => {
+    const active = { ...dealDetail.protection, state: "active", startedAt: AT, endsAt: AT };
+    expect(DealDetailSchema.safeParse({ ...dealDetail, protection: active }).success).toBe(true);
+    expect(DealDetailSchema.safeParse({ ...dealDetail, protection: { ...active, endsAt: null } }).success).toBe(false);
+    expect(DealDetailSchema.safeParse({ ...dealDetail, protection: { ...active, state: "expired", startedAt: null } }).success).toBe(false);
+  });
+
+  it("requires the url of a ready workspace", () => {
+    expect(DealDetailSchema.safeParse({ ...dealDetail, workspace: { state: "ready", url: "https://chat.example/w/1" } }).success).toBe(true);
+    expect(DealDetailSchema.safeParse({ ...dealDetail, workspace: { state: "ready", url: null } }).success).toBe(false);
+  });
+
   it("keeps referrals to status only: no protection or workspace", () => {
     const { opportunity, protection, workspace, ...rest } = dealDetail;
     expect(opportunity && protection && workspace).toBeTruthy();

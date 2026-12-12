@@ -13,6 +13,7 @@ import { OnboardingView, type OnboardingState, type OnboardingViewProps } from "
 type Mode = "real" | SampleId | "loading" | "error";
 const MODES: readonly { id: Mode; label: string }[] = [
   { id: "real", label: "Real account" },
+  { id: "new", label: "Just joined" },
   { id: "apply", label: "Application in progress" },
   { id: "changes", label: "Changes requested" },
   { id: "review", label: "Waiting for approval" },

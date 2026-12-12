@@ -20,6 +20,8 @@ export type RequestFormProps = Readonly<{
   /** Opens the new quote; called only while this form is still shown. */
   onRequested: (id: string) => void;
   onCancel: () => void;
+  /** The permission is being read again after a denial: submitting waits (the button stays focusable). */
+  checking: boolean;
   /** What was typed before, kept by the page while the form is away (a lost session, Back). */
   draft: RequestValues | undefined;
   onDraft: (values: RequestValues) => void;
@@ -34,7 +36,7 @@ export function RequestForm({ permission, onCancel, ...rest }: RequestFormProps)
   return <Form options={permission.options} onCancel={onCancel} {...rest} />;
 }
 
-function Form({ options, onSubmit, onRequested, onCancel, draft, onDraft }: Readonly<{ options: RequestOptions }> & Omit<RequestFormProps, "permission">) {
+function Form({ options, onSubmit, onRequested, onCancel, checking, draft, onDraft }: Readonly<{ options: RequestOptions }> & Omit<RequestFormProps, "permission">) {
   const t = useTranslations("Quotes");
   const tOnb = useTranslations("Onboarding");
   // each new line gets its own key, so removing a line never moves another line's values or errors;
@@ -110,7 +112,7 @@ function Form({ options, onSubmit, onRequested, onCancel, draft, onDraft }: Read
   const submit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     // the submit button stays focusable while sending (aria-disabled), so a repeat press is ignored here
-    if (busy) return;
+    if (busy || checking) return;
     const found = validate(values, options);
     setErrors(found);
     const first = order.find((name) => found[name]);
@@ -133,6 +135,16 @@ function Form({ options, onSubmit, onRequested, onCancel, draft, onDraft }: Read
   };
 
   const errorCount = Object.keys(errors).length;
+  let submitLabel = t("submitRequest");
+  if (busy) submitLabel = t("submitting");
+  else if (checking) submitLabel = t("checkingPermission");
+  /*
+   * A restored draft may keep an assigned customer or a deal the API no
+   * longer offers: the control that can change it stays, so the
+   * "unavailable" error can be fixed (switch to a new company, or No deal).
+   */
+  const showKind = options.customers.length > 0 || values.customerKind === "existing";
+  const showDeal = options.deals.length > 0 || values.dealId !== "";
   const productOptions = options.products.map((p) => ({ value: p.id, label: p.name }));
 
   return (
@@ -156,7 +168,7 @@ function Form({ options, onSubmit, onRequested, onCancel, draft, onDraft }: Read
 
           <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="mb-3 text-[14px] font-semibold">{t("group_customer")}</legend>
-            {options.customers.length > 0 && (
+            {showKind && (
               <div role="radiogroup" aria-label={t("customerKind")} className="flex flex-wrap gap-4 sm:col-span-2">
                 {(["existing", "new"] as const).map((kind) => (
                   <label key={kind} className="flex cursor-pointer items-center gap-2 text-[13.5px]">
@@ -182,7 +194,7 @@ function Form({ options, onSubmit, onRequested, onCancel, draft, onDraft }: Read
                   </Field>
                 </>
               )}
-            {options.deals.length > 0 && (
+            {showDeal && (
               <Field name="dealId" label={t("field_deal")} optional error={errors.dealId}>
                 {(common) => <SelectMenu {...common} required={false} options={[{ value: "", label: t("noDeal") }, ...options.deals.map((d) => ({ value: d.id, label: d.company }))]} value={values.dealId} busy={busy} onChange={(v) => set("dealId", v)} />}
               </Field>
@@ -225,7 +237,7 @@ function Form({ options, onSubmit, onRequested, onCancel, draft, onDraft }: Read
 
           {failure && <Problem failure={failure} kept="keptValues" />}
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" className="m-btn m-btn-primary aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} aria-busy={busy || undefined}>{t(busy ? "submitting" : "submitRequest")}</button>
+            <button type="submit" className="m-btn m-btn-primary aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || checking || undefined} aria-busy={busy || checking || undefined}>{submitLabel}</button>
             {/* waits while sending, so the answer (the new record, or why it failed) is shown with the draft */}
             <button type="button" className="m-btn aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} onClick={() => { if (!busy) onCancel(); }}>{t("cancel")}</button>
           </div>
