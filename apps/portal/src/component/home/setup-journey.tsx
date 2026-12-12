@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Check, ChevronRight, Clock3, X } from "lucide-react";
+import { Check, ChevronRight, Clock3, Flag, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
 import { Land } from "../../components/corbel/components/land";
@@ -157,57 +157,121 @@ export function UnlocksCard({ sections, i = 2 }: Readonly<{ sections: readonly U
 }
 
 /**
- * The first-run screen, shown once before Home: who the partner is joining
- * as, the whole path to working with Melp, and one way to start. "Look
- * around first" leaves it for Home; neither choice shows it again.
+ * The first-run screen, shown once before Home. Two halves: on the start
+ * side, who the partner is and the one step in focus with its way in (or, when
+ * Melp has the move, that nothing is needed from them); beside it, the whole
+ * path as a timeline with progress, ending at the milestone it leads to.
+ * Either button leaves for Home and the screen is not shown again.
  */
-export function Welcome({ name, lead, steps, finale, start, onDone }: Readonly<{
+export function Welcome({ name, lead, steps, finale, onDone }: Readonly<{
   name: string;
   lead: string;
   steps: readonly JourneyStep[];
   /** The last milestone: what the partner gets at the end of the path. */
   finale: Readonly<{ title: string; body: string }>;
-  /** The first step's way in, when the reader can take it. */
-  start?: Readonly<{ href: Href; label: string }>;
   onDone: () => void;
 }>) {
   const t = useTranslations("Home");
+  const focus = focusStep(steps);
+  const start = focus?.action;
   return (
-    <div className="@container flex min-h-[calc(100dvh-12rem)] flex-col justify-center gap-6 pb-10">
-      <motion.header className="grid max-w-3xl gap-3 pt-4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EXPO }}>
-        <h1 className="text-[clamp(32px,4.4vw,56px)] font-semibold leading-[1.02] tracking-[-0.035em]">{t("welcomeTitle", { name })}</h1>
-        <p className="cb-muted max-w-[60ch] text-[15px] leading-relaxed">{lead}</p>
-      </motion.header>
+    <div className="@container flex min-h-[calc(100dvh-12rem)] flex-col justify-center pb-10">
+      <div className="grid items-start gap-8 @[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] @[960px]:gap-12">
+        <div className="grid gap-7 @[960px]:sticky @[960px]:top-8">
+          <motion.header className="grid gap-3 pt-4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EXPO }}>
+            <h1 className="text-[clamp(32px,4.4vw,52px)] font-semibold leading-[1.04] tracking-[-0.035em]">{t("welcomeTitle", { name })}</h1>
+            <p className="cb-muted max-w-[52ch] text-[15px] leading-relaxed">{lead}</p>
+          </motion.header>
 
-      <Land i={1} className="cb-ocean p-7 max-sm:p-5" label={t("welcomePath")}>
-        <h2 className="sr-only">{t("welcomePath")}</h2>
-        <ol className="grid gap-x-6 gap-y-5 @[900px]:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
-          {steps.map((s, n) => (
-            <motion.li key={s.id} className="grid content-start gap-2 border-t border-(--cb-line) pt-4 @max-[900px]:first:border-t-0 @max-[900px]:first:pt-0" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.35 + n * 0.08 }}>
-              <span className="flex items-center gap-2.5">
-                <StepDot state={s.state} n={n + 1} />
-                <span className="cb-muted text-[12px] font-semibold">{t(s.owner === "you" ? "ownerYou" : "ownerMelp")}</span>
-              </span>
-              <h3 className="text-[15px] font-semibold">{s.title}</h3>
-              <p className="cb-muted text-[13px] leading-relaxed">{s.body}</p>
-            </motion.li>
-          ))}
-          <motion.li className="grid content-start gap-2 border-t border-(--cb-text) pt-4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.35 + steps.length * 0.08 }}>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-(--cb-text) text-(--cb-bg)"><Check size={15} strokeWidth={2.2} aria-hidden="true" /></span>
-            <h3 className="text-[15px] font-semibold">{finale.title}</h3>
-            <p className="cb-muted text-[13px] leading-relaxed">{finale.body}</p>
-          </motion.li>
-        </ol>
-      </Land>
+          {focus && <NextUp step={focus} position={steps.indexOf(focus) + 1} total={steps.length} />}
 
-      <motion.div className="flex flex-wrap items-center gap-3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.8 }}>
-        {start && (
-          <Link href={start.href} onClick={onDone} className="cb-btn cb-btn-ink max-sm:flex-1">
-            {start.label}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
-          </Link>
-        )}
-        <button type="button" onClick={onDone} className={`cb-btn max-sm:flex-1 ${start ? "" : "cb-btn-ink"}`}>{t(start ? "welcomeLater" : "welcomeContinue")}</button>
-      </motion.div>
+          <motion.div className="flex flex-wrap items-center gap-3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.5 }}>
+            {start && (
+              <Link href={start.href} onClick={onDone} className="cb-btn cb-btn-ink max-sm:flex-1">
+                {start.label}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+              </Link>
+            )}
+            <button type="button" onClick={onDone} className={start ? "cb-btn max-sm:flex-1" : "cb-btn cb-btn-ink max-sm:flex-1"}>{t(start ? "welcomeLater" : "welcomeContinue")}</button>
+          </motion.div>
+        </div>
+
+        <Path steps={steps} focus={focus?.id} finale={finale} />
+      </div>
     </div>
+  );
+}
+
+/** The step in focus on the welcome screen: what it is, who does it, and why there is nothing to do when Melp has it. */
+function NextUp({ step, position, total }: Readonly<{ step: JourneyStep; position: number; total: number }>) {
+  const t = useTranslations("Home");
+  return (
+    <motion.section className="cb-well grid gap-1.5 rounded-2xl p-5" aria-label={t("setupFocus")} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.25 }}>
+      <p className="cb-faint text-[12.5px]">{t("setupStep", { n: position, total })} · {t(step.owner === "you" ? "ownerYou" : "ownerMelp")}</p>
+      <h2 className="text-[20px] font-semibold tracking-[-0.02em]">{step.title}</h2>
+      <p className="cb-muted text-[13.5px] leading-relaxed">{step.body}</p>
+      {step.note && <p className="mt-1 flex items-start gap-2 text-[13px]"><Clock3 size={15} strokeWidth={1.8} className="mt-0.5 flex-none" aria-hidden="true" />{step.note}</p>}
+    </motion.section>
+  );
+}
+
+/** A step's state in words, with who does it while that still matters (not once it is done). */
+function useStepLabel() {
+  const t = useTranslations("Home");
+  return (s: JourneyStep) => {
+    const state = t(`stepState_${s.state}`);
+    if (s.state === "done") return state;
+    return `${state} · ${t(s.owner === "you" ? "ownerYou" : "ownerMelp")}`;
+  };
+}
+
+/** The whole path as a timeline: progress first, each step with its state in words, then the milestone it leads to. */
+function Path({ steps, focus, finale }: Readonly<{ steps: readonly JourneyStep[]; focus?: string; finale: Readonly<{ title: string; body: string }> }>) {
+  const t = useTranslations("Home");
+  const stepLabel = useStepLabel();
+  const done = steps.filter((s) => s.state === "done").length;
+  return (
+    <Land i={1} className="cb-pane p-6 max-sm:p-4" label={t("welcomePath")}>
+      <header className="mb-5 grid gap-2.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="text-[15px] font-semibold">{t("welcomePath")}</h2>
+          <p className="cb-faint text-[12.5px]">{t("setupCount", { done, total: steps.length })}</p>
+        </div>
+        {/* the count above carries the same value in words */}
+        <span className="h-1 overflow-hidden rounded-full bg-(--cb-line)" aria-hidden="true">
+          <span className="block h-full rounded-full bg-(--cb-text) transition-[width] duration-700" style={{ width: `${(done / steps.length) * 100}%` }} />
+        </span>
+      </header>
+      <ol className="grid [--step-bg:var(--cb-surface)]">
+        {steps.map((s, n) => (
+          <motion.li
+            key={s.id}
+            aria-current={s.id === focus ? "step" : undefined}
+            className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 pb-5"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: EXPO, delay: 0.3 + n * 0.06 }}
+          >
+            {/* the line down to the next step */}
+            <span className="absolute start-4 top-8 bottom-0 w-px bg-(--cb-line-2)" aria-hidden="true" />
+            <StepDot state={s.state} n={n + 1} />
+            <div className="grid min-w-0 gap-0.5 pt-1">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className={s.state === "done" ? "cb-muted text-[14px] font-semibold" : "text-[14px] font-semibold"}>{s.title}</span>
+                <span className="cb-faint text-[12px]">{stepLabel(s)}</span>
+              </p>
+              {/* the step in focus is described beside the path already */}
+              {s.id !== focus && <p className="cb-muted text-[13px] leading-relaxed">{s.body}</p>}
+            </div>
+          </motion.li>
+        ))}
+        <motion.li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXPO, delay: 0.3 + steps.length * 0.06 }}>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-(--cb-surface) shadow-[inset_0_0_0_1.5px_var(--cb-text)]"><Flag size={14} strokeWidth={1.8} aria-hidden="true" /></span>
+          <div className="grid min-w-0 gap-0.5 pt-1">
+            <p className="text-[14px] font-semibold">{finale.title}</p>
+            <p className="cb-muted text-[13px] leading-relaxed">{finale.body}</p>
+          </div>
+        </motion.li>
+      </ol>
+    </Land>
   );
 }

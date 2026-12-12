@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { MemberOrganization, MeResponse } from "@melp/contracts";
 import { schema } from "@melp/db";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { RequestIdentity } from "../../platform/auth/identity.js";
 import { Database, type Tx } from "../../platform/database/database.js";
 import type { TenantContext } from "../../platform/database/tenant-context.js";
@@ -13,6 +13,13 @@ const { authSession, authUser, organization, organizationMembership } = schema;
 @Injectable()
 export class IdentityService {
   constructor(private readonly database: Database) {}
+
+  /** Profiles visible in the caller's tenant transaction, for organization-owned member lists. */
+  async memberProfiles(tx: Tx, userIds: readonly string[]): Promise<ReadonlyArray<{ id: string; name: string; email: string }>> {
+    if (userIds.length === 0) return [];
+    return tx.select({ id: authUser.id, name: authUser.name, email: authUser.email })
+      .from(authUser).where(inArray(authUser.id, [...userIds]));
+  }
 
   me(identity: RequestIdentity): Promise<MeResponse> {
     return this.database.withUser(identity.userId, async (tx) => {

@@ -32,11 +32,15 @@ type Props = Readonly<{
   /** Grid placement; full width by default. */
   className?: string;
   onRetry?: () => void;
-  /** "setup" while the partner is still joining: an empty list then points at the setup card, not "all caught up". */
+  /**
+   * While the partner is joining, an empty list should not say "all caught up":
+   * "setup" points at the setup card when there is a step they can start,
+   * "waiting" says Melp has the next move.
+   */
   emptyContext?: EmptyContext;
 }>;
 
-type EmptyContext = "default" | "setup";
+export type EmptyContext = "default" | "setup" | "waiting";
 
 const KINDS: readonly ActionKind[] = ["required", "waiting", "recommended"];
 const HEADING_ID = "home-actions";
@@ -167,11 +171,21 @@ function Owner({ owner }: Readonly<{ owner: ActionOwner }>) {
   }
 }
 
-type EmptyCopy = Readonly<{ title: "emptyTitle" | "notConnectedTitle" | "emptySetupTitle"; body: "emptyBody" | "notConnectedBody" | "emptySetupBody" }>;
+type EmptyCopy = Readonly<{
+  title: "emptyTitle" | "notConnectedTitle" | "emptySetupTitle" | "emptyWaitingTitle";
+  body: "emptyBody" | "notConnectedBody" | "emptySetupBody" | "emptyWaitingBody";
+}>;
 
 function emptyCopy(connected: boolean, context: EmptyContext): EmptyCopy {
   if (!connected) return { title: "notConnectedTitle", body: "notConnectedBody" };
-  if (context === "setup") return { title: "emptySetupTitle", body: "emptySetupBody" };
+  switch (context) {
+    case "setup":
+      return { title: "emptySetupTitle", body: "emptySetupBody" };
+    case "waiting":
+      return { title: "emptyWaitingTitle", body: "emptyWaitingBody" };
+    case "default":
+      break;
+  }
   return { title: "emptyTitle", body: "emptyBody" };
 }
 

@@ -4,7 +4,7 @@ import { check, pgPolicy, pgTable, text, timestamp, unique, uuid } from "drizzle
 import { authUser } from "./identity.js";
 import { melpApp } from "./roles.js";
 import { organization } from "./tenancy.js";
-import { currentUser } from "./types.js";
+import { currentOrg, currentUser } from "./types.js";
 
 /**
  * A user's place in a partner organization. Created by a Melp admin (later,
@@ -32,5 +32,10 @@ export const organizationMembership = pgTable(
     ),
     check("organization_membership_status_values", sql`${t.status} IN ('active', 'removed')`),
     pgPolicy("membership_app_reads_own", { for: "select", to: melpApp, using: sql`${t.userId} = ${currentUser}` }),
+    // Team reads use a session-selected tenant; the API rechecks active membership before querying.
+    pgPolicy("membership_app_reads_active_team", { for: "select", to: melpApp,
+      using: sql`${t.organizationId} = ${currentOrg} AND ${t.status} = 'active' AND EXISTS (
+        SELECT 1 FROM auth_session s WHERE s.user_id = ${currentUser}
+          AND s.active_organization_id = ${t.organizationId} AND s.expires_at > now())` }),
   ],
 ).enableRLS();

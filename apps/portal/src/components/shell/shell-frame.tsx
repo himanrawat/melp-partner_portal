@@ -5,6 +5,9 @@ import { MotionConfig } from "motion/react";
 import { useTranslations } from "next-intl";
 import type { MemberOrganization } from "@melp/contracts";
 import { Link } from "../../i18n/navigation";
+import type { Theme } from "../../lib/appearance";
+import { NotificationsButton } from "../../component/shell/notifications-button";
+import { ThemeToggle } from "../../component/shell/theme-toggle";
 import { AccountSwitcher } from "./account-switcher";
 import { Dock } from "./dock";
 import { HREF, type PageId } from "./nav";
@@ -26,6 +29,7 @@ export function ShellFrame({
   organizations,
   pages,
   current,
+  theme,
   children,
 }: Readonly<{
   user: ShellUser;
@@ -33,6 +37,8 @@ export function ShellFrame({
   organizations: readonly MemberOrganization[];
   pages: readonly PageId[];
   current: PageId | null;
+  /** The theme the server rendered (from the device's cookie), for the theme switch's first render. */
+  theme: Theme;
   children: ReactNode;
 }>) {
   const tCommon = useTranslations("Common");
@@ -52,7 +58,13 @@ export function ShellFrame({
                 </Link>
                 {active ? <AccountSwitcher active={active} organizations={organizations} /> : <b className="truncate text-[17px] font-bold tracking-[-0.02em]">{tCommon("appName")}</b>}
               </div>
-              <div className="justify-self-end">
+              <div className="flex items-center gap-1 justify-self-end">
+                {active && (
+                  <>
+                    <NotificationsButton />
+                    <ThemeToggle initial={theme} />
+                  </>
+                )}
                 <UserMenu name={user.name} email={user.email} showSettings={active !== null} />
               </div>
             </header>

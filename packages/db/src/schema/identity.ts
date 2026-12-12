@@ -12,7 +12,7 @@ import { sql } from "drizzle-orm";
 import { boolean, check, index, pgPolicy, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { melpApp, melpAuth } from "./roles.js";
 import { organization } from "./tenancy.js";
-import { currentUser } from "./types.js";
+import { currentOrg, currentUser } from "./types.js";
 
 const authFullAccess = pgPolicy("auth_full_access", {
   for: "all",
@@ -38,6 +38,9 @@ export const authUser = pgTable(
     check("auth_user_approval_status_values", sql`${t.approvalStatus} IN ('pending', 'approved', 'rejected')`),
     authFullAccess,
     pgPolicy("auth_user_app_reads_self", { for: "select", to: melpApp, using: sql`${t.id} = ${currentUser}` }),
+    pgPolicy("auth_user_app_reads_active_team", { for: "select", to: melpApp,
+      using: sql`${t.id} IN (SELECT m.user_id FROM organization_membership m
+        WHERE m.organization_id = ${currentOrg} AND m.status = 'active')` }),
   ],
 ).enableRLS();
 

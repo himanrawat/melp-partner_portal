@@ -7,20 +7,10 @@ import { Segmented } from "../../components/corbel/components/segmented";
 import { switchThemeWithWipe } from "../../components/corbel/lib/theme-transition";
 import { Row, SetCard } from "../../components/corbel/settings/form-controls";
 import { PalettePicker } from "../../components/corbel/settings/palette-picker";
-import { PALETTE_COOKIE, THEME_COOKIE, THEMES, preferenceCookie, type Palette, type Theme } from "../../lib/appearance";
+import { THEMES, type Palette, type Theme } from "../../lib/appearance";
+import { applyPalette, applyTheme } from "../appearance/theme";
 
 const PALETTE_LABEL_ID = "settings-palette";
-
-/** Sets the look on the page at once and remembers it on this device (the server reads it on the next load). */
-function applyTheme(theme: Theme) {
-  document.body.dataset.theme = theme;
-  document.cookie = preferenceCookie(THEME_COOKIE, theme);
-}
-
-function applyPalette(palette: Palette) {
-  document.body.dataset.palette = palette;
-  document.cookie = preferenceCookie(PALETTE_COOKIE, palette);
-}
 
 /** Light or dark and the colour palette, as in the Corbel template's Appearance card. */
 export function AppearanceSetting({ i, initialTheme, initialPalette }: Readonly<{ i: number; initialTheme: Theme; initialPalette: Palette }>) {

@@ -11,10 +11,11 @@ import { Segmented } from "../corbel/components/segmented";
 import { DEV_FIXTURE_MARKER, sampleActions } from "./fixtures/actions";
 import { HomeOverview, type HomeOverviewProps } from "./home-overview";
 
-type Mode = "real" | "joined" | "setupLeft" | "established" | "loading" | "error";
+type Mode = "real" | "joined" | "review" | "setupLeft" | "established" | "loading" | "error";
 const MODES: { id: Mode; label: string }[] = [
   { id: "real", label: "Real" },
   { id: "joined", label: "Just joined" },
+  { id: "review", label: "Account review" },
   { id: "setupLeft", label: "Setup left" },
   { id: "established", label: "All filled in" },
   { id: "loading", label: "Loading" },
@@ -30,6 +31,8 @@ type Overrides = Partial<Pick<HomeOverviewProps, "approval" | "actions" | "onboa
  * real Home and two fictional partners, typed by the draft schemas:
  *  - Just joined: account waiting for review, onboarding not started, an
  *    Action Center that is connected but has nothing yet.
+ *  - Account review: the same, for a role without onboarding (sales,
+ *    member): only the account and Melp's review are on the path.
  *  - Setup left: approved and working (the dashboard with sample figures),
  *    verification still open, so "Continue setup" carries a dot.
  *  - All filled in: approved, every onboarding gate done, a full Action
@@ -56,6 +59,14 @@ export function HomeDevPreview(props: HomeOverviewProps) {
         summary: null,
         team: { state: { status: "ready", data: null }, me: props.team.me },
         // A partner who just joined sees the first-run welcome every time this mode is picked.
+        welcomed: false,
+      },
+      review: {
+        approval: "pending",
+        onboarding: null,
+        actions: { status: "ready", data: { refreshedAt: actions.refreshedAt, items: [] } },
+        summary: null,
+        team: { state: { status: "ready", data: null }, me: props.team.me },
         welcomed: false,
       },
       setupLeft: {

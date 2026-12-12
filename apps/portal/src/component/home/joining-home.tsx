@@ -82,14 +82,12 @@ function useJourney({ org, role, approval, record }: Pick<JoiningProps, "org" | 
 export function JoiningWelcome(props: JoiningProps & Readonly<{ onDone: () => void }>) {
   const t = useTranslations("Home");
   const steps = useJourney(props);
-  const first = steps.find((s) => s.action);
   return (
     <Welcome
       name={props.name}
       lead={t(props.record === undefined ? "welcomeAccountLead" : "welcomeLead", { org: props.org })}
       steps={steps}
       finale={{ title: t("journeyWorkTitle"), body: t("journeyWorkBody") }}
-      start={first?.action}
       onDone={props.onDone}
     />
   );
@@ -99,11 +97,13 @@ export function JoiningWelcome(props: JoiningProps & Readonly<{ onDone: () => vo
 export function JoiningHome(props: JoiningProps) {
   const t = useTranslations("Home");
   const steps = useJourney(props);
+  // An empty Action Center points at the setup card only when the reader has a step to start there.
+  const emptyContext = steps.some((s) => s.action) ? "setup" : "waiting";
   return (
     <>
-      <SetupCard title={t("setupTitle")} steps={steps} />
+      <SetupCard title={t(props.record === undefined ? "setupAccountTitle" : "setupTitle")} steps={steps} />
       <UnlocksCard sections={props.sections} />
-      <ActionCenter i={3} state={props.actions} role={props.role} pages={props.pages} onRetry={props.onRetryActions} emptyContext="setup" />
+      <ActionCenter i={3} state={props.actions} role={props.role} pages={props.pages} onRetry={props.onRetryActions} emptyContext={emptyContext} />
     </>
   );
 }

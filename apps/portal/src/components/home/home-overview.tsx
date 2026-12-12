@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { ChevronRight, Clock, Plus, Settings } from "lucide-react";
+import { ChevronRight, Clock, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { MeResponse } from "@melp/contracts";
 import type { HomeRange, HomeSummary, OnboardingResponse } from "@melp/contracts/draft";
@@ -58,7 +58,6 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
   const t = useTranslations("Home");
   const tOnboarding = useTranslations("Onboarding");
   const tRoles = useTranslations("Roles");
-  const tNav = useTranslations("Nav");
   const tDeals = useTranslations("Deals");
 
   const [range, setRange] = useState<HomeRange>("30d");
@@ -86,11 +85,6 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
       <SetupDot label={t("setupLeft")} />
     </Link>
   );
-  const settings = (
-    <Link href={HREF.settings} className="cb-btn max-sm:flex-1">
-      <Settings size={16} strokeWidth={1.8} aria-hidden="true" />{tNav("settings")}
-    </Link>
-  );
   const deals = sections.includes("deals");
   const register = deals && (
     <Link href={HREF.deals} className="cb-btn cb-btn-ink max-sm:flex-1">
@@ -107,7 +101,7 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
         <NeedsYouPill actions={actions} />
       </div>
 
-      {/* the template's toolbar: tabs, a note on what the figures cover, then the two buttons */}
+      {/* the template's toolbar: tabs, a note on what the figures cover, then the page's one action (Settings lives in the person menu) */}
       <motion.div className="flex flex-wrap items-center justify-between gap-2.5" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }}>
         {established ? (
           <>
@@ -119,10 +113,9 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
         ) : (
           <p className="cb-muted min-w-0 max-w-2xl flex-1 basis-80 text-pretty text-[13.5px]">{t("context", { org, role: tRoles(role) })} {t(approval)}</p>
         )}
-        <div className="flex gap-2 max-sm:w-full">
-          {settings}
-          {continueSetup || (established && register)}
-        </div>
+        {(continueSetup || (established && register)) && (
+          <div className="flex gap-2 max-sm:w-full">{continueSetup || register}</div>
+        )}
       </motion.div>
 
       <Panel established={established} label={ranges.find((r) => r.id === range)?.label}>

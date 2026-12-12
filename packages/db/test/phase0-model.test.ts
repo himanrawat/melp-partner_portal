@@ -43,8 +43,12 @@ describe("Phase 0 audit and calculation model", () => {
   it("stores application permissions separately from database roles", async () => {
     const roles = await db.app.query<{ name: string }>("SELECT name FROM role ORDER BY name");
     expect(roles.rows.map((r) => r.name)).toEqual(["partner_admin", "partner_finance", "partner_marketing", "partner_sales"]);
-    const grants = await db.app.query<{ role_name: string; permission: string }>("SELECT role_name, permission FROM permission_grant");
-    expect(grants.rows).toEqual([{ role_name: "partner_admin", permission: "audit.read" }]);
+    const grants = await db.app.query<{ role_name: string; permission: string }>("SELECT role_name, permission FROM permission_grant ORDER BY role_name, permission");
+    expect(grants.rows).toEqual([
+      { role_name: "partner_admin", permission: "audit.read" },
+      // migration 0014: the Team page's read (GET /team)
+      { role_name: "partner_admin", permission: "team.read" },
+    ]);
     await expect(db.app.query("INSERT INTO permission_grant (role_name, permission) VALUES ('partner_sales', 'audit.read')"))
       .rejects.toThrow(/permission denied/);
   });

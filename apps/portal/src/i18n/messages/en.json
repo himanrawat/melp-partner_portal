@@ -27,7 +27,12 @@
     "earnings": "Earnings",
     "brand": "Brand requests",
     "team": "Team",
-    "settings": "Settings"
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "notificationsEmptyTitle": "No notifications yet",
+    "notificationsEmptyBody": "Updates from Melp about your account, deals and payouts will show up here.",
+    "themeToLight": "Switch to light theme",
+    "themeToDark": "Switch to dark theme"
   },
   "SignIn": {
     "title": "Sign in",
@@ -205,7 +210,8 @@
     "welcomeLater": "Look around first",
     "welcomeContinue": "Go to Home",
     "journeyWorkTitle": "Register deals and earn",
-    "journeyWorkBody": "Register deals and referrals, follow Melp's decisions and see what you've earned."
+    "journeyWorkBody": "Register deals and referrals, follow Melp's decisions and see what you've earned.",
+    "setupAccountTitle": "Your account"
   },
   "Actions": {
     "title": "Action Center",
@@ -265,7 +271,9 @@
     },
     "notConnectedTitle": "Your to-dos will show up here",
     "emptySetupTitle": "Nothing else needs you yet",
-    "emptySetupBody": "Start with your partner setup above. Requests from Melp and suggestions will show up here."
+    "emptySetupBody": "Start with your partner setup above. Requests from Melp and suggestions will show up here.",
+    "emptyWaitingTitle": "Nothing needs you right now",
+    "emptyWaitingBody": "Melp has the next step. Anything that needs you will show up here."
   },
   "Settings": {
     "title": "Settings",

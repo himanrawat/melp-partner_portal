@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { MemberOrganization } from "@melp/contracts";
 import { redirect } from "../../i18n/navigation";
 import { requireAccount, type Account } from "../../lib/account";
+import { THEME_COOKIE, themeFrom } from "../../lib/appearance";
 import { teamPreviewEnabled } from "../../lib/feature-flags";
 import { navFor, type PageId } from "./nav";
 import { PageTitle } from "./page-title";
@@ -28,11 +30,12 @@ export async function WorkspaceShell({ current, children }: Readonly<{ current: 
   if (!account) return <WorkspaceUnavailable />;
   const { me, organizations } = account;
   const user = { name: me.user.name, email: me.user.email };
+  const theme = themeFrom((await cookies()).get(THEME_COOKIE)?.value);
 
   if (organizations.length === 0) {
     const t = await getTranslations("NoWorkspace");
     return (
-      <ShellFrame user={user} active={null} organizations={[]} pages={[]} current={null}>
+      <ShellFrame user={user} active={null} organizations={[]} pages={[]} current={null} theme={theme}>
         <Land immediate className="cb-pane mx-auto mt-[6vh] grid max-w-xl gap-3 p-8 text-center">
           <h1 className="text-[28px] font-bold tracking-[-0.03em]">{t("title")}</h1>
           <p className="m-muted text-[15px]">{t("body")}</p>
@@ -50,7 +53,7 @@ export async function WorkspaceShell({ current, children }: Readonly<{ current: 
   const tDenied = await getTranslations("Denied");
   const tRoles = await getTranslations("Roles");
   return (
-    <ShellFrame user={user} active={active} organizations={organizations} pages={pages} current={current}>
+    <ShellFrame user={user} active={active} organizations={organizations} pages={pages} current={current} theme={theme}>
       {allowed ? (
         children({ account, active })
       ) : (
