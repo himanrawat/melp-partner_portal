@@ -39,7 +39,8 @@ describe("Phase 0 audit and calculation model", () => {
     expect(flags.rows.every((r) => r.relforcerowsecurity)).toBe(true);
     await expect(db.auth.query("SELECT * FROM audit_event")).rejects.toThrow(/permission denied/);
     await expect(db.worker.query("SELECT * FROM calculation")).rejects.toThrow(/permission denied/);
-    await expect(db.app.query("SELECT * FROM rule_approval")).rejects.toThrow(/permission denied/);
+    // Since migration 0027 melp_app may read approvals, but only inside a Melp staff transaction.
+    expect((await db.app.query("SELECT * FROM rule_approval")).rows).toEqual([]);
   });
 
   it("stores application permissions separately from database roles", async () => {
@@ -55,9 +56,14 @@ describe("Phase 0 audit and calculation model", () => {
     );
     expect(grants.rows).toEqual([
       { role_name: "partner_admin", permission: "audit.read" },
+      // migration 0027: Deals & referrals
+      { role_name: "partner_admin", permission: "deals.read" },
+      { role_name: "partner_admin", permission: "deals.register" },
       { role_name: "partner_admin", permission: "team.manage" },
       // migration 0014: the Team page's read (GET /team)
       { role_name: "partner_admin", permission: "team.read" },
+      { role_name: "partner_sales", permission: "deals.read" },
+      { role_name: "partner_sales", permission: "deals.register" },
     ]);
     await expect(
       db.app.query("INSERT INTO permission_grant (role_name, permission) VALUES ('partner_sales', 'audit.read')"),

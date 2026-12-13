@@ -21,7 +21,7 @@ async function bootstrap(): Promise<void> {
   try {
     await assertLedgerLogin(ledgerPool);
     app = await NestFactory.createApplicationContext(
-      WorkerModule.forRoot(config, [new LedgerPostingConsumer(ledgerPool, OUTBOX_REGISTRY)], ledgerPool),
+      WorkerModule.forRoot(config, [new LedgerPostingConsumer(ledgerPool, OUTBOX_REGISTRY)], [ledgerPool]),
       { logger: createLogger(config) },
     );
   } catch (error) {

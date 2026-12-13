@@ -1,10 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestDatabase, inTransaction, type TestDatabase } from "../src/testing/index.js";
+import { createTestDatabase, inTransaction, insertTestDeal, type TestDatabase } from "../src/testing/index.js";
 
 let db: TestDatabase;
 let orgA: string;
 let orgB: string;
 let dealB: string;
+/** Deals are read only in an active member's transaction (migration 0026). */
+const MEMBER = "partner_member";
 
 beforeAll(async () => {
   db = await createTestDatabase();
@@ -12,14 +14,8 @@ beforeAll(async () => {
     "INSERT INTO organization (name) VALUES ('Fictional Partner A'), ('Fictional Partner B') RETURNING id",
   );
   [orgA, orgB] = orgs.rows.map((r) => r.id) as [string, string];
-  await db.owner.query("INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'Customer of A')", [
-    orgA,
-  ]);
-  const b = await db.owner.query<{ id: string }>(
-    "INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'Customer of B') RETURNING id",
-    [orgB],
-  );
-  dealB = b.rows[0]!.id;
+  await insertTestDeal(db.owner, orgA, "Customer of A");
+  dealB = await insertTestDeal(db.owner, orgB, "Customer of B");
 });
 
 afterAll(async () => {
@@ -39,7 +35,7 @@ describe("the application role", () => {
 
 describe("row-level security", () => {
   it("shows a partner only its own rows", async () => {
-    const rows = await inTransaction(db.app, { orgId: orgA }, (c) =>
+    const rows = await inTransaction(db.app, { orgId: orgA, actorKind: MEMBER }, (c) =>
       c.query("SELECT customer_name FROM deal_registration"),
     );
     expect(rows.rows).toEqual([{ customer_name: "Customer of A" }]);
@@ -51,25 +47,30 @@ describe("row-level security", () => {
   });
 
   it("hides another partner's row even with a guessed ID", async () => {
-    const rows = await inTransaction(db.app, { orgId: orgA }, (c) =>
+    const rows = await inTransaction(db.app, { orgId: orgA, actorKind: MEMBER }, (c) =>
       c.query("SELECT * FROM deal_registration WHERE id = $1", [dealB]),
     );
     expect(rows.rowCount).toBe(0);
   });
 
   it("cannot update another partner's row", async () => {
-    const result = await inTransaction(db.app, { orgId: orgA }, (c) =>
-      c.query("UPDATE deal_registration SET customer_name = 'hijacked' WHERE id = $1", [dealB]),
+    const result = await inTransaction(db.app, { orgId: orgA, actorKind: MEMBER }, (c) =>
+      c.query("UPDATE deal_registration SET status = 'won' WHERE id = $1", [dealB]),
     );
     expect(result.rowCount).toBe(0);
-    const check = await db.owner.query("SELECT customer_name FROM deal_registration WHERE id = $1", [dealB]);
-    expect(check.rows[0].customer_name).toBe("Customer of B");
+    const check = await db.owner.query("SELECT status FROM deal_registration WHERE id = $1", [dealB]);
+    expect(check.rows[0].status).toBe("submitted");
   });
 
   it("cannot insert a row for another partner", async () => {
     await expect(
-      inTransaction(db.app, { orgId: orgA }, (c) =>
-        c.query("INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'x')", [orgB]),
+      inTransaction(db.app, { orgId: orgA, actorKind: MEMBER }, (c) =>
+        c.query(
+          `INSERT INTO deal_registration
+             (organization_id, customer_name, customer_country, contact_name, contact_email, title, description, created_by)
+           VALUES ($1, 'x', 'ZZ', 'x', 'x@example.test', 'x', 'x', gen_random_uuid())`,
+          [orgB],
+        ),
       ),
     ).rejects.toThrow(/row-level security/);
   });

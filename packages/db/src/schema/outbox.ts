@@ -27,7 +27,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { melpApp, melpLedger, melpWorker } from "./roles.js";
+import { melpApp, melpLedger, melpNotify, melpWorker } from "./roles.js";
 import { organization } from "./tenancy.js";
 import { currentOrg } from "./types.js";
 
@@ -100,6 +100,7 @@ export const outboxEvent = pgTable(
     pgPolicy("outbox_worker_updates", { for: "update", to: melpWorker, using: sql`true`, withCheck: sql`true` }),
     // A consumer reads the event it handles; its topic may belong to another area.
     pgPolicy("outbox_ledger_reads", { for: "select", to: melpLedger, using: sql`true` }),
+    pgPolicy("outbox_notify_reads", { for: "select", to: melpNotify, using: sql`true` }),
   ],
 ).enableRLS();
 
@@ -127,6 +128,16 @@ export const outboxReceipt = pgTable(
       withCheck: sql`${t.consumer} LIKE 'ledger.%'`,
     }),
     pgPolicy("receipt_ledger_reads", { for: "select", to: melpLedger, using: sql`${t.consumer} LIKE 'ledger.%'` }),
+    pgPolicy("receipt_notify_inserts", {
+      for: "insert",
+      to: melpNotify,
+      withCheck: sql`${t.consumer} LIKE 'notifications.%'`,
+    }),
+    pgPolicy("receipt_notify_reads", {
+      for: "select",
+      to: melpNotify,
+      using: sql`${t.consumer} LIKE 'notifications.%'`,
+    }),
   ],
 ).enableRLS();
 
@@ -154,5 +165,15 @@ export const outboxConsumerBlock = pgTable(
     pgPolicy("block_worker_reads", { for: "select", to: melpWorker, using: sql`true` }),
     pgPolicy("block_ledger_inserts", { for: "insert", to: melpLedger, withCheck: sql`${t.consumer} LIKE 'ledger.%'` }),
     pgPolicy("block_ledger_reads", { for: "select", to: melpLedger, using: sql`${t.consumer} LIKE 'ledger.%'` }),
+    pgPolicy("block_notify_inserts", {
+      for: "insert",
+      to: melpNotify,
+      withCheck: sql`${t.consumer} LIKE 'notifications.%'`,
+    }),
+    pgPolicy("block_notify_reads", {
+      for: "select",
+      to: melpNotify,
+      using: sql`${t.consumer} LIKE 'notifications.%'`,
+    }),
   ],
 ).enableRLS();

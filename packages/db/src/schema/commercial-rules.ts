@@ -19,7 +19,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { melpApp } from "./roles.js";
 import { organization } from "./tenancy.js";
-import { currentOrg, currentUser } from "./types.js";
+import { currentOrg, currentUser, melpStaff } from "./types.js";
 import { tstzrange } from "./types.js";
 
 export const ruleSet = pgTable(
@@ -33,8 +33,11 @@ export const ruleSet = pgTable(
   (t) => [
     unique().on(t.kind, t.scopeLevel, t.scopeKey),
     check("rule_set_scope_level_check", sql`${t.scopeLevel} IN ('program', 'track', 'tier', 'partner', 'deal')`),
+    // A rule set names a kind and a scope, no values: the API resolves rules inside partner transactions.
+    pgPolicy("rule_set_app_reads", { for: "select", to: melpApp, using: sql`true` }),
+    pgPolicy("rule_set_staff_writes", { for: "insert", to: melpApp, withCheck: melpStaff }),
   ],
-);
+).enableRLS();
 
 export const ruleVersion = pgTable(
   "rule_version",
@@ -67,8 +70,15 @@ export const ruleVersion = pgTable(
       sql`${t.effective} IS NULL OR (lower_inc(${t.effective}) AND NOT upper_inc(${t.effective}) AND NOT lower_inf(${t.effective}))`,
     ),
     check("no_backdating", sql`${t.status} <> 'approved' OR lower(${t.effective}) >= ${t.approvedAt}`),
+    // Drafts and proposals never reach a partner transaction: only approved (and withdrawn) versions.
+    pgPolicy("rule_version_app_reads_approved", {
+      for: "select",
+      to: melpApp,
+      using: sql`${t.status} IN ('approved', 'withdrawn')`,
+    }),
+    pgPolicy("rule_version_staff_all", { for: "all", to: melpApp, using: melpStaff, withCheck: melpStaff }),
   ],
-);
+).enableRLS();
 
 /** Decision history is separate from the current state on rule_version. Staff writes are added with staff auth. */
 export const ruleApproval = pgTable(
@@ -86,6 +96,51 @@ export const ruleApproval = pgTable(
   (t) => [
     check("rule_approval_decision_check", sql`${t.decision} IN ('approved', 'rejected', 'withdrawn')`),
     check("rule_approval_reason_code_check", sql`${t.reasonCode} ~ '^[a-z][a-z0-9_]*$'`),
+    pgPolicy("rule_approval_staff_all", { for: "all", to: melpApp, using: melpStaff, withCheck: melpStaff }),
+  ],
+).enableRLS();
+
+/**
+ * An audited correction (ARCHITECTURE.md §7.5): applying an approved rule
+ * version to a record whose terms were already locked, here a deal's
+ * protection. One staff member proposes it with a reason; a different one
+ * applies or rejects it. The values before and after are kept.
+ */
+export const ruleCorrection = pgTable(
+  "rule_correction",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id),
+    /** The record corrected: a deal_protection row. */
+    targetType: text("target_type").notNull(),
+    targetId: uuid("target_id").notNull(),
+    /** The approved version whose terms the record should have. */
+    ruleVersionId: uuid("rule_version_id")
+      .notNull()
+      .references(() => ruleVersion.id),
+    reasonCode: text("reason_code").notNull(),
+    status: text("status").notNull().default("proposed"),
+    proposedBy: uuid("proposed_by").notNull(),
+    decidedBy: uuid("decided_by"),
+    /** The record's terms before and after, set when the correction is applied. */
+    before: jsonb("before"),
+    after: jsonb("after"),
+    proposedAt: timestamp("proposed_at", { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (t) => [
+    check("rule_correction_target_type", sql`${t.targetType} IN ('deal_protection')`),
+    check("rule_correction_reason_code", sql`${t.reasonCode} ~ '^[a-z][a-z0-9_]*$'`),
+    check("rule_correction_status", sql`${t.status} IN ('proposed', 'applied', 'rejected')`),
+    check("rule_correction_second_person", sql`${t.decidedBy} IS NULL OR ${t.decidedBy} <> ${t.proposedBy}`),
+    check(
+      "rule_correction_decided",
+      sql`(${t.status} = 'proposed') = (${t.decidedBy} IS NULL AND ${t.decidedAt} IS NULL)
+        AND (${t.status} = 'applied') = (${t.before} IS NOT NULL AND ${t.after} IS NOT NULL)`,
+    ),
+    pgPolicy("rule_correction_staff_all", { for: "all", to: melpApp, using: melpStaff, withCheck: melpStaff }),
   ],
 ).enableRLS();
 

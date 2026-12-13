@@ -1,4 +1,4 @@
-/** Tables owned by the organizations module (and its sample tenant table). */
+/** Tables owned by the organizations module. */
 import { sql } from "drizzle-orm";
 import { boolean, check, pgPolicy, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { melpApp } from "./roles.js";
@@ -52,28 +52,5 @@ export const organization = pgTable(
     }),
     // Melp staff review and change any organization (staff API, ADR 0010).
     pgPolicy("organization_staff_all", { for: "all", to: melpApp, using: melpStaff, withCheck: melpStaff }),
-  ],
-).enableRLS();
-
-/**
- * Representative partner-owned table used by the acceptance tests. The deals
- * module replaces it with the real `deal_registration` design in Phase 1.
- */
-export const dealRegistration = pgTable(
-  "deal_registration",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    organizationId: uuid("organization_id")
-      .notNull()
-      .references(() => organization.id),
-    customerName: text("customer_name").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [
-    pgPolicy("tenant_isolation", {
-      for: "all",
-      using: sql`${t.organizationId} = ${currentOrg}`,
-      withCheck: sql`${t.organizationId} = ${currentOrg}`,
-    }),
   ],
 ).enableRLS();
