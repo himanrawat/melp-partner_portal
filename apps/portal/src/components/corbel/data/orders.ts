@@ -62,6 +62,13 @@ export const L = (name: string, qty: number): Line => ({
   price: PRODUCTS[name]?.[0] ?? 0,
   hue: PRODUCTS[name]?.[1] ?? 200,
 });
+/** Who moved a demo order to step `step`: checkout, then payment, then one of the staff. */
+function eventActor(id: string, step: number): string {
+  if (step === 0) return "Checkout";
+  if (step === 1) return "Payment";
+  return STAFF[(id.charCodeAt(id.length - 1) + step) % 2] ?? "Leo Tanaka";
+}
+
 export function seedOrder(
   id: string,
   customer: string,
@@ -78,7 +85,7 @@ export function seedOrder(
   const history: OrderEvent[] = FLOW.slice(0, reach + 1).map((s, i) => ({
     status: s,
     ago: Math.max(2, placed - i * (placed / (reach + 1.4))),
-    by: i === 0 ? "Checkout" : i === 1 ? "Payment" : (STAFF[(id.charCodeAt(id.length - 1) + i) % 2] ?? "Leo Tanaka"),
+    by: eventActor(id, i),
   }));
   return {
     id,

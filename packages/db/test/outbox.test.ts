@@ -33,6 +33,13 @@ async function asTenant<T>(
   }
 }
 
+/** SQL for the event's organization: the session's current one, none, or a literal id. */
+const organizationSql = (organization: string | "current" | null) => {
+  if (organization === "current") return "app_current_org()";
+  if (organization === null) return "NULL";
+  return `'${organization}'::uuid`;
+};
+
 const insertEvent = (
   c: pg.PoolClient,
   organization: string | "current" | null,
@@ -45,8 +52,7 @@ const insertEvent = (
     payload: { dealId: randomUUID() },
     ...overrides,
   };
-  const org =
-    organization === "current" ? "app_current_org()" : organization === null ? "NULL" : `'${organization}'::uuid`;
+  const org = organizationSql(organization);
   return c
     .query(
       `INSERT INTO outbox_event (id, topic, schema_version, organization_id, payload) VALUES ($1, $2, $3, ${org}, $4)`,

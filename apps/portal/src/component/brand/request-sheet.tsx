@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, CircleAlert, Clock, Megaphone, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { BrandDecision, BrandRequest, BrandRequestStatus, BrandRevocation } from "@melp/contracts/draft";
@@ -30,16 +30,20 @@ export function RequestSheet({ returnFocusTo, request, onClose, onRevise, cleare
   const [held, setHeld] = useState<BrandRequest | null>(request);
   if (request !== null && request !== held) setHeld(request);
   const r = cleared ? null : (request ?? held);
-  const footer =
-    r === null ? undefined : r.canRevise ? (
+  let footer: ReactNode;
+  if (r?.canRevise) {
+    footer = (
       <button type="button" className="m-btn m-btn-ink" onClick={() => onRevise(r)}>
         {t("revise")}
       </button>
-    ) : (
+    );
+  } else if (r) {
+    footer = (
       <button type="button" className="m-btn" onClick={onClose}>
         {t("done")}
       </button>
     );
+  }
   return (
     <Sheet
       open={request !== null}

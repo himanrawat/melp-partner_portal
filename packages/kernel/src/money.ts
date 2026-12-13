@@ -52,7 +52,9 @@ export function negate(a: Money): Money {
 
 export function compare(a: Money, b: Money): -1 | 0 | 1 {
   assertSameCurrency(a, b);
-  return a.amountMinor < b.amountMinor ? -1 : a.amountMinor > b.amountMinor ? 1 : 0;
+  if (a.amountMinor < b.amountMinor) return -1;
+  if (a.amountMinor > b.amountMinor) return 1;
+  return 0;
 }
 
 export function isZero(a: Money): boolean {

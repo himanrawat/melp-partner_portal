@@ -118,23 +118,30 @@ export function PillTabs<T extends string>({
     return items.map((it) => {
       const on = it.id === value;
       const inner = renderTabLabel(it, copy, badgeSurface);
-      const cls = `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${ink ? "px-4 py-2.5 text-[13.5px]" : "px-[15px] py-2 text-[13.5px]"}`;
+      const size = ink ? "px-4 py-2.5 text-[13.5px]" : "px-[15px] py-2 text-[13.5px]";
+      const cls = `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${size}`;
       const className = `${cls} relative z-1 transition-colors ${tabHoverClass(on, ink)}`;
-      return copy ? (
-        <span key={it.id} className={cls}>
-          {inner}
-        </span>
-      ) : it.href ? (
-        <Link
-          key={it.id}
-          href={it.href}
-          data-tab={it.id}
-          aria-current={(it.current ?? on) ? "page" : undefined}
-          className={className}
-        >
-          {inner}
-        </Link>
-      ) : (
+      if (copy) {
+        return (
+          <span key={it.id} className={cls}>
+            {inner}
+          </span>
+        );
+      }
+      if (it.href) {
+        return (
+          <Link
+            key={it.id}
+            href={it.href}
+            data-tab={it.id}
+            aria-current={(it.current ?? on) ? "page" : undefined}
+            className={className}
+          >
+            {inner}
+          </Link>
+        );
+      }
+      return (
         <button
           key={it.id}
           type="button"
