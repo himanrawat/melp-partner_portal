@@ -235,10 +235,14 @@ A dependency rule only fails CI if it is configured with error severity; every r
 | Package import rules (§2)   | dependency-cruiser (`.dependency-cruiser.cjs`)                                                                                                                     |
 | Module front-door rule (§3) | Same tool, at error severity. API: cross-module imports may target only `*.module.ts` and `*.public.ts`. Frontends: cross-feature imports only through `index.ts`. |
 | Types                       | TypeScript `strict`, no `any` without a comment explaining why                                                                                                     |
-| Formatting                  | Prettier, run in CI _(to add)_                                                                                                                                     |
+| Formatting                  | Prettier (`prettier.config.mjs`), `pnpm format:check` in CI; see Formatting below                                                                                  |
 | No business literals        | Review checklist; a lint rule can flag suspicious numeric literals in `domain/` but cannot catch every case                                                        |
 | Ownership                   | `CODEOWNERS` _(to add, once owners are named)_: `commercial-rules`, `ledger`, `payouts` and `db` migrations need a second reviewer                                 |
 | All checks                  | `pnpm check` in CI on every push and pull request, plus the database job (`pnpm --filter @melp/db test:integration` against PostgreSQL)                            |
+
+### Formatting
+
+Prettier is the source of truth for formatting; `prettier.config.mjs` holds its settings and `.editorconfig` matches them for editors. Run `pnpm format` before committing. CI runs `pnpm format:check` (also part of `pnpm check`) and fails on any unformatted file. `.prettierignore` lists the generated and history files Prettier must not touch: the lockfile, the OpenAPI output, the outbox registry lock and the Drizzle and Prisma migrations and snapshots. ESLint loads `eslint-config-prettier` last, so it reports correctness only and never style. The commit that first formatted the repository is listed in `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips it.
 
 ## 10. How we work
 
