@@ -156,6 +156,58 @@ describe("basic users (ADR 0012)", () => {
   });
 });
 
+describe("roles a partner admin may never give or take (ADR 0012)", () => {
+  it("never lets the admin grant or remove a Melp role or a partner admin", async () => {
+    const [kim] = (
+      await db.auth.query<{ id: string }>(
+        "INSERT INTO auth_user (name, email) VALUES ('Kim', 'kim@open.example') RETURNING id",
+      )
+    ).rows.map((r) => r.id) as [string];
+    const asAda = (sql: string, params: unknown[]) =>
+      inTransaction(db.app, member(ada, openOrg), (c) => c.query(sql, params));
+    const refused = /row-level security|check constraint/;
+
+    // Grant: an admin or a Melp role, on an existing member or a new one.
+    for (const role of ["partner_admin", "melp_program_admin"]) {
+      await expect(
+        asAda("UPDATE organization_membership SET role = $2 WHERE user_id = $1", [sid, role]),
+      ).rejects.toThrow(refused);
+      await expect(
+        asAda(
+          "INSERT INTO organization_membership (organization_id, user_id, role, status) VALUES ($1, $2, $3, 'active')",
+          [openOrg, kim, role],
+        ),
+      ).rejects.toThrow(refused);
+    }
+    // Remove: the admin's own role or membership stays as Melp set it.
+    expect(
+      (await asAda("UPDATE organization_membership SET role = 'partner_sales' WHERE user_id = $1", [ada])).rowCount,
+    ).toBe(0);
+    // The application role cannot delete memberships at all.
+    await expect(asAda("DELETE FROM organization_membership WHERE user_id = $1", [ada])).rejects.toThrow(
+      /permission denied/,
+    );
+    // Roles and their permissions are Melp's data: the application can only read them.
+    await expect(asAda("INSERT INTO role (name, description) VALUES ('partner_owner', 'x')", [])).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(
+      asAda("INSERT INTO permission_grant (role_name, permission) VALUES ('partner_sales', 'team.manage')", []),
+    ).rejects.toThrow(/permission denied/);
+
+    const roles = await db.owner.query<{ user_id: string; role: string }>(
+      "SELECT user_id, role FROM organization_membership WHERE organization_id = $1 AND user_id IN ($2, $3, $4)",
+      [openOrg, ada, sid, kim],
+    );
+    expect(new Map(roles.rows.map((r) => [r.user_id, r.role]))).toEqual(
+      new Map([
+        [ada, "partner_admin"],
+        [sid, "partner_sales"],
+      ]),
+    );
+  });
+});
+
 describe("subdomains (ADR 0012)", () => {
   it("gives every organization a unique DNS label made from its name", async () => {
     const rows = (

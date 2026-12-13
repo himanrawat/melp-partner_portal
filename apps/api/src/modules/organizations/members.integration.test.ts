@@ -35,6 +35,8 @@ let app: INestApplication;
 let base: string;
 let organizationId: string;
 let adminCookie: string;
+/** Sam's temporary password, to prove the audit trail never holds it. */
+let samTemporaryPassword: string;
 
 type CallInit = {
   method?: string;
@@ -254,6 +256,7 @@ describe("basic users", () => {
     });
     expect(added.res.status).toBe(200);
     const { team: after, temporaryPassword } = AddMemberResponseSchema.parse(added.body);
+    samTemporaryPassword = temporaryPassword;
     expect(after.members.find((m) => m.email === "sam@northwind.example")?.role).toBe("partner_sales");
     const signedIn = await signIn("sam@northwind.example", temporaryPassword);
     expect((await call("/me", { cookie: cookieFrom(signedIn.res) })).body.user).toMatchObject({
@@ -308,6 +311,122 @@ describe("basic users", () => {
       body: { allowMembers: true },
       staff: true,
     });
+  });
+});
+
+describe("the admin's limits", () => {
+  it("never lets a partner admin grant or remove a Melp role or a partner admin", async () => {
+    const members = (await team()).members;
+    const sam = members.find((m) => m.email === "sam@northwind.example")!;
+    const ada = members.find((m) => m.email === "ada@northwind.example")!;
+    for (const role of ["partner_admin", "melp_program_admin"]) {
+      const added = await call("/team/members", {
+        method: "POST",
+        body: { name: "Kim", email: "kim@northwind.example", role },
+        cookie: adminCookie,
+      });
+      expect(added.res.status).toBe(400);
+      const changed = await call(`/team/members/${sam.id}`, { method: "PATCH", body: { role }, cookie: adminCookie });
+      expect(changed.res.status).toBe(400);
+    }
+    const demoted = await call(`/team/members/${ada.id}`, {
+      method: "PATCH",
+      body: { role: "partner_sales" },
+      cookie: adminCookie,
+    });
+    expect(demoted.res.status).toBe(404);
+    const after = (await team()).members;
+    expect(after.filter((m) => m.role === "partner_admin").map((m) => m.email)).toEqual(["ada@northwind.example"]);
+    expect(after.find((m) => m.id === sam.id)?.role).toBe(sam.role);
+    expect((await db.auth.query("SELECT 1 FROM auth_user WHERE email = 'kim@northwind.example'")).rowCount).toBe(0);
+  });
+});
+
+describe("audit of team changes", () => {
+  it("records each admin change once, with the role and status before and after", async () => {
+    const adaId = await userIdOf("ada@northwind.example");
+    const membershipOf = async (email: string) =>
+      (
+        await db.owner.query<{ id: string }>(
+          "SELECT id FROM organization_membership WHERE organization_id = $1 AND user_id = $2",
+          [organizationId, await userIdOf(email)],
+        )
+      ).rows[0]!.id;
+    const events = async () =>
+      (
+        await db.owner.query(
+          `SELECT * FROM audit_event WHERE organization_id = $1 AND actor_kind = 'partner' AND target_type = 'membership'
+           ORDER BY occurred_at, id`,
+          [organizationId],
+        )
+      ).rows;
+    const fact = (
+      action: string,
+      email: string,
+      change: Partial<Record<"role_before" | "role_after" | "status_before" | "status_after", string>>,
+    ) =>
+      membershipOf(email).then((targetId) => ({
+        action,
+        target_id: targetId,
+        actor_user_id: adaId,
+        role_before: null,
+        role_after: null,
+        status_before: null,
+        status_after: null,
+        ...change,
+      }));
+    const expected = await Promise.all([
+      fact("join_request.accepted", "joe@northwind.example", {
+        role_before: "partner_sales",
+        role_after: "partner_finance",
+        status_before: "pending",
+        status_after: "active",
+      }),
+      fact("join_request.declined", "eve@northwind.example", { status_before: "pending", status_after: "removed" }),
+      fact("member.added", "sam@northwind.example", { role_after: "partner_sales", status_after: "active" }),
+      fact("member.role_changed", "sam@northwind.example", {
+        role_before: "partner_sales",
+        role_after: "partner_marketing",
+      }),
+    ]);
+    const rows = await events();
+    // Refused attempts (400, 403, 404, 409) wrote nothing: exactly these four changes are recorded.
+    expect(
+      rows.map(({ action, target_id, actor_user_id, role_before, role_after, status_before, status_after }) => ({
+        action,
+        target_id,
+        actor_user_id,
+        role_before,
+        role_after,
+        status_before,
+        status_after,
+      })),
+    ).toEqual(expected);
+    expect(JSON.stringify(rows)).not.toContain(samTemporaryPassword);
+
+    // Saving the role a member already has changes nothing and is not audited.
+    const sam = (await team()).members.find((m) => m.email === "sam@northwind.example")!;
+    const same = await call(`/team/members/${sam.id}`, {
+      method: "PATCH",
+      body: { role: sam.role },
+      cookie: adminCookie,
+    });
+    expect(same.res.status).toBe(200);
+    expect(await events()).toHaveLength(rows.length);
+  });
+
+  it("shows the admin the change in GET /audit-events", async () => {
+    const { res, body } = await call("/audit-events", { cookie: adminCookie });
+    expect(res.status).toBe(200);
+    expect(body.events).toContainEqual(
+      expect.objectContaining({
+        action: "member.role_changed",
+        roleBefore: "partner_sales",
+        roleAfter: "partner_marketing",
+        statusBefore: null,
+        statusAfter: null,
+      }),
+    );
   });
 });
 
