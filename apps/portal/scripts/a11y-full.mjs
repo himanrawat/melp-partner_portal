@@ -38,6 +38,35 @@ const user = {
   mustChangePassword: false,
   onboardingRequired: false,
 };
+/** GET /team (B-3): the admin, a colleague and a pending join request; "team-alone" is the admin only. */
+const TEAM_REQUEST_ID = "33333333-3333-4333-8333-333333333333";
+function teamFor(state) {
+  const at = "2026-12-01T09:00:00.000Z";
+  const admin = { id: "44444444-4444-4444-8444-444444444444", userId: user.id, name: user.name, email: user.email };
+  const members = [{ ...admin, role: "partner_admin", joinedAt: at }];
+  const joinRequests = [];
+  if (state !== "team-alone") {
+    members.push({
+      id: "55555555-5555-4555-8555-555555555555",
+      userId: "66666666-6666-4666-8666-666666666666",
+      name: "Sam Sales",
+      email: "sam@example.test",
+      role: "partner_sales",
+      joinedAt: at,
+    });
+    joinRequests.push({
+      id: TEAM_REQUEST_ID,
+      userId: "77777777-7777-4777-8777-777777777777",
+      name: "Joe Join",
+      email: "joe@example.test",
+      requestedAt: at,
+    });
+  }
+  return { members, joinRequests, allowMembers: true, refreshedAt: new Date().toISOString() };
+}
+/** How long "team-slow" holds GET /team, so the page's loading state can be seen. */
+const SLOW_TEAM_MS = 2500;
+
 let browser;
 let scanned = 0;
 let portal;
@@ -69,6 +98,18 @@ function mockApi() {
         ),
       );
       return;
+    }
+    // GET /team (B-3): the team, an outage of this read alone ("team-down"), a slow read, or 403 for a basic role.
+    if (request.url === "/team") {
+      const reply = (code, body) => {
+        response.writeHead(code, { "content-type": "application/json" });
+        response.end(JSON.stringify(body));
+      };
+      if (state === "team-down") return reply(503, { error: { code: "unavailable", message: "Down" } });
+      if (state === "sales")
+        return reply(403, { error: { code: "forbidden", message: "Your role cannot view the team." } });
+      if (state === "team-slow") return void setTimeout(() => reply(status, teamFor(state)), SLOW_TEAM_MS);
+      return reply(status, teamFor(state));
     }
     response.writeHead(request.url === "/me" || request.url === "/me/organizations" ? status : 404, {
       "content-type": "application/json",
@@ -230,6 +271,83 @@ async function actionCenterChecks() {
   await runSequentially(tasks);
 }
 
+/** The browser's call to the API for a team change, answered with CORS headers like the real API. */
+function fulfilJson(route, body) {
+  return route.fulfill({
+    status: route.request().method() === "OPTIONS" ? 204 : 200,
+    headers: {
+      "access-control-allow-origin": base,
+      "access-control-allow-credentials": "true",
+      "access-control-allow-methods": "GET, POST, PATCH, OPTIONS",
+      "access-control-allow-headers": "content-type",
+      "content-type": "application/json",
+    },
+    body: route.request().method() === "OPTIONS" ? "" : JSON.stringify(body),
+  });
+}
+
+/**
+ * Team (B-3) in English and Arabic: the loading state while GET /team is
+ * slow, then a join request shown as pending and accepted with the keyboard;
+ * the result is announced and focus moves to the members heading.
+ */
+async function teamCheck(locale) {
+  const copy = JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), "utf8"));
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  await context.addCookies([{ name: "a11y-state", value: "team-slow", url: base }]);
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}/${locale}/team`, { waitUntil: "commit" });
+    const loading = page.locator('[aria-busy="true"] output').first();
+    await loading.waitFor({ state: "attached" });
+    if ((await loading.innerText()) !== copy.Workspace.loading)
+      throw new Error(`${locale}/team: loading state says "${await loading.innerText()}"`);
+    await page.locator("#team-members").waitFor();
+    process.stdout.write(`PASS team ${locale} loading\n`);
+
+    const pending = page.getByText(copy.Team.requestPending, { exact: true });
+    if ((await pending.count()) !== 1) throw new Error(`${locale}/team: join request is not shown as pending`);
+    const accepted = teamFor("team-alone");
+    await page.route(`**/team/join-requests/${TEAM_REQUEST_ID}/accept`, (route) =>
+      fulfilJson(route, {
+        ...accepted,
+        members: [
+          ...accepted.members,
+          {
+            id: TEAM_REQUEST_ID,
+            userId: "77777777-7777-4777-8777-777777777777",
+            name: "Joe Join",
+            email: "joe@example.test",
+            role: "partner_sales",
+            joinedAt: "2026-12-02T09:00:00.000Z",
+          },
+        ],
+      }),
+    );
+    await page.locator(`#accept-${TEAM_REQUEST_ID}`).focus();
+    await page.keyboard.press("Enter");
+    const notice = copy.Team.requestAccepted.replace("{name}", "Joe Join");
+    await page.locator('p[role="status"]', { hasText: notice }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "team-members");
+    // Contrast is measured on settled colours: wait for transitions (the saved row fading in) to end.
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every(
+          (animation) => animation.playState !== "running" || animation.effect?.getTiming().iterations === Infinity,
+        ),
+    );
+    const report = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    if (report.violations.length)
+      throw new Error(
+        `${locale}/team after accept: ${report.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(" ")}`).join(", ")}`,
+      );
+    process.stdout.write(`PASS team ${locale} keyboard accept/announcement/focus\n`);
+  } finally {
+    await context.close();
+  }
+}
+
 async function interactionChecks() {
   const context = await browser.newContext({
     viewport: { width: 390, height: 900 },
@@ -311,6 +429,9 @@ try {
         () => scan(locale, "home", width, "actions-down"),
         () => scan(locale, "earnings", width, "sales"),
         () => scan(locale, "home", width, "picker"),
+        () => scan(locale, "team", width, "team-alone"),
+        () => scan(locale, "team", width, "team-down"),
+        () => scan(locale, "team", width, "sales"),
       ]),
     );
     await runSequentially(scanTasks);
@@ -318,6 +439,7 @@ try {
   }
   await interactionChecks();
   await actionCenterChecks();
+  await runSequentially(["en", "ar"].map((locale) => () => teamCheck(locale)));
   await runSequentially(["en", "ar"].map((locale) => () => scan(locale, "home", 320)));
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.stack : String(error)}\n`);

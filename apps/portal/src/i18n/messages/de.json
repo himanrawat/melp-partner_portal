@@ -527,8 +527,7 @@
     "intro": "Wer im Partnerkonto von {org} arbeitet und was jede Person öffnen kann.",
     "membersTitle": "Mitglieder",
     "memberCount": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
-    "membersNotConnected": "Weitere Mitglieder erscheinen hier, sobald die Teamliste verbunden ist.",
-    "onlyYouAdmin": "Sie sind bisher das einzige Mitglied. Fügen Sie die Kollegen hinzu, die Geschäfte registrieren, Einnahmen prüfen oder Markenanfragen bearbeiten.",
+    "onlyYouAddBody": "Fügen Sie die Kollegen hinzu, die Geschäfte registrieren, Einnahmen prüfen oder Markenanfragen bearbeiten.",
     "onlyYou": "Sie sind bisher das einzige Mitglied.",
     "you": "Sie",
     "joined": "Beigetreten am {date}",
@@ -566,6 +565,7 @@
     "requestsBody": "Personen aus Ihrem Unternehmen, die sich registriert und den Beitritt angefragt haben. Wählen Sie eine Rolle und nehmen Sie an oder lehnen Sie ab.",
     "requestsNotAllowed": "Melp hat für dieses Konto keine weiteren Mitglieder freigegeben, daher können diese Anfragen nicht angenommen werden. Wenden Sie sich an Melp, um das zu ändern.",
     "requested": "Angefragt am {date}",
+    "requestPending": "Ausstehend",
     "accept": "Annehmen",
     "decline": "Ablehnen",
     "requestAccepted": "{name} ist dem Team beigetreten.",
@@ -582,7 +582,9 @@
     "errorTitle": "Die Teamliste ist nicht verfügbar",
     "errorBody": "Wir konnten das Team nicht laden. Statt veralteter Angaben zeigen wir nichts an. Es wurden keine Rollen geändert.",
     "neverRefreshed": "In dieser Sitzung noch nicht geladen",
-    "lastRefresh": "Zuletzt geladen {time}"
+    "lastRefresh": "Zuletzt geladen {time}",
+    "noAccessTitle": "Nur Ihr Partner-Admin kann das Team öffnen",
+    "noAccessBody": "Ihre Rolle umfasst die Teamliste nicht. Wenden Sie sich an den Partner-Admin Ihrer Organisation, wenn jemand hinzugefügt oder eine Rolle geändert werden soll."
   },
   "Deals": {
     "intro": "Registrieren Sie Pre-Sales-Deals und Empfehlungen für {org} und verfolgen Sie jeden Vorgang von der Einreichung bis zur Entscheidung von Melp.",

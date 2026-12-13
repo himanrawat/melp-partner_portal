@@ -85,6 +85,9 @@ function Request({ request, allowMembers, problem, admins, onAccept, onDecline }
           {request.email}
         </p>
         <p className="cb-faint text-[12px]">
+          <span className="cb-well me-1.5 inline-block rounded-full px-2 py-px text-[11.5px] font-semibold">
+            {t("requestPending")}
+          </span>
           <time dateTime={request.requestedAt}>{t("requested", { date: fmt.day(request.requestedAt) })}</time>
         </p>
       </div>

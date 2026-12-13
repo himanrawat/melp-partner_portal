@@ -527,8 +527,7 @@
     "intro": "Quién trabaja en la cuenta de partner de {org} y qué puede abrir cada persona.",
     "membersTitle": "Miembros",
     "memberCount": "{count, plural, one {# miembro} other {# miembros}}",
-    "membersNotConnected": "Los demás miembros aparecerán aquí cuando la lista del equipo esté conectada.",
-    "onlyYouAdmin": "Por ahora es el único miembro. Añada a los compañeros que registrarán oportunidades, revisarán ingresos o gestionarán solicitudes de marca.",
+    "onlyYouAddBody": "Añada a los compañeros que registrarán oportunidades, revisarán ingresos o gestionarán solicitudes de marca.",
     "onlyYou": "Por ahora es el único miembro.",
     "you": "usted",
     "joined": "Se unió el {date}",
@@ -566,6 +565,7 @@
     "requestsBody": "Personas de su empresa que se registraron y pidieron unirse. Elija un rol y luego acepte o rechace.",
     "requestsNotAllowed": "Melp no ha permitido más miembros en esta cuenta, así que estas solicitudes no se pueden aceptar. Contacte con Melp para cambiarlo.",
     "requested": "Pedido el {date}",
+    "requestPending": "Pendiente",
     "accept": "Aceptar",
     "decline": "Rechazar",
     "requestAccepted": "{name} se ha unido al equipo.",
@@ -582,7 +582,9 @@
     "errorTitle": "La lista del equipo no está disponible",
     "errorBody": "No pudimos cargar el equipo, así que no mostramos nada en lugar de datos desactualizados. No se cambió ningún rol.",
     "neverRefreshed": "Aún no se ha cargado en esta sesión",
-    "lastRefresh": "Última carga: {time}"
+    "lastRefresh": "Última carga: {time}",
+    "noAccessTitle": "Solo su administrador de partner puede abrir Equipo",
+    "noAccessBody": "Su rol no incluye la lista del equipo. Pida al administrador de partner de su organización que añada a alguien o cambie un rol si hace falta."
   },
   "Deals": {
     "intro": "Registra oportunidades de preventa y referidos de {org} y sigue cada uno desde el envío hasta la decisión de Melp.",

@@ -527,8 +527,7 @@
     "intro": "Ai đang làm việc trong tài khoản đối tác của {org}, và mỗi người mở được những gì.",
     "membersTitle": "Thành viên",
     "memberCount": "{count, plural, other {# thành viên}}",
-    "membersNotConnected": "Các thành viên khác sẽ hiện ở đây khi danh sách nhóm được kết nối.",
-    "onlyYouAdmin": "Hiện bạn là thành viên duy nhất. Hãy thêm những đồng nghiệp sẽ đăng ký giao dịch, xem thu nhập hoặc xử lý yêu cầu thương hiệu.",
+    "onlyYouAddBody": "Hãy thêm những đồng nghiệp sẽ đăng ký giao dịch, xem thu nhập hoặc xử lý yêu cầu thương hiệu.",
     "onlyYou": "Hiện bạn là thành viên duy nhất.",
     "you": "bạn",
     "joined": "Tham gia ngày {date}",
@@ -566,6 +565,7 @@
     "requestsBody": "Những người trong công ty bạn đã đăng ký và yêu cầu tham gia. Chọn vai trò, rồi chấp nhận hoặc từ chối.",
     "requestsNotAllowed": "Melp chưa cho phép thêm thành viên vào tài khoản này, nên không thể chấp nhận các yêu cầu này. Hãy liên hệ Melp để thay đổi.",
     "requested": "Yêu cầu ngày {date}",
+    "requestPending": "Đang chờ",
     "accept": "Chấp nhận",
     "decline": "Từ chối",
     "requestAccepted": "{name} đã tham gia nhóm.",
@@ -582,7 +582,9 @@
     "errorTitle": "Không có danh sách nhóm",
     "errorBody": "Chúng tôi không tải được nhóm nên không hiển thị gì thay vì dữ liệu cũ. Không vai trò nào bị thay đổi.",
     "neverRefreshed": "Chưa tải trong phiên này",
-    "lastRefresh": "Tải lần cuối {time}"
+    "lastRefresh": "Tải lần cuối {time}",
+    "noAccessTitle": "Chỉ quản trị viên đối tác mới mở được Nhóm",
+    "noAccessBody": "Vai trò của bạn không bao gồm danh sách nhóm. Hãy nhờ quản trị viên đối tác của tổ chức bạn thêm người hoặc đổi vai trò khi cần."
   },
   "Deals": {
     "intro": "Đăng ký các thương vụ tiền bán hàng và lượt giới thiệu cho {org}, theo dõi từng mục từ lúc gửi đến khi Melp quyết định.",

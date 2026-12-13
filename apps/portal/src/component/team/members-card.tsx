@@ -7,6 +7,7 @@ import type { BasicRole } from "@melp/contracts";
 import { initialsOf } from "../../lib/initials";
 import { SelectMenu } from "../form/select-menu";
 import { useDateFormat } from "../format/use-date-format";
+import { StatePanel } from "../state/state-panel";
 import { BASIC_ROLES, isBasicRole, type FailureKey, type MemberRow, type Problems } from "./team-model";
 
 type Props = Readonly<{
@@ -17,14 +18,13 @@ type Props = Readonly<{
   /** Role changes that did not save, by row key, each shown under its member until that member's next change. */
   problems: Problems;
   admins: readonly string[];
-  connected: boolean;
   onRole: (row: MemberRow, role: BasicRole) => void;
 }>;
 
 export const MEMBERS_HEADING_ID = "team-members";
 
 /** Everyone in the partner account and their role; admins change roles in place. */
-export function MembersCard({ rows, manage, saving, problems, admins, connected, onRole }: Props) {
+export function MembersCard({ rows, manage, saving, problems, admins, onRole }: Props) {
   const t = useTranslations("Team");
   return (
     <Land i={0} className="cb-pane p-5 max-sm:p-4" aria-labelledby={MEMBERS_HEADING_ID}>
@@ -34,9 +34,7 @@ export function MembersCard({ rows, manage, saving, problems, admins, connected,
           <h2 id={MEMBERS_HEADING_ID} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">
             {t("membersTitle")}
           </h2>
-          <p className="cb-faint text-[12.5px]">
-            {connected ? t("memberCount", { count: rows.length }) : t("membersNotConnected")}
-          </p>
+          <p className="cb-faint text-[12.5px]">{t("memberCount", { count: rows.length })}</p>
         </div>
       </header>
       <ul className="grid">
@@ -52,10 +50,15 @@ export function MembersCard({ rows, manage, saving, problems, admins, connected,
           />
         ))}
       </ul>
-      {connected && rows.length === 1 && (
-        <p className="cb-muted mt-2 border-t border-(--cb-line) pt-3 text-[13px] leading-relaxed">
-          {t(manage ? "onlyYouAdmin" : "onlyYou")}
-        </p>
+      {rows.length === 1 && (
+        <StatePanel
+          kind="empty"
+          size="compact"
+          headingLevel={3}
+          className="mt-2 border-t border-(--cb-line) pt-3"
+          title={t("onlyYou")}
+          description={manage ? t("onlyYouAddBody") : undefined}
+        />
       )}
     </Land>
   );
