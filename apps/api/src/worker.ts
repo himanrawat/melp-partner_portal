@@ -4,7 +4,7 @@ import { OUTBOX_REGISTRY } from "@melp/contracts";
 import { NestFactory } from "@nestjs/core";
 import { createPool } from "./platform/database/database.js";
 import { LedgerPostingConsumer, assertLedgerLogin } from "./modules/ledger/ledger-posting.consumer.js";
-import { assertNotifyLogin, notificationConsumers } from "./modules/notifications/notification-consumers.js";
+import { assertNotifyLogin, notificationConsumers } from "./modules/notifications/notifications.public.js";
 import { createLogger } from "./platform/observability/logger.js";
 import { loadWorkerConfig } from "./platform/worker/worker-config.js";
 import { WorkerModule } from "./platform/worker/worker.module.js";

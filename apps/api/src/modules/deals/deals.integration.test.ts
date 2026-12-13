@@ -19,7 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../../app.module.js";
 import { configureApp } from "../../platform/http/configure-app.js";
 import { createSignedInAccount, TEST_PORTAL } from "../../test-fixtures/accounts.js";
-import { notificationConsumers } from "../notifications/notification-consumers.js";
+import { notificationConsumers } from "../notifications/notifications.public.js";
 
 /*
  * Deals and referrals end to end (docs/PHASES.md B-4) under the real logins.

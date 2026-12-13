@@ -1,4 +1,4 @@
-import type { DealDetail, DealListResponse, DealSummary, Protection } from "@melp/contracts/draft";
+import type { DealDetail, DealListResponse, DealSummary, Protection } from "@melp/contracts";
 
 const MS_PER_DAY = 86_400_000;
 
@@ -32,6 +32,7 @@ export type ExtensionView = "available" | "requested" | "granted" | "denied" | "
  * policy conclusion from them.
  */
 export function extensionView(protection: Protection, canExtend: boolean): ExtensionView {
+  if (protection.extension === null) return "unavailable";
   const { state } = protection.extension;
   if (state === "requested") return "requested";
   if (canExtend) return "available";

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { FlaskConical } from "lucide-react";
-import type { DealDetail, DealListResponse } from "@melp/contracts/draft";
+import type { DealDetail, DealListResponse } from "@melp/contracts";
 import { DEV_FIXTURE_MARKER } from "../../components/home/fixtures/actions";
 import type { ApiResult } from "../../lib/api/result";
 import { SelectMenu } from "../form/select-menu";
@@ -136,7 +136,7 @@ function createDevApi() {
     },
     requestExtension: (id) =>
       change(id, (d) =>
-        d.kind !== "deal"
+        d.kind !== "deal" || d.protection.extension === null
           ? d
           : {
               ...d,

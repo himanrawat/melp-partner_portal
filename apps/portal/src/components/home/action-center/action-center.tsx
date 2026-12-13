@@ -156,8 +156,10 @@ function Groups({
 }
 
 /** Message arguments each action type's title and body use. */
-function argsOf(item: ActionItem): Record<string, string | number> {
+function argsOf(item: ActionItem, day: (iso: string) => string): Record<string, string | number> {
   switch (item.type) {
+    case "deals.terms_changed":
+      return { ruleKind: item.params.ruleKind, date: day(item.params.effectiveFrom) };
     case "deals.protection_expiring":
     case "deals.awaiting_decision":
       return { customer: item.params.customer };
@@ -181,7 +183,7 @@ function Row({ item, target, delay }: Readonly<{ item: ActionItem; target: Targe
   const t = useTranslations("Actions");
   const tNav = useTranslations("Nav");
   const fmt = useDateFormat();
-  const args = argsOf(item);
+  const args = argsOf(item, fmt.day);
   const dueKey = item.kind === "waiting" ? "expected" : "due";
   return (
     <motion.li

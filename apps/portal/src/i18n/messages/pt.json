@@ -280,6 +280,10 @@
       "awaiting_decision": {
         "title": "A Melp está a analisar o negócio de {customer}",
         "body": "Será avisado quando for aprovado ou precisar de alterações."
+      },
+      "terms_changed": {
+        "title": "A Melp atualizou {ruleKind, select, deal_policy {os termos de registro de negócios} other {o calendário comercial}}",
+        "body": "A nova versão vale a partir de {date}. Abra Negócios para ver o que muda nos novos registros."
       }
     },
     "earnings": {
@@ -587,6 +591,9 @@
     "noAccessBody": "A sua função não inclui a lista da equipa. Peça ao administrador de parceiro da sua organização para adicionar alguém ou alterar uma função, se for preciso."
   },
   "Deals": {
+    "noAccessTitle": "Apenas administradores do parceiro e membros de vendas podem abrir Negócios",
+    "noAccessBody": "Sua função não inclui negócios e indicações. Peça acesso ao administrador do parceiro da sua organização, se precisar.",
+    "formerMember": "Ex-membro",
     "intro": "Registe oportunidades de pré-venda e referências de {org} e acompanhe cada uma desde a submissão até à decisão da Melp.",
     "loading": "A carregar oportunidades e referências",
     "errorTitle": "As oportunidades e referências não estão disponíveis",

@@ -11,7 +11,7 @@ import {
   type DealSummary,
   type DealTab,
   type Eligibility,
-} from "@melp/contracts/draft";
+} from "@melp/contracts";
 import { Land } from "../../components/corbel/components/land";
 import { Segmented, segmentTabId } from "../../components/corbel/components/segmented";
 import { SelectMenu } from "../form/select-menu";
@@ -290,7 +290,7 @@ function Table({
                 )}
               </td>
               <td className="cb-muted px-3.5 py-2 whitespace-nowrap max-lg:hidden" dir="auto">
-                {d.owner}
+                {d.owner ?? t("formerMember")}
               </td>
               <td className="cb-muted py-2 ps-3.5 pe-5 whitespace-nowrap max-sm:hidden">
                 <time dateTime={d.updatedAt}>{fmt.day(d.updatedAt)}</time>

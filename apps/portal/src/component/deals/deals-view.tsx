@@ -11,7 +11,7 @@ import {
   type DealListResponse,
   type DealSummary,
   type RegisterRequest,
-} from "@melp/contracts/draft";
+} from "@melp/contracts";
 import { DealList } from "./deal-list";
 import { DealDetailView, BackButton, DETAIL_HEADING, type DetailAction } from "./deal-detail";
 import { dealsApi, type DealQuery, type DealsApi } from "./deals-api";
@@ -20,21 +20,23 @@ import { Land } from "../../components/corbel/components/land";
 import { RetryButton } from "../state/retry-button";
 import { StatePanel } from "../state/state-panel";
 import type { StateKind } from "../state/state-kind";
-import { LIST_HEADING, problemText, Skeleton, Unavailable } from "./deals-parts";
+import { LIST_HEADING, NoAccess, problemText, Skeleton, Unavailable } from "./deals-parts";
 import { REGISTER_HEADING, RegisterForm, type RegisterOutcome } from "./register-form";
 import { useFocusRecovery } from "../layout/use-focus-recovery";
 import { nextListFailure } from "../../lib/api/failure";
 import type { Values } from "./register-fields";
 
 /**
- * What the Deals page shows. `ready` with `data: null` means there is no
- * deals source yet (before backend phase B-4): the page explains
- * registration and eligibility, and a registration can be tried but fails
- * with what was typed kept.
+ * What the Deals page shows, from GET /deals (deals-source.ts). `ready` with
+ * `data: null` means nothing is known about the account's records yet (the
+ * development preview's "not connected" case): the page explains
+ * registration, and a registration can be tried. `noAccess`: this role may
+ * not see deals.
  */
 export type DealsState =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "ready"; data: DealListResponse | null }>
+  | Readonly<{ status: "noAccess" }>
   | Readonly<{ status: "error"; lastRefreshedAt: string | null }>;
 
 export type DealsViewProps = Readonly<{
@@ -47,6 +49,7 @@ export type DealsViewProps = Readonly<{
 export function DealsView({ state, onRetry, api = dealsApi }: DealsViewProps) {
   if (state.status === "loading") return <Skeleton />;
   if (state.status === "error") return <Unavailable lastRefreshedAt={state.lastRefreshedAt} onRetry={onRetry} />;
+  if (state.status === "noAccess") return <NoAccess />;
   return <Deals initial={state.data} api={api} />;
 }
 

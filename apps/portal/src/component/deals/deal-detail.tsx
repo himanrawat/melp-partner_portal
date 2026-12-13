@@ -3,13 +3,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { ArrowLeft, Check, CircleAlert, Clock3, ExternalLink, Minus, RotateCw, Star, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  AddInfoRequestSchema,
-  type Activity,
-  type DealDetail,
-  type Protection,
-  type Workspace,
-} from "@melp/contracts/draft";
+import { AddInfoRequestSchema, type Activity, type DealDetail, type Protection, type Workspace } from "@melp/contracts";
 import { Land } from "../../components/corbel/components/land";
 import { useDateFormat } from "../format/use-date-format";
 import {
@@ -17,6 +11,7 @@ import {
   nextAction,
   progressSteps,
   protectionLeft,
+  type ExtensionView,
   type FailureKey,
   type Step,
   type StepState,
@@ -566,6 +561,31 @@ function ProtectionCard({
           <p className="cb-muted text-[12.5px]">{t("protectionEnds", { date: fmt.day(protection.endsAt) })}</p>
         </div>
       )}
+      {extension !== null && (
+        <ExtensionTerms extension={extension} view={view} busy={busy} blocked={blocked} onExtend={onExtend} />
+      )}
+      {failure && <Problem failure={failure} kept="kept" change />}
+    </Land>
+  );
+}
+
+/** The extension terms fixed when protection started, and the request button or its state. */
+function ExtensionTerms({
+  extension,
+  view,
+  busy,
+  blocked,
+  onExtend,
+}: Readonly<{
+  extension: NonNullable<Protection["extension"]>;
+  view: ExtensionView;
+  busy: boolean;
+  blocked: boolean;
+  onExtend: () => void;
+}>) {
+  const t = useTranslations("Deals");
+  return (
+    <>
       <dl className="mt-1">
         <Fact label={t("extensionsLabel")}>
           {t("extensionsUsed", { used: extension.used, allowed: extension.allowed })}
@@ -588,8 +608,7 @@ function ProtectionCard({
       {view === "denied" && extension.reason !== null && (
         <p className="cb-muted text-[13px]">{t(`reason_${extension.reason}`)}</p>
       )}
-      {failure && <Problem failure={failure} kept="kept" change />}
-    </Land>
+    </>
   );
 }
 
@@ -674,8 +693,8 @@ function Details({ deal }: Readonly<{ deal: DealDetail }>) {
         <Fact label={t("field_notes")}>
           {deal.notes === null ? none : <span className="whitespace-pre-line">{deal.notes}</span>}
         </Fact>
-        <Fact label={t("submittedBy")}>{deal.submittedBy}</Fact>
-        <Fact label={t("colOwner")}>{deal.owner}</Fact>
+        <Fact label={t("submittedBy")}>{deal.submittedBy ?? t("formerMember")}</Fact>
+        <Fact label={t("colOwner")}>{deal.owner ?? t("formerMember")}</Fact>
       </dl>
     </Land>
   );

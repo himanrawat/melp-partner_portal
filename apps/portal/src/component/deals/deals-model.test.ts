@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DealDetail, DealListResponse, Protection } from "@melp/contracts/draft";
+import type { DealDetail, DealListResponse, Protection } from "@melp/contracts";
 import {
   extensionView,
   failureKey,

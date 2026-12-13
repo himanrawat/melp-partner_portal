@@ -280,6 +280,10 @@
       "awaiting_decision": {
         "title": "Melp prüft das Geschäft mit {customer}",
         "body": "Sie werden informiert, wenn es genehmigt wird oder Änderungen braucht."
+      },
+      "terms_changed": {
+        "title": "Melp hat {ruleKind, select, deal_policy {die Bedingungen für die Deal-Registrierung} other {den Geschäftskalender}} aktualisiert",
+        "body": "Die neue Version gilt ab {date}. Öffnen Sie Geschäfte, um zu sehen, was sich für neue Registrierungen ändert."
       }
     },
     "earnings": {
@@ -587,6 +591,9 @@
     "noAccessBody": "Ihre Rolle umfasst die Teamliste nicht. Wenden Sie sich an den Partner-Admin Ihrer Organisation, wenn jemand hinzugefügt oder eine Rolle geändert werden soll."
   },
   "Deals": {
+    "noAccessTitle": "Nur Partner-Admins und Vertriebsmitglieder können Geschäfte öffnen",
+    "noAccessBody": "Ihre Rolle umfasst keine Deals und Empfehlungen. Bitten Sie den Partner-Admin Ihrer Organisation um Zugriff, falls Sie ihn brauchen.",
+    "formerMember": "Ehemaliges Mitglied",
     "intro": "Registrieren Sie Pre-Sales-Deals und Empfehlungen für {org} und verfolgen Sie jeden Vorgang von der Einreichung bis zur Entscheidung von Melp.",
     "loading": "Deals und Empfehlungen werden geladen",
     "errorTitle": "Deals und Empfehlungen sind nicht verfügbar",

@@ -7,7 +7,7 @@ import {
   type DealStatus,
   type DealTab,
   type RegisterRequest,
-} from "@melp/contracts/draft";
+} from "@melp/contracts";
 import { apiRead, apiSend } from "../../lib/api/client";
 import type { ApiResult } from "../../lib/api/result";
 
@@ -15,9 +15,9 @@ import type { ApiResult } from "../../lib/api/result";
 export type DealQuery = Readonly<{ tab: DealTab; status: DealStatus | null; q: string }>;
 
 /**
- * Every deals call the portal makes. The endpoints are the draft ones in
- * @melp/contracts/draft (deals.ts); until backend phase B-4 builds them, each
- * call fails and the page keeps what it showed and what was typed.
+ * Every deals call the portal makes (contract deals.ts). Adding information,
+ * extensions and workspaces are not served yet; the API's `actions` keep
+ * their buttons hidden, and a call that fails keeps what was shown and typed.
  */
 export type DealsApi = Readonly<{
   list: (query: DealQuery) => Promise<ApiResult<DealListResponse>>;

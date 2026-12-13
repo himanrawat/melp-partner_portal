@@ -4,7 +4,7 @@ import {
   RegisterRequestSchema,
   type DealKind,
   type RegisterRequest,
-} from "@melp/contracts/draft";
+} from "@melp/contracts";
 
 export type FieldKey = keyof typeof RegisterFieldSchemas;
 export type Values = Readonly<Partial<Record<FieldKey, string>>>;

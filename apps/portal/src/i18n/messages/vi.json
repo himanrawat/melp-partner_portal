@@ -280,6 +280,10 @@
       "awaiting_decision": {
         "title": "Melp đang xem xét giao dịch {customer}",
         "body": "Bạn sẽ được thông báo khi giao dịch được duyệt hoặc cần chỉnh sửa."
+      },
+      "terms_changed": {
+        "title": "Melp đã cập nhật {ruleKind, select, deal_policy {điều khoản đăng ký giao dịch} other {lịch làm việc}}",
+        "body": "Phiên bản mới áp dụng từ {date}. Mở Cơ hội kinh doanh để xem những thay đổi với đăng ký mới."
       }
     },
     "earnings": {
@@ -587,6 +591,9 @@
     "noAccessBody": "Vai trò của bạn không bao gồm danh sách nhóm. Hãy nhờ quản trị viên đối tác của tổ chức bạn thêm người hoặc đổi vai trò khi cần."
   },
   "Deals": {
+    "noAccessTitle": "Chỉ quản trị viên đối tác và thành viên bán hàng mới mở được Cơ hội kinh doanh",
+    "noAccessBody": "Vai trò của bạn không bao gồm giao dịch và giới thiệu. Hãy nhờ quản trị viên đối tác của tổ chức cấp quyền nếu cần.",
+    "formerMember": "Cựu thành viên",
     "intro": "Đăng ký các thương vụ tiền bán hàng và lượt giới thiệu cho {org}, theo dõi từng mục từ lúc gửi đến khi Melp quyết định.",
     "loading": "Đang tải thương vụ và lượt giới thiệu",
     "errorTitle": "Không thể xem thương vụ và lượt giới thiệu",
