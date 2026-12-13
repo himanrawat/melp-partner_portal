@@ -527,8 +527,7 @@
     "intro": "Qui travaille dans le compte partenaire de {org}, et ce que chaque personne peut ouvrir.",
     "membersTitle": "Membres",
     "memberCount": "{count, plural, one {# membre} other {# membres}}",
-    "membersNotConnected": "Les autres membres apparaîtront ici une fois la liste de l'équipe reliée.",
-    "onlyYouAdmin": "Vous êtes le seul membre pour l'instant. Ajoutez les collègues qui enregistreront des affaires, suivront les revenus ou géreront les demandes de marque.",
+    "onlyYouAddBody": "Ajoutez les collègues qui enregistreront des affaires, suivront les revenus ou géreront les demandes de marque.",
     "onlyYou": "Vous êtes le seul membre pour l'instant.",
     "you": "vous",
     "joined": "Arrivé le {date}",
@@ -566,6 +565,7 @@
     "requestsBody": "Les personnes de votre entreprise qui se sont inscrites et ont demandé à rejoindre l'équipe. Choisissez un rôle, puis acceptez ou refusez.",
     "requestsNotAllowed": "Melp n'a pas autorisé d'autres membres sur ce compte, ces demandes ne peuvent donc pas être acceptées. Contactez Melp pour changer cela.",
     "requested": "Demandé le {date}",
+    "requestPending": "En attente",
     "accept": "Accepter",
     "decline": "Refuser",
     "requestAccepted": "{name} a rejoint l'équipe.",
@@ -582,7 +582,9 @@
     "errorTitle": "La liste de l'équipe est indisponible",
     "errorBody": "Nous n'avons pas pu charger l'équipe ; nous n'affichons donc rien plutôt que des informations périmées. Aucun rôle n'a été modifié.",
     "neverRefreshed": "Pas encore chargé pendant cette session",
-    "lastRefresh": "Dernier chargement : {time}"
+    "lastRefresh": "Dernier chargement : {time}",
+    "noAccessTitle": "Seul votre administrateur partenaire peut ouvrir Équipe",
+    "noAccessBody": "Votre rôle n'inclut pas la liste de l'équipe. Demandez à l'administrateur partenaire de votre organisation d'ajouter une personne ou de modifier un rôle si nécessaire."
   },
   "Deals": {
     "intro": "Enregistrez les opportunités en avant-vente et les recommandations de {org}, et suivez chacune de la soumission à la décision de Melp.",

@@ -529,8 +529,7 @@
     "intro": "Who works in {org}'s partner account, and what each person can open.",
     "membersTitle": "Members",
     "memberCount": "{count, plural, one {# member} other {# members}}",
-    "membersNotConnected": "Other members appear here once the team list is connected.",
-    "onlyYouAdmin": "You're the only member so far. Add the colleagues who will register deals, check earnings or handle brand requests.",
+    "onlyYouAddBody": "Add the colleagues who will register deals, check earnings or handle brand requests.",
     "onlyYou": "You're the only member so far.",
     "you": "you",
     "joined": "Joined {date}",
@@ -568,6 +567,7 @@
     "requestsBody": "People from your company who signed up and asked to join. Choose a role, then accept or decline.",
     "requestsNotAllowed": "Melp hasn't allowed more members on this account, so these requests can't be accepted. Contact Melp to change this.",
     "requested": "Asked {date}",
+    "requestPending": "Pending",
     "accept": "Accept",
     "decline": "Decline",
     "requestAccepted": "{name} has joined the team.",
@@ -584,7 +584,9 @@
     "errorTitle": "The team list is unavailable",
     "errorBody": "We couldn't load the team, so nothing is shown rather than something out of date. No roles were changed.",
     "neverRefreshed": "Not loaded yet in this session",
-    "lastRefresh": "Last loaded {time}"
+    "lastRefresh": "Last loaded {time}",
+    "noAccessTitle": "Only your partner admin can open Team",
+    "noAccessBody": "Your role doesn't include the team list. Ask your organization's partner admin if someone needs to be added or a role changed."
   },
   "Deals": {
     "intro": "Register pre-sale deals and referrals for {org} and follow each one from submission to Melp's decision.",

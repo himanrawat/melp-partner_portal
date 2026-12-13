@@ -32,8 +32,8 @@ import {
 
 /**
  * What the Team page shows. `ready` with `data: null` means there is no team
- * source (the API refused it, for example for a role without the team
- * permission): the signed-in person is listed from the account record.
+ * source: the API refused it to a role without the team permission, so the
+ * page shows its no-access state.
  */
 export type TeamState =
   | Readonly<{ status: "loading" }>
@@ -51,6 +51,7 @@ export type TeamViewProps = Readonly<{
 export function TeamView({ state, me, onRetry, api = teamApi }: TeamViewProps) {
   if (state.status === "loading") return <Skeleton />;
   if (state.status === "error") return <Unavailable lastRefreshedAt={state.lastRefreshedAt} onRetry={onRetry} />;
+  if (state.data === null) return <NoAccess />;
   return <Team initial={state.data} me={me} api={api} />;
 }
 
@@ -64,7 +65,7 @@ function focusAfterDecision(remaining: number) {
   );
 }
 
-function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me: Me; api: TeamApi }>) {
+function Team({ initial, me, api }: Readonly<{ initial: TeamResponse; me: Me; api: TeamApi }>) {
   const locale = useLocale();
   const t = useTranslations("Team");
   const tRoles = useTranslations("Roles");
@@ -169,12 +170,11 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
             saving={savingMembers(pending)}
             problems={rowProblems}
             admins={admins}
-            connected={team !== null}
             onRole={(row, role) => void changeRole(row, role)}
           />
         </div>
         <div className="col-span-12 grid gap-4 max-sm:gap-3 @[1100px]:col-span-4">
-          <SidePanel manage={manage} allowMembers={allowMembers} connected={team !== null} admins={admins}>
+          <SidePanel manage={manage} allowMembers={allowMembers} admins={admins}>
             <AddMemberCard
               busy={adding}
               failure={addFailure}
@@ -184,7 +184,7 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
             />
           </SidePanel>
           <RoleGuide />
-          {confirmed !== null && <Freshness at={confirmed.refreshedAt} />}
+          <Freshness at={confirmed.refreshedAt} />
         </div>
       </div>
     </div>
@@ -194,16 +194,15 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
 type SidePanelProps = Readonly<{
   manage: boolean;
   allowMembers: boolean;
-  connected: boolean;
   admins: readonly string[];
   children: ReactNode;
 }>;
 
 /** The add-member form for an admin of an organization Melp allows members; otherwise who can add people. */
-function SidePanel({ manage, allowMembers, connected, admins, children }: SidePanelProps) {
+function SidePanel({ manage, allowMembers, admins, children }: SidePanelProps) {
   const t = useTranslations("Team");
   if (!manage) return <ReadOnlyNote admins={admins} />;
-  if (connected && allowMembers) return <>{children}</>;
+  if (allowMembers) return <>{children}</>;
   return (
     <Land i={1} className="cb-pane p-5 text-[13px] leading-relaxed">
       <p className="font-semibold">{t("membersNotAllowedTitle")}</p>
@@ -276,6 +275,16 @@ function Skeleton() {
         <div className="cb-pane cb-hatch col-span-12 h-64 rounded-[22px] @[1100px]:col-span-4" />
       </div>
     </div>
+  );
+}
+
+/** A role without the team permission opened Team directly: who can manage it instead. */
+function NoAccess() {
+  const t = useTranslations("Team");
+  return (
+    <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5">
+      <StatePanel kind="noAccess" title={t("noAccessTitle")} description={t("noAccessBody")} />
+    </Land>
   );
 }
 

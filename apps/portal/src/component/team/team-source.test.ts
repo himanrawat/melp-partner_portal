@@ -17,9 +17,7 @@ describe("loadTeam", () => {
     expect(await loadTeam()).toEqual({ status: "ready", data: team });
   });
 
-  it("has no team source while the endpoint is not served, or this role may not read it", async () => {
-    apiGet.mockResolvedValue({ kind: "failed", status: 404, code: null });
-    expect(await loadTeam()).toEqual({ status: "ready", data: null });
+  it("has no team source when this role may not read it", async () => {
     apiGet.mockResolvedValue({ kind: "failed", status: 403, code: "forbidden" });
     expect(await loadTeam()).toEqual({ status: "ready", data: null });
   });
@@ -28,6 +26,9 @@ describe("loadTeam", () => {
     apiGet.mockResolvedValue({ kind: "unavailable" });
     expect(await loadTeam()).toEqual({ status: "error", lastRefreshedAt: null });
     apiGet.mockResolvedValue({ kind: "failed", status: 400, code: null });
+    expect(await loadTeam()).toEqual({ status: "error", lastRefreshedAt: null });
+    // The endpoint is served: a 404 is a fault, not a missing feature.
+    apiGet.mockResolvedValue({ kind: "failed", status: 404, code: null });
     expect(await loadTeam()).toEqual({ status: "error", lastRefreshedAt: null });
   });
 });

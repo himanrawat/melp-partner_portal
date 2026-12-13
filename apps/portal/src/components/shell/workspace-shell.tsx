@@ -16,6 +16,7 @@ import { WorkspaceUnavailable } from "./workspace-unavailable";
 import { Land } from "../corbel/components/land";
 import { accessGate } from "../../component/access/access-gate";
 import { GateScreen } from "../../component/access/gate-screen";
+import { StatePanel } from "../../component/state/state-panel";
 
 export type WorkspaceContext = { account: Account; active: MemberOrganization };
 
@@ -75,6 +76,7 @@ export async function WorkspaceShell({
   const allowed = ALWAYS.has(current) || (frame?.pages.includes(current) ?? false);
   const tDenied = await getTranslations("Denied");
   const tRoles = await getTranslations("Roles");
+  const tNav = await getTranslations("Nav");
   return (
     <>
       <ShellSync frame={frame} />
@@ -82,9 +84,13 @@ export async function WorkspaceShell({
         children({ account, active })
       ) : (
         <>
-          <PageHead title={tDenied("title")} />
-          <Land immediate className="cb-pane grid max-w-2xl gap-2 p-7">
-            <p className="text-[15px]">{tDenied("body", { org: active.name, role: tRoles(active.role) })}</p>
+          <PageHead title={tNav(current)} />
+          <Land immediate className="cb-pane max-w-2xl p-6 max-sm:p-5">
+            <StatePanel
+              kind="noAccess"
+              title={tDenied("title")}
+              description={tDenied("body", { org: active.name, role: tRoles(active.role) })}
+            />
           </Land>
         </>
       )}

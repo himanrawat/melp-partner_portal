@@ -2437,6 +2437,30 @@ export const OPENAPI_DOCUMENT = {
                     "null"
                   ]
                 },
+                "roleBefore": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "roleAfter": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "statusBefore": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "statusAfter": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "occurredAt": {
                   "type": "string",
                   "format": "date-time",
@@ -2452,6 +2476,10 @@ export const OPENAPI_DOCUMENT = {
                 "targetType",
                 "targetId",
                 "reasonCode",
+                "roleBefore",
+                "roleAfter",
+                "statusBefore",
+                "statusAfter",
                 "occurredAt"
               ],
               "additionalProperties": false

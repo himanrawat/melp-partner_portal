@@ -15,6 +15,7 @@ import { Database, type Tx } from "../../platform/database/database.js";
 import type { TenantContext } from "../../platform/database/tenant-context.js";
 import { ApiError } from "../../platform/errors/api-error.js";
 import { companyDomainOf } from "../access/access.public.js";
+import { AuditWriter } from "../audit/audit.public.js";
 import { IdentityService } from "../identity/identity.public.js";
 
 const { organization, organizationMembership, permissionGrant } = schema;
@@ -33,6 +34,8 @@ type Organization = Readonly<{ allowMembers: boolean; emailDomain: string | null
  * admin the join requests from the company's email domain, members added
  * with a temporary password, and basic roles. Row-level security enforces
  * the same limits: only an active admin manages, and never an admin.
+ * Every change writes one audit event in the same transaction, with the
+ * membership's role and status before and after; never the temporary password.
  */
 @Injectable()
 export class TeamService {
@@ -40,6 +43,7 @@ export class TeamService {
     private readonly database: Database,
     private readonly identity: IdentityService,
     private readonly accounts: AuthAccounts,
+    private readonly audit: AuditWriter,
   ) {}
 
   async list(identity: RequestIdentity): Promise<TeamResponse> {
@@ -74,9 +78,16 @@ export class TeamService {
     });
     try {
       const team = await this.database.withTenant(ctx, async (tx) => {
-        await tx
+        const [added] = await tx
           .insert(organizationMembership)
-          .values({ organizationId: ctx.organizationId, userId, role: input.role, status: "active" });
+          .values({ organizationId: ctx.organizationId, userId, role: input.role, status: "active" })
+          .returning({ id: organizationMembership.id });
+        await this.audit.write(tx, ctx, {
+          action: "member.added",
+          targetType: "membership",
+          targetId: added!.id,
+          change: { roleAfter: input.role, statusAfter: "active" },
+        });
         return this.team(tx, ctx);
       });
       return { team, temporaryPassword };
@@ -90,19 +101,18 @@ export class TeamService {
   async changeRole(identity: RequestIdentity, membershipId: string, role: BasicRole): Promise<TeamResponse> {
     const ctx = await this.managerContext(identity);
     return this.database.withTenant(ctx, async (tx) => {
-      const changed = await tx
-        .update(organizationMembership)
-        .set({ role })
-        .where(
-          and(
-            eq(organizationMembership.id, membershipId),
-            eq(organizationMembership.organizationId, ctx.organizationId),
-            eq(organizationMembership.status, "active"),
-            ne(organizationMembership.role, ADMIN_ROLE),
-          ),
-        )
-        .returning({ id: organizationMembership.id });
-      if (changed.length === 0) throw noBasicMember();
+      const before = await this.lockedMembership(tx, ctx, membershipId, "active");
+      if (!before) throw noBasicMember();
+      // Saving the same role changes nothing, so it is not audited.
+      if (before.role !== role) {
+        await tx.update(organizationMembership).set({ role }).where(eq(organizationMembership.id, membershipId));
+        await this.audit.write(tx, ctx, {
+          action: "member.role_changed",
+          targetType: "membership",
+          targetId: membershipId,
+          change: { roleBefore: before.role, roleAfter: role },
+        });
+      }
       return this.team(tx, ctx);
     });
   }
@@ -117,10 +127,20 @@ export class TeamService {
     // Approval first: if the membership update then fails, the request stays pending and can be accepted again.
     await this.accounts.setApproval(userId, "approved");
     return this.database.withTenant(ctx, async (tx) => {
-      await tx
-        .update(organizationMembership)
-        .set({ status: "active", role })
-        .where(and(eq(organizationMembership.id, membershipId), eq(organizationMembership.status, "pending")));
+      const before = await this.lockedMembership(tx, ctx, membershipId, "pending");
+      // Already decided by someone else in the meantime: nothing changes here.
+      if (before) {
+        await tx
+          .update(organizationMembership)
+          .set({ status: "active", role })
+          .where(eq(organizationMembership.id, membershipId));
+        await this.audit.write(tx, ctx, {
+          action: "join_request.accepted",
+          targetType: "membership",
+          targetId: membershipId,
+          change: { roleBefore: before.role, roleAfter: role, statusBefore: "pending", statusAfter: "active" },
+        });
+      }
       return this.team(tx, ctx);
     });
   }
@@ -132,10 +152,19 @@ export class TeamService {
     await this.accounts.setApproval(userId, "rejected");
     await this.accounts.endSessions(userId);
     return this.database.withTenant(ctx, async (tx) => {
-      await tx
-        .update(organizationMembership)
-        .set({ status: "removed" })
-        .where(and(eq(organizationMembership.id, membershipId), eq(organizationMembership.status, "pending")));
+      const before = await this.lockedMembership(tx, ctx, membershipId, "pending");
+      if (before) {
+        await tx
+          .update(organizationMembership)
+          .set({ status: "removed" })
+          .where(eq(organizationMembership.id, membershipId));
+        await this.audit.write(tx, ctx, {
+          action: "join_request.declined",
+          targetType: "membership",
+          targetId: membershipId,
+          change: { statusBefore: "pending", statusAfter: "removed" },
+        });
+      }
       return this.team(tx, ctx);
     });
   }
@@ -170,6 +199,28 @@ export class TeamService {
       .from(organization)
       .where(eq(organization.id, ctx.organizationId));
     if (!row) throw new ApiError("forbidden", "You no longer have access to that organization.");
+    return row;
+  }
+
+  /** A non-admin membership of this organization in the given status, locked until the transaction ends. */
+  private async lockedMembership(
+    tx: Tx,
+    ctx: TenantContext,
+    membershipId: string,
+    status: "active" | "pending",
+  ): Promise<{ role: string } | undefined> {
+    const [row] = await tx
+      .select({ role: organizationMembership.role })
+      .from(organizationMembership)
+      .where(
+        and(
+          eq(organizationMembership.id, membershipId),
+          eq(organizationMembership.organizationId, ctx.organizationId),
+          eq(organizationMembership.status, status),
+          ne(organizationMembership.role, ADMIN_ROLE),
+        ),
+      )
+      .for("update");
     return row;
   }
 

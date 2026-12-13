@@ -20,12 +20,24 @@ export const auditEvent = pgTable(
     targetId: uuid("target_id").notNull(),
     /** A short, non-sensitive reason code. No names, emails or payloads. */
     reasonCode: text("reason_code"),
+    /** A membership's role and status before and after the change: codes such as `partner_sales` or `pending`. */
+    roleBefore: text("role_before"),
+    roleAfter: text("role_after"),
+    statusBefore: text("status_before"),
+    statusAfter: text("status_after"),
     occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     check("audit_action_format", sql`${t.action} ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'`),
     check("audit_target_type_format", sql`${t.targetType} ~ '^[a-z][a-z0-9_]*$'`),
     check("audit_reason_code_format", sql`${t.reasonCode} IS NULL OR ${t.reasonCode} ~ '^[a-z][a-z0-9_]*$'`),
+    check(
+      "audit_change_format",
+      sql`(${t.roleBefore} IS NULL OR ${t.roleBefore} ~ '^[a-z][a-z0-9_]*$')
+        AND (${t.roleAfter} IS NULL OR ${t.roleAfter} ~ '^[a-z][a-z0-9_]*$')
+        AND (${t.statusBefore} IS NULL OR ${t.statusBefore} ~ '^[a-z][a-z0-9_]*$')
+        AND (${t.statusAfter} IS NULL OR ${t.statusAfter} ~ '^[a-z][a-z0-9_]*$')`,
+    ),
     check(
       "audit_actor_consistent",
       sql`(${t.actorKind} = 'partner' AND ${t.actorUserId} IS NOT NULL) OR (${t.actorKind} = 'staff_token' AND ${t.actorUserId} IS NULL)`,

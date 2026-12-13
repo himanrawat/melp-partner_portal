@@ -527,8 +527,7 @@
     "intro": "Quem trabalha na conta de parceiro de {org} e o que cada pessoa pode abrir.",
     "membersTitle": "Membros",
     "memberCount": "{count, plural, one {# membro} other {# membros}}",
-    "membersNotConnected": "Os outros membros aparecem aqui quando a lista da equipa estiver ligada.",
-    "onlyYouAdmin": "Por agora é o único membro. Adicione os colegas que vão registar negócios, ver ganhos ou tratar pedidos de marca.",
+    "onlyYouAddBody": "Adicione os colegas que vão registar negócios, ver ganhos ou tratar pedidos de marca.",
     "onlyYou": "Por agora é o único membro.",
     "you": "você",
     "joined": "Entrou a {date}",
@@ -566,6 +565,7 @@
     "requestsBody": "Pessoas da sua empresa que se registaram e pediram para aderir. Escolha uma função e depois aceite ou recuse.",
     "requestsNotAllowed": "A Melp não permitiu mais membros nesta conta, por isso estes pedidos não podem ser aceites. Contacte a Melp para alterar isto.",
     "requested": "Pedido a {date}",
+    "requestPending": "Pendente",
     "accept": "Aceitar",
     "decline": "Recusar",
     "requestAccepted": "{name} juntou-se à equipa.",
@@ -582,7 +582,9 @@
     "errorTitle": "A lista da equipa não está disponível",
     "errorBody": "Não foi possível carregar a equipa, por isso não mostramos nada em vez de dados desatualizados. Nenhuma função foi alterada.",
     "neverRefreshed": "Ainda não carregado nesta sessão",
-    "lastRefresh": "Último carregamento: {time}"
+    "lastRefresh": "Último carregamento: {time}",
+    "noAccessTitle": "Só o seu administrador de parceiro pode abrir Equipa",
+    "noAccessBody": "A sua função não inclui a lista da equipa. Peça ao administrador de parceiro da sua organização para adicionar alguém ou alterar uma função, se for preciso."
   },
   "Deals": {
     "intro": "Registe oportunidades de pré-venda e referências de {org} e acompanhe cada uma desde a submissão até à decisão da Melp.",

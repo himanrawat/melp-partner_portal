@@ -11,7 +11,7 @@ import type { TeamApi } from "./team-api";
 import { withRole, withoutRequest } from "./team-model";
 import { TeamView, type TeamState, type TeamViewProps } from "./team-view";
 
-type Mode = "real" | SampleId | "loading" | "error";
+type Mode = "real" | SampleId | "loading" | "error" | "noAccess";
 type Failure = "none" | "unavailable" | "denied" | "conflict";
 
 const MODES: readonly { id: Mode; label: string }[] = [
@@ -21,6 +21,7 @@ const MODES: readonly { id: Mode; label: string }[] = [
   { id: "alone", label: "Only you" },
   { id: "loading", label: "Loading" },
   { id: "error", label: "Unavailable" },
+  { id: "noAccess", label: "No access (basic role)" },
 ];
 const FAILURES: readonly { id: Failure; label: string }[] = [
   { id: "none", label: "Changes save" },
@@ -120,6 +121,8 @@ export function TeamDevPreview(props: TeamViewProps) {
         return { status: "loading" };
       case "error":
         return { status: "error", lastRefreshedAt: new Date(now.getTime() - 3_600_000).toISOString() };
+      case "noAccess":
+        return { status: "ready", data: null };
       default:
         return { status: "ready", data: sampleTeam(mode, props.me, now) };
     }

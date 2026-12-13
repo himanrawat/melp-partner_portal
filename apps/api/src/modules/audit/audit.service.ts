@@ -12,6 +12,20 @@ const { auditEvent, organizationMembership, permissionGrant } = schema;
 const CODE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 const TARGET = /^[a-z][a-z0-9_]*$/;
 
+/** A membership's role and status before and after a change; codes only, never names or emails. */
+export type AuditChange = Readonly<{
+  roleBefore?: string;
+  roleAfter?: string;
+  statusBefore?: string;
+  statusAfter?: string;
+}>;
+
+/** Throws unless every value of the change is a short code. */
+function checkChange(change: AuditChange | undefined): void {
+  const values = Object.values(change ?? {}).filter((value) => value !== undefined);
+  if (!values.every((value) => TARGET.test(value))) throw new Error("Invalid audit change code");
+}
+
 /** Writes one redacted access fact in the caller's existing transaction. */
 @Injectable()
 export class AuditWriter {
@@ -23,6 +37,7 @@ export class AuditWriter {
       targetType: string;
       targetId: string;
       reasonCode?: string;
+      change?: AuditChange;
     },
   ): Promise<void> {
     if (
@@ -32,6 +47,7 @@ export class AuditWriter {
     ) {
       throw new Error("Invalid audit code");
     }
+    checkChange(fact.change);
     await tx.insert(auditEvent).values({
       organizationId: ctx.organizationId,
       actorUserId: ctx.userId,
@@ -39,6 +55,7 @@ export class AuditWriter {
       targetType: fact.targetType,
       targetId: fact.targetId,
       reasonCode: fact.reasonCode,
+      ...fact.change,
     });
   }
 
