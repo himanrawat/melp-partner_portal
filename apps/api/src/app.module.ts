@@ -4,6 +4,7 @@ import { IdentityModule } from "./modules/identity/identity.module.js";
 import { OnboardingModule } from "./modules/onboarding/onboarding.module.js";
 import { OrganizationsModule } from "./modules/organizations/organizations.module.js";
 import { AuditModule } from "./modules/audit/audit.module.js";
+import { NotificationsModule } from "./modules/notifications/notifications.module.js";
 import { AuthModule } from "./platform/auth/auth.module.js";
 import { ConfigModule } from "./platform/config/config.module.js";
 import { DatabaseModule } from "./platform/database/database.module.js";
@@ -16,6 +17,6 @@ import { OpenApiModule } from "./platform/openapi/openapi.module.js";
  * they are built; see docs/CODE_STRUCTURE.md §3.
  */
 @Module({
-  imports: [ConfigModule, DatabaseModule, AuthModule, OutboxModule, HealthModule, OpenApiModule, IdentityModule, AccessModule, OnboardingModule, OrganizationsModule, AuditModule],
+  imports: [ConfigModule, DatabaseModule, AuthModule, OutboxModule, HealthModule, OpenApiModule, IdentityModule, AccessModule, OnboardingModule, OrganizationsModule, AuditModule, NotificationsModule],
 })
 export class AppModule {}

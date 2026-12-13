@@ -28,6 +28,7 @@ import {
   AddMemberResponseSchema,
   RoleChangeRequestSchema,
   TeamResponseSchema,
+  ActionsResponseSchema,
   StaffOrganizationSchema,
   StaffOrganizationsResponseSchema,
   StaffMembersResponseSchema,
@@ -328,6 +329,14 @@ const document = {
         responses: { 204: { description: "Changed" }, 400: errors[400], 401: errors[401], 404: conflict("No active membership"), 500: errors[500] },
       },
     },
+    "/actions": {
+      get: {
+        operationId: "getActions",
+        summary: "The active organization's Action Center for the signed-in member",
+        security: secured,
+        responses: { 200: { description: "The Action Center", ...json("ActionsResponse") }, 401: errors[401], 403: errors[403], 500: errors[500] },
+      },
+    },
     "/team": {
       get: {
         operationId: "getTeam",
@@ -450,6 +459,7 @@ const document = {
       AddMemberResponse: component(AddMemberResponseSchema),
       RoleChangeRequest: component(RoleChangeRequestSchema, "input"),
       TeamResponse: component(TeamResponseSchema),
+      ActionsResponse: component(ActionsResponseSchema),
       StaffOrganization: component(StaffOrganizationSchema),
       StaffOrganizationsResponse: component(StaffOrganizationsResponseSchema),
       StaffMembersResponse: component(StaffMembersResponseSchema),

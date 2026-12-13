@@ -13,7 +13,7 @@ import { rememberWelcomed } from "../../component/home/welcome-cookie";
 import { TeamCard, type HomeTeam } from "../../component/home/team-card";
 import type { OnboardingState } from "../../component/onboarding/onboarding-source";
 import { payoutReminder } from "../../component/onboarding/stages";
-import { Link } from "../../i18n/navigation";
+import { Link, useRouter } from "../../i18n/navigation";
 import { RiseTitle } from "../corbel/components/rise-title";
 import { Segmented } from "../corbel/components/segmented";
 import { HREF, PAYOUT_DETAILS_HREF, type PageId, type PartnerRole } from "../shell/nav";
@@ -60,6 +60,9 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
   const tRoles = useTranslations("Roles");
   const tDeals = useTranslations("Deals");
 
+  const router = useRouter();
+  // Production has no client-side reader: Try again reads Home again on the server.
+  const retryActions = onRetryActions ?? (() => router.refresh());
   const [range, setRange] = useState<HomeRange>("30d");
   const record = onboardingRecord(onboarding);
   const stage = homeStage(approval, record);
@@ -67,7 +70,7 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
   const reminder = record === undefined ? null : payoutReminder(record);
   const established = stage === "established";
   const [seenWelcome, setSeenWelcome] = useState(welcomed);
-  const joining = { name, org, role, approval, record, sections, pages, actions, onRetryActions };
+  const joining = { name, org, role, approval, record, sections, pages, actions, onRetryActions: retryActions };
 
   if (!established && !seenWelcome) {
     const done = () => {
@@ -120,7 +123,7 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
 
       <Panel established={established} label={ranges.find((r) => r.id === range)?.label}>
         {established ? (
-          <Dashboard role={role} sections={sections} pages={pages} actions={actions} summary={summary} team={team} range={range} onRetryActions={onRetryActions} />
+          <Dashboard role={role} sections={sections} pages={pages} actions={actions} summary={summary} team={team} range={range} onRetryActions={retryActions} />
         ) : (
           <JoiningHome {...joining} />
         )}

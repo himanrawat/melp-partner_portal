@@ -1,5 +1,6 @@
 /** DRAFT schemas for UI-track phases. Never published in OpenAPI; see docs/PHASES.md Phase 1A. */
-export * from "./actions.js";
+/** Promoted to the published contract (B-1); re-exported so existing imports keep working. */
+export * from "../actions.js";
 /** Promoted to the published contract (ADR 0011); re-exported so existing imports keep working. */
 export * from "../onboarding.js";
 /** Promoted to the published contract (ADR 0012). */

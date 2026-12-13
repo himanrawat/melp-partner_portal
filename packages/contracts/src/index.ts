@@ -5,6 +5,7 @@ export * from "./identity.js";
 export * from "./access.js";
 export * from "./onboarding.js";
 export * from "./team.js";
+export * from "./actions.js";
 export * from "./outbox.js";
 export * from "./outbox-registry-lock.js";
 export * from "./openapi.generated.js";

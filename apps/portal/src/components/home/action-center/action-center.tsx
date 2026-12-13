@@ -16,7 +16,7 @@ import { orderActions } from "./order";
 
 /**
  * What the Action Center shows. `ready` with `data: null` means there is no
- * actions source yet (before backend phase B-1): an explained empty state,
+ * actions source (an API without GET /actions): an explained empty state,
  * never sample items. `error` keeps the last successful refresh, if any.
  */
 export type ActionsState =

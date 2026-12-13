@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { PartnerRoleSchema } from "../identity.js";
+import { PartnerRoleSchema } from "./identity.js";
 
 /*
- * DRAFT — GET /actions (docs/PHASES.md Phase 1, API row "GET /home, GET /actions";
- * built in B-1). The UI track (UI-1) builds against this shape with fixtures.
- * It is not part of the published OpenAPI document: B-1 promotes it only after
- * the real endpoint passes its empty, denied and error cases.
+ * GET /actions → ActionsResponse (docs/PHASES.md B-1; promoted from the draft
+ * contract once the endpoint served its empty, denied and error cases).
+ * B-1 serves an empty list; each later B-phase adds its own action types and
+ * sources.
  *
  * Text is never sent: each action carries a type and typed parameters, and the
  * portal words it in the reader's locale. No business numbers appear here; any

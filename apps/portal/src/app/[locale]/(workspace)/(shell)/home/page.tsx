@@ -5,6 +5,7 @@ import { HomeOverview, type HomeOverviewProps } from "../../../../../components/
 import { homeSectionsOf } from "../../../../../component/home/home-sections";
 import { WELCOMED_COOKIE } from "../../../../../component/home/welcome-cookie";
 import { loadTeam } from "../../../../../component/team/team-source";
+import { loadActions } from "../../../../../component/home/actions-source";
 import { loadOnboarding } from "../../../../../component/onboarding/onboarding-source";
 import { hasOnboarding, navFor } from "../../../../../components/shell/nav";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("Home"))("title") };
 }
 
-/** Corbel-based partner Home; its figures wait for GET /home (draft contract home.ts). */
+/** Corbel-based partner Home: the Action Center from GET /actions; its figures wait for GET /home (draft contract home.ts). */
 export default async function HomePage() {
   /*
    * Development only: a floating switch to the populated layout with sample
@@ -26,6 +27,7 @@ export default async function HomePage() {
   const teamState = await loadTeam();
   const welcomed = (await cookies()).has(WELCOMED_COOKIE);
   const onboarding = await loadOnboarding();
+  const actions = await loadActions();
   return (
     <WorkspaceShell current="home">
       {({ account, active }) => {
@@ -38,8 +40,7 @@ export default async function HomePage() {
           approval: account.me.user.approvalStatus,
           sections,
           pages,
-          // No actions source until backend phase B-1: an explained empty state.
-          actions: { status: "ready", data: null },
+          actions,
           // Onboarding shows here until it is done; its work is in Settings.
           onboarding: hasOnboarding(active.role) ? onboarding : null,
           // No GET /home until backend phase B-1: each dashboard widget says it is not connected.
