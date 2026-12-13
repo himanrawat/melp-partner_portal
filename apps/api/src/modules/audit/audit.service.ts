@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { AuditEventsResponse } from "@melp/contracts";
+import { AuditEventsResponseSchema, type AuditEventsResponse } from "@melp/contracts";
 import { schema } from "@melp/db";
 import { and, desc, eq } from "drizzle-orm";
 import type { RequestIdentity } from "../../platform/auth/identity.js";
@@ -34,6 +34,12 @@ export class AuditWriter {
       reasonCode: fact.reasonCode,
     });
   }
+
+  /** The shared staff token identifies a staff action, not an individual person. */
+  async writeStaff(tx: Tx, fact: { organizationId: string; action: string; targetType: string; targetId: string }): Promise<void> {
+    if (!CODE.test(fact.action) || !TARGET.test(fact.targetType)) throw new Error("Invalid audit code");
+    await tx.insert(auditEvent).values({ ...fact, actorKind: "staff_token", actorUserId: null });
+  }
 }
 
 @Injectable()
@@ -52,7 +58,7 @@ export class AuditService {
       const rows = await tx.select().from(auditEvent)
         .where(eq(auditEvent.organizationId, ctx.organizationId))
         .orderBy(desc(auditEvent.occurredAt), desc(auditEvent.id)).limit(50);
-      return { events: rows.map((r) => ({ ...r, occurredAt: r.occurredAt.toISOString() })) };
+      return AuditEventsResponseSchema.parse({ events: rows.map((r) => ({ ...r, occurredAt: r.occurredAt.toISOString() })) });
     });
   }
 }

@@ -202,7 +202,7 @@ Changes an active member's role, admin included. `404` if the person is not an a
 ## Not yet in the API
 
 - **Emails:** no email is sent for any step until an email provider is chosen. Pass on temporary passwords and decisions yourself.
-- **Audit:** staff actions are not written to the audit log yet.
+- **Staff identity in audit:** consequential staff changes are recorded as `staff_token`; the shared token cannot identify the individual staff member. Replace it with a staff user ID when staff sign-in exists.
 - **Staff sign-in:** the shared token stands in for per-person staff accounts.
 - **New agreement versions:** there is no endpoint to ask partners who already accepted to accept a new version.
 

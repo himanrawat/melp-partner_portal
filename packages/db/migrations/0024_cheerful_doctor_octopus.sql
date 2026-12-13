@@ -1,0 +1,5 @@
+ALTER TABLE "audit_event" ALTER COLUMN "actor_user_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "audit_event" ADD COLUMN "actor_kind" text DEFAULT 'partner' NOT NULL;--> statement-breakpoint
+ALTER TABLE "audit_event" ADD CONSTRAINT "audit_actor_consistent" CHECK (("audit_event"."actor_kind" = 'partner' AND "audit_event"."actor_user_id" IS NOT NULL) OR ("audit_event"."actor_kind" = 'staff_token' AND "audit_event"."actor_user_id" IS NULL));--> statement-breakpoint
+CREATE POLICY "audit_staff_inserts" ON "audit_event" AS PERMISSIVE FOR INSERT TO "melp_app" WITH CHECK (current_setting('app.actor_kind', true) = 'melp_staff' AND "audit_event"."actor_kind" = 'staff_token' AND "audit_event"."actor_user_id" IS NULL);--> statement-breakpoint
+ALTER POLICY "audit_partner_inserts_own" ON "audit_event" TO melp_app WITH CHECK ("audit_event"."organization_id" = app_current_org() AND "audit_event"."actor_user_id" = app_current_user() AND "audit_event"."actor_kind" = 'partner' AND (current_setting('app.actor_kind', true) = 'partner_applicant' OR current_setting('app.actor_kind', true) = 'partner_member'));

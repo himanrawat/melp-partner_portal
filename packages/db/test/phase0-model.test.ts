@@ -46,6 +46,7 @@ describe("Phase 0 audit and calculation model", () => {
     const grants = await db.app.query<{ role_name: string; permission: string }>("SELECT role_name, permission FROM permission_grant ORDER BY role_name, permission");
     expect(grants.rows).toEqual([
       { role_name: "partner_admin", permission: "audit.read" },
+      { role_name: "partner_admin", permission: "team.manage" },
       // migration 0014: the Team page's read (GET /team)
       { role_name: "partner_admin", permission: "team.read" },
     ]);
@@ -55,23 +56,44 @@ describe("Phase 0 audit and calculation model", () => {
 
   it("records only the current actor and organization and exposes events to its partner admin", async () => {
     const target = randomUUID();
-    await inTransaction(db.app, { orgId: orgA, userId: admin }, (c) =>
+    await inTransaction(db.app, { orgId: orgA, userId: admin, actorKind: "partner_member" }, (c) =>
       c.query(
         "INSERT INTO audit_event (organization_id, actor_user_id, action, target_type, target_id) VALUES ($1, $2, 'membership.changed', 'membership', $3)",
         [orgA, admin, target],
       ));
-    const own = await inTransaction(db.app, { orgId: orgA, userId: admin }, (c) =>
+    const own = await inTransaction(db.app, { orgId: orgA, userId: admin, actorKind: "partner_member" }, (c) =>
       c.query("SELECT action, target_id FROM audit_event"));
     expect(own.rows).toEqual([{ action: "membership.changed", target_id: target }]);
     const other = await inTransaction(db.app, { orgId: orgB, userId: sales }, (c) =>
       c.query("SELECT id FROM audit_event"));
     expect(other.rows).toEqual([]);
-    await expect(inTransaction(db.app, { orgId: orgA, userId: admin }, (c) =>
+    await expect(inTransaction(db.app, { orgId: orgA, userId: admin, actorKind: "partner_member" }, (c) =>
       c.query("INSERT INTO audit_event (organization_id, actor_user_id, action, target_type, target_id) VALUES ($1, $2, 'membership.changed', 'membership', $3)", [orgB, admin, target])
     )).rejects.toThrow(/row-level security/);
-    await expect(inTransaction(db.app, { orgId: orgA, userId: admin }, (c) =>
+    await expect(inTransaction(db.app, { orgId: orgA, userId: admin, actorKind: "partner_member" }, (c) =>
       c.query("INSERT INTO audit_event (organization_id, actor_user_id, action, target_type, target_id) VALUES ($1, $2, 'membership.changed', 'membership', $3)", [orgA, sales, target])
     )).rejects.toThrow(/row-level security/);
+    await expect(inTransaction(db.app, { orgId: orgA, userId: admin }, (c) =>
+      c.query("INSERT INTO audit_event (organization_id, actor_user_id, action, target_type, target_id) VALUES ($1, $2, 'membership.changed', 'membership', $3)", [orgA, admin, target])
+    )).rejects.toThrow(/row-level security/);
+  });
+
+  it("records shared-token staff actions without a partner actor and denies forged staff facts", async () => {
+    const target = randomUUID();
+    await inTransaction(db.app, { actorKind: "melp_staff" }, (c) =>
+      c.query("INSERT INTO audit_event (organization_id, actor_kind, action, target_type, target_id) VALUES ($1, 'staff_token', 'request.accepted', 'user', $2)", [orgB, target]));
+    const seen = await inTransaction(db.app, { orgId: orgB, userId: sales }, (c) =>
+      c.query("SELECT id FROM audit_event WHERE target_id = $1", [target]));
+    expect(seen.rows).toEqual([]);
+    const otherPartner = await inTransaction(db.app, { orgId: orgA, userId: admin }, (c) =>
+      c.query("SELECT id FROM audit_event WHERE target_id = $1", [target]));
+    expect(otherPartner.rows).toEqual([]);
+    await expect(inTransaction(db.app, { orgId: orgA, userId: admin }, (c) =>
+      c.query("INSERT INTO audit_event (organization_id, actor_kind, action, target_type, target_id) VALUES ($1, 'staff_token', 'request.accepted', 'user', $2)", [orgA, target]))
+    ).rejects.toThrow(/row-level security|audit_actor_consistent/);
+    await expect(inTransaction(db.app, { actorKind: "melp_staff" }, (c) =>
+      c.query("INSERT INTO audit_event (organization_id, actor_user_id, action, target_type, target_id) VALUES ($1, $2, 'request.accepted', 'user', $3)", [orgA, admin, target]))
+    ).rejects.toThrow(/row-level security/);
   });
 
   it("keeps audit and calculation evidence append-only", async () => {

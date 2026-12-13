@@ -14,10 +14,12 @@ import { ApplicationAnswersSchema, PartnerTrackSchema } from "@melp/contracts";
 import { schema } from "@melp/db";
 import { and, eq } from "drizzle-orm";
 import { Applications, type AgreementRow, type ApplicationRow, type PayoutRow } from "../applications/applications.public.js";
+import { AuditWriter } from "../audit/audit.public.js";
 import { IdentityService } from "../identity/identity.public.js";
 import type { RequestIdentity } from "../../platform/auth/identity.js";
 import { APP_CONFIG, type AppConfig } from "../../platform/config/config.js";
 import { Database, type Tx } from "../../platform/database/database.js";
+import type { TenantContext } from "../../platform/database/tenant-context.js";
 import { ApiError } from "../../platform/errors/api-error.js";
 
 const { organizationMembership } = schema;
@@ -35,7 +37,7 @@ const PAYOUT_ROLES: ReadonlySet<string> = new Set(["partner_admin", "partner_fin
 /** Characters of a tax or account number shown to partners: the last four, as on a card statement. */
 const SHOWN_CHARACTERS = 4;
 
-type Scope = Readonly<{ organizationId: string; userId: string; role: string }>;
+type Scope = Readonly<TenantContext & { role: string }>;
 
 /**
  * The partner's onboarding (ADR 0011, ADR 0013). Before Melp approves: the
@@ -48,6 +50,7 @@ export class OnboardingService {
   constructor(
     private readonly database: Database,
     private readonly applications: Applications,
+    private readonly audit: AuditWriter,
     private readonly identity: IdentityService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
@@ -81,6 +84,7 @@ export class OnboardingService {
       if (!(await this.applications.find(tx, organizationId))) await this.applications.startDraft(tx, organizationId, {});
       const accepted = await this.applications.isAcceptedAdmin(tx, userId, organizationId);
       if (!(await this.applications.submit(tx, { organizationId, userId, answers, accepted }))) throw alreadySubmitted();
+      await this.audit.write(tx, scope, { action: "application.submitted", targetType: "application", targetId: organizationId });
       return this.respond(tx, scope);
     });
   }
@@ -94,6 +98,7 @@ export class OnboardingService {
       if (application?.status !== "approved" || !accepted) throw notApprovedYet();
       if (acceptance.version !== this.config.onboarding.agreementVersion) throw agreementChanged();
       if (!(await this.applications.acceptAgreement(tx, { organizationId, userId: identity.userId, acceptance }))) throw alreadyAccepted();
+      await this.audit.write(tx, scope, { action: "agreement.accepted", targetType: "agreement", targetId: organizationId });
       return this.respond(tx, scope);
     });
   }
@@ -104,6 +109,7 @@ export class OnboardingService {
       if (!PAYOUT_ROLES.has(scope.role)) throw new ApiError("forbidden", "Only admins and finance members send payout details.");
       if (!(await this.applications.agreement(tx, scope.organizationId))) throw agreementFirst();
       await this.applications.sendPayout(tx, { organizationId: scope.organizationId, userId: identity.userId, details });
+      await this.audit.write(tx, scope, { action: "payout.submitted", targetType: "payout", targetId: scope.organizationId });
       return this.respond(tx, scope);
     });
   }
@@ -114,6 +120,7 @@ export class OnboardingService {
     return this.asApplicant(organizationId, identity.userId, async (tx, scope) => {
       if (!(await this.applications.agreement(tx, organizationId))) throw agreementFirst();
       if (!(await this.applications.deferPayout(tx, organizationId))) throw alreadyAnswered();
+      await this.audit.write(tx, scope, { action: "payout.deferred", targetType: "payout", targetId: organizationId });
       return this.respond(tx, scope);
     });
   }
@@ -127,7 +134,7 @@ export class OnboardingService {
   }
 
   private asApplicant<T>(organizationId: string, userId: string, fn: (tx: Tx, scope: Scope) => Promise<T>): Promise<T> {
-    return this.database.withApplicant(organizationId, userId, (tx) => fn(tx, { organizationId, userId, role: "partner_admin" }));
+    return this.database.withApplicant(organizationId, userId, (tx) => fn(tx, { organizationId, userId, actorKind: "partner_applicant", role: "partner_admin" }));
   }
 
   private async roleIn(tx: Tx, organizationId: string, userId: string): Promise<string> {
