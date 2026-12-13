@@ -76,6 +76,16 @@ export const ActionItemSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     ...base,
+    type: z.literal("deals.terms_changed"),
+    module: z.literal("deals"),
+    /** Which approved rule changed and when the new version starts; the portal words it. */
+    params: z.object({
+      ruleKind: z.enum(["deal_policy", "business_calendar"]),
+      effectiveFrom: z.iso.datetime({ offset: true }),
+    }),
+  }),
+  z.object({
+    ...base,
     type: z.literal("earnings.tax_form_renewal"),
     module: z.literal("earnings"),
     params: z.object({}),

@@ -280,6 +280,10 @@
       "awaiting_decision": {
         "title": "Melp examine l'affaire {customer}",
         "body": "Vous serez prévenu dès qu'elle sera approuvée ou qu'elle nécessitera des modifications."
+      },
+      "terms_changed": {
+        "title": "Melp a mis à jour {ruleKind, select, deal_policy {les conditions d'enregistrement des affaires} other {le calendrier ouvré}}",
+        "body": "La nouvelle version s'applique à partir du {date}. Ouvrez Affaires pour voir ce qui change pour les nouveaux enregistrements."
       }
     },
     "earnings": {
@@ -587,6 +591,9 @@
     "noAccessBody": "Votre rôle n'inclut pas la liste de l'équipe. Demandez à l'administrateur partenaire de votre organisation d'ajouter une personne ou de modifier un rôle si nécessaire."
   },
   "Deals": {
+    "noAccessTitle": "Seuls les administrateurs partenaires et les membres commerciaux peuvent ouvrir Affaires",
+    "noAccessBody": "Votre rôle n'inclut pas les affaires et recommandations. Demandez l'accès à l'administrateur partenaire de votre organisation si besoin.",
+    "formerMember": "Ancien membre",
     "intro": "Enregistrez les opportunités en avant-vente et les recommandations de {org}, et suivez chacune de la soumission à la décision de Melp.",
     "loading": "Chargement des opportunités et recommandations",
     "errorTitle": "Les opportunités et recommandations sont indisponibles",

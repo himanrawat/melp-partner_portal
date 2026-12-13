@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatePanel } from "../state/state-panel";
-import type { DealKind, DealListResponse, Eligibility, RegisterRequest } from "@melp/contracts/draft";
+import type { DealKind, DealListResponse, Eligibility, RegisterRequest } from "@melp/contracts";
 import { Land } from "../../components/corbel/components/land";
 import { SelectMenu } from "../form/select-menu";
 import { BackButton } from "./deal-detail";

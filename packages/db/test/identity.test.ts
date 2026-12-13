@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestDatabase, inTransaction, type TestDatabase } from "../src/testing/index.js";
+import { createTestDatabase, inTransaction, insertTestDeal, type TestDatabase } from "../src/testing/index.js";
 
 /**
  * Identity tables (ADR 0008): melp_auth reaches only its four tables;
@@ -39,9 +39,7 @@ beforeAll(async () => {
      VALUES ($1, $3, 'partner_admin'), ($2, $4, 'partner_sales')`,
     [orgA, orgB, alice, bob],
   );
-  await db.owner.query("INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'Customer of A')", [
-    orgA,
-  ]);
+  await insertTestDeal(db.owner, orgA, "Customer of A");
 });
 
 afterAll(async () => {
@@ -227,7 +225,7 @@ describe("partner access (ADR 0010)", () => {
     ).rejects.toThrow(/organization_email_domain_unique/);
   });
 
-  it("lets Melp staff read and change any organization and membership, but not other partner data", async () => {
+  it("lets Melp staff read and change any organization and membership, but not the ledger", async () => {
     const orgs = await inTransaction(db.app, { actorKind: "melp_staff" }, (c) =>
       c.query("SELECT id FROM organization"),
     );
@@ -238,10 +236,9 @@ describe("partner access (ADR 0010)", () => {
     expect((await db.owner.query("SELECT allow_members FROM organization WHERE id = $1", [orgA])).rows[0]).toEqual({
       allow_members: true,
     });
-    const deals = await inTransaction(db.app, { actorKind: "melp_staff" }, (c) =>
-      c.query("SELECT id FROM deal_registration"),
-    );
-    expect(deals.rowCount).toBe(0);
+    // Staff decide deal registrations (B-4), so they read them; the ledger stays closed.
+    const postings = await inTransaction(db.app, { actorKind: "melp_staff" }, (c) => c.query("SELECT id FROM posting"));
+    expect(postings.rowCount).toBe(0);
   });
 
   it("does not let a partner member change organizations or memberships", async () => {

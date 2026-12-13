@@ -12,7 +12,8 @@ import { createConsumerConnection, createProducerConnection } from "../queue/red
 import { WORKER_CONFIG, type WorkerConfig } from "./worker-config.js";
 import { WorkerRuntime } from "./worker-runtime.js";
 
-const LEDGER_POOL = Symbol("LEDGER_POOL");
+/** The consumers' own database pools (melp_ledger, melp_notify), closed on shutdown. */
+const CONSUMER_POOLS = Symbol("CONSUMER_POOLS");
 
 /** Builds every part from config; runs start() after Nest has wired the module. */
 @Injectable()
@@ -23,7 +24,7 @@ export class WorkerLifecycle implements OnApplicationBootstrap, OnApplicationShu
     @Inject(WORKER_CONFIG) config: WorkerConfig,
     @Inject(OUTBOX_REGISTRY_TOKEN) registry: OutboxRegistry,
     @Inject(OUTBOX_CONSUMERS) consumers: readonly OutboxConsumer[],
-    @Inject(LEDGER_POOL) private readonly ledgerPool: pg.Pool | null,
+    @Inject(CONSUMER_POOLS) private readonly consumerPools: readonly pg.Pool[],
   ) {
     const pool = createPool(config.database, "melp-worker");
     const producer = createProducerConnection(config.redis.url, config.relay.enqueueTimeoutMs);
@@ -58,7 +59,7 @@ export class WorkerLifecycle implements OnApplicationBootstrap, OnApplicationShu
 
   async onApplicationShutdown(): Promise<void> {
     await this.runtime.stop();
-    await this.ledgerPool?.end();
+    await Promise.all(this.consumerPools.map((pool) => pool.end()));
   }
 }
 
@@ -69,14 +70,18 @@ export class WorkerLifecycle implements OnApplicationBootstrap, OnApplicationShu
  */
 @Module({})
 export class WorkerModule {
-  static forRoot(config: WorkerConfig, consumers: readonly OutboxConsumer[] = [], ledgerPool: pg.Pool | null = null) {
+  static forRoot(
+    config: WorkerConfig,
+    consumers: readonly OutboxConsumer[] = [],
+    consumerPools: readonly pg.Pool[] = [],
+  ) {
     return {
       module: WorkerModule,
       providers: [
         { provide: WORKER_CONFIG, useValue: config },
         { provide: OUTBOX_REGISTRY_TOKEN, useValue: OUTBOX_REGISTRY },
         { provide: OUTBOX_CONSUMERS, useValue: consumers },
-        { provide: LEDGER_POOL, useValue: ledgerPool },
+        { provide: CONSUMER_POOLS, useValue: consumerPools },
         WorkerLifecycle,
       ],
     };

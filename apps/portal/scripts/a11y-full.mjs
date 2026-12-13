@@ -64,8 +64,55 @@ function teamFor(state) {
   }
   return { members, joinRequests, allowMembers: true, refreshedAt: new Date().toISOString() };
 }
-/** How long "team-slow" holds GET /team, so the page's loading state can be seen. */
+/** How long "team-slow" and "deals-slow" hold their read, so the page's loading state can be seen. */
 const SLOW_TEAM_MS = 2500;
+/** GET /deals (B-4): one submitted referral; "deals-empty" has none. */
+const DEAL_ID = "88888888-8888-4888-8888-888888888888";
+const dealAt = "2026-12-01T09:00:00.000Z";
+const dealSummary = {
+  id: DEAL_ID,
+  kind: "referral",
+  direction: "outbound",
+  favorite: false,
+  company: "Example Customer",
+  title: null,
+  status: "submitted",
+  protectionEndsAt: null,
+  owner: user.name,
+  updatedAt: dealAt,
+};
+function dealsFor(state) {
+  const items = state === "deals-empty" ? [] : [dealSummary];
+  return {
+    items,
+    counts: { outbound: items.length, inbound: 0, favorites: 0 },
+    total: items.length,
+    track: "referral",
+    eligibility: { deal: { allowed: false, reason: "track" }, referral: { allowed: true } },
+    refreshedAt: new Date().toISOString(),
+  };
+}
+/** GET /deals/:id for the referral above, as the browser reads it when the record opens. */
+const dealDetail = {
+  ...dealSummary,
+  customer: { company: "Example Customer", website: null, country: "india" },
+  contact: { name: "Casey Contact", email: "casey@example.test", title: null },
+  notes: null,
+  submittedBy: user.name,
+  submission: { state: "received", at: dealAt },
+  review: { state: "waiting", dueBy: null, decidedAt: null, reason: null, note: null },
+  actions: { extend: false, createWorkspace: false, addInfo: false },
+  activity: [
+    {
+      id: "99999999-9999-4999-8999-999999999999",
+      at: dealAt,
+      actor: { kind: "partner", name: user.name },
+      event: "submitted",
+      note: null,
+    },
+  ],
+  refreshedAt: dealAt,
+};
 
 let browser;
 let scanned = 0;
@@ -110,6 +157,18 @@ function mockApi() {
         return reply(403, { error: { code: "forbidden", message: "Your role cannot view the team." } });
       if (state === "team-slow") return void setTimeout(() => reply(status, teamFor(state)), SLOW_TEAM_MS);
       return reply(status, teamFor(state));
+    }
+    // GET /deals (B-4): the list, empty, an outage ("deals-down"), 403 ("deals-denied") or a slow read.
+    if (request.url?.startsWith("/deals?")) {
+      const reply = (code, body) => {
+        response.writeHead(code, { "content-type": "application/json" });
+        response.end(JSON.stringify(body));
+      };
+      if (state === "deals-down") return reply(503, { error: { code: "unavailable", message: "Down" } });
+      if (state === "deals-denied")
+        return reply(403, { error: { code: "forbidden", message: "Your role cannot view deals." } });
+      if (state === "deals-slow") return void setTimeout(() => reply(status, dealsFor(state)), SLOW_TEAM_MS);
+      return reply(status, dealsFor(state));
     }
     response.writeHead(request.url === "/me" || request.url === "/me/organizations" ? status : 404, {
       "content-type": "application/json",
@@ -348,6 +407,48 @@ async function teamCheck(locale) {
   }
 }
 
+/**
+ * Deals (B-4) in English and Arabic: the loading state while GET /deals is
+ * slow, then a record opened with the keyboard; focus moves to its heading.
+ */
+async function dealsCheck(locale) {
+  const copy = JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), "utf8"));
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  await context.addCookies([{ name: "a11y-state", value: "deals-slow", url: base }]);
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}/${locale}/deals`, { waitUntil: "commit" });
+    const loading = page.locator('[aria-busy="true"] output').first();
+    await loading.waitFor({ state: "attached" });
+    if ((await loading.innerText()) !== copy.Workspace.loading)
+      throw new Error(`${locale}/deals: loading state says "${await loading.innerText()}"`);
+    const open = page.getByRole("button", { name: dealSummary.company, exact: true });
+    await open.waitFor();
+    process.stdout.write(`PASS deals ${locale} loading\n`);
+
+    await page.route(`**/deals/${DEAL_ID}`, (route) => fulfilJson(route, dealDetail));
+    await open.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "deal-detail-title");
+    // Contrast is measured on settled colours: wait for the detail's entrance transitions to end.
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every(
+          (animation) => animation.playState !== "running" || animation.effect?.getTiming().iterations === Infinity,
+        ),
+    );
+    const report = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    if (report.violations.length)
+      throw new Error(
+        `${locale}/deals detail: ${report.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(" ")}`).join(", ")}`,
+      );
+    process.stdout.write(`PASS deals ${locale} keyboard open/focus\n`);
+  } finally {
+    await context.close();
+  }
+}
+
 async function interactionChecks() {
   const context = await browser.newContext({
     viewport: { width: 390, height: 900 },
@@ -432,6 +533,9 @@ try {
         () => scan(locale, "team", width, "team-alone"),
         () => scan(locale, "team", width, "team-down"),
         () => scan(locale, "team", width, "sales"),
+        () => scan(locale, "deals", width, "deals-empty"),
+        () => scan(locale, "deals", width, "deals-down"),
+        () => scan(locale, "deals", width, "deals-denied"),
       ]),
     );
     await runSequentially(scanTasks);
@@ -440,6 +544,7 @@ try {
   await interactionChecks();
   await actionCenterChecks();
   await runSequentially(["en", "ar"].map((locale) => () => teamCheck(locale)));
+  await runSequentially(["en", "ar"].map((locale) => () => dealsCheck(locale)));
   await runSequentially(["en", "ar"].map((locale) => () => scan(locale, "home", 320)));
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.stack : String(error)}\n`);

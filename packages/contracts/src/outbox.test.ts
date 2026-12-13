@@ -60,8 +60,12 @@ describe("defineOutboxRegistry", () => {
     expect(() => defineOutboxRegistry([{ event: dealAccepted, consumers }])).toThrow(/invalid consumers/);
   });
 
-  it("registers the ledger posting consumer before any business producer emits its event", () => {
-    expect(Object.keys(OUTBOX_REGISTRY)).toEqual(["ledger.journal_requested@1"]);
-    expect(OUTBOX_REGISTRY["ledger.journal_requested@1"]?.consumers).toEqual(["ledger.post_journal"]);
+  it("registers each event's consumers before any business producer emits it", () => {
+    expect(Object.fromEntries(Object.entries(OUTBOX_REGISTRY).map(([key, r]) => [key, r.consumers]))).toEqual({
+      "ledger.journal_requested@1": ["ledger.post_journal"],
+      "deals.submitted@1": ["notifications.deal_submitted"],
+      "deals.decided@1": ["notifications.deal_decided"],
+      "commercial_rules.approved@1": ["notifications.rule_approved"],
+    });
   });
 });

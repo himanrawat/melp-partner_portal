@@ -64,7 +64,7 @@ Standing rules from the owner:
 ### Database (`packages/db`)
 
 - Drizzle schema, one file per owning module, in `packages/db/src/schema/`; migrations in `packages/db/migrations/`.
-- Four database logins (`docker/postgres/init/01-roles.sql`), none able to bypass row-level security: `melp_app` (API), `melp_ledger` (ledger posting), `melp_worker` (outbox relay), `melp_auth` (Better Auth).
+- Five database logins (`docker/postgres/init/01-roles.sql`), none able to bypass row-level security: `melp_app` (API), `melp_ledger` (ledger posting), `melp_worker` (outbox relay), `melp_auth` (Better Auth), `melp_notify` (Action Center consumers).
 - Row-level security tenant isolation, with cross-partner denial tests in `packages/db/test/`.
 - Tables: `organization`, `organization_membership` (role as constrained text), identity (`auth_user`, `auth_session`, `identity_link`, `auth_verification`), commercial rules (`rule_set`, `rule_version`, with version and second-approver constraints), ledger (`journal_entry`, `ledger_account`, `posting`), outbox (`outbox_event`, `outbox_receipt`, `outbox_consumer_block`).
 - `deal_registration` in `tenancy.ts` is **a test fixture only**; Phase 1 replaces it with the real design.

@@ -5,7 +5,8 @@ export * from "../actions.js";
 export * from "../onboarding.js";
 /** Promoted to the published contract (ADR 0012). */
 export * from "../team.js";
-export * from "./deals.js";
+/** Promoted to the published contract (B-4). */
+export * from "../deals.js";
 export * from "./customers.js";
 export * from "./quotes.js";
 export * from "./home.js";

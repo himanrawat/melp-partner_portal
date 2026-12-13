@@ -1,4 +1,4 @@
-import type { Activity, DealDetail, DealListResponse, Protection } from "@melp/contracts/draft";
+import type { Activity, DealDetail, DealListResponse, Protection } from "@melp/contracts";
 
 /*
  * Development preview only (deals-dev-preview.tsx); never imported by a

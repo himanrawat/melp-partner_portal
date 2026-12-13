@@ -59,12 +59,29 @@ export class AuditWriter {
     });
   }
 
-  /** The shared staff token identifies a staff action, not an individual person. */
+  /**
+   * A staff API action. The shared token alone does not identify a person;
+   * writes that need one (deal decisions, rules) pass the staff member the
+   * admin app named. Program and track rules belong to no organization.
+   */
   async writeStaff(
     tx: Tx,
-    fact: { organizationId: string; action: string; targetType: string; targetId: string },
+    fact: {
+      organizationId: string | null;
+      action: string;
+      targetType: string;
+      targetId: string;
+      staffActorId?: string;
+      reasonCode?: string;
+    },
   ): Promise<void> {
-    if (!CODE.test(fact.action) || !TARGET.test(fact.targetType)) throw new Error("Invalid audit code");
+    if (
+      !CODE.test(fact.action) ||
+      !TARGET.test(fact.targetType) ||
+      (fact.reasonCode !== undefined && !TARGET.test(fact.reasonCode))
+    ) {
+      throw new Error("Invalid audit code");
+    }
     await tx.insert(auditEvent).values({ ...fact, actorKind: "staff_token", actorUserId: null });
   }
 }

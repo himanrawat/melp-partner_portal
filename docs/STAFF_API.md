@@ -17,6 +17,18 @@ Authorization: Bearer <MELP_STAFF_API_TOKEN>
 - Call the API from your server, never from a browser: the token gives full staff access. This token stays until staff sign-in is designed (ADR 0010).
 - Generate a token per environment: `openssl rand -base64 32`.
 
+### The acting staff member
+
+The deal review (`/staff/deals/*`) and commercial-rules (`/staff/rules/*`) writes also name the person who acts, because each decision is audited to that person and a rule version needs a second person to approve it:
+
+```http
+X-Melp-Staff-Actor: <staff member's UUID in the admin portal>
+```
+
+- Send it on every `POST` and `PATCH` under `/staff/deals` and `/staff/rules`. Reads do not need it.
+- A missing or malformed value returns `400 validation_failed` with `path: x-melp-staff-actor`.
+- The API trusts the value only because the request also carries the staff token: the admin portal must send the signed-in person's own ID, never one chosen by the user.
+
 Local base URL: `http://localhost:3002`. In the examples, `$API` is the base URL and `$TOKEN` the token.
 
 ## Errors
@@ -43,6 +55,8 @@ Every non-2xx response has the same body:
 | 404    | `not_found`           | No such request, organization, membership or application, or no payout details to decide on.                   |
 | 409    | `conflict`            | Email already has an account (`path: email`), or the subdomain belongs to another organization (`path: slug`). |
 | 409    | `company_has_account` | Creating a partner whose company email domain already has an organization.                                     |
+| 409    | `conflict`            | Deals and rules: the record is not in a state that allows the step (the message says why), see below.          |
+| 422    | `rule_not_found`      | Accepting a deal, or correcting one, needs an approved deal policy and none applies.                           |
 
 ## The flows, step by step
 
@@ -263,10 +277,45 @@ curl -s -X PATCH "$API/staff/organizations/$ORG_ID/members/$USER_ID" -H "Authori
 
 Changes an active member's role, admin included. `404` if the person is not an active member.
 
+### Deals and referrals (B-4)
+
+Melp reviews what partners register. Each decision is written with the record's activity, the partner's Action Center item and one `audit_event` naming the acting staff member, in one transaction.
+
+| Request                             | Body                                                                                    | Result                                                                                                                                                                                             |
+| ----------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /staff/deals?status=submitted` | —                                                                                       | Every partner's deals and referrals, oldest registration first. `status` is optional.                                                                                                              |
+| `GET /staff/deals/{id}`             | —                                                                                       | One record with its customer key and `conflicts`: other partners' records for the same customer (the manual CRM conflict review).                                                                  |
+| `POST /staff/deals/{id}/review`     | —                                                                                       | Marks a submitted record as in review. `409 conflict` once decided.                                                                                                                                |
+| `POST /staff/deals/{id}/decision`   | `{ "decision": "accepted", "note": null }`                                              | Accepting a deal starts its protection under the approved deal policy in force now. `422 rule_not_found` without one; `409 conflict` when another partner's active protection covers the customer. |
+| `POST /staff/deals/{id}/decision`   | `{ "decision": "rejected" \| "conflict", "reason": "existing_customer", "note": null }` | A reason is required: `duplicate_registration`, `existing_customer`, `other_partner_owns`, `outside_track`, `missing_information`, `not_permitted` or `other`.                                     |
+
+A customer has one compensation owner at a time: the database refuses two active protections for the same customer key over overlapping periods.
+
+### Commercial rules (B-4)
+
+Melp's terms are versioned rules, never values in code. A rule set is one kind at one scope (`program`, a partner `track`, or one `partner` organization ID); the most specific approved version in force wins. The first kinds are `deal_policy` (`responseBusinessDays`, `protectionDays`, `extensionDays`, `maxExtensions`) and `business_calendar` (`timeZone`, `weekendDays`, `holidays`). `reasonCode` is a lower-case code such as `annual_review`.
+
+| Request                                           | Body                                                                        | Result                                                                                                                                                                                                                                              |
+| ------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /staff/rules`                                | —                                                                           | Every rule set with its versions.                                                                                                                                                                                                                   |
+| `POST /staff/rules/sets`                          | `{ "kind": "deal_policy", "scopeLevel": "program", "scopeKey": "program" }` | Creates the set. `409 conflict` if one exists for that kind and scope.                                                                                                                                                                              |
+| `POST /staff/rules/sets/{setId}/versions`         | `{ "payload": { … } }`                                                      | A new draft; the payload is checked against the set's kind.                                                                                                                                                                                         |
+| `PATCH /staff/rules/versions/{versionId}`         | `{ "payload": { … } }`                                                      | Edits a draft only.                                                                                                                                                                                                                                 |
+| `POST /staff/rules/versions/{versionId}/submit`   | —                                                                           | Sends a draft for approval.                                                                                                                                                                                                                         |
+| `GET /staff/rules/versions/{versionId}/impact`    | —                                                                           | Impact preview: the fields that change against the version in force, and how many organizations, open registrations and active protections it reaches.                                                                                              |
+| `POST /staff/rules/versions/{versionId}/approve`  | `{ "effectiveFrom": null, "reasonCode": "…" }`                              | A second person approves; the author never can (also enforced in the database). `effectiveFrom` is null for now or a future time; two approved versions of a set never start at the same moment. Partners get a "terms changed" Action Center item. |
+| `POST /staff/rules/versions/{versionId}/reject`   | `{ "reasonCode": "…" }`                                                     | Returns a submitted version.                                                                                                                                                                                                                        |
+| `POST /staff/rules/versions/{versionId}/withdraw` | `{ "reasonCode": "…" }`                                                     | Withdraws an approved version before it starts.                                                                                                                                                                                                     |
+| `POST /staff/rules/corrections`                   | `{ "dealId": "…", "ruleVersionId": "…", "reasonCode": "…" }`                | Proposes re-applying an approved deal policy to one deal's protection.                                                                                                                                                                              |
+| `POST /staff/rules/corrections/{id}/apply`        | —                                                                           | A second person applies it; the proposer never can.                                                                                                                                                                                                 |
+| `POST /staff/rules/corrections/{id}/reject`       | —                                                                           | A second person rejects it.                                                                                                                                                                                                                         |
+
+Every step writes an `audit_event` with the acting staff member.
+
 ## Not yet in the API
 
 - **Emails:** no email is sent for any step until an email provider is chosen. Pass on temporary passwords and decisions yourself.
-- **Staff identity in audit:** consequential staff changes are recorded as `staff_token`; the shared token cannot identify the individual staff member. Replace it with a staff user ID when staff sign-in exists.
+- **Staff identity in audit:** partner review and organization changes are still recorded as `staff_token`. Deal and rule decisions record the `X-Melp-Staff-Actor` person. Replace both with a staff user ID when staff sign-in exists.
 - **Staff sign-in:** the shared token stands in for per-person staff accounts.
 - **New agreement versions:** there is no endpoint to ask partners who already accepted to accept a new version.
 

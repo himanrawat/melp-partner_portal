@@ -183,6 +183,20 @@
       "when": 1797155596454,
       "tag": "0025_team_audit_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797160759498,
+      "tag": "0026_deals_and_referrals",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797160840604,
+      "tag": "0027_deals_security",
+      "breakpoints": true
     }
   ]
 }

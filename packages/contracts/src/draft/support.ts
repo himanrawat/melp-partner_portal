@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { boundedText, characterCount } from "./text.js";
+import { boundedText, characterCount } from "../text.js";
 
 /*
  * DRAFT — Support (docs/PHASES.md, Module map row 11; built in B-11 with

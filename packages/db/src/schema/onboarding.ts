@@ -6,7 +6,7 @@
 import { sql } from "drizzle-orm";
 import { check, jsonb, pgPolicy, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { authUser } from "./identity.js";
-import { melpApp } from "./roles.js";
+import { melpApp, melpNotify } from "./roles.js";
 import { organization } from "./tenancy.js";
 import { currentOrg, currentUser, melpStaff, partnerApplicant, partnerMember, partnerSignup } from "./types.js";
 
@@ -59,6 +59,12 @@ export const partnerApplication = pgTable(
     // Complete answers, and the track they chose, exist exactly when the application was submitted.
     check("partner_application_answers_when_submitted", sql`(${t.status} = 'draft') = (${t.answers} IS NULL)`),
     check("partner_application_track_when_submitted", sql`(${t.status} = 'draft') = (${t.track} IS NULL)`),
+    // The notifications consumers find the approved partners a program or track rule change concerns.
+    pgPolicy("application_notify_reads_approved", {
+      for: "select",
+      to: melpNotify,
+      using: sql`${t.status} = 'approved'`,
+    }),
     // GET /me and the access check read whether the person's own organization still needs onboarding.
     pgPolicy("application_admin_reads", { for: "select", to: melpApp, using: isApplicant(t.organizationId) }),
     // Members of an active organization read its onboarding progress (Settings › Partner setup).

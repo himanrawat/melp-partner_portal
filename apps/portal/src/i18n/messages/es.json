@@ -280,6 +280,10 @@
       "awaiting_decision": {
         "title": "Melp está revisando la oportunidad de {customer}",
         "body": "Te avisaremos cuando se apruebe o necesite cambios."
+      },
+      "terms_changed": {
+        "title": "Melp actualizó {ruleKind, select, deal_policy {las condiciones de registro de oportunidades} other {el calendario laboral}}",
+        "body": "La nueva versión se aplica desde el {date}. Abre Acuerdos para ver qué cambia en los nuevos registros."
       }
     },
     "earnings": {
@@ -587,6 +591,9 @@
     "noAccessBody": "Su rol no incluye la lista del equipo. Pida al administrador de partner de su organización que añada a alguien o cambie un rol si hace falta."
   },
   "Deals": {
+    "noAccessTitle": "Solo los administradores del partner y los miembros de ventas pueden abrir Acuerdos",
+    "noAccessBody": "Tu rol no incluye oportunidades ni referencias. Pide acceso al administrador del partner de tu organización si lo necesitas.",
+    "formerMember": "Antiguo miembro",
     "intro": "Registra oportunidades de preventa y referidos de {org} y sigue cada uno desde el envío hasta la decisión de Melp.",
     "loading": "Cargando oportunidades y referidos",
     "errorTitle": "Las oportunidades y los referidos no están disponibles",

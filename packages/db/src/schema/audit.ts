@@ -10,11 +10,12 @@ export const auditEvent = pgTable(
   "audit_event",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    organizationId: uuid("organization_id")
-      .notNull()
-      .references(() => organization.id),
+    /** Null only for a staff action on no organization, such as a program-wide commercial rule. */
+    organizationId: uuid("organization_id").references(() => organization.id),
     actorUserId: uuid("actor_user_id").references(() => authUser.id),
     actorKind: text("actor_kind").notNull().default("partner"),
+    /** The staff member the admin app named for a staff_token action (its X-Melp-Staff-Actor header). */
+    staffActorId: uuid("staff_actor_id"),
     action: text("action").notNull(),
     targetType: text("target_type").notNull(),
     targetId: uuid("target_id").notNull(),
@@ -38,6 +39,8 @@ export const auditEvent = pgTable(
         AND (${t.statusBefore} IS NULL OR ${t.statusBefore} ~ '^[a-z][a-z0-9_]*$')
         AND (${t.statusAfter} IS NULL OR ${t.statusAfter} ~ '^[a-z][a-z0-9_]*$')`,
     ),
+    check("audit_organization_unless_staff", sql`${t.organizationId} IS NOT NULL OR ${t.actorKind} = 'staff_token'`),
+    check("audit_staff_actor_only_for_staff", sql`${t.staffActorId} IS NULL OR ${t.actorKind} = 'staff_token'`),
     check(
       "audit_actor_consistent",
       sql`(${t.actorKind} = 'partner' AND ${t.actorUserId} IS NOT NULL) OR (${t.actorKind} = 'staff_token' AND ${t.actorUserId} IS NULL)`,

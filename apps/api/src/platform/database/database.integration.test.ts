@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { Test } from "@nestjs/testing";
 import { schema } from "@melp/db";
-import { createTestDatabase, type TestDatabase } from "@melp/db/testing";
+import { createTestDatabase, insertTestDeal, type TestDatabase } from "@melp/db/testing";
 import { sql } from "drizzle-orm";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -22,16 +22,26 @@ let database: Database;
 
 const asTenant = (organizationId: string): TenantContext => ({ organizationId, userId, actorKind: "partner_member" });
 
+/** A deal registration's required columns, as test fixtures, written by the tenant's own user. */
+const testDeal = (organizationId: string, customerName: string) => ({
+  organizationId,
+  customerName,
+  customerCountry: "ZZ",
+  contactName: "Test Contact",
+  contactEmail: "contact@example.test",
+  title: "Test deal",
+  description: "Test fixture",
+  createdBy: userId,
+});
+
 beforeAll(async () => {
   db = await createTestDatabase();
   const orgs = await db.owner.query<{ id: string }>(
     "INSERT INTO organization (name) VALUES ('Fictional Partner A'), ('Fictional Partner B') RETURNING id",
   );
   [orgA, orgB] = orgs.rows.map((r) => r.id) as [string, string];
-  await db.owner.query(
-    "INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'Customer of A'), ($2, 'Customer of B')",
-    [orgA, orgB],
-  );
+  await insertTestDeal(db.owner, orgA, "Customer of A");
+  await insertTestDeal(db.owner, orgB, "Customer of B");
   // One connection, so every test below reuses the same pooled session.
   pool = createPool({ url: db.urls.app, ...settings });
   database = new Database(pool);
@@ -178,7 +188,7 @@ describe("withTenant", () => {
   it("rolls back everything when the callback throws", async () => {
     await expect(
       database.withTenant(asTenant(orgA), async (tx) => {
-        await tx.insert(schema.dealRegistration).values({ organizationId: orgA, customerName: "rolled back" });
+        await tx.insert(schema.dealRegistration).values(testDeal(orgA, "rolled back"));
         throw new Error("use case failed");
       }),
     ).rejects.toThrow("use case failed");
@@ -188,9 +198,7 @@ describe("withTenant", () => {
 
   it("refuses to write another tenant's row", async () => {
     const error = await database
-      .withTenant(asTenant(orgA), (tx) =>
-        tx.insert(schema.dealRegistration).values({ organizationId: orgB, customerName: "planted" }),
-      )
+      .withTenant(asTenant(orgA), (tx) => tx.insert(schema.dealRegistration).values(testDeal(orgB, "planted")))
       .catch((e: unknown) => e);
     // Drizzle wraps the PostgreSQL error; the original is the cause.
     const cause = (error as { cause?: { code?: string; message?: string } }).cause;
@@ -201,7 +209,7 @@ describe("withTenant", () => {
   it("refuses a nested withTenant and rolls back the outer transaction", async () => {
     await expect(
       database.withTenant(asTenant(orgA), async (tx) => {
-        await tx.insert(schema.dealRegistration).values({ organizationId: orgA, customerName: "outer write" });
+        await tx.insert(schema.dealRegistration).values(testDeal(orgA, "outer write"));
         await database.withTenant(asTenant(orgA), async () => undefined);
       }),
     ).rejects.toThrow(NestedTransactionError);

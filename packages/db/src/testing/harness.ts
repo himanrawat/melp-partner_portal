@@ -19,6 +19,8 @@ export const WORKER_ROLE = "melp_worker";
 export const WORKER_PASSWORD = process.env.DATABASE_WORKER_TEST_PASSWORD ?? "melp_worker_test";
 export const AUTH_ROLE = "melp_auth";
 export const AUTH_PASSWORD = process.env.DATABASE_AUTH_TEST_PASSWORD ?? "melp_auth_test";
+export const NOTIFY_ROLE = "melp_notify";
+export const NOTIFY_PASSWORD = process.env.DATABASE_NOTIFY_TEST_PASSWORD ?? "melp_notify_test";
 
 /**
  * Builds the schema in a fresh database with packages/db's own migrations,
@@ -48,8 +50,10 @@ export interface TestDatabase {
   worker: pg.Pool;
   /** Connected as melp_auth, exactly like the API's Better Auth pool. */
   auth: pg.Pool;
+  /** Connected as melp_notify, exactly like the worker's notifications consumers. */
+  notify: pg.Pool;
   /** Connection strings for code under test that must open its own pool. */
-  urls: { owner: string; app: string; ledger: string; worker: string; auth: string };
+  urls: { owner: string; app: string; ledger: string; worker: string; auth: string; notify: string };
   drop(): Promise<void>;
 }
 
@@ -80,12 +84,14 @@ export async function createTestDatabase(): Promise<TestDatabase> {
     ledger: withDatabase(ADMIN_URL, name, LEDGER_ROLE, LEDGER_PASSWORD),
     worker: withDatabase(ADMIN_URL, name, WORKER_ROLE, WORKER_PASSWORD),
     auth: withDatabase(ADMIN_URL, name, AUTH_ROLE, AUTH_PASSWORD),
+    notify: withDatabase(ADMIN_URL, name, NOTIFY_ROLE, NOTIFY_PASSWORD),
   };
   const app = new pg.Pool({ connectionString: urls.app, max: 4 });
 
   const ledger = new pg.Pool({ connectionString: urls.ledger, max: 4 });
   const worker = new pg.Pool({ connectionString: urls.worker, max: 4 });
   const auth = new pg.Pool({ connectionString: urls.auth, max: 4 });
+  const notify = new pg.Pool({ connectionString: urls.notify, max: 4 });
 
   return {
     owner,
@@ -93,12 +99,14 @@ export async function createTestDatabase(): Promise<TestDatabase> {
     ledger,
     worker,
     auth,
+    notify,
     urls,
     async drop() {
       await app.end();
       await ledger.end();
       await worker.end();
       await auth.end();
+      await notify.end();
       await owner.end();
       const cleanup = new pg.Client({ connectionString: ADMIN_URL });
       await cleanup.connect();

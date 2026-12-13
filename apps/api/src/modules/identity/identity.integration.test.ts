@@ -2,7 +2,7 @@ import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { schema } from "@melp/db";
-import { createTestDatabase, type TestDatabase } from "@melp/db/testing";
+import { createTestDatabase, insertTestDeal, type TestDatabase } from "@melp/db/testing";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../../app.module.js";
@@ -64,10 +64,8 @@ beforeAll(async () => {
     "INSERT INTO organization (name) VALUES ('Northwind Systems'), ('Quayside Studios') RETURNING id",
   );
   [orgA, orgB] = orgs.rows.map((r) => r.id) as [string, string];
-  await db.owner.query(
-    "INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'Customer of A'), ($2, 'Customer of B')",
-    [orgA, orgB],
-  );
+  await insertTestDeal(db.owner, orgA, "Customer of A");
+  await insertTestDeal(db.owner, orgB, "Customer of B");
   process.env.NODE_ENV = "test";
   process.env.DATABASE_URL = db.urls.app;
   process.env.AUTH_DATABASE_URL = db.urls.auth;

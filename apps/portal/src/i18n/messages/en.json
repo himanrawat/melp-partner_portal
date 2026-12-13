@@ -282,6 +282,10 @@
       "awaiting_decision": {
         "title": "Melp is reviewing the {customer} deal",
         "body": "You'll be told when it's approved or needs changes."
+      },
+      "terms_changed": {
+        "title": "Melp updated the {ruleKind, select, deal_policy {deal registration terms} other {business calendar}}",
+        "body": "The new version applies from {date}. Open Deals to see what changes for new registrations."
       }
     },
     "earnings": {
@@ -589,6 +593,9 @@
     "noAccessBody": "Your role doesn't include the team list. Ask your organization's partner admin if someone needs to be added or a role changed."
   },
   "Deals": {
+    "noAccessTitle": "Only partner admins and sales members can open Deals",
+    "noAccessBody": "Your role doesn't include deals and referrals. Ask your organization's partner admin if you need access.",
+    "formerMember": "Former member",
     "intro": "Register pre-sale deals and referrals for {org} and follow each one from submission to Melp's decision.",
     "loading": "Loading deals and referrals",
     "errorTitle": "Deals and referrals are unavailable",

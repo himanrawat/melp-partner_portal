@@ -7,6 +7,8 @@ import {
   AUTH_ROLE,
   LEDGER_PASSWORD,
   LEDGER_ROLE,
+  NOTIFY_PASSWORD,
+  NOTIFY_ROLE,
   WORKER_PASSWORD,
   WORKER_ROLE,
 } from "./harness.js";
@@ -25,6 +27,7 @@ export default async function setup(): Promise<void> {
       [LEDGER_ROLE, LEDGER_PASSWORD],
       [WORKER_ROLE, WORKER_PASSWORD],
       [AUTH_ROLE, AUTH_PASSWORD],
+      [NOTIFY_ROLE, NOTIFY_PASSWORD],
     ] as const) {
       await admin.query(`
         DO $$ BEGIN

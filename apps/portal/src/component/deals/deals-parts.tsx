@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { DealStatus } from "@melp/contracts/draft";
+import type { DealStatus } from "@melp/contracts";
 import { Land } from "../../components/corbel/components/land";
 import { useDateFormat } from "../format/use-date-format";
 import { StatePanel } from "../state/state-panel";
@@ -131,6 +131,16 @@ export function Unavailable({
           )
         }
       />
+    </Land>
+  );
+}
+
+/** This role may not see deals and referrals (403 from GET /deals). */
+export function NoAccess() {
+  const t = useTranslations("Deals");
+  return (
+    <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5">
+      <StatePanel kind="noAccess" title={t("noAccessTitle")} description={t("noAccessBody")} />
     </Land>
   );
 }

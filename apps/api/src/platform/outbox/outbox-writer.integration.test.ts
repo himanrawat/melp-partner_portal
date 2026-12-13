@@ -41,7 +41,16 @@ describe("OutboxWriter with real PostgreSQL", () => {
   it("commits the event with the business change, stamped with the tenant's organization", async () => {
     const payload = { dealId: dealId() };
     const id = await database.withTenant(asTenant(orgA), async (tx) => {
-      await tx.insert(schema.dealRegistration).values({ organizationId: orgA, customerName: "Customer of A" });
+      await tx.insert(schema.dealRegistration).values({
+        organizationId: orgA,
+        customerName: "Customer of A",
+        customerCountry: "ZZ",
+        contactName: "Test Contact",
+        contactEmail: "contact@example.test",
+        title: "Test deal",
+        description: "Test fixture",
+        createdBy: userId,
+      });
       return writer.write(tx, dealAccepted, payload);
     });
     const row = await db.owner.query(

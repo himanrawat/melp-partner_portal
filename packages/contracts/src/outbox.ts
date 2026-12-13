@@ -83,7 +83,7 @@ export function defineOutboxRegistry(registrations: readonly OutboxRegistration[
 
 /**
  * The production registry. Every pair has a worker consumer before a business
- * producer emits it; no Phase 1 producer exists yet.
+ * producer emits it.
  *
  * Rules (ADR 0006, amendment):
  * - Add every new pair to src/outbox-registry.lock.json in the same change.
@@ -108,6 +108,48 @@ export const LedgerJournalRequested = defineOutboxEvent({
     .refine((v) => v.debitAccountId !== v.creditAccountId),
 });
 
+/** A partner registered a deal or referral: Melp's review is due (B-4). */
+export const DealSubmitted = defineOutboxEvent({
+  topic: "deals.submitted",
+  schemaVersion: 1,
+  payload: z.object({
+    dealId: z.uuid(),
+    kind: z.enum(["deal", "referral"]),
+    customer: z.string().min(1).max(200),
+    /** From the approved deal policy and calendar; null when none was approved. */
+    reviewDueAt: z.iso.datetime({ offset: true }).nullable(),
+  }),
+});
+
+/** Melp decided a registration. An accepted deal carries when its protection ends. */
+export const DealDecided = defineOutboxEvent({
+  topic: "deals.decided",
+  schemaVersion: 1,
+  payload: z.object({
+    dealId: z.uuid(),
+    kind: z.enum(["deal", "referral"]),
+    customer: z.string().min(1).max(200),
+    decision: z.enum(["accepted", "rejected", "conflict"]),
+    protectionEndsAt: z.iso.datetime({ offset: true }).nullable(),
+  }),
+});
+
+/** A commercial rule version was approved. Global for program and track rules; partner rules carry their organization. */
+export const CommercialRuleApproved = defineOutboxEvent({
+  topic: "commercial_rules.approved",
+  schemaVersion: 1,
+  payload: z.object({
+    ruleVersionId: z.uuid(),
+    kind: z.enum(["deal_policy", "business_calendar"]),
+    scopeLevel: z.enum(["program", "track", "partner"]),
+    scopeKey: z.string().min(1).max(100),
+    effectiveFrom: z.iso.datetime({ offset: true }),
+  }),
+});
+
 export const OUTBOX_REGISTRY = defineOutboxRegistry([
   { event: LedgerJournalRequested, consumers: ["ledger.post_journal"] },
+  { event: DealSubmitted, consumers: ["notifications.deal_submitted"] },
+  { event: DealDecided, consumers: ["notifications.deal_decided"] },
+  { event: CommercialRuleApproved, consumers: ["notifications.rule_approved"] },
 ]);

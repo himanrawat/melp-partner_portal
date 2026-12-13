@@ -5,6 +5,7 @@ import { loadWorkerConfig } from "./worker-config.js";
 const base = {
   WORKER_DATABASE_URL: "postgresql://melp_worker:x@localhost:5432/melp",
   LEDGER_DATABASE_URL: "postgresql://melp_ledger:x@localhost:5432/melp",
+  NOTIFY_DATABASE_URL: "postgresql://melp_notify:x@localhost:5432/melp",
   REDIS_URL: "redis://localhost:6379",
 };
 

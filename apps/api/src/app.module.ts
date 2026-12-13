@@ -4,6 +4,8 @@ import { IdentityModule } from "./modules/identity/identity.module.js";
 import { OnboardingModule } from "./modules/onboarding/onboarding.module.js";
 import { OrganizationsModule } from "./modules/organizations/organizations.module.js";
 import { AuditModule } from "./modules/audit/audit.module.js";
+import { CommercialRulesModule } from "./modules/commercial-rules/commercial-rules.module.js";
+import { DealsModule } from "./modules/deals/deals.module.js";
 import { NotificationsModule } from "./modules/notifications/notifications.module.js";
 import { AuthModule } from "./platform/auth/auth.module.js";
 import { ConfigModule } from "./platform/config/config.module.js";
@@ -30,6 +32,8 @@ import { OpenApiModule } from "./platform/openapi/openapi.module.js";
     OrganizationsModule,
     AuditModule,
     NotificationsModule,
+    CommercialRulesModule,
+    DealsModule,
   ],
 })
 export class AppModule {}
