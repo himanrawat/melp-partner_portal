@@ -10,6 +10,11 @@ export const AuditEventSchema = z.object({
   targetType: z.string(),
   targetId: z.uuid(),
   reasonCode: z.string().nullable(),
+  /** A membership's role and status before and after the change, when the event changed them. */
+  roleBefore: z.string().nullable(),
+  roleAfter: z.string().nullable(),
+  statusBefore: z.string().nullable(),
+  statusAfter: z.string().nullable(),
   occurredAt: z.iso.datetime({ offset: true }),
 });
 export const AuditEventsResponseSchema = z.object({ events: z.array(AuditEventSchema) });
