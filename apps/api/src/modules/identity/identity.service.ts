@@ -14,21 +14,32 @@ const ADMIN_ROLE = "partner_admin";
 /** The signed-in user's own profile, organizations and active organization (ADR 0008). */
 @Injectable()
 export class IdentityService {
-  constructor(private readonly database: Database, private readonly applications: Applications) {}
+  constructor(
+    private readonly database: Database,
+    private readonly applications: Applications,
+  ) {}
 
   /** Profiles visible in the caller's tenant transaction, for organization-owned member lists. */
-  async memberProfiles(tx: Tx, userIds: readonly string[]): Promise<ReadonlyArray<{ id: string; name: string; email: string }>> {
+  async memberProfiles(
+    tx: Tx,
+    userIds: readonly string[],
+  ): Promise<ReadonlyArray<{ id: string; name: string; email: string }>> {
     if (userIds.length === 0) return [];
-    return tx.select({ id: authUser.id, name: authUser.name, email: authUser.email })
-      .from(authUser).where(inArray(authUser.id, [...userIds]));
+    return tx
+      .select({ id: authUser.id, name: authUser.name, email: authUser.email })
+      .from(authUser)
+      .where(inArray(authUser.id, [...userIds]));
   }
 
   me(identity: RequestIdentity): Promise<MeResponse> {
     return this.database.withUser(identity.userId, async (tx) => {
       const [user] = await tx
         .select({
-          id: authUser.id, email: authUser.email, name: authUser.name,
-          approvalStatus: authUser.approvalStatus, mustChangePassword: authUser.mustChangePassword,
+          id: authUser.id,
+          email: authUser.email,
+          name: authUser.name,
+          approvalStatus: authUser.approvalStatus,
+          mustChangePassword: authUser.mustChangePassword,
         })
         .from(authUser)
         .where(eq(authUser.id, identity.userId));
@@ -36,7 +47,11 @@ export class IdentityService {
       const active = await this.chosenMembership(tx, identity);
       const onboardingRequired = await this.applications.onboardingRequired(tx, identity.userId);
       return {
-        user: { ...user, approvalStatus: user.approvalStatus as MeResponse["user"]["approvalStatus"], onboardingRequired },
+        user: {
+          ...user,
+          approvalStatus: user.approvalStatus as MeResponse["user"]["approvalStatus"],
+          onboardingRequired,
+        },
         activeOrganization: active ?? null,
         joinRequest: await this.joinRequest(tx, identity.userId),
       };
@@ -75,7 +90,10 @@ export class IdentityService {
     });
     if (!membership) {
       const chose = identity.workspaceSlug || identity.activeOrganizationId;
-      throw new ApiError("forbidden", chose ? "You no longer have access to that organization." : "Choose an organization first.");
+      throw new ApiError(
+        "forbidden",
+        chose ? "You no longer have access to that organization." : "Choose an organization first.",
+      );
     }
     return { organizationId: membership.id, userId: identity.userId, actorKind: "partner_member" };
   }
@@ -107,12 +125,15 @@ export class IdentityService {
    * API's own lock.
    */
   private async assertReady(tx: Tx, userId: string): Promise<void> {
-    const [user] = await tx.select({ approvalStatus: authUser.approvalStatus, mustChangePassword: authUser.mustChangePassword })
-      .from(authUser).where(eq(authUser.id, userId));
+    const [user] = await tx
+      .select({ approvalStatus: authUser.approvalStatus, mustChangePassword: authUser.mustChangePassword })
+      .from(authUser)
+      .where(eq(authUser.id, userId));
     if (!user) throw new ApiError("unauthenticated", "Sign in to continue.");
     if (user.approvalStatus !== "approved") throw new ApiError("forbidden", "Melp hasn't approved this account yet.");
     if (user.mustChangePassword) throw new ApiError("forbidden", "Choose a new password first.");
-    if (await this.applications.onboardingRequired(tx, userId)) throw new ApiError("forbidden", "Finish partner onboarding first.");
+    if (await this.applications.onboardingRequired(tx, userId))
+      throw new ApiError("forbidden", "Finish partner onboarding first.");
   }
 
   /** The organization a same-domain sign-up asked to join, while its admin (or Melp) decides (ADR 0012). */
@@ -121,18 +142,25 @@ export class IdentityService {
       .select({ organizationName: organization.name })
       .from(organizationMembership)
       .innerJoin(organization, eq(organization.id, organizationMembership.organizationId))
-      .where(and(
-        eq(organizationMembership.userId, userId),
-        eq(organizationMembership.status, "pending"),
-        ne(organizationMembership.role, ADMIN_ROLE),
-      ))
+      .where(
+        and(
+          eq(organizationMembership.userId, userId),
+          eq(organizationMembership.status, "pending"),
+          ne(organizationMembership.role, ADMIN_ROLE),
+        ),
+      )
       .limit(1);
     return row ?? null;
   }
 
   private async memberships(tx: Tx, userId: string, organizationId?: string): Promise<MemberOrganization[]> {
     const rows = await tx
-      .select({ id: organization.id, name: organization.name, slug: organization.slug, role: organizationMembership.role })
+      .select({
+        id: organization.id,
+        name: organization.name,
+        slug: organization.slug,
+        role: organizationMembership.role,
+      })
       .from(organizationMembership)
       .innerJoin(organization, eq(organization.id, organizationMembership.organizationId))
       .where(
@@ -146,7 +174,11 @@ export class IdentityService {
     return rows.map((r) => ({ ...r, role: r.role as MemberOrganization["role"] }));
   }
 
-  private async activeMembership(tx: Tx, userId: string, organizationId: string): Promise<MemberOrganization | undefined> {
+  private async activeMembership(
+    tx: Tx,
+    userId: string,
+    organizationId: string,
+  ): Promise<MemberOrganization | undefined> {
     return (await this.memberships(tx, userId, organizationId))[0];
   }
 }

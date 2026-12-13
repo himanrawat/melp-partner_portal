@@ -78,9 +78,12 @@ export abstract class ReceiptConsumer<P = unknown> implements OutboxConsumer {
   }
 
   private async load(tx: ConsumerTx, eventId: string): Promise<ConsumedEvent<P>> {
-    const result = await tx.execute<{ topic: string; schema_version: number; organization_id: string | null; payload: unknown }>(
-      sql`SELECT topic, schema_version, organization_id, payload FROM outbox_event WHERE id = ${eventId}`,
-    );
+    const result = await tx.execute<{
+      topic: string;
+      schema_version: number;
+      organization_id: string | null;
+      payload: unknown;
+    }>(sql`SELECT topic, schema_version, organization_id, payload FROM outbox_event WHERE id = ${eventId}`);
     const row = result.rows[0];
     if (!row) throw new PermanentConsumerError("UnknownEvent");
     const registration = this.registry[outboxEventKey({ topic: row.topic, schemaVersion: row.schema_version })];

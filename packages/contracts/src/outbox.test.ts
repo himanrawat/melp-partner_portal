@@ -10,7 +10,11 @@ import {
 
 describe("defineOutboxEvent", () => {
   it("accepts an area.event topic and a positive version", () => {
-    const event = defineOutboxEvent({ topic: "deal.accepted", schemaVersion: 1, payload: z.object({ dealId: z.uuid() }) });
+    const event = defineOutboxEvent({
+      topic: "deal.accepted",
+      schemaVersion: 1,
+      payload: z.object({ dealId: z.uuid() }),
+    });
     expect(outboxEventKey(event)).toBe("deal.accepted@1");
     expect(Object.isFrozen(event)).toBe(true);
   });

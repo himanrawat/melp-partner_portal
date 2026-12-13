@@ -38,7 +38,9 @@ export function sessionEnded(key: FailureKey): boolean {
 }
 
 /** Courses in the two groups the page shows: required first, then recommended, each in the API's order. */
-export function groupCourses(items: readonly CourseSummary[]): Readonly<{ required: readonly CourseSummary[]; recommended: readonly CourseSummary[] }> {
+export function groupCourses(
+  items: readonly CourseSummary[],
+): Readonly<{ required: readonly CourseSummary[]; recommended: readonly CourseSummary[] }> {
   return { required: items.filter((c) => c.required), recommended: items.filter((c) => !c.required) };
 }
 

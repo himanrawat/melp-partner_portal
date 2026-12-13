@@ -32,10 +32,12 @@ export function orderActions(items: readonly ActionItem[], role: PartnerRole): A
     const i = first.indexOf(m);
     return i === -1 ? first.length : i;
   };
-  return [...items].sort((a, b) =>
-    KIND_RANK[a.kind] - KIND_RANK[b.kind]
-    || roleRank(a.module) - roleRank(b.module)
-    || time(a.dueAt) - time(b.dueAt)
-    || time(a.createdAt) - time(b.createdAt)
-    || a.id.localeCompare(b.id));
+  return [...items].sort(
+    (a, b) =>
+      KIND_RANK[a.kind] - KIND_RANK[b.kind] ||
+      roleRank(a.module) - roleRank(b.module) ||
+      time(a.dueAt) - time(b.dueAt) ||
+      time(a.createdAt) - time(b.createdAt) ||
+      a.id.localeCompare(b.id),
+  );
 }

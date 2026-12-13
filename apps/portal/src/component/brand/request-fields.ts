@@ -1,4 +1,10 @@
-import { BrandRequestCreateSchema, BrandRequestFieldSchemas, BrandUseChannelSchema, type BrandAsset, type BrandRequestCreate } from "@melp/contracts/draft";
+import {
+  BrandRequestCreateSchema,
+  BrandRequestFieldSchemas,
+  BrandUseChannelSchema,
+  type BrandAsset,
+  type BrandRequestCreate,
+} from "@melp/contracts/draft";
 
 export type RequestValues = Readonly<{
   assetId: string;
@@ -25,22 +31,34 @@ export function emptyRequest(assetId = ""): RequestValues {
  * that one: the API allowed the revision (canRevise), even if the asset has
  * since left the library.
  */
-export function validate(values: RequestValues, assets: readonly BrandAsset[], revisedAssetId: string | null = null): RequestErrors {
+export function validate(
+  values: RequestValues,
+  assets: readonly BrandAsset[],
+  revisedAssetId: string | null = null,
+): RequestErrors {
   const errors: Partial<Record<FieldName, FieldError>> = {};
   // a revision is about the same asset as the request it revises; a new request may name any asset the API lets this member request
-  const allowed = revisedAssetId === null ? assets.some((a) => a.id === values.assetId && a.canRequest) : values.assetId === revisedAssetId;
+  const allowed =
+    revisedAssetId === null
+      ? assets.some((a) => a.id === values.assetId && a.canRequest)
+      : values.assetId === revisedAssetId;
   if (values.assetId === "") errors.assetId = "required";
   else if (!allowed) errors.assetId = "unavailable";
   if (values.channel === "") errors.channel = "required";
   else if (!BrandUseChannelSchema.safeParse(values.channel).success) errors.channel = "invalid";
   if (values.description.trim() === "") errors.description = "required";
   else if (!BrandRequestFieldSchemas.description.safeParse(values.description).success) errors.description = "invalid";
-  if (values.publishOn !== "" && !BrandRequestFieldSchemas.publishOn.safeParse(values.publishOn).success) errors.publishOn = "invalid";
+  if (values.publishOn !== "" && !BrandRequestFieldSchemas.publishOn.safeParse(values.publishOn).success)
+    errors.publishOn = "invalid";
   return errors;
 }
 
 /** The request for a complete form, or null while anything is missing or invalid. */
-export function toRequest(values: RequestValues, assets: readonly BrandAsset[], revises: Readonly<{ id: string; assetId: string }> | null): BrandRequestCreate | null {
+export function toRequest(
+  values: RequestValues,
+  assets: readonly BrandAsset[],
+  revises: Readonly<{ id: string; assetId: string }> | null,
+): BrandRequestCreate | null {
   if (Object.keys(validate(values, assets, revises?.assetId ?? null)).length > 0) return null;
   const result = BrandRequestCreateSchema.safeParse({
     assetId: values.assetId,

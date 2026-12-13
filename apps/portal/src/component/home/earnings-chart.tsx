@@ -23,11 +23,16 @@ const AXIS_LINES = 5;
 
 function monthForKey(key: string, index: number): number | undefined {
   switch (key) {
-    case "ArrowRight": return index + 1;
-    case "ArrowLeft": return index - 1;
-    case "Home": return 0;
-    case "End": return MONTH_COUNT - 1;
-    default: return undefined;
+    case "ArrowRight":
+      return index + 1;
+    case "ArrowLeft":
+      return index - 1;
+    case "Home":
+      return 0;
+    case "End":
+      return MONTH_COUNT - 1;
+    default:
+      return undefined;
   }
 }
 
@@ -45,12 +50,18 @@ function lastEnded(year: Year): number {
 function useLabels() {
   const locale = useLocale();
   return {
-    month: (year: number, m: number) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(year, m, 1))),
-    monthYear: (year: number, m: number) => new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, m, 1))),
-    year: (year: number) => new Intl.DateTimeFormat(locale, { year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, 0, 1))),
+    month: (year: number, m: number) =>
+      new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(year, m, 1))),
+    monthYear: (year: number, m: number) =>
+      new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(
+        new Date(Date.UTC(year, m, 1)),
+      ),
+    year: (year: number) =>
+      new Intl.DateTimeFormat(locale, { year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, 0, 1))),
     compact: (money: Money) => formatMoneyCompact(locale, money),
     exact: (money: Money) => formatMoney(locale, money),
-    percent: (n: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, signDisplay: "always" }).format(n),
+    percent: (n: number) =>
+      new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, signDisplay: "always" }).format(n),
   };
 }
 
@@ -113,8 +124,12 @@ export function EarningsChart({ earnings }: Readonly<{ earnings: EarningsSummary
   return (
     <>
       <header className="mb-3.5 flex min-h-8 flex-wrap items-center gap-x-2.5 gap-y-1">
-        <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">{t("earningsTitle")} <InfoDot text={t("earningsTip")} /></h2>
-        <span className="cb-faint text-[12.5px] max-sm:order-3 max-sm:w-full">{t("earningsPaidIn", { amount: label.exact(year.paid), year: label.year(year.year) })}</span>
+        <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">
+          {t("earningsTitle")} <InfoDot text={t("earningsTip")} />
+        </h2>
+        <span className="cb-faint text-[12.5px] max-sm:order-3 max-sm:w-full">
+          {t("earningsPaidIn", { amount: label.exact(year.paid), year: label.year(year.year) })}
+        </span>
         {years.length > 1 && (
           <div className="ms-auto">
             <Segmented small label={t("chartYear")} items={yearItems} value={String(yearIndex)} onChange={selectYear} />
@@ -126,25 +141,36 @@ export function EarningsChart({ earnings }: Readonly<{ earnings: EarningsSummary
           <div className="absolute inset-0 flex flex-col justify-between" aria-hidden="true">
             {Array.from({ length: AXIS_LINES }, (_, i) => (
               <div key={`axis-${i}`} className="relative h-0 ps-11 max-sm:ps-9.5">
-                <motion.i className="block origin-left border-t border-dashed border-(--cb-line-2) rtl:origin-right" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.1, ease: EXPO, delay: 0.55 + i * 0.06 }} />
+                <motion.i
+                  className="block origin-left border-t border-dashed border-(--cb-line-2) rtl:origin-right"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 1.1, ease: EXPO, delay: 0.55 + i * 0.06 }}
+                />
                 <span className="cb-faint absolute start-0 -top-2 w-9 text-end text-[11px] max-sm:w-8">
-                  <Count value={max * (1 - i / (AXIS_LINES - 1))} format={(n) => label.compact(moneyFromUnits(n, currency))} duration={0.9} />
+                  <Count
+                    value={max * (1 - i / (AXIS_LINES - 1))}
+                    format={(n) => label.compact(moneyFromUnits(n, currency))}
+                    duration={0.9}
+                  />
                 </span>
               </div>
             ))}
           </div>
           {avg > 0 && (
             <motion.div
-              className="pointer-events-none absolute inset-e-0 start-11 top-0 z-2 h-0 border-t-[1.5px] border-dashed border-(--cb-c4) max-sm:start-9.5"
+              className="pointer-events-none absolute start-11 inset-e-0 top-0 z-2 h-0 border-t-[1.5px] border-dashed border-(--cb-c4) max-sm:start-9.5"
               initial={{ opacity: 0, y: H }}
               animate={{ opacity: 1, y: H * (1 - avg / max) }}
               transition={{ duration: 1, ease: EXPO, delay: entered ? 0.15 : 1.3 }}
               aria-hidden="true"
             >
-              <span className="absolute -top-5.25 inset-e-0 rounded-md bg-(--cb-sea-soft) px-1.75 py-px text-[11px] font-semibold text-(--cb-sea)">{t("chartAverage", { amount: label.compact(moneyFromUnits(avg, currency)) })}</span>
+              <span className="absolute inset-e-0 -top-5.25 rounded-md bg-(--cb-sea-soft) px-1.75 py-px text-[11px] font-semibold text-(--cb-sea)">
+                {t("chartAverage", { amount: label.compact(moneyFromUnits(avg, currency)) })}
+              </span>
             </motion.div>
           )}
-          <fieldset className="absolute inset-y-0 inset-e-0 start-11 min-w-0 max-sm:start-9.5">
+          <fieldset className="absolute inset-y-0 start-11 inset-e-0 min-w-0 max-sm:start-9.5">
             <legend className="sr-only">{t("chartLegend", { year: label.year(year.year) })}</legend>
             <div className="absolute inset-0 grid grid-cols-12" dir="ltr">
               <motion.div
@@ -162,20 +188,35 @@ export function EarningsChart({ earnings }: Readonly<{ earnings: EarningsSummary
                     animate={{ y: `${fillY(v, max)}%` }}
                     transition={entered ? { duration: 0.6, ease: EXPO } : { duration: 0.8, ease: EXPO, delay: 1.5 }}
                   >
-                    <motion.span key={capKey} className="absolute left-1/2 top-1.75 -ml-1.25 h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_0_4px_rgba(255,255,255,.3)]" initial={{ scale: capKey ? 1.8 : 1 }} animate={{ scale: 1 }} transition={{ duration: 0.6, ease: BACK }} />
+                    <motion.span
+                      key={capKey}
+                      className="absolute top-1.75 left-1/2 -ml-1.25 h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_0_4px_rgba(255,255,255,.3)]"
+                      initial={{ scale: capKey ? 1.8 : 1 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.6, ease: BACK }}
+                    />
                   </motion.span>
                 </span>
               </motion.div>
               {year.months.map((m, i) => (
                 <button
                   key={`${year.year}-${label.month(year.year, i)}`}
-                  ref={(el) => { btns.current[i] = el; }}
+                  ref={(el) => {
+                    btns.current[i] = el;
+                  }}
                   type="button"
                   tabIndex={i === pinned ? 0 : -1}
                   aria-label={`${label.monthYear(year.year, i)}: ${amountOf(m)}`}
-                  onPointerEnter={(event) => { if (event.pointerType === "mouse") setShown(i); }}
-                  onPointerLeave={(event) => { if (event.pointerType === "mouse") setShown(pinned); }}
-                  onClick={() => { selectMonth(i); setCapKey((key) => key + 1); }}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setShown(i);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse") setShown(pinned);
+                  }}
+                  onClick={() => {
+                    selectMonth(i);
+                    setCapKey((key) => key + 1);
+                  }}
                   onFocus={() => setShown(i)}
                   onBlur={() => setShown(pinned)}
                   onKeyDown={onKey(i)}
@@ -186,7 +227,11 @@ export function EarningsChart({ earnings }: Readonly<{ earnings: EarningsSummary
                       className={`absolute inset-0 rounded-full ${m === null ? "cb-hatch-fc" : "cb-hatch"}`}
                       initial={{ y: "100%" }}
                       animate={{ y: `${m === null ? 100 : fillY(data[i] ?? 0, max)}%` }}
-                      transition={{ duration: entered ? 0.77 : 1.1, ease: EXPO, delay: (entered ? 0.05 : 0.55) + i * (entered ? 0.03 : 0.045) }}
+                      transition={{
+                        duration: entered ? 0.77 : 1.1,
+                        ease: EXPO,
+                        delay: (entered ? 0.05 : 0.55) + i * (entered ? 0.03 : 0.045),
+                      }}
                     />
                   </span>
                   <motion.span
@@ -200,25 +245,45 @@ export function EarningsChart({ earnings }: Readonly<{ earnings: EarningsSummary
                 </button>
               ))}
               <motion.div
-                className="pointer-events-none absolute left-0 top-0 z-3"
+                className="pointer-events-none absolute top-0 left-0 z-3"
                 style={{ width: "calc(100% / 12)" }}
                 initial={{ x: "0%", y: tipY, opacity: 0, scale: 0.9 }}
                 animate={{ x: `${shown * 100}%`, y: tipY, opacity: paid === null ? 0 : 1, scale: 1 }}
-                transition={{ x: glide, y: glide, opacity: { duration: 0.4, delay: entered ? 0 : 1.95 }, scale: { duration: 0.5, ease: BACK, delay: entered ? 0 : 1.95 } }}
+                transition={{
+                  x: glide,
+                  y: glide,
+                  opacity: { duration: 0.4, delay: entered ? 0 : 1.95 },
+                  scale: { duration: 0.5, ease: BACK, delay: entered ? 0 : 1.95 },
+                }}
                 aria-hidden="true"
               >
-                <motion.div className="cb-tip absolute left-1/2 top-0 min-w-41 rounded-xl px-3 py-2.5 text-xs" initial={false} animate={{ x: `-${10 + (shown / 11) * 80}%` }} transition={glide}>
+                <motion.div
+                  className="cb-tip absolute top-0 left-1/2 min-w-41 rounded-xl px-3 py-2.5 text-xs"
+                  initial={false}
+                  animate={{ x: `-${10 + (shown / 11) * 80}%` }}
+                  transition={glide}
+                >
                   <p className="mb-1.75 font-semibold">{label.monthYear(year.year, shown)}</p>
                   <dl className="m-0 grid gap-1">
-                    <div className="flex justify-between gap-4.5"><dt className="opacity-70">{t("chartPaid")}</dt><dd className="m-0 font-semibold">{paid ? label.compact(paid) : "—"}</dd></div>
-                    <div className="flex justify-between gap-4.5"><dt className="opacity-70">{t("chartVsLastYear")}</dt><dd className={`m-0 font-semibold ${changeClass}`}>{change === null ? "—" : label.percent(change)}</dd></div>
+                    <div className="flex justify-between gap-4.5">
+                      <dt className="opacity-70">{t("chartPaid")}</dt>
+                      <dd className="m-0 font-semibold">{paid ? label.compact(paid) : "—"}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4.5">
+                      <dt className="opacity-70">{t("chartVsLastYear")}</dt>
+                      <dd className={`m-0 font-semibold ${changeClass}`}>
+                        {change === null ? "—" : label.percent(change)}
+                      </dd>
+                    </div>
                   </dl>
                 </motion.div>
               </motion.div>
             </div>
           </fieldset>
         </div>
-        <p className="sr-only" aria-live="polite">{label.monthYear(year.year, shown)}: {amountOf(paid)}</p>
+        <p className="sr-only" aria-live="polite">
+          {label.monthYear(year.year, shown)}: {amountOf(paid)}
+        </p>
       </div>
     </>
   );

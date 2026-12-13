@@ -1,0 +1,34 @@
+# Prettier also reads .gitignore (node_modules, .next, dist, .turbo, .pnpm-store, .playwright-mcp, .env).
+# Listed again here so the intent is explicit.
+node_modules
+.next
+dist
+.turbo
+coverage
+.pnpm-store
+.playwright-mcp
+
+# Lockfile: written by pnpm.
+pnpm-lock.yaml
+
+# Generated: regenerate with `pnpm --filter @melp/contracts openapi:generate`; openapi:check compares bytes.
+packages/contracts/src/openapi.generated.ts
+packages/contracts/openapi/openapi.json
+# Append-only registry lock compared byte for byte in CI (ADR 0006 amendment).
+packages/contracts/src/outbox-registry.lock.json
+
+# Drizzle migrations and snapshots: history written by drizzle-kit; the drift gate regenerates them.
+packages/db/migrations
+spikes/orm/drizzle/migrations
+spikes/orm/drizzle/vector/migrations
+
+# Prisma spike: contract files and snapshots emitted by the Prisma toolchain.
+spikes/orm/prisma/migrations
+spikes/orm/prisma/vector/migrations
+spikes/orm/prisma/src/prisma/contract.d.ts
+spikes/orm/prisma/src/prisma/contract.json
+spikes/orm/prisma/vector/contract.d.ts
+spikes/orm/prisma/vector/contract.json
+
+# Recorded command output kept as evidence.
+spikes/orm/drizzle/expand-contract/output.txt

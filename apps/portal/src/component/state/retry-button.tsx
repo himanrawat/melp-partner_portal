@@ -19,9 +19,12 @@ export function RetryButton({ label, onRetry, busy = false, busyLabel }: RetryBu
       className="m-btn m-btn-ink aria-disabled:cursor-progress aria-disabled:opacity-60"
       aria-disabled={busy || undefined}
       aria-busy={busy || undefined}
-      onClick={() => { if (!busy) onRetry(); }}
+      onClick={() => {
+        if (!busy) onRetry();
+      }}
     >
-      <RotateCw size={14} aria-hidden="true" />{text}
+      <RotateCw size={14} aria-hidden="true" />
+      {text}
     </button>
   );
 }

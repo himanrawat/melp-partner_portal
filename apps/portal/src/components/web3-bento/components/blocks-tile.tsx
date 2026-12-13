@@ -40,11 +40,15 @@ export function BlocksTile({ accent, reduced }: Readonly<{ accent: string; reduc
   ];
 
   return (
-    <Tile title="Block stream" className="sm:col-span-2 lg:col-span-2 lg:col-start-1 lg:row-start-4" action={<span className="font-mono text-[11px] text-muted-foreground">{ago}s ago</span>}>
+    <Tile
+      title="Block stream"
+      className="sm:col-span-2 lg:col-span-2 lg:col-start-1 lg:row-start-4"
+      action={<span className="font-mono text-[11px] text-muted-foreground">{ago}s ago</span>}
+    >
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[22px] font-semibold tabular-nums">#{last.n.toLocaleString("en-US")}</p>
-          <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
+          <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
             {last.txs} txs · {(last.fill * 100).toFixed(0)}% full
           </p>
         </div>

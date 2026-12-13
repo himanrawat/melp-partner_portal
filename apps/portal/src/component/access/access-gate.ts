@@ -12,7 +12,9 @@ import type { MeResponse } from "@melp/contracts";
  */
 export type AccessGate = "ready" | "change-password" | "onboarding" | "waiting" | "closed";
 
-export type GateUser = Readonly<Pick<MeResponse["user"], "approvalStatus" | "mustChangePassword" | "onboardingRequired">>;
+export type GateUser = Readonly<
+  Pick<MeResponse["user"], "approvalStatus" | "mustChangePassword" | "onboardingRequired">
+>;
 
 export function accessGate(user: GateUser): AccessGate {
   if (user.approvalStatus === "rejected") return "closed";

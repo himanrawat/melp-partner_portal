@@ -1,5 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { ApplicationDraftSchema, type AgreementAcceptance, type ApplicationAnswers, type ApplicationDraft, type PayoutDetails } from "@melp/contracts";
+import {
+  ApplicationDraftSchema,
+  type AgreementAcceptance,
+  type ApplicationAnswers,
+  type ApplicationDraft,
+  type PayoutDetails,
+} from "@melp/contracts";
 import { schema } from "@melp/db";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Tx } from "../../platform/database/database.js";
@@ -42,11 +48,13 @@ const DRAFT_FIELDS = {
 function currentFields(raw: unknown): unknown {
   if (typeof raw !== "object" || raw === null) return {};
   const stored = raw as Record<string, unknown>;
-  return Object.fromEntries(Object.entries(DRAFT_FIELDS).flatMap(([step, keys]) => {
-    const values = stored[step];
-    if (typeof values !== "object" || values === null) return [];
-    return [[step, Object.fromEntries(Object.entries(values).filter(([key]) => keys.includes(key)))]];
-  }));
+  return Object.fromEntries(
+    Object.entries(DRAFT_FIELDS).flatMap(([step, keys]) => {
+      const values = stored[step];
+      if (typeof values !== "object" || values === null) return [];
+      return [[step, Object.fromEntries(Object.entries(values).filter(([key]) => keys.includes(key)))]];
+    }),
+  );
 }
 
 /** A partner admin's membership that may still fill in its application: Melp hasn't declined it. */
@@ -81,13 +89,16 @@ export class Applications {
    * when it is one of them; otherwise the newest. Null for anyone else.
    */
   async applicantOrganization(tx: Tx, userId: string, preferred: string | null): Promise<string | null> {
-    const rows = await tx.select({ organizationId: organizationMembership.organizationId })
+    const rows = await tx
+      .select({ organizationId: organizationMembership.organizationId })
       .from(organizationMembership)
-      .where(and(
-        eq(organizationMembership.userId, userId),
-        eq(organizationMembership.role, ADMIN_ROLE),
-        inArray(organizationMembership.status, APPLICANT_STATUSES),
-      ))
+      .where(
+        and(
+          eq(organizationMembership.userId, userId),
+          eq(organizationMembership.role, ADMIN_ROLE),
+          inArray(organizationMembership.status, APPLICANT_STATUSES),
+        ),
+      )
       .orderBy(desc(organizationMembership.createdAt));
     const ids = rows.map((r) => r.organizationId);
     if (preferred !== null && ids.includes(preferred)) return preferred;
@@ -96,13 +107,17 @@ export class Applications {
 
   /** Melp accepted (or created) this admin's organization: their membership is active. */
   async isAcceptedAdmin(tx: Tx, userId: string, organizationId: string): Promise<boolean> {
-    const rows = await tx.select({ id: organizationMembership.id }).from(organizationMembership)
-      .where(and(
-        eq(organizationMembership.userId, userId),
-        eq(organizationMembership.organizationId, organizationId),
-        eq(organizationMembership.role, ADMIN_ROLE),
-        eq(organizationMembership.status, "active"),
-      ))
+    const rows = await tx
+      .select({ id: organizationMembership.id })
+      .from(organizationMembership)
+      .where(
+        and(
+          eq(organizationMembership.userId, userId),
+          eq(organizationMembership.organizationId, organizationId),
+          eq(organizationMembership.role, ADMIN_ROLE),
+          eq(organizationMembership.status, "active"),
+        ),
+      )
       .limit(1);
     return rows.length > 0;
   }
@@ -115,27 +130,36 @@ export class Applications {
    * organizations' agreement and payout rows through their own membership.
    */
   async onboardingRequired(tx: Tx, userId: string): Promise<boolean> {
-    const rows = await tx.select({
-      status: partnerApplication.status,
-      membership: organizationMembership.status,
-      agreement: partnerAgreement.organizationId,
-      payout: partnerPayout.organizationId,
-    })
+    const rows = await tx
+      .select({
+        status: partnerApplication.status,
+        membership: organizationMembership.status,
+        agreement: partnerAgreement.organizationId,
+        payout: partnerPayout.organizationId,
+      })
       .from(partnerApplication)
       .innerJoin(organizationMembership, eq(organizationMembership.organizationId, partnerApplication.organizationId))
       .leftJoin(partnerAgreement, eq(partnerAgreement.organizationId, partnerApplication.organizationId))
       .leftJoin(partnerPayout, eq(partnerPayout.organizationId, partnerApplication.organizationId))
-      .where(and(
-        eq(organizationMembership.userId, userId),
-        eq(organizationMembership.role, ADMIN_ROLE),
-        inArray(organizationMembership.status, APPLICANT_STATUSES),
-      ));
-    return rows.some((row) => row.status === "draft"
-      || (row.status === "approved" && row.membership === "active" && (row.agreement === null || row.payout === null)));
+      .where(
+        and(
+          eq(organizationMembership.userId, userId),
+          eq(organizationMembership.role, ADMIN_ROLE),
+          inArray(organizationMembership.status, APPLICANT_STATUSES),
+        ),
+      );
+    return rows.some(
+      (row) =>
+        row.status === "draft" ||
+        (row.status === "approved" && row.membership === "active" && (row.agreement === null || row.payout === null)),
+    );
   }
 
   async find(tx: Tx, organizationId: string): Promise<ApplicationRow | undefined> {
-    const [row] = await tx.select().from(partnerApplication).where(eq(partnerApplication.organizationId, organizationId));
+    const [row] = await tx
+      .select()
+      .from(partnerApplication)
+      .where(eq(partnerApplication.organizationId, organizationId));
     if (!row) return undefined;
     const draft = ApplicationDraftSchema.safeParse(currentFields(row.draft));
     return {
@@ -152,7 +176,8 @@ export class Applications {
 
   /** Saves progress while the application is a draft. False when there is no draft to save into. */
   async saveDraft(tx: Tx, organizationId: string, draft: ApplicationDraft): Promise<boolean> {
-    const updated = await tx.update(partnerApplication)
+    const updated = await tx
+      .update(partnerApplication)
       .set({ draft, savedAt: sql`now()` })
       .where(and(eq(partnerApplication.organizationId, organizationId), eq(partnerApplication.status, "draft")))
       .returning({ organizationId: partnerApplication.organizationId });
@@ -169,8 +194,12 @@ export class Applications {
    * the organization, submitted (waiting for Melp) otherwise. False when the
    * application is no longer a draft.
    */
-  async submit(tx: Tx, input: Readonly<{ organizationId: string; userId: string; answers: ApplicationAnswers; accepted: boolean }>): Promise<boolean> {
-    const updated = await tx.update(partnerApplication)
+  async submit(
+    tx: Tx,
+    input: Readonly<{ organizationId: string; userId: string; answers: ApplicationAnswers; accepted: boolean }>,
+  ): Promise<boolean> {
+    const updated = await tx
+      .update(partnerApplication)
       .set({
         status: input.accepted ? "approved" : "submitted",
         answers: input.answers,
@@ -186,7 +215,8 @@ export class Applications {
 
   /** Melp accepted the partner: a submitted application becomes approved. A draft stays a draft. */
   async approveSubmitted(tx: Tx, organizationId: string): Promise<void> {
-    await tx.update(partnerApplication)
+    await tx
+      .update(partnerApplication)
       .set({ status: "approved", decidedAt: sql`now()` })
       .where(and(eq(partnerApplication.organizationId, organizationId), eq(partnerApplication.status, "submitted")));
   }
@@ -194,8 +224,10 @@ export class Applications {
   /** Each organization's application status; missing for organizations created before applications. */
   async statuses(tx: Tx, organizationIds: readonly string[]): Promise<ReadonlyMap<string, ApplicationStatus>> {
     if (organizationIds.length === 0) return new Map();
-    const rows = await tx.select({ organizationId: partnerApplication.organizationId, status: partnerApplication.status })
-      .from(partnerApplication).where(inArray(partnerApplication.organizationId, [...organizationIds]));
+    const rows = await tx
+      .select({ organizationId: partnerApplication.organizationId, status: partnerApplication.status })
+      .from(partnerApplication)
+      .where(inArray(partnerApplication.organizationId, [...organizationIds]));
     return new Map(rows.map((r) => [r.organizationId, r.status as ApplicationStatus]));
   }
 
@@ -205,10 +237,24 @@ export class Applications {
   }
 
   /** Records the admin's acceptance. False when the agreement was already accepted. */
-  async acceptAgreement(tx: Tx, input: Readonly<{ organizationId: string; userId: string; acceptance: AgreementAcceptance }>): Promise<boolean> {
+  async acceptAgreement(
+    tx: Tx,
+    input: Readonly<{ organizationId: string; userId: string; acceptance: AgreementAcceptance }>,
+  ): Promise<boolean> {
     const { version, legalName, address, city, postalCode, signerName, signerTitle } = input.acceptance;
-    const inserted = await tx.insert(partnerAgreement)
-      .values({ organizationId: input.organizationId, acceptedBy: input.userId, version, legalName, address, city, postalCode, signerName, signerTitle })
+    const inserted = await tx
+      .insert(partnerAgreement)
+      .values({
+        organizationId: input.organizationId,
+        acceptedBy: input.userId,
+        version,
+        legalName,
+        address,
+        city,
+        postalCode,
+        signerName,
+        signerTitle,
+      })
       .onConflictDoNothing()
       .returning({ organizationId: partnerAgreement.organizationId });
     return inserted.length > 0;
@@ -221,7 +267,10 @@ export class Applications {
   }
 
   /** Sends (or replaces) payout details for Melp to verify. */
-  async sendPayout(tx: Tx, input: Readonly<{ organizationId: string; userId: string; details: PayoutDetails }>): Promise<void> {
+  async sendPayout(
+    tx: Tx,
+    input: Readonly<{ organizationId: string; userId: string; details: PayoutDetails }>,
+  ): Promise<void> {
     const values = {
       status: "in_review",
       taxId: input.details.taxId,
@@ -234,37 +283,63 @@ export class Applications {
       reason: null,
       updatedAt: sql`now()`,
     } as const;
-    await tx.insert(partnerPayout).values({ organizationId: input.organizationId, ...values })
+    await tx
+      .insert(partnerPayout)
+      .values({ organizationId: input.organizationId, ...values })
       .onConflictDoUpdate({ target: partnerPayout.organizationId, set: values });
   }
 
   /** "Add later" during onboarding. False when details (or a choice) already exist. */
   async deferPayout(tx: Tx, organizationId: string): Promise<boolean> {
-    const inserted = await tx.insert(partnerPayout).values({ organizationId, status: "deferred" })
-      .onConflictDoNothing().returning({ organizationId: partnerPayout.organizationId });
+    const inserted = await tx
+      .insert(partnerPayout)
+      .values({ organizationId, status: "deferred" })
+      .onConflictDoNothing()
+      .returning({ organizationId: partnerPayout.organizationId });
     return inserted.length > 0;
   }
 
   /** Melp's decision on sent details. False when no details wait for a decision. */
-  async decidePayout(tx: Tx, organizationId: string, decision: Readonly<{ verified: true } | { verified: false; reason: string }>): Promise<boolean> {
+  async decidePayout(
+    tx: Tx,
+    organizationId: string,
+    decision: Readonly<{ verified: true } | { verified: false; reason: string }>,
+  ): Promise<boolean> {
     const set = decision.verified
       ? { status: "verified", reason: null }
       : { status: "rejected", reason: decision.reason };
-    const updated = await tx.update(partnerPayout)
+    const updated = await tx
+      .update(partnerPayout)
       .set({ ...set, decidedAt: sql`now()`, updatedAt: sql`now()` })
-      .where(and(eq(partnerPayout.organizationId, organizationId), inArray(partnerPayout.status, ["in_review", "verified", "rejected"])))
+      .where(
+        and(
+          eq(partnerPayout.organizationId, organizationId),
+          inArray(partnerPayout.status, ["in_review", "verified", "rejected"]),
+        ),
+      )
       .returning({ organizationId: partnerPayout.organizationId });
     return updated.length > 0;
   }
 
   /** Whether each organization accepted the agreement, and its payout status, for the staff list. */
-  async setupSummaries(tx: Tx, organizationIds: readonly string[]): Promise<ReadonlyMap<string, Readonly<{ agreementAccepted: boolean; payoutStatus: PayoutStatus | null }>>> {
+  async setupSummaries(
+    tx: Tx,
+    organizationIds: readonly string[],
+  ): Promise<ReadonlyMap<string, Readonly<{ agreementAccepted: boolean; payoutStatus: PayoutStatus | null }>>> {
     if (organizationIds.length === 0) return new Map();
     const ids = [...organizationIds];
-    const agreements = await tx.select({ id: partnerAgreement.organizationId }).from(partnerAgreement).where(inArray(partnerAgreement.organizationId, ids));
-    const payouts = await tx.select({ id: partnerPayout.organizationId, status: partnerPayout.status }).from(partnerPayout).where(inArray(partnerPayout.organizationId, ids));
+    const agreements = await tx
+      .select({ id: partnerAgreement.organizationId })
+      .from(partnerAgreement)
+      .where(inArray(partnerAgreement.organizationId, ids));
+    const payouts = await tx
+      .select({ id: partnerPayout.organizationId, status: partnerPayout.status })
+      .from(partnerPayout)
+      .where(inArray(partnerPayout.organizationId, ids));
     const accepted = new Set(agreements.map((a) => a.id));
     const statuses = new Map(payouts.map((p) => [p.id, p.status as PayoutStatus]));
-    return new Map(ids.map((id) => [id, { agreementAccepted: accepted.has(id), payoutStatus: statuses.get(id) ?? null }]));
+    return new Map(
+      ids.map((id) => [id, { agreementAccepted: accepted.has(id), payoutStatus: statuses.get(id) ?? null }]),
+    );
   }
 }

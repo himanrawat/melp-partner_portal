@@ -5,7 +5,21 @@ import { motion, type HTMLMotionProps } from "motion/react";
 import { EXPO } from "../lib/motion";
 
 /** A card landing in reading order: up, a touch of scale, settle. */
-export function Land({ i = 0, className = "", children, as = "section", label, immediate = false, ...props }: HTMLMotionProps<"div"> & { i?: number; children: ReactNode; as?: "section" | "div"; label?: string; immediate?: boolean }) {
+export function Land({
+  i = 0,
+  className = "",
+  children,
+  as = "section",
+  label,
+  immediate = false,
+  ...props
+}: HTMLMotionProps<"div"> & {
+  i?: number;
+  children: ReactNode;
+  as?: "section" | "div";
+  label?: string;
+  immediate?: boolean;
+}) {
   const Comp = as === "section" ? motion.section : motion.div;
   return (
     <Comp

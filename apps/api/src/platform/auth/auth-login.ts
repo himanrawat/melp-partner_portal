@@ -22,7 +22,11 @@ export const IDENTITY_TABLES = ["auth_user", "auth_session", "identity_link", "a
 export async function assertAuthLogin(pool: pg.Pool): Promise<void> {
   const missing = await missingTable(pool, [...LEDGER_TABLES, ...IDENTITY_TABLES.map((t) => `public.${t}`)]);
   if (missing) {
-    throw new UnsafeDatabaseLoginError("unknown", `cannot be checked: the database is not migrated (missing ${missing})`, REQUIREMENT);
+    throw new UnsafeDatabaseLoginError(
+      "unknown",
+      `cannot be checked: the database is not migrated (missing ${missing})`,
+      REQUIREMENT,
+    );
   }
   const facts = await inspectLogin(pool);
   assertBaselineSafety(facts, REQUIREMENT);

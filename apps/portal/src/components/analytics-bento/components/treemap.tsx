@@ -36,7 +36,9 @@ export function Treemap({ data, period, mono }: Readonly<{ data: CategoriesData;
     };
   }, [W]);
 
-  const items = data.items.map((i) => ({ name: i.name, group: i.group, v: i.values[period] ?? 0 })).sort((a, b) => b.v - a.v);
+  const items = data.items
+    .map((i) => ({ name: i.name, group: i.group, v: i.values[period] ?? 0 }))
+    .sort((a, b) => b.v - a.v);
   const total = items.reduce((a, b) => a + b.v, 0) || 1;
   const rects = W ? squarify(items, 0, 0, W + GAP, H + GAP) : [];
   const periodLabel = data.periods[period]?.label;
@@ -46,7 +48,8 @@ export function Treemap({ data, period, mono }: Readonly<{ data: CategoriesData;
       {rects.map((r) => {
         const g = data.groups.find((x) => x.id === r.group);
         if (!g) return null;
-        const w = r.w - GAP, h = r.h - GAP;
+        const w = r.w - GAP,
+          h = r.h - GAP;
         const share = Number(((r.v / total) * 100).toFixed(2)) + "%";
         const chars = fmt(r.v).length;
         let fs = Math.min(30, (w - 24 - 58) / (chars * 0.62));
@@ -82,17 +85,23 @@ export function Treemap({ data, period, mono }: Readonly<{ data: CategoriesData;
             }
             onPointerLeave={() => tip.hide()}
           >
-            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.04em]">
+            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.04em] uppercase">
               <TileIcon />
               {showName && <span className="truncate">{r.name}</span>}
             </div>
             {!tiny && (
               <div className="flex items-end justify-between gap-1.5">
-                <span className="font-medium leading-[.9] tracking-[-0.04em]" style={{ fontFamily: mono, fontSize: fs, fontVariantNumeric: "tabular-nums" }}>
+                <span
+                  className="leading-[.9] font-medium tracking-[-0.04em]"
+                  style={{ fontFamily: mono, fontSize: fs, fontVariantNumeric: "tabular-nums" }}
+                >
                   <CountUp value={r.v} duration={900} />
                 </span>
                 {showPct && (
-                  <span className="rounded-md bg-black/80 px-1.25 py-0.75 text-[10px] font-medium tracking-[-0.02em] text-white" style={{ fontFamily: mono }}>
+                  <span
+                    className="rounded-md bg-black/80 px-1.25 py-0.75 text-[10px] font-medium tracking-[-0.02em] text-white"
+                    style={{ fontFamily: mono }}
+                  >
                     {share}
                   </span>
                 )}

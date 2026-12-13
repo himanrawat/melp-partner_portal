@@ -37,9 +37,10 @@ export function shares(values: readonly number[]): readonly number[] {
 
 /** How far a tier criterion is toward its threshold, capped at the whole. */
 export function criterionShare(criterion: TierCriterion): number {
-  const [current, target] = criterion.id === "revenue"
-    ? [chartSize(criterion.current), chartSize(criterion.target)]
-    : [criterion.current, criterion.target];
+  const [current, target] =
+    criterion.id === "revenue"
+      ? [chartSize(criterion.current), chartSize(criterion.target)]
+      : [criterion.current, criterion.target];
   if (target <= 0) return 1;
   return Math.min(1, current / target);
 }
@@ -53,7 +54,10 @@ export function eligibleShare(figures: HomeFigures): number {
 
 /** The criterion furthest from its threshold: what to work on next. */
 export function weakestCriterion(criteria: readonly TierCriterion[]): TierCriterion | undefined {
-  return criteria.reduce<TierCriterion | undefined>((low, c) => (low === undefined || criterionShare(c) < criterionShare(low) ? c : low), undefined);
+  return criteria.reduce<TierCriterion | undefined>(
+    (low, c) => (low === undefined || criterionShare(c) < criterionShare(low) ? c : low),
+    undefined,
+  );
 }
 
 /** Round steps for a chart's top line, so axis labels read as round amounts. */

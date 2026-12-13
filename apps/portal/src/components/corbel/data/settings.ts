@@ -16,9 +16,12 @@ export const NOTIFY: { id: NotifyKey; label: string; desc: string }[] = [
   { id: "marketing", label: "Product news", desc: "New Corbel features and tips, about once a month." },
 ];
 export const ZONES: [string, string][] = [
-  ["America/Los_Angeles", "Pacific time, Los Angeles"], ["America/Denver", "Mountain time, Denver"],
-  ["America/Chicago", "Central time, Chicago"], ["America/New_York", "Eastern time, New York"],
-  ["Europe/London", "United Kingdom, London"], ["Europe/Berlin", "Central Europe, Berlin"],
+  ["America/Los_Angeles", "Pacific time, Los Angeles"],
+  ["America/Denver", "Mountain time, Denver"],
+  ["America/Chicago", "Central time, Chicago"],
+  ["America/New_York", "Eastern time, New York"],
+  ["Europe/London", "United Kingdom, London"],
+  ["Europe/Berlin", "Central Europe, Berlin"],
 ];
 export const ROLES = ["Admin", "Store manager", "Marketing", "Fulfilment", "Support", "Viewer"];
 /** The palettes on offer; each swatch shows its four tile colours. */
@@ -30,11 +33,24 @@ export const PALETTE_OPTS: { id: CorbelPalette; label: string; sw: string[] }[] 
 ];
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-
-export interface Shop { street: string; city: string; hours: string }
+export interface Shop {
+  street: string;
+  city: string;
+  hours: string;
+}
 export interface SetDraft {
-  name: string; email: string; store: string; currency: string; timezone: string;
+  name: string;
+  email: string;
+  store: string;
+  currency: string;
+  timezone: string;
   notify: Record<NotifyKey, boolean>;
   shops: { main: Shop; harbor: Shop };
 }
-export interface Mate { name: string; email: string; role: string; hue: number; pending?: boolean }
+export interface Mate {
+  name: string;
+  email: string;
+  role: string;
+  hue: number;
+  pending?: boolean;
+}

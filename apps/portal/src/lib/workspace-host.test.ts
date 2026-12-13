@@ -18,11 +18,21 @@ describe("baseDomainOf", () => {
 
 describe("readWorkspaceHost", () => {
   it("reads an organization subdomain and keeps the port", () => {
-    expect(readWorkspaceHost({ host: "abc-partners.melp.test:3000", protocol: "http:", base: BASE })).toEqual({ protocol: "http:", port: ":3000", base: BASE, slug: "abc-partners" });
+    expect(readWorkspaceHost({ host: "abc-partners.melp.test:3000", protocol: "http:", base: BASE })).toEqual({
+      protocol: "http:",
+      port: ":3000",
+      base: BASE,
+      slug: "abc-partners",
+    });
   });
 
   it("reads the base domain as no organization", () => {
-    expect(readWorkspaceHost({ host: "melp.test", protocol: "https:", base: BASE })).toEqual({ protocol: "https:", port: "", base: BASE, slug: null });
+    expect(readWorkspaceHost({ host: "melp.test", protocol: "https:", base: BASE })).toEqual({
+      protocol: "https:",
+      port: "",
+      base: BASE,
+      slug: null,
+    });
   });
 
   it("drops the scheme's default port", () => {

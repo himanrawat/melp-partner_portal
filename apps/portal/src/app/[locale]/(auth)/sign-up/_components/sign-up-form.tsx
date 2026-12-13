@@ -87,7 +87,12 @@ export function SignUpForm() {
       <form onSubmit={submit} className="grid gap-4">
         {message && (
           <p role="alert" id="sign-up-problem" className="m-alert" data-tone="error">
-            <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
+            <CircleAlert
+              size={18}
+              strokeWidth={1.8}
+              aria-hidden="true"
+              className="mt-px flex-none text-(--m-red-700)"
+            />
             {message}
           </p>
         )}
@@ -97,7 +102,14 @@ export function SignUpForm() {
         </label>
         <label className="m-label">
           {t("company")}
-          <input className="m-input" name="company" autoComplete="organization" required maxLength={NAME_MAX} dir="auto" />
+          <input
+            className="m-input"
+            name="company"
+            autoComplete="organization"
+            required
+            maxLength={NAME_MAX}
+            dir="auto"
+          />
         </label>
         <label className="m-label">
           {t("email")}

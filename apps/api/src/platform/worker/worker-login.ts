@@ -14,8 +14,15 @@ const REQUIREMENT =
 const OUTBOX_TABLES = ["outbox_event", "outbox_receipt", "outbox_consumer_block"];
 
 const RELAY_COLUMNS = [
-  "status", "published_at", "attempts", "last_error_type", "next_attempt_at", "claimed_until", "claim_token",
-  "receipts_complete_at", "next_receipt_check_at",
+  "status",
+  "published_at",
+  "attempts",
+  "last_error_type",
+  "next_attempt_at",
+  "claimed_until",
+  "claim_token",
+  "receipts_complete_at",
+  "next_receipt_check_at",
 ];
 /**
  * Every column privilege the relay and repair may hold, mirroring migrations
@@ -38,7 +45,11 @@ const ALLOWED: Record<string, Record<string, readonly string[]>> = {
 export async function assertWorkerLogin(pool: pg.Pool): Promise<void> {
   const missing = await missingTable(pool, [...LEDGER_TABLES, ...OUTBOX_TABLES.map((t) => `public.${t}`)]);
   if (missing) {
-    throw new UnsafeDatabaseLoginError("unknown", `cannot be checked: the database is not migrated (missing ${missing})`, REQUIREMENT);
+    throw new UnsafeDatabaseLoginError(
+      "unknown",
+      `cannot be checked: the database is not migrated (missing ${missing})`,
+      REQUIREMENT,
+    );
   }
   const facts = await inspectLogin(pool);
   assertBaselineSafety(facts, REQUIREMENT);
@@ -49,7 +60,11 @@ export async function assertWorkerLogin(pool: pg.Pool): Promise<void> {
       ORDER BY 1 LIMIT 1`,
   );
   if (membership.rows[0]) {
-    throw new UnsafeDatabaseLoginError(facts.login, `belongs to role "${membership.rows[0].role}"; the relay login must belong to none`, REQUIREMENT);
+    throw new UnsafeDatabaseLoginError(
+      facts.login,
+      `belongs to role "${membership.rows[0].role}"; the relay login must belong to none`,
+      REQUIREMENT,
+    );
   }
 
   const reach = await pool.query<{ table: string; privilege: string }>(
@@ -67,7 +82,8 @@ export async function assertWorkerLogin(pool: pg.Pool): Promise<void> {
     [OUTBOX_TABLES],
   );
   const outside = reach.rows[0];
-  if (outside) throw new UnsafeDatabaseLoginError(facts.login, `has ${outside.privilege} on ${outside.table}`, REQUIREMENT);
+  if (outside)
+    throw new UnsafeDatabaseLoginError(facts.login, `has ${outside.privilege} on ${outside.table}`, REQUIREMENT);
 
   // On the outbox tables, compare SELECT/INSERT/UPDATE/REFERENCES column by column.
   const columns = await pool.query<{ table: string; column: string; privilege: string }>(
@@ -81,6 +97,10 @@ export async function assertWorkerLogin(pool: pg.Pool): Promise<void> {
   );
   const extra = columns.rows.find((r) => !(ALLOWED[r.table]?.[r.privilege] ?? []).includes(r.column));
   if (extra) {
-    throw new UnsafeDatabaseLoginError(facts.login, `has ${extra.privilege} on ${extra.table}.${extra.column}`, REQUIREMENT);
+    throw new UnsafeDatabaseLoginError(
+      facts.login,
+      `has ${extra.privilege} on ${extra.table}.${extra.column}`,
+      REQUIREMENT,
+    );
   }
 }

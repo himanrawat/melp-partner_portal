@@ -47,20 +47,23 @@ export type CustomerSummary = z.infer<typeof CustomerSummarySchema>;
 const uniqueIds = (items: readonly Readonly<{ id: string }>[]) => new Set(items.map((i) => i.id)).size === items.length;
 
 /** GET /customers — the list, its total and its refresh time arrive together. */
-export const CustomerListResponseSchema = z.strictObject({
-  access: CustomerAccessSchema,
-  items: z.array(CustomerSummarySchema).refine(uniqueIds, { message: "each customer once" }),
-  /** Customers matching the current status filter and search. */
-  total: z.int().min(0),
-  /** Customers assigned to this account before filtering. */
-  assigned: z.int().min(0),
-  refreshedAt: Timestamp,
-}).refine((list) => list.access.granted || (list.items.length === 0 && list.total === 0 && list.assigned === 0), {
-  message: "an account without the pilot grant receives no customers",
-}).refine((list) => list.items.length === list.total && list.total <= list.assigned, {
-  // the list is not paged: every match is returned, and the matches are a subset of the assigned customers
-  message: "items, total and assigned must agree: items = total ≤ assigned",
-});
+export const CustomerListResponseSchema = z
+  .strictObject({
+    access: CustomerAccessSchema,
+    items: z.array(CustomerSummarySchema).refine(uniqueIds, { message: "each customer once" }),
+    /** Customers matching the current status filter and search. */
+    total: z.int().min(0),
+    /** Customers assigned to this account before filtering. */
+    assigned: z.int().min(0),
+    refreshedAt: Timestamp,
+  })
+  .refine((list) => list.access.granted || (list.items.length === 0 && list.total === 0 && list.assigned === 0), {
+    message: "an account without the pilot grant receives no customers",
+  })
+  .refine((list) => list.items.length === list.total && list.total <= list.assigned, {
+    // the list is not paged: every match is returned, and the matches are a subset of the assigned customers
+    message: "items, total and assigned must agree: items = total ≤ assigned",
+  });
 export type CustomerListResponse = z.infer<typeof CustomerListResponseSchema>;
 
 export const SubscriptionSchema = z.strictObject({

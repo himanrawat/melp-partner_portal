@@ -12,10 +12,9 @@ beforeAll(async () => {
     "INSERT INTO organization (name) VALUES ('Fictional Partner A'), ('Fictional Partner B') RETURNING id",
   );
   [orgA, orgB] = orgs.rows.map((r) => r.id) as [string, string];
-  await db.owner.query(
-    "INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'Customer of A')",
-    [orgA],
-  );
+  await db.owner.query("INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'Customer of A')", [
+    orgA,
+  ]);
   const b = await db.owner.query<{ id: string }>(
     "INSERT INTO deal_registration (organization_id, customer_name) VALUES ($1, 'Customer of B') RETURNING id",
     [orgB],
@@ -29,9 +28,7 @@ afterAll(async () => {
 
 describe("the application role", () => {
   it("is not a superuser, cannot bypass RLS, and owns no tables", async () => {
-    const role = await db.app.query(
-      "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user",
-    );
+    const role = await db.app.query("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user");
     expect(role.rows[0]).toEqual({ rolsuper: false, rolbypassrls: false });
     const owned = await db.app.query(
       "SELECT count(*)::int AS n FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user",

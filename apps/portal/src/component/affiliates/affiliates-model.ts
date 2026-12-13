@@ -26,7 +26,14 @@ export function linkTotals(items: readonly AffiliateLink[]): LinkTotals {
     signUps += link.performance.signUps;
     conversions += link.performance.conversions;
   }
-  return { active: items.filter((l) => l.status === "active").length, counted, total: items.length, clicks, signUps, conversions };
+  return {
+    active: items.filter((l) => l.status === "active").length,
+    counted,
+    total: items.length,
+    clicks,
+    signUps,
+    conversions,
+  };
 }
 
 /** A newly created link goes first, as the list is newest first. */

@@ -47,14 +47,18 @@ const STAFF_ORGANIZATION_COLUMNS = {
 const JOIN_REQUEST_ROLE: PartnerRole = "partner_sales";
 
 const emailTaken = () =>
-  new ApiError("conflict", "An account with this email already exists.", [{ path: "email", message: "An account with this email already exists." }]);
+  new ApiError("conflict", "An account with this email already exists.", [
+    { path: "email", message: "An account with this email already exists." },
+  ]);
 const companyTaken = () => new ApiError("company_has_account", "Your company already has an account. Contact Melp.");
 const noRequest = () => new ApiError("not_found", "There is no pending partner request for this person.");
 const noApplication = () => new ApiError("not_found", "This organization has no partner application.");
 const noOrganization = () => new ApiError("not_found", "There is no such organization.");
 const noMembership = () => new ApiError("not_found", "This person is not an active member of that organization.");
 const slugTaken = () =>
-  new ApiError("conflict", "Another organization has this subdomain.", [{ path: "slug", message: "Another organization has this subdomain." }]);
+  new ApiError("conflict", "Another organization has this subdomain.", [
+    { path: "slug", message: "Another organization has this subdomain." },
+  ]);
 const allowMembersRequired = () =>
   new ApiError("validation_failed", "Say whether the organization may have more members.", [
     { path: "allowMembers", message: "Required when accepting a new partner." },
@@ -96,10 +100,18 @@ export class AccessService {
     await this.withUserRollback(userId, () =>
       this.database.withSignup(userId, async (tx) => {
         if (existing) {
-          await tx.insert(organizationMembership).values({ organizationId: existing.id, userId, role: JOIN_REQUEST_ROLE, status: "pending" });
+          await tx
+            .insert(organizationMembership)
+            .values({ organizationId: existing.id, userId, role: JOIN_REQUEST_ROLE, status: "pending" });
           return;
         }
-        await this.insertOrganization(tx, userId, { name: input.name, company: input.company, email: input.email, allowMembers: false }, ADMIN_ROLE, "pending");
+        await this.insertOrganization(
+          tx,
+          userId,
+          { name: input.name, company: input.company, email: input.email, allowMembers: false },
+          ADMIN_ROLE,
+          "pending",
+        );
       }),
     );
     return this.accounts.signIn(input.email, input.password, headers);
@@ -121,28 +133,49 @@ export class AccessService {
     const users = await this.accounts.pendingUsers();
     if (users.length === 0) return { requests: [] };
     const rows = await this.database.withStaff((tx) =>
-      tx.select({
-        userId: organizationMembership.userId,
-        role: organizationMembership.role,
-        organizationId: organization.id,
-        organizationName: organization.name,
-        emailDomain: organization.emailDomain,
-      }).from(organizationMembership)
+      tx
+        .select({
+          userId: organizationMembership.userId,
+          role: organizationMembership.role,
+          organizationId: organization.id,
+          organizationName: organization.name,
+          emailDomain: organization.emailDomain,
+        })
+        .from(organizationMembership)
         .innerJoin(organization, eq(organization.id, organizationMembership.organizationId))
-        .where(and(eq(organizationMembership.status, "pending"), inArray(organizationMembership.userId, users.map((u) => u.id)))),
+        .where(
+          and(
+            eq(organizationMembership.status, "pending"),
+            inArray(
+              organizationMembership.userId,
+              users.map((u) => u.id),
+            ),
+          ),
+        ),
     );
-    const statuses = await this.database.withStaff((tx) => this.applications.statuses(tx, rows.map((row) => row.organizationId)));
+    const statuses = await this.database.withStaff((tx) =>
+      this.applications.statuses(
+        tx,
+        rows.map((row) => row.organizationId),
+      ),
+    );
     const byUser = new Map(rows.map((row) => [row.userId, row]));
     const requests = users.flatMap((user) => {
       const org = byUser.get(user.id);
       if (!org) return [];
-      return [{
-        userId: user.id, name: user.name, email: user.email,
-        organizationId: org.organizationId, organizationName: org.organizationName, emailDomain: org.emailDomain,
-        requestedAt: user.createdAt.toISOString(),
-        applicationStatus: statuses.get(org.organizationId) ?? null,
-        kind: kindOf(org.role),
-      }];
+      return [
+        {
+          userId: user.id,
+          name: user.name,
+          email: user.email,
+          organizationId: org.organizationId,
+          organizationName: org.organizationName,
+          emailDomain: org.emailDomain,
+          requestedAt: user.createdAt.toISOString(),
+          applicationStatus: statuses.get(org.organizationId) ?? null,
+          kind: kindOf(org.role),
+        },
+      ];
     });
     return { requests };
   }
@@ -160,11 +193,26 @@ export class AccessService {
     // Approval first: if the membership update then fails, the request stays pending and can be accepted again.
     await this.accounts.setApproval(userId, "approved");
     await this.database.withStaff(async (tx) => {
-      await tx.update(organizationMembership).set({ status: "active", role })
-        .where(and(eq(organizationMembership.userId, userId), eq(organizationMembership.organizationId, request.organizationId)));
-      await this.audit.writeStaff(tx, { organizationId: request.organizationId, action: "request.accepted", targetType: "user", targetId: userId });
+      await tx
+        .update(organizationMembership)
+        .set({ status: "active", role })
+        .where(
+          and(
+            eq(organizationMembership.userId, userId),
+            eq(organizationMembership.organizationId, request.organizationId),
+          ),
+        );
+      await this.audit.writeStaff(tx, {
+        organizationId: request.organizationId,
+        action: "request.accepted",
+        targetType: "user",
+        targetId: userId,
+      });
       if (request.kind === "join") return;
-      await tx.update(organization).set({ allowMembers: input.allowMembers }).where(eq(organization.id, request.organizationId));
+      await tx
+        .update(organization)
+        .set({ allowMembers: input.allowMembers })
+        .where(eq(organization.id, request.organizationId));
       // A submitted application is approved with the partner; a draft is approved when it is submitted.
       await this.applications.approveSubmitted(tx, request.organizationId);
     });
@@ -196,10 +244,23 @@ export class AccessService {
     await this.accounts.setApproval(userId, "rejected");
     await this.accounts.endSessions(userId);
     await this.database.withStaff(async (tx) => {
-      await tx.update(organizationMembership).set({ status: "removed" })
-        .where(and(eq(organizationMembership.userId, userId), eq(organizationMembership.organizationId, request.organizationId)));
-      await this.audit.writeStaff(tx, { organizationId: request.organizationId, action: "request.declined", targetType: "user", targetId: userId });
-      if (request.kind === "partner") await tx.update(organization).set({ emailDomain: null }).where(eq(organization.id, request.organizationId));
+      await tx
+        .update(organizationMembership)
+        .set({ status: "removed" })
+        .where(
+          and(
+            eq(organizationMembership.userId, userId),
+            eq(organizationMembership.organizationId, request.organizationId),
+          ),
+        );
+      await this.audit.writeStaff(tx, {
+        organizationId: request.organizationId,
+        action: "request.declined",
+        targetType: "user",
+        targetId: userId,
+      });
+      if (request.kind === "partner")
+        await tx.update(organization).set({ emailDomain: null }).where(eq(organization.id, request.organizationId));
     });
   }
 
@@ -207,12 +268,28 @@ export class AccessService {
   /** Every partner organization with its member counts and application status, newest first. */
   async organizations(): Promise<StaffOrganizationsResponse> {
     return this.database.withStaff(async (tx) => {
-      const orgs = await tx.select(STAFF_ORGANIZATION_COLUMNS).from(organization).orderBy(desc(organization.createdAt), asc(organization.id));
-      const counts = await tx.select({ organizationId: organizationMembership.organizationId, status: organizationMembership.status, n: count() })
-        .from(organizationMembership).groupBy(organizationMembership.organizationId, organizationMembership.status);
-      const countOf = (id: string, status: string) => counts.find((c) => c.organizationId === id && c.status === status)?.n ?? 0;
-      const statuses = await this.applications.statuses(tx, orgs.map((org) => org.id));
-      const setup = await this.applications.setupSummaries(tx, orgs.map((org) => org.id));
+      const orgs = await tx
+        .select(STAFF_ORGANIZATION_COLUMNS)
+        .from(organization)
+        .orderBy(desc(organization.createdAt), asc(organization.id));
+      const counts = await tx
+        .select({
+          organizationId: organizationMembership.organizationId,
+          status: organizationMembership.status,
+          n: count(),
+        })
+        .from(organizationMembership)
+        .groupBy(organizationMembership.organizationId, organizationMembership.status);
+      const countOf = (id: string, status: string) =>
+        counts.find((c) => c.organizationId === id && c.status === status)?.n ?? 0;
+      const statuses = await this.applications.statuses(
+        tx,
+        orgs.map((org) => org.id),
+      );
+      const setup = await this.applications.setupSummaries(
+        tx,
+        orgs.map((org) => org.id),
+      );
       return {
         organizations: orgs.map(({ createdAt, ...org }) => ({
           ...org,
@@ -230,31 +307,49 @@ export class AccessService {
   /** An organization and everyone who has a membership in it, pending and removed included. */
   async members(organizationId: string): Promise<StaffMembersResponse> {
     const { org, rows } = await this.database.withStaff(async (tx) => {
-      const [found] = await tx.select(STAFF_ORGANIZATION_COLUMNS).from(organization).where(eq(organization.id, organizationId));
+      const [found] = await tx
+        .select(STAFF_ORGANIZATION_COLUMNS)
+        .from(organization)
+        .where(eq(organization.id, organizationId));
       if (!found) throw noOrganization();
-      const memberships = await tx.select({
-        membershipId: organizationMembership.id,
-        userId: organizationMembership.userId,
-        role: organizationMembership.role,
-        status: organizationMembership.status,
-        createdAt: organizationMembership.createdAt,
-      }).from(organizationMembership)
+      const memberships = await tx
+        .select({
+          membershipId: organizationMembership.id,
+          userId: organizationMembership.userId,
+          role: organizationMembership.role,
+          status: organizationMembership.status,
+          createdAt: organizationMembership.createdAt,
+        })
+        .from(organizationMembership)
         .where(eq(organizationMembership.organizationId, organizationId))
         .orderBy(asc(organizationMembership.createdAt), asc(organizationMembership.id));
       return { org: found, rows: memberships };
     });
     const profiles = new Map((await this.accounts.profiles(rows.map((row) => row.userId))).map((p) => [p.id, p]));
     return {
-      organization: { id: org.id, name: org.name, slug: org.slug, emailDomain: org.emailDomain, allowMembers: org.allowMembers },
+      organization: {
+        id: org.id,
+        name: org.name,
+        slug: org.slug,
+        emailDomain: org.emailDomain,
+        allowMembers: org.allowMembers,
+      },
       members: rows.flatMap((row) => {
         const profile = profiles.get(row.userId);
         if (!profile) return [];
-        return [{
-          membershipId: row.membershipId, userId: row.userId, name: profile.name, email: profile.email,
-          role: row.role as PartnerRole, status: row.status as StaffMembersResponse["members"][number]["status"],
-          approvalStatus: profile.approvalStatus, mustChangePassword: profile.mustChangePassword,
-          createdAt: row.createdAt.toISOString(),
-        }];
+        return [
+          {
+            membershipId: row.membershipId,
+            userId: row.userId,
+            name: profile.name,
+            email: profile.email,
+            role: row.role as PartnerRole,
+            status: row.status as StaffMembersResponse["members"][number]["status"],
+            approvalStatus: profile.approvalStatus,
+            mustChangePassword: profile.mustChangePassword,
+            createdAt: row.createdAt.toISOString(),
+          },
+        ];
       }),
     };
   }
@@ -262,42 +357,82 @@ export class AccessService {
   /** The accepted agreement and the payout details in full, for Melp to verify (ADR 0013). */
   async setup(organizationId: string): Promise<StaffSetupResponse> {
     return this.database.withStaff(async (tx) => {
-      const [found] = await tx.select({ id: organization.id }).from(organization).where(eq(organization.id, organizationId));
+      const [found] = await tx
+        .select({ id: organization.id })
+        .from(organization)
+        .where(eq(organization.id, organizationId));
       if (!found) throw noOrganization();
       const agreement = await this.applications.agreement(tx, organizationId);
       const payout = await this.applications.payout(tx, organizationId);
       const iso = (at: Date | null) => at?.toISOString() ?? null;
       return {
-        agreement: agreement ? {
-          version: agreement.version, legalName: agreement.legalName, address: agreement.address, city: agreement.city,
-          postalCode: agreement.postalCode, signerName: agreement.signerName, signerTitle: agreement.signerTitle,
-          acceptedAt: agreement.acceptedAt.toISOString(),
-        } : null,
-        payout: payout ? {
-          status: payout.status as NonNullable<StaffSetupResponse["payout"]>["status"],
-          taxId: payout.taxId, holder: payout.accountHolder, account: payout.account, bankCode: payout.bankCode,
-          submittedAt: iso(payout.submittedAt), decidedAt: iso(payout.decidedAt), reason: payout.reason,
-        } : null,
+        agreement: agreement
+          ? {
+              version: agreement.version,
+              legalName: agreement.legalName,
+              address: agreement.address,
+              city: agreement.city,
+              postalCode: agreement.postalCode,
+              signerName: agreement.signerName,
+              signerTitle: agreement.signerTitle,
+              acceptedAt: agreement.acceptedAt.toISOString(),
+            }
+          : null,
+        payout: payout
+          ? {
+              status: payout.status as NonNullable<StaffSetupResponse["payout"]>["status"],
+              taxId: payout.taxId,
+              holder: payout.accountHolder,
+              account: payout.account,
+              bankCode: payout.bankCode,
+              submittedAt: iso(payout.submittedAt),
+              decidedAt: iso(payout.decidedAt),
+              reason: payout.reason,
+            }
+          : null,
       };
     });
   }
 
   /** Melp verifies sent payout details, or rejects them with a reason the partner sees. */
-  async decidePayout(organizationId: string, decision: Readonly<{ verified: true } | { verified: false; reason: string }>): Promise<void> {
+  async decidePayout(
+    organizationId: string,
+    decision: Readonly<{ verified: true } | { verified: false; reason: string }>,
+  ): Promise<void> {
     await this.database.withStaff(async (tx) => {
       if (!(await this.applications.decidePayout(tx, organizationId, decision))) {
         throw new ApiError("not_found", "This organization has no payout details to decide on.");
       }
-      await this.audit.writeStaff(tx, { organizationId, action: decision.verified ? "payout.verified" : "payout.rejected", targetType: "payout", targetId: organizationId });
+      await this.audit.writeStaff(tx, {
+        organizationId,
+        action: decision.verified ? "payout.verified" : "payout.rejected",
+        targetType: "payout",
+        targetId: organizationId,
+      });
     });
   }
 
   async updateOrganization(organizationId: string, input: UpdateOrganizationRequest): Promise<StaffOrganization> {
     try {
       const [row] = await this.database.withStaff(async (tx) => {
-        const updated = await tx.update(organization).set({ allowMembers: input.allowMembers, slug: input.slug }).where(eq(organization.id, organizationId))
-          .returning({ id: organization.id, name: organization.name, slug: organization.slug, emailDomain: organization.emailDomain, allowMembers: organization.allowMembers });
-        if (updated.length > 0) await this.audit.writeStaff(tx, { organizationId, action: "organization.updated", targetType: "organization", targetId: organizationId });
+        const updated = await tx
+          .update(organization)
+          .set({ allowMembers: input.allowMembers, slug: input.slug })
+          .where(eq(organization.id, organizationId))
+          .returning({
+            id: organization.id,
+            name: organization.name,
+            slug: organization.slug,
+            emailDomain: organization.emailDomain,
+            allowMembers: organization.allowMembers,
+          });
+        if (updated.length > 0)
+          await this.audit.writeStaff(tx, {
+            organizationId,
+            action: "organization.updated",
+            targetType: "organization",
+            targetId: organizationId,
+          });
         return updated;
       });
       if (!row) throw noOrganization();
@@ -311,10 +446,24 @@ export class AccessService {
   /** Melp changes any active member's role, admin included. */
   async updateMembership(organizationId: string, userId: string, input: UpdateMembershipRequest): Promise<void> {
     const changed = await this.database.withStaff(async (tx) => {
-      const updated = await tx.update(organizationMembership).set({ role: input.role })
-        .where(and(eq(organizationMembership.organizationId, organizationId), eq(organizationMembership.userId, userId), eq(organizationMembership.status, "active")))
+      const updated = await tx
+        .update(organizationMembership)
+        .set({ role: input.role })
+        .where(
+          and(
+            eq(organizationMembership.organizationId, organizationId),
+            eq(organizationMembership.userId, userId),
+            eq(organizationMembership.status, "active"),
+          ),
+        )
         .returning({ id: organizationMembership.id });
-      if (updated.length > 0) await this.audit.writeStaff(tx, { organizationId, action: "membership.updated", targetType: "membership", targetId: updated[0]!.id });
+      if (updated.length > 0)
+        await this.audit.writeStaff(tx, {
+          organizationId,
+          action: "membership.updated",
+          targetType: "membership",
+          targetId: updated[0]!.id,
+        });
       return updated;
     });
     if (changed.length === 0) throw noMembership();
@@ -326,11 +475,25 @@ export class AccessService {
     const domain = companyDomainOf(input.email);
     if (domain !== null && (await this.domainTaken(domain))) throw companyTaken();
     const temporaryPassword = newTemporaryPassword();
-    const userId = await this.createUser({ ...input, password: temporaryPassword }, { approvalStatus: "approved", mustChangePassword: true });
+    const userId = await this.createUser(
+      { ...input, password: temporaryPassword },
+      { approvalStatus: "approved", mustChangePassword: true },
+    );
     const organizationId = await this.withUserRollback(userId, () =>
       this.database.withStaff(async (tx) => {
-        const id = await this.insertOrganization(tx, userId, { name: input.name, company: input.company, email: input.email, allowMembers: input.allowMembers }, input.role, "active");
-        await this.audit.writeStaff(tx, { organizationId: id, action: "partner.created", targetType: "organization", targetId: id });
+        const id = await this.insertOrganization(
+          tx,
+          userId,
+          { name: input.name, company: input.company, email: input.email, allowMembers: input.allowMembers },
+          input.role,
+          "active",
+        );
+        await this.audit.writeStaff(tx, {
+          organizationId: id,
+          action: "partner.created",
+          targetType: "organization",
+          targetId: id,
+        });
         return id;
       }),
     );
@@ -362,12 +525,28 @@ export class AccessService {
   }
 
   /** Inserts without reading back: a self sign-up may create rows it cannot see. */
-  private async insertOrganization(tx: Tx, userId: string, org: NewOrganization, role: PartnerRole, status: "pending" | "active"): Promise<string> {
+  private async insertOrganization(
+    tx: Tx,
+    userId: string,
+    org: NewOrganization,
+    role: PartnerRole,
+    status: "pending" | "active",
+  ): Promise<string> {
     const organizationId = randomUUID();
-    await tx.insert(organization).values({ id: organizationId, name: org.company, emailDomain: companyDomainOf(org.email), allowMembers: org.allowMembers });
+    await tx.insert(organization).values({
+      id: organizationId,
+      name: org.company,
+      emailDomain: companyDomainOf(org.email),
+      allowMembers: org.allowMembers,
+    });
     await tx.insert(organizationMembership).values({ organizationId, userId, role, status });
     // After the membership: a self sign-up may create only its own organization's draft.
-    await this.applications.create(tx, organizationId, { name: org.name, email: org.email, company: org.company, domain: companyDomainOf(org.email) });
+    await this.applications.create(tx, organizationId, {
+      name: org.name,
+      email: org.email,
+      company: org.company,
+      domain: companyDomainOf(org.email),
+    });
     return organizationId;
   }
 
@@ -377,7 +556,12 @@ export class AccessService {
 
   private async organizationByDomain(domain: string): Promise<Readonly<{ id: string; allowMembers: boolean }> | null> {
     const [row] = await this.database.withStaff((tx) =>
-      tx.select({ id: organization.id, allowMembers: organization.allowMembers }).from(organization).where(eq(organization.emailDomain, domain)).limit(1));
+      tx
+        .select({ id: organization.id, allowMembers: organization.allowMembers })
+        .from(organization)
+        .where(eq(organization.emailDomain, domain))
+        .limit(1),
+    );
     return row ?? null;
   }
 
@@ -385,8 +569,12 @@ export class AccessService {
   private async pendingRequest(userId: string): Promise<PendingRequest> {
     if ((await this.accounts.approvalStatus(userId)) !== "pending") throw noRequest();
     const [row] = await this.database.withStaff((tx) =>
-      tx.select({ organizationId: organizationMembership.organizationId, role: organizationMembership.role }).from(organizationMembership)
-        .where(and(eq(organizationMembership.userId, userId), eq(organizationMembership.status, "pending"))).limit(1));
+      tx
+        .select({ organizationId: organizationMembership.organizationId, role: organizationMembership.role })
+        .from(organizationMembership)
+        .where(and(eq(organizationMembership.userId, userId), eq(organizationMembership.status, "pending")))
+        .limit(1),
+    );
     if (!row) throw noRequest();
     return { organizationId: row.organizationId, kind: kindOf(row.role) };
   }

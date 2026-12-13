@@ -58,8 +58,14 @@ describe("OutboxWriter (no database)", () => {
 
   it("refuses a look-alike definition registered under the same key", async () => {
     const { tx, inserts } = recordingTx();
-    const lookAlike = defineOutboxEvent({ topic: "deal.accepted", schemaVersion: 1, payload: z.object({ anything: z.string() }) });
-    await expect(writer().write(tx, lookAlike, { anything: "x" })).rejects.toThrow(/does not use the registered definition/);
+    const lookAlike = defineOutboxEvent({
+      topic: "deal.accepted",
+      schemaVersion: 1,
+      payload: z.object({ anything: z.string() }),
+    });
+    await expect(writer().write(tx, lookAlike, { anything: "x" })).rejects.toThrow(
+      /does not use the registered definition/,
+    );
     expect(inserts).toEqual([]);
   });
 

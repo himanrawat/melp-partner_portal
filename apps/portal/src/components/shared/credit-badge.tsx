@@ -8,10 +8,17 @@ const ON = new Set(["0,0", "4,0", "1,1", "3,1", "2,2"]);
  */
 export function CreditBadge({ className = "", dark = false }: Readonly<{ className?: string; dark?: boolean }>) {
   return (
-    <a href="https://vasnev.art" target="_blank" rel="noopener" aria-label="Made by vasnev.art" className={`vb-badge ${dark ? "vb-dark" : ""} ${className}`}>
+    <a
+      href="https://vasnev.art"
+      target="_blank"
+      rel="noopener"
+      aria-label="Made by vasnev.art"
+      className={`vb-badge ${dark ? "vb-dark" : ""} ${className}`}
+    >
       <span className="vb-mark" aria-hidden="true">
         {Array.from({ length: 15 }, (_, i) => {
-          const x = i % 5, y = Math.floor(i / 5);
+          const x = i % 5,
+            y = Math.floor(i / 5);
           return <i key={i} className={ON.has(`${x},${y}`) ? "on" : undefined} style={{ "--x": x } as CSSProperties} />;
         })}
       </span>
@@ -19,7 +26,14 @@ export function CreditBadge({ className = "", dark = false }: Readonly<{ classNa
         <span className="vb-by">by</span> vasnev.art
       </span>
       <svg className="vb-arr" viewBox="0 0 12 12" aria-hidden="true">
-        <path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M3.5 8.5l5-5M4.5 3.5h4v4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
       <style>{BADGE_CSS}</style>
     </a>

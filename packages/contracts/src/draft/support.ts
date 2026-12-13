@@ -79,30 +79,44 @@ export const SupportMessageSchema = z.strictObject({
 });
 export type SupportMessage = z.infer<typeof SupportMessageSchema>;
 
-export const SupportCaseSchema = z.strictObject({
-  id: z.uuid(),
-  /** The reference Melp quotes in emails, e.g. on a support notice. */
-  reference: z.string().min(1),
-  subject: z.string().min(1).refine((text) => characterCount(text) <= SupportCaseLimits.subject, { message: "subject too long" }),
-  topic: SupportTopicSchema,
-  status: SupportCaseStatusSchema,
-  createdAt: Timestamp,
-  updatedAt: Timestamp,
-  /** Oldest first; the first is the partner's own description. */
-  messages: z.array(SupportMessageSchema).min(1).refine(uniqueIds, { message: "each message once" })
-    .refine((list) => ordered(list, (m) => m.sentAt, "asc"), { message: "messages oldest first" }),
-}).refine((c) => c.messages[0]?.from === "partner", {
-  message: "a case starts with the partner's description",
-}).refine((c) => c.status !== "waiting_on_partner" || c.messages.at(-1)?.from === "melp", {
-  message: "Melp waits on the partner only while its answer is the latest message",
-}).refine((c) => {
-  const last = c.messages.at(-1);
-  return last === undefined || Date.parse(c.updatedAt) >= Date.parse(last.sentAt);
-}, {
-  message: "a case is updated no earlier than its latest message",
-}).refine((c) => Date.parse(c.updatedAt) >= Date.parse(c.createdAt), {
-  message: "a case is updated no earlier than it was opened",
-});
+export const SupportCaseSchema = z
+  .strictObject({
+    id: z.uuid(),
+    /** The reference Melp quotes in emails, e.g. on a support notice. */
+    reference: z.string().min(1),
+    subject: z
+      .string()
+      .min(1)
+      .refine((text) => characterCount(text) <= SupportCaseLimits.subject, { message: "subject too long" }),
+    topic: SupportTopicSchema,
+    status: SupportCaseStatusSchema,
+    createdAt: Timestamp,
+    updatedAt: Timestamp,
+    /** Oldest first; the first is the partner's own description. */
+    messages: z
+      .array(SupportMessageSchema)
+      .min(1)
+      .refine(uniqueIds, { message: "each message once" })
+      .refine((list) => ordered(list, (m) => m.sentAt, "asc"), { message: "messages oldest first" }),
+  })
+  .refine((c) => c.messages[0]?.from === "partner", {
+    message: "a case starts with the partner's description",
+  })
+  .refine((c) => c.status !== "waiting_on_partner" || c.messages.at(-1)?.from === "melp", {
+    message: "Melp waits on the partner only while its answer is the latest message",
+  })
+  .refine(
+    (c) => {
+      const last = c.messages.at(-1);
+      return last === undefined || Date.parse(c.updatedAt) >= Date.parse(last.sentAt);
+    },
+    {
+      message: "a case is updated no earlier than its latest message",
+    },
+  )
+  .refine((c) => Date.parse(c.updatedAt) >= Date.parse(c.createdAt), {
+    message: "a case is updated no earlier than it was opened",
+  });
 export type SupportCase = z.infer<typeof SupportCaseSchema>;
 
 /**
@@ -125,7 +139,9 @@ export const SupportCasesResponseSchema = z.strictObject({
   /** The API's decision: this member may open a case now. */
   canCreate: z.boolean(),
   contact: SupportContactSchema,
-  items: z.array(SupportCaseSchema).refine(uniqueIds, { message: "each case once" })
+  items: z
+    .array(SupportCaseSchema)
+    .refine(uniqueIds, { message: "each case once" })
     .refine((list) => ordered(list, (c) => c.updatedAt, "desc"), { message: "newest activity first" }),
   refreshedAt: Timestamp,
 });

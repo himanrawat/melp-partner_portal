@@ -45,13 +45,27 @@ export const DealTabSchema = z.enum(["inbound", "outbound", "favorites"]);
 export type DealTab = z.infer<typeof DealTabSchema>;
 
 export const DealStatusSchema = z.enum([
-  "submitted", "info_requested", "in_review", "accepted", "rejected", "conflict", "expired", "won", "lost",
+  "submitted",
+  "info_requested",
+  "in_review",
+  "accepted",
+  "rejected",
+  "conflict",
+  "expired",
+  "won",
+  "lost",
 ]);
 export type DealStatus = z.infer<typeof DealStatusSchema>;
 
 /** Why Melp did not accept, or why a request was refused. */
 export const DealReasonSchema = z.enum([
-  "duplicate_registration", "existing_customer", "other_partner_owns", "outside_track", "missing_information", "not_permitted", "other",
+  "duplicate_registration",
+  "existing_customer",
+  "other_partner_owns",
+  "outside_track",
+  "missing_information",
+  "not_permitted",
+  "other",
 ]);
 export type DealReason = z.infer<typeof DealReasonSchema>;
 
@@ -96,45 +110,64 @@ export const SubmissionSchema = z.strictObject({
   at: Timestamp,
 });
 
-export const ReviewSchema = z.strictObject({
-  state: z.enum(["waiting", "in_review", "accepted", "rejected", "conflict"]),
-  /** The tracked business-day target, resolved by the API from the business calendar. */
-  dueBy: Timestamp.nullable(),
-  decidedAt: Timestamp.nullable(),
-  reason: DealReasonSchema.nullable(),
-  note: z.string().min(1).nullable(),
-}).refine((r) => (r.state === "rejected" || r.state === "conflict") === (r.reason !== null), {
-  message: "manual review records a reason for a rejection or conflict, and only then",
-});
+export const ReviewSchema = z
+  .strictObject({
+    state: z.enum(["waiting", "in_review", "accepted", "rejected", "conflict"]),
+    /** The tracked business-day target, resolved by the API from the business calendar. */
+    dueBy: Timestamp.nullable(),
+    decidedAt: Timestamp.nullable(),
+    reason: DealReasonSchema.nullable(),
+    note: z.string().min(1).nullable(),
+  })
+  .refine((r) => (r.state === "rejected" || r.state === "conflict") === (r.reason !== null), {
+    message: "manual review records a reason for a rejection or conflict, and only then",
+  });
 export type Review = z.infer<typeof ReviewSchema>;
 
-export const ProtectionSchema = z.strictObject({
-  state: z.enum(["not_started", "active", "expired"]),
-  startedAt: Timestamp.nullable(),
-  endsAt: Timestamp.nullable(),
-  extension: z.strictObject({
-    /** From the deal policy in force when protection started. */
-    days: z.int().positive(),
-    allowed: z.int().min(0),
-    used: z.int().min(0),
-    state: z.enum(["none", "requested", "granted", "denied"]),
-    reason: DealReasonSchema.nullable(),
-  }).refine((e) => e.used <= e.allowed, { message: "more extensions used than allowed" }),
-}).refine((p) => p.state === "not_started" || (p.startedAt !== null && p.endsAt !== null), {
-  // protection that started (active or expired) has the dates its countdown and history show
-  message: "started protection needs startedAt and endsAt",
-});
+export const ProtectionSchema = z
+  .strictObject({
+    state: z.enum(["not_started", "active", "expired"]),
+    startedAt: Timestamp.nullable(),
+    endsAt: Timestamp.nullable(),
+    extension: z
+      .strictObject({
+        /** From the deal policy in force when protection started. */
+        days: z.int().positive(),
+        allowed: z.int().min(0),
+        used: z.int().min(0),
+        state: z.enum(["none", "requested", "granted", "denied"]),
+        reason: DealReasonSchema.nullable(),
+      })
+      .refine((e) => e.used <= e.allowed, { message: "more extensions used than allowed" }),
+  })
+  .refine((p) => p.state === "not_started" || (p.startedAt !== null && p.endsAt !== null), {
+    // protection that started (active or expired) has the dates its countdown and history show
+    message: "started protection needs startedAt and endsAt",
+  });
 export type Protection = z.infer<typeof ProtectionSchema>;
 
-export const WorkspaceSchema = z.strictObject({
-  state: z.enum(["not_available", "available", "creating", "ready", "failed"]),
-  url: HttpsUrl.nullable(),
-}).refine((w) => w.state !== "ready" || w.url !== null, { message: "a ready workspace needs its url" });
+export const WorkspaceSchema = z
+  .strictObject({
+    state: z.enum(["not_available", "available", "creating", "ready", "failed"]),
+    url: HttpsUrl.nullable(),
+  })
+  .refine((w) => w.state !== "ready" || w.url !== null, { message: "a ready workspace needs its url" });
 export type Workspace = z.infer<typeof WorkspaceSchema>;
 
 export const ActivityEventSchema = z.enum([
-  "submitted", "info_requested", "info_added", "review_started", "accepted", "rejected", "conflict_found",
-  "extension_requested", "extension_granted", "extension_denied", "workspace_created", "protection_expired", "note",
+  "submitted",
+  "info_requested",
+  "info_added",
+  "review_started",
+  "accepted",
+  "rejected",
+  "conflict_found",
+  "extension_requested",
+  "extension_granted",
+  "extension_denied",
+  "workspace_created",
+  "protection_expired",
+  "note",
 ]);
 export type ActivityEvent = z.infer<typeof ActivityEventSchema>;
 
@@ -183,14 +216,26 @@ const DetailBase = {
 
 /** GET /deals/:id — a referral shows status only: no protection or workspace. */
 export const DealDetailSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ ...DetailBase, kind: z.literal("deal"), opportunity: OpportunitySchema, protection: ProtectionSchema, workspace: WorkspaceSchema }),
+  z.strictObject({
+    ...DetailBase,
+    kind: z.literal("deal"),
+    opportunity: OpportunitySchema,
+    protection: ProtectionSchema,
+    workspace: WorkspaceSchema,
+  }),
   z.strictObject({ ...DetailBase, kind: z.literal("referral") }),
 ]);
 export type DealDetail = z.infer<typeof DealDetailSchema>;
 
 /** POST /deals */
 export const RegisterRequestSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("deal"), customer: CustomerSchema, contact: ContactSchema, opportunity: OpportunitySchema, notes: NotesSchema }),
+  z.strictObject({
+    kind: z.literal("deal"),
+    customer: CustomerSchema,
+    contact: ContactSchema,
+    opportunity: OpportunitySchema,
+    notes: NotesSchema,
+  }),
   z.strictObject({ kind: z.literal("referral"), customer: CustomerSchema, contact: ContactSchema, notes: NotesSchema }),
 ]);
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;

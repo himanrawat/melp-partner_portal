@@ -7,7 +7,21 @@ import type { Fmt } from "../types";
 import { Tile } from "./tile";
 
 /** Greeting, net worth and a 30-day strip of daily profit and loss. */
-export function HeroTile({ account, history, fmt, accent, accent2, reduced }: Readonly<{ account: string; history: readonly number[]; fmt: Fmt; accent: string; accent2: string; reduced: boolean }>) {
+export function HeroTile({
+  account,
+  history,
+  fmt,
+  accent,
+  accent2,
+  reduced,
+}: Readonly<{
+  account: string;
+  history: readonly number[];
+  fmt: Fmt;
+  accent: string;
+  accent2: string;
+  reduced: boolean;
+}>) {
   const mounted = useMounted();
   const value = history.at(-1) ?? 0;
   const shown = useCountUp(value, !reduced);
@@ -36,14 +50,16 @@ export function HeroTile({ account, history, fmt, accent, accent2, reduced }: Re
     <Tile className="sm:col-span-2 lg:col-span-2 lg:col-start-1 lg:row-start-1">
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div className="min-w-0">
-          <p className="text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">
+          <p className="text-[28px] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[34px]">
             gm, <span style={{ color: accent }}>{account}</span>
           </p>
           <p className="mt-1 text-sm text-muted-foreground">Here’s your onchain month at a glance.</p>
         </div>
         <div className="text-right">
           <p className="text-[12px] text-muted-foreground">Net worth</p>
-          <p className="font-mono text-[34px] font-semibold leading-none tracking-[-0.04em] tabular-nums sm:text-[40px]">{fmt.usd(shown)}</p>
+          <p className="font-mono text-[34px] leading-none font-semibold tracking-[-0.04em] tabular-nums sm:text-[40px]">
+            {fmt.usd(shown)}
+          </p>
           <p className="mt-1.5 font-mono text-[12px] tabular-nums">
             <span style={{ color: change >= 0 ? accent : accent2 }}>
               {change >= 0 ? "+" : "−"}
@@ -69,7 +85,7 @@ export function HeroTile({ account, history, fmt, accent, accent2, reduced }: Re
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}
                 aria-label={`${dayLabel(i)}: ${up ? "+" : "−"}${Math.abs(d).toFixed(2)}%`}
-                className="relative flex-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative flex-1 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 style={{
                   height: mounted ? `${h}%` : "6%",
                   background: up ? accent : accent2,

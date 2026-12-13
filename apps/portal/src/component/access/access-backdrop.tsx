@@ -19,8 +19,22 @@ export async function AccessBackdrop({ name, email }: Readonly<{ name: string; e
   const theme = themeFrom((await cookies()).get(THEME_COOKIE)?.value);
   const pages = navFor(PREVIEW_ROLE, { teamPreviewEnabled: false });
   return (
-    <div aria-hidden="true" inert className="pointer-events-none fixed inset-0 -z-10 select-none overflow-hidden opacity-80 blur-[6px]">
-      <ShellFrame initial={{ user: { name, email }, active: null, organizations: [], pages, current: "home", theme, workspace: null }}>
+    <div
+      aria-hidden="true"
+      inert
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-80 blur-[6px] select-none"
+    >
+      <ShellFrame
+        initial={{
+          user: { name, email },
+          active: null,
+          organizations: [],
+          pages,
+          current: "home",
+          theme,
+          workspace: null,
+        }}
+      >
         <HomeOverview
           name={name}
           org=""

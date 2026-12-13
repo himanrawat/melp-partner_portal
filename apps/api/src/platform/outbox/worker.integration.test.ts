@@ -31,7 +31,11 @@ import { WorkerSignals } from "./signals.js";
 
 const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
 const CONSUMER = "ledger.test_effect";
-const dealAccepted = defineOutboxEvent({ topic: "deal.accepted", schemaVersion: 1, payload: z.object({ dealId: z.uuid() }) });
+const dealAccepted = defineOutboxEvent({
+  topic: "deal.accepted",
+  schemaVersion: 1,
+  payload: z.object({ dealId: z.uuid() }),
+});
 const registry = defineOutboxRegistry([{ event: dealAccepted, consumers: [CONSUMER] }]);
 const relayConfig: WorkerConfig["relay"] = {
   pollIntervalMs: 50,
@@ -83,7 +87,10 @@ class TestEffect extends ReceiptConsumer<{ dealId: string }> {
 }
 
 const journals = async (eventId: string) =>
-  Number((await db.owner.query("SELECT count(*) FROM journal_entry WHERE source_event LIKE $1", [`test:${eventId}:%`])).rows[0].count);
+  Number(
+    (await db.owner.query("SELECT count(*) FROM journal_entry WHERE source_event LIKE $1", [`test:${eventId}:%`]))
+      .rows[0].count,
+  );
 const receipts = async (eventId: string) =>
   Number((await db.owner.query("SELECT count(*) FROM outbox_receipt WHERE event_id = $1", [eventId])).rows[0].count);
 const row = async (id: string) =>
@@ -119,7 +126,13 @@ async function until(check: () => Promise<boolean>, timeoutMs = 10_000): Promise
 
 /** Runs the real BullMQ consumer until stop() is awaited. */
 function startHost(consumer = effect) {
-  const host = new ConsumerHost([consumer], registry, () => createConsumerConnection(REDIS_URL), { prefix, concurrency: 2 }, blockVerifier(workerPool));
+  const host = new ConsumerHost(
+    [consumer],
+    registry,
+    () => createConsumerConnection(REDIS_URL),
+    { prefix, concurrency: 2 },
+    blockVerifier(workerPool),
+  );
   host.start();
   return host;
 }
@@ -129,7 +142,10 @@ async function freezableRedis() {
   const state = { frozen: false };
   const sockets = new Set<net.Socket>();
   const server = net.createServer((client) => {
-    const upstream = net.connect(new URL(REDIS_URL).port ? Number(new URL(REDIS_URL).port) : 6379, new URL(REDIS_URL).hostname);
+    const upstream = net.connect(
+      new URL(REDIS_URL).port ? Number(new URL(REDIS_URL).port) : 6379,
+      new URL(REDIS_URL).hostname,
+    );
     sockets.add(client).add(upstream);
     client.on("data", (d) => void (state.frozen || upstream.write(d)));
     upstream.on("data", (d) => void (state.frozen || client.write(d)));
@@ -151,7 +167,9 @@ async function freezableRedis() {
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  orgA = (await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Fictional Partner A') RETURNING id")).rows[0]!.id;
+  orgA = (
+    await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Fictional Partner A') RETURNING id")
+  ).rows[0]!.id;
   const acc = await db.owner.query<{ id: string }>(
     "INSERT INTO ledger_account (organization_id, currency, code) VALUES ($1, 'USD', 'test_a'), ($1, 'USD', 'test_b') RETURNING id",
     [orgA],
@@ -176,7 +194,10 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await queues?.queue(CONSUMER).obliterate({ force: true }).catch(() => undefined);
+  await queues
+    ?.queue(CONSUMER)
+    .obliterate({ force: true })
+    .catch(() => undefined);
   await queues?.close();
   await producer?.quit();
   await workerPool?.end();
@@ -189,12 +210,18 @@ describe("end to end", () => {
     const database = new Database(createPool({ url: db.urls.app, ...settings }));
     cleanups.push(() => database.onApplicationShutdown());
     const writer = new OutboxWriter(registry);
-    const id = await database.withTenant({ organizationId: orgA, userId: randomUUID(), actorKind: "partner_member" }, (tx) =>
-      writer.write(tx, dealAccepted, { dealId: randomUUID() }),
+    const id = await database.withTenant(
+      { organizationId: orgA, userId: randomUUID(), actorKind: "partner_member" },
+      (tx) => writer.write(tx, dealAccepted, { dealId: randomUUID() }),
     );
 
     expect(await relay.runOnce()).toMatchObject({ claimed: 1, published: 1, stale: 0 });
-    expect(await row(id)).toMatchObject({ status: "published", published: true, claim_token: null, check_scheduled: true });
+    expect(await row(id)).toMatchObject({
+      status: "published",
+      published: true,
+      claim_token: null,
+      check_scheduled: true,
+    });
     const job = await queues.queue(CONSUMER).getJob(id);
     expect(job?.data).toEqual({ eventId: id, topic: "deal.accepted", schemaVersion: 1 });
 
@@ -222,7 +249,12 @@ describe("relay", () => {
     const newer = await writeEvent("deal.accepted", 2, { dealId: randomUUID() });
     await relay.runOnce();
     for (const id of [unknown, newer]) {
-      expect(await row(id)).toMatchObject({ status: "blocked", last_error_type: UNREGISTERED_TOPIC, attempts: 1, claim_token: null });
+      expect(await row(id)).toMatchObject({
+        status: "blocked",
+        last_error_type: UNREGISTERED_TOPIC,
+        attempts: 1,
+        claim_token: null,
+      });
       expect(await queues.queue(CONSUMER).getJob(id)).toBeUndefined();
     }
   });
@@ -242,8 +274,14 @@ describe("relay", () => {
           return super.add(consumer, job);
         }
       }
-      const gatedRelay = new OutboxRelay(workerPool, new GatedQueues(producer, prefix, jobOptions), registry,
-        { ...relayConfig, enqueueTimeoutMs: 10_000 }, 0, signals);
+      const gatedRelay = new OutboxRelay(
+        workerPool,
+        new GatedQueues(producer, prefix, jobOptions),
+        registry,
+        { ...relayConfig, enqueueTimeoutMs: 10_000 },
+        0,
+        signals,
+      );
       return { relay: gatedRelay, release, inAdd };
     };
     const a = gated();
@@ -251,17 +289,22 @@ describe("relay", () => {
     await a.inAdd;
 
     // The lease length really is OUTBOX_LEASE_MS (milliseconds, not seconds).
-    const lease = await db.owner.query<{ s: number }>("SELECT extract(epoch FROM claimed_until - now())::float8 AS s FROM outbox_event WHERE id = $1", [id]);
+    const lease = await db.owner.query<{ s: number }>(
+      "SELECT extract(epoch FROM claimed_until - now())::float8 AS s FROM outbox_event WHERE id = $1",
+      [id],
+    );
     expect(lease.rows[0]!.s).toBeGreaterThan(25);
     expect(lease.rows[0]!.s).toBeLessThanOrEqual(30);
 
     // A's lease expires; B claims the event and is still enqueueing it.
     await db.owner.query("UPDATE outbox_event SET claimed_until = now() - interval '1 second' WHERE id = $1", [id]);
-    const tokenA = (await db.owner.query("SELECT claim_token FROM outbox_event WHERE id = $1", [id])).rows[0].claim_token;
+    const tokenA = (await db.owner.query("SELECT claim_token FROM outbox_event WHERE id = $1", [id])).rows[0]
+      .claim_token;
     const b = gated();
     const second = b.relay.runOnce();
     await b.inAdd;
-    const tokenB = (await db.owner.query("SELECT claim_token FROM outbox_event WHERE id = $1", [id])).rows[0].claim_token;
+    const tokenB = (await db.owner.query("SELECT claim_token FROM outbox_event WHERE id = $1", [id])).rows[0]
+      .claim_token;
     expect(tokenB).not.toBe(tokenA);
 
     // A finishes first, while the row is still pending under B's claim: A's outcome is discarded.
@@ -297,7 +340,9 @@ describe("relay", () => {
       "SELECT 1 FROM pg_stat_activity WHERE usename = 'melp_worker' AND datname = current_database() AND state LIKE 'idle in transaction%'",
     );
     expect(open.rowCount).toBe(0);
-    await inTransaction(db.owner, {}, (c) => c.query("SELECT id FROM outbox_event WHERE id = $1 FOR UPDATE NOWAIT", [id]));
+    await inTransaction(db.owner, {}, (c) =>
+      c.query("SELECT id FROM outbox_event WHERE id = $1 FOR UPDATE NOWAIT", [id]),
+    );
 
     expect(await running).toMatchObject({ claimed: 1, failed: 1 });
     expect(Date.now() - started).toBeLessThan(2_500);
@@ -314,7 +359,14 @@ describe("relay", () => {
     const dead = createProducerConnection("redis://127.0.0.1:1", 500);
     dead.on("error", () => undefined);
     cleanups.push(async () => dead.disconnect());
-    const deadRelay = new OutboxRelay(workerPool, new OutboxQueues(dead, prefix, jobOptions), registry, relayConfig, 0, signals);
+    const deadRelay = new OutboxRelay(
+      workerPool,
+      new OutboxQueues(dead, prefix, jobOptions),
+      registry,
+      relayConfig,
+      0,
+      signals,
+    );
     const id = await writeEvent();
     expect(await deadRelay.runOnce()).toMatchObject({ skipped: true, claimed: 0 });
     expect(await row(id)).toMatchObject({ status: "pending", attempts: 0 });
@@ -327,7 +379,14 @@ describe("relay", () => {
         throw new Error("redis said no");
       }
     }
-    const failing = new OutboxRelay(workerPool, new FailingQueues(producer, prefix, jobOptions), registry, relayConfig, 0, signals);
+    const failing = new OutboxRelay(
+      workerPool,
+      new FailingQueues(producer, prefix, jobOptions),
+      registry,
+      relayConfig,
+      0,
+      signals,
+    );
     const id = await writeEvent();
     for (let i = 0; i < relayConfig.maxAttempts; i += 1) {
       await db.owner.query("UPDATE outbox_event SET next_attempt_at = now() WHERE id = $1", [id]);
@@ -355,7 +414,10 @@ describe("repair", () => {
     const id = await writeEvent();
     await relay.runOnce();
     // A consumer that completes without leaving a receipt (e.g. receipts restored from an older backup).
-    const noop = new Worker(CONSUMER, async () => undefined, { connection: createConsumerConnection(REDIS_URL), prefix });
+    const noop = new Worker(CONSUMER, async () => undefined, {
+      connection: createConsumerConnection(REDIS_URL),
+      prefix,
+    });
     await until(async () => (await (await queues.queue(CONSUMER).getJob(id))?.getState()) === "completed");
     await noop.close();
     expect(await receipts(id)).toBe(0);
@@ -375,7 +437,9 @@ describe("repair", () => {
     const host = startHost();
     cleanups.push(() => host.close());
     await until(async () => (await (await queues.queue(CONSUMER).getJob(id))?.getState()) === "failed");
-    const block = await db.owner.query("SELECT consumer, error_type FROM outbox_consumer_block WHERE event_id = $1", [id]);
+    const block = await db.owner.query("SELECT consumer, error_type FROM outbox_consumer_block WHERE event_id = $1", [
+      id,
+    ]);
     expect(block.rows).toEqual([{ consumer: CONSUMER, error_type: "BusinessRuleRejected" }]);
     expect(await receipts(id)).toBe(0);
     expect(await journals(id)).toBe(0);
@@ -394,9 +458,16 @@ describe("repair", () => {
   it("re-drives a job that failed only after exhausting transient retries", async () => {
     const id = await writeEvent();
     await relay.runOnce();
-    const failing = new Worker(CONSUMER, async () => { throw new Error("transient"); }, {
-      connection: createConsumerConnection(REDIS_URL), prefix,
-    });
+    const failing = new Worker(
+      CONSUMER,
+      async () => {
+        throw new Error("transient");
+      },
+      {
+        connection: createConsumerConnection(REDIS_URL),
+        prefix,
+      },
+    );
     await until(async () => (await (await queues.queue(CONSUMER).getJob(id))?.getState()) === "failed");
     await failing.close();
     await db.owner.query("UPDATE outbox_event SET next_receipt_check_at = now() WHERE id = $1", [id]);
@@ -411,7 +482,10 @@ describe("repair", () => {
     const small = new OutboxRepair(workerPool, queues, registry, { ...repairConfig, batchSize: 2 }, 1_000, signals);
     const ids = await Promise.all([writeEvent(), writeEvent(), writeEvent()]);
     await relay.runOnce();
-    for (const id of ids) await db.owner.query("UPDATE outbox_event SET next_receipt_check_at = now() - interval '1 hour' WHERE id = $1", [id]);
+    for (const id of ids)
+      await db.owner.query("UPDATE outbox_event SET next_receipt_check_at = now() - interval '1 hour' WHERE id = $1", [
+        id,
+      ]);
     expect((await small.runOnce()).checked).toBe(2);
     expect((await small.runOnce()).checked).toBeLessThanOrEqual(2);
     await queues.queue(CONSUMER).drain();
@@ -511,7 +585,13 @@ describe("permanent failures (Codex 4a-2 v1)", () => {
     const held = new Promise<void>((r) => (release = r));
     let started!: () => void;
     const running = new Promise<void>((r) => (started = r));
-    const hung = { name: CONSUMER, process: async () => { started(); await held; } };
+    const hung = {
+      name: CONSUMER,
+      process: async () => {
+        started();
+        await held;
+      },
+    };
     const pool = createPool({ url: db.urls.worker, ...settings }, "melp-worker");
     const own = createProducerConnection(REDIS_URL, 1_000);
     own.on("error", () => undefined);
@@ -519,16 +599,30 @@ describe("permanent failures (Codex 4a-2 v1)", () => {
     const ownSignals = new WorkerSignals(pool, ownQueues, registry, 1_000);
     const runtime = new WorkerRuntime({
       config: {
-        env: "test", logFormat: "json",
+        env: "test",
+        logFormat: "json",
         database: { url: db.urls.worker, poolMax: 2, statementTimeoutMs: 15_000, connectTimeoutMs: 2_000 },
         ledgerDatabaseUrl: db.urls.ledger,
-        redis: { url: REDIS_URL, prefix }, relay: relayConfig, repair: repairConfig,
-        consumers: { ...jobOptions, concurrency: 1 }, health: { host: "127.0.0.1", port: 0 }, shutdownTimeoutMs: 1_000,
+        redis: { url: REDIS_URL, prefix },
+        relay: relayConfig,
+        repair: repairConfig,
+        consumers: { ...jobOptions, concurrency: 1 },
+        health: { host: "127.0.0.1", port: 0 },
+        shutdownTimeoutMs: 1_000,
       },
-      pool, producer: own, queues: ownQueues, signals: ownSignals,
+      pool,
+      producer: own,
+      queues: ownQueues,
+      signals: ownSignals,
       relay: new OutboxRelay(pool, ownQueues, registry, relayConfig, 0, ownSignals),
       repair: new OutboxRepair(pool, ownQueues, registry, repairConfig, 1_000, ownSignals),
-      consumers: new ConsumerHost([hung], registry, () => createConsumerConnection(REDIS_URL), { prefix, concurrency: 1 }, blockVerifier(workerPool)),
+      consumers: new ConsumerHost(
+        [hung],
+        registry,
+        () => createConsumerConnection(REDIS_URL),
+        { prefix, concurrency: 1 },
+        blockVerifier(workerPool),
+      ),
     });
     await runtime.start();
     await writeEvent();
@@ -557,20 +651,32 @@ describe("worker process", () => {
     const ownQueues = new OutboxQueues(own, prefix, jobOptions);
     const ownSignals = new WorkerSignals(pool, ownQueues, registry, 1_000);
     const config = {
-      env: "test", logFormat: "json",
+      env: "test",
+      logFormat: "json",
       database: { url: db.urls.worker, poolMax: 2, statementTimeoutMs: 15_000, connectTimeoutMs: 2_000 },
       ledgerDatabaseUrl: db.urls.ledger,
       redis: { url: REDIS_URL, prefix },
-      relay: relayConfig, repair: repairConfig,
+      relay: relayConfig,
+      repair: repairConfig,
       consumers: { ...jobOptions, concurrency: 1 },
       health: { host: "127.0.0.1", port: 0 },
       shutdownTimeoutMs: 5_000,
     } satisfies WorkerConfig;
     const runtime = new WorkerRuntime({
-      config, pool, producer: own, queues: ownQueues, signals: ownSignals,
+      config,
+      pool,
+      producer: own,
+      queues: ownQueues,
+      signals: ownSignals,
       relay: new OutboxRelay(pool, ownQueues, registry, relayConfig, 0, ownSignals),
       repair: new OutboxRepair(pool, ownQueues, registry, repairConfig, 1_000, ownSignals),
-      consumers: new ConsumerHost([effect], registry, () => createConsumerConnection(REDIS_URL), { prefix, concurrency: 1 }, blockVerifier(workerPool)),
+      consumers: new ConsumerHost(
+        [effect],
+        registry,
+        () => createConsumerConnection(REDIS_URL),
+        { prefix, concurrency: 1 },
+        blockVerifier(workerPool),
+      ),
     });
     await runtime.start();
     const url = (path: string) => `http://127.0.0.1:${runtime.healthPort}${path}`;

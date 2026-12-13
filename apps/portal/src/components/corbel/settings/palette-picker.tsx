@@ -12,7 +12,12 @@ import { CorbelPalette } from "../types";
  * (translated in the portal; the template's English names otherwise), and
  * `labelledBy` the id of the text that names the group.
  */
-export function PalettePicker({ value, onChange, labels, labelledBy = "cb-set-pal" }: Readonly<{
+export function PalettePicker({
+  value,
+  onChange,
+  labels,
+  labelledBy = "cb-set-pal",
+}: Readonly<{
   value: CorbelPalette;
   onChange: (p: CorbelPalette) => void;
   labels?: Readonly<Record<CorbelPalette, string>>;
@@ -32,13 +37,19 @@ export function PalettePicker({ value, onChange, labels, labelledBy = "cb-set-pa
     refs.current[n]?.focus();
   };
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-4">
+    <div
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-4"
+    >
       {PALETTE_OPTS.map((p, i) => {
         const on = p.id === value;
         return (
           <button
             key={p.id}
-            ref={(el) => { refs.current[i] = el; }}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={on}
@@ -47,8 +58,13 @@ export function PalettePicker({ value, onChange, labels, labelledBy = "cb-set-pa
             onKeyDown={onKey(i)}
             className={`relative flex items-center gap-2.5 rounded-[14px] p-2 pr-3.5 text-[13px] font-semibold transition-[background-color,box-shadow] duration-300 ${on ? "bg-(--cb-glass-3) shadow-[inset_0_0_0_1.5px_var(--cb-text)]" : "bg-(--cb-glass-2) shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-(--cb-glass-3)"}`}
           >
-            <span aria-hidden="true" className="grid h-8 w-8 flex-none grid-cols-2 overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]">
-              {p.sw.map((c) => <i key={c} style={{ background: c }} />)}
+            <span
+              aria-hidden="true"
+              className="grid h-8 w-8 flex-none grid-cols-2 overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]"
+            >
+              {p.sw.map((c) => (
+                <i key={c} style={{ background: c }} />
+              ))}
             </span>
             {labels?.[p.id] ?? p.label}
             <AnimatePresence initial={false}>

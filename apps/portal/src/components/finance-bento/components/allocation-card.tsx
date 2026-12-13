@@ -26,15 +26,23 @@ export function AllocationCard({ index }: Readonly<{ index: number }>) {
           Target 60/40
         </span>
       </div>
-      <svg width="300" height="168" viewBox="-150 -150 300 168" style={{ position: "absolute", left: "50%", marginLeft: -150, top: 70 }} aria-hidden="true">
+      <svg
+        width="300"
+        height="168"
+        viewBox="-150 -150 300 168"
+        style={{ position: "absolute", left: "50%", marginLeft: -150, top: 70 }}
+        aria-hidden="true"
+      >
         {/* keyed so the ticks fade in again whenever the figures change */}
         <g key={`${period}-${currency.code}`}>
           {Array.from({ length: TICKS + 1 }, (_, i) => {
-            const f = i / TICKS, a = 180 + f * 180;
+            const f = i / TICKS,
+              a = 180 + f * 180;
             const isCrypto = f <= fr.stocks + fr.crypto;
             let cls: Asset = isCrypto ? "crypto" : "fiat";
             if (f <= fr.stocks) cls = "stocks";
-            const [x1, y1] = polar(136, a), [x2, y2] = polar(i % 7 === 0 ? 112 : 118, a);
+            const [x1, y1] = polar(136, a),
+              [x2, y2] = polar(i % 7 === 0 ? 112 : 118, a);
             return (
               <line
                 key={i}
@@ -51,7 +59,15 @@ export function AllocationCard({ index }: Readonly<{ index: number }>) {
             );
           })}
         </g>
-        <text y="-22" textAnchor="middle" fontFamily="Geist" fontWeight="200" fontSize="52" fill="#fff" letterSpacing="-2">
+        <text
+          y="-22"
+          textAnchor="middle"
+          fontFamily="Geist"
+          fontWeight="200"
+          fontSize="52"
+          fill="#fff"
+          letterSpacing="-2"
+        >
           {invested}
           <tspan fontSize="17" dy="-24" fill={T2}>
             %
@@ -63,7 +79,11 @@ export function AllocationCard({ index }: Readonly<{ index: number }>) {
       </svg>
       <div style={{ position: "absolute", left: 24, right: 24, bottom: 20 }}>
         {rows.map(([k, f, v, c], i) => (
-          <div key={k} className="row" style={{ height: 30, borderTop: i ? "1px solid rgba(255,255,255,.1)" : undefined }}>
+          <div
+            key={k}
+            className="row"
+            style={{ height: 30, borderTop: i ? "1px solid rgba(255,255,255,.1)" : undefined }}
+          >
             <i style={{ width: 8, height: 8, borderRadius: "50%", background: ASSET_COLOR[c] }} />
             <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>{k}</span>
             <span className="mono muted" style={{ width: 44, textAlign: "right" }}>

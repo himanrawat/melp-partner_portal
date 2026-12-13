@@ -32,15 +32,26 @@ describe("OnboardingResponseSchema", () => {
     introVideoUrl: null,
     refreshedAt: "2026-12-11T09:00:00Z",
   };
-  const sent = { holder: "Example Ltd", account: "•••• 4821", taxId: "•••• 0042", bankCode: "NWBKGB2L", submittedAt: "2026-12-11T09:00:00Z" };
+  const sent = {
+    holder: "Example Ltd",
+    account: "•••• 4821",
+    taxId: "•••• 0042",
+    bankCode: "NWBKGB2L",
+    submittedAt: "2026-12-11T09:00:00Z",
+  };
 
   it("accepts a new partner with nothing started", () => {
     expect(OnboardingResponseSchema.safeParse(base).success).toBe(true);
   });
 
   it("refuses payout details carrying a full account number", () => {
-    expect(OnboardingResponseSchema.safeParse({ ...base, payout: { status: "in_review", ...sent } }).success).toBe(true);
-    expect(OnboardingResponseSchema.safeParse({ ...base, payout: { status: "in_review", ...sent, account: "40308669" } }).success).toBe(false);
+    expect(OnboardingResponseSchema.safeParse({ ...base, payout: { status: "in_review", ...sent } }).success).toBe(
+      true,
+    );
+    expect(
+      OnboardingResponseSchema.safeParse({ ...base, payout: { status: "in_review", ...sent, account: "40308669" } })
+        .success,
+    ).toBe(false);
   });
 
   it("refuses payout details with an extra field instead of dropping it", () => {
@@ -49,7 +60,10 @@ describe("OnboardingResponseSchema", () => {
   });
 
   it("accepts only an HTTPS agreement document and intro video", () => {
-    const agreement = (documentUrl: string | null) => ({ ...base, agreement: { status: "ready", version: "2026-12", documentUrl } });
+    const agreement = (documentUrl: string | null) => ({
+      ...base,
+      agreement: { status: "ready", version: "2026-12", documentUrl },
+    });
     expect(OnboardingResponseSchema.safeParse(agreement("https://melp.example/agreement.pdf")).success).toBe(true);
     expect(OnboardingResponseSchema.safeParse(agreement("javascript:alert(1)")).success).toBe(false);
     expect(OnboardingResponseSchema.safeParse({ ...base, introVideoUrl: "http://video.example" }).success).toBe(false);
@@ -61,7 +75,12 @@ describe("OnboardingResponseSchema", () => {
 });
 
 describe("PayoutDetailsSchema", () => {
-  const details = { taxId: "GB123456789", holder: "Example Ltd", account: "GB29 NWBK 6016 1331 9268 19", bankCode: "NWBKGB2L" };
+  const details = {
+    taxId: "GB123456789",
+    holder: "Example Ltd",
+    account: "GB29 NWBK 6016 1331 9268 19",
+    bankCode: "NWBKGB2L",
+  };
 
   it("accepts an IBAN or account number with spaces or hyphens", () => {
     expect(PayoutDetailsSchema.safeParse(details).success).toBe(true);
@@ -69,13 +88,22 @@ describe("PayoutDetailsSchema", () => {
   });
 
   it("refuses an account number that is too short, too long or has other characters", () => {
-    for (const account of ["12", "x".repeat(35), "1234/5678"]) expect(PayoutDetailsSchema.safeParse({ ...details, account }).success).toBe(false);
+    for (const account of ["12", "x".repeat(35), "1234/5678"])
+      expect(PayoutDetailsSchema.safeParse({ ...details, account }).success).toBe(false);
   });
 });
 
 describe("AgreementAcceptanceSchema", () => {
   it("requires the box to be ticked", () => {
-    const acceptance = { version: "2026-12", legalName: "Example Ltd", address: "1 High St", city: "London", postalCode: "N1 1AA", signerName: "Ana Silva", signerTitle: "CEO" };
+    const acceptance = {
+      version: "2026-12",
+      legalName: "Example Ltd",
+      address: "1 High St",
+      city: "London",
+      postalCode: "N1 1AA",
+      signerName: "Ana Silva",
+      signerTitle: "CEO",
+    };
     expect(AgreementAcceptanceSchema.safeParse({ ...acceptance, accepted: true }).success).toBe(true);
     expect(AgreementAcceptanceSchema.safeParse({ ...acceptance, accepted: false }).success).toBe(false);
   });
@@ -83,14 +111,28 @@ describe("AgreementAcceptanceSchema", () => {
 
 describe("ApplicationAnswersSchema", () => {
   const answers = {
-    contact: { firstName: "Ana", lastName: "Silva", workEmail: "ana@example.com", phone: "+1 415 555 0100", jobTitle: "Partnerships lead" },
-    company: { companyName: "Example Ltd", companyWebsite: "https://example.com", countryRegion: "europe", companyVertical: "it-services", companySize: "11-50" },
+    contact: {
+      firstName: "Ana",
+      lastName: "Silva",
+      workEmail: "ana@example.com",
+      phone: "+1 415 555 0100",
+      jobTitle: "Partnerships lead",
+    },
+    company: {
+      companyName: "Example Ltd",
+      companyWebsite: "https://example.com",
+      countryRegion: "europe",
+      companyVertical: "it-services",
+      companySize: "11-50",
+    },
     partnership: { track: "referral", audienceType: null, promotionChannels: null, goals: "Refer our customers." },
   };
 
   it("accepts the two screens of answers, with or without goals", () => {
     expect(ApplicationAnswersSchema.safeParse(answers).success).toBe(true);
-    expect(ApplicationAnswersSchema.safeParse({ ...answers, partnership: { ...answers.partnership, goals: null } }).success).toBe(true);
+    expect(
+      ApplicationAnswersSchema.safeParse({ ...answers, partnership: { ...answers.partnership, goals: null } }).success,
+    ).toBe(true);
   });
 
   it("refuses blank required answers", () => {
@@ -113,9 +155,16 @@ describe("ApplicationAnswersSchema", () => {
   });
 
   it("requires audience and promotion channels of affiliates only", () => {
-    const withPartnership = (partnership: object) => ({ ...answers, partnership: { ...answers.partnership, ...partnership } });
+    const withPartnership = (partnership: object) => ({
+      ...answers,
+      partnership: { ...answers.partnership, ...partnership },
+    });
     expect(ApplicationAnswersSchema.safeParse(withPartnership({ track: "affiliate" })).success).toBe(false);
-    expect(ApplicationAnswersSchema.safeParse(withPartnership({ track: "affiliate", audienceType: "smb", promotionChannels: "newsletter" })).success).toBe(true);
+    expect(
+      ApplicationAnswersSchema.safeParse(
+        withPartnership({ track: "affiliate", audienceType: "smb", promotionChannels: "newsletter" }),
+      ).success,
+    ).toBe(true);
     expect(ApplicationAnswersSchema.safeParse(withPartnership({ audienceType: "smb" })).success).toBe(false);
   });
 });
@@ -123,12 +172,19 @@ describe("ApplicationAnswersSchema", () => {
 describe("ApplicationDraftSchema", () => {
   it("keeps any subset of the form's own fields", () => {
     expect(ApplicationDraftSchema.safeParse({}).success).toBe(true);
-    expect(ApplicationDraftSchema.safeParse({ contact: { firstName: "", workEmail: "not yet an email" }, partnership: { track: "referral" } }).success).toBe(true);
+    expect(
+      ApplicationDraftSchema.safeParse({
+        contact: { firstName: "", workEmail: "not yet an email" },
+        partnership: { track: "referral" },
+      }).success,
+    ).toBe(true);
   });
 
   it("refuses fields the form does not have, and over-long text", () => {
     expect(ApplicationDraftSchema.safeParse({ contact: { favouriteColour: "red" } }).success).toBe(false);
-    expect(ApplicationDraftSchema.safeParse({ company: { companyName: "x".repeat(ANSWER_MAX + 1) } }).success).toBe(false);
+    expect(ApplicationDraftSchema.safeParse({ company: { companyName: "x".repeat(ANSWER_MAX + 1) } }).success).toBe(
+      false,
+    );
     expect(ApplicationDraftSchema.safeParse({ company: { address: "1 High St" } }).success).toBe(false);
   });
 });

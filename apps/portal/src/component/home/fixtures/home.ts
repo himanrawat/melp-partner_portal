@@ -11,8 +11,12 @@ import type { HomeFigures, HomeSummary, Money } from "@melp/contracts/draft";
 const DAY = 86_400_000;
 const MONTHS_IN_YEAR = 12;
 /** Sample monthly payouts in USD cents, January first: last year, then this year. */
-const SAMPLE_LAST_YEAR = [96000, 104000, 121000, 118000, 132000, 141000, 156000, 149000, 162000, 171000, 168000, 184000] as const;
-const SAMPLE_THIS_YEAR = [172000, 188000, 214000, 198000, 236000, 252000, 241000, 268000, 305000, 276000, 352000, 330000] as const;
+const SAMPLE_LAST_YEAR = [
+  96000, 104000, 121000, 118000, 132000, 141000, 156000, 149000, 162000, 171000, 168000, 184000,
+] as const;
+const SAMPLE_THIS_YEAR = [
+  172000, 188000, 214000, 198000, 236000, 252000, 241000, 268000, 305000, 276000, 352000, 330000,
+] as const;
 
 const usd = (cents: number): Money => ({ amountMinor: String(cents), currency: "USD" });
 
@@ -34,7 +38,12 @@ function figures(scale: number, trend: readonly number[]): HomeFigures {
     eligible: { value: usd(352000), held: usd(118000) },
     winRate: { value: 0.58, previous: 0.52, trend: trend.map((t) => t * 0.6) },
     dealMix: {
-      stages: [{ stage: "with_melp", count: n(3) }, { stage: "protected", count: n(4) }, { stage: "won", count: n(5) }, { stage: "lost", count: n(2) }],
+      stages: [
+        { stage: "with_melp", count: n(3) },
+        { stage: "protected", count: n(4) },
+        { stage: "won", count: n(5) },
+        { stage: "lost", count: n(2) },
+      ],
       previousTotal: n(11),
     },
   };

@@ -12,8 +12,17 @@ export function Odometer({ value }: Readonly<{ value: number }>) {
       {[...s].map((ch, i) =>
         /\d/.test(ch) ? (
           <span key={s.length - i} className="inline-block h-[1.3em] w-[.6em] overflow-hidden text-center">
-            <motion.span className="flex flex-col" initial={false} animate={{ y: `${-Number(ch) * 1.3}em` }} transition={{ duration: 0.9, ease: EXPO }}>
-              {"0123456789".split("").map((d) => <span key={d} className="h-[1.3em]">{d}</span>)}
+            <motion.span
+              className="flex flex-col"
+              initial={false}
+              animate={{ y: `${-Number(ch) * 1.3}em` }}
+              transition={{ duration: 0.9, ease: EXPO }}
+            >
+              {"0123456789".split("").map((d) => (
+                <span key={d} className="h-[1.3em]">
+                  {d}
+                </span>
+              ))}
             </motion.span>
           </span>
         ) : (

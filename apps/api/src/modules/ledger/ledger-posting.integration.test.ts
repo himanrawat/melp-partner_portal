@@ -28,7 +28,9 @@ beforeAll(async () => {
   consumer = new LedgerPostingConsumer(db.ledger, OUTBOX_REGISTRY);
 });
 
-afterAll(async () => { await db?.drop(); });
+afterAll(async () => {
+  await db?.drop();
+});
 
 async function event(payload: object, organizationId = orgA): Promise<string> {
   const id = randomUUID();
@@ -71,7 +73,8 @@ describe("ledger posting consumer", () => {
     await db.owner.query("DELETE FROM outbox_receipt WHERE event_id = $1", [id]);
     expect(await consumer.run(id)).toBe("handled");
     const count = await db.owner.query<{ count: number }>(
-      "SELECT count(*)::int AS count FROM journal_entry WHERE source_event = $1", [`outbox:${id}`],
+      "SELECT count(*)::int AS count FROM journal_entry WHERE source_event = $1",
+      [`outbox:${id}`],
     );
     expect(count.rows[0]?.count).toBe(1);
   });
@@ -80,11 +83,13 @@ describe("ledger posting consumer", () => {
     const id = await event(payload({ debitAccountId: foreign }));
     await expect(consumer.run(id)).rejects.toBeInstanceOf(BlockedConsumerError);
     const journals = await db.owner.query<{ count: number }>(
-      "SELECT count(*)::int AS count FROM journal_entry WHERE source_event = $1", [`outbox:${id}`],
+      "SELECT count(*)::int AS count FROM journal_entry WHERE source_event = $1",
+      [`outbox:${id}`],
     );
     expect(journals.rows[0]?.count).toBe(0);
     const blocked = await db.owner.query<{ error_type: string }>(
-      "SELECT error_type FROM outbox_consumer_block WHERE event_id = $1", [id],
+      "SELECT error_type FROM outbox_consumer_block WHERE event_id = $1",
+      [id],
     );
     expect(blocked.rows).toEqual([{ error_type: "LedgerScopeMismatch" }]);
   });

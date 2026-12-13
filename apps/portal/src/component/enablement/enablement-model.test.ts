@@ -3,8 +3,15 @@ import type { CourseSummary } from "@melp/contracts/draft";
 import { confirmsCompletion, failureKey, groupCourses, replaceCourse, requiredProgress } from "./enablement-model";
 
 const course = (id: string, required: boolean, status: CourseSummary["status"]): CourseSummary => ({
-  id, title: id, summary: "s", required, status,
-  lessonsDone: status === "completed" ? 2 : 0, lessonsTotal: 2, minutes: null, dueOn: null,
+  id,
+  title: id,
+  summary: "s",
+  required,
+  status,
+  lessonsDone: status === "completed" ? 2 : 0,
+  lessonsTotal: 2,
+  minutes: null,
+  dueOn: null,
   completedAt: status === "completed" ? "2026-12-01T00:00:00Z" : null,
 });
 

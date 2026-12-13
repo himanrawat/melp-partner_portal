@@ -12,9 +12,12 @@ type Approval = MeResponse["user"]["approvalStatus"];
 
 function stepState(status: StageStatus, isCurrent: boolean): StepState {
   switch (status) {
-    case "done": return "done";
-    case "action": return isCurrent ? "current" : "upcoming";
-    case "waiting": return "waiting";
+    case "done":
+      return "done";
+    case "action":
+      return isCurrent ? "current" : "upcoming";
+    case "waiting":
+      return "waiting";
     case "locked":
     case "unknown":
       return "upcoming";
@@ -36,14 +39,24 @@ function useOnboardingSteps(data: OnboardingResponse | null, role: PartnerRole, 
   return stages.map((s) => {
     const state = stepState(s.status, s.id === current);
     const owner = s.id === "approval" ? "melp" : "you";
-    const step = { id: s.id, title: tOnboarding(`stage_${s.id}`), body: t(`journey_${s.id}`, { org }), state, owner } as const;
+    const step = {
+      id: s.id,
+      title: tOnboarding(`stage_${s.id}`),
+      body: t(`journey_${s.id}`, { org }),
+      state,
+      owner,
+    } as const;
     if (state === "waiting") return { ...step, note: t("stepWaiting") };
     if (state === "current" && !canAct(role, s.id)) return { ...step, note: t("stepNotYours") };
     return step;
   });
 }
 
-const REVIEW_STATE: Readonly<Record<Approval, StepState>> = { approved: "done", pending: "waiting", rejected: "blocked" };
+const REVIEW_STATE: Readonly<Record<Approval, StepState>> = {
+  approved: "done",
+  pending: "waiting",
+  rejected: "blocked",
+};
 
 /** For roles without onboarding: the account exists, Melp reviews it, then work opens. */
 function useAccountSteps(approval: Approval): readonly JourneyStep[] {
@@ -102,7 +115,14 @@ export function JoiningHome(props: JoiningProps) {
     <>
       <SetupCard title={t(props.record === undefined ? "setupAccountTitle" : "setupTitle")} steps={steps} />
       <UnlocksCard sections={props.sections} />
-      <ActionCenter i={3} state={props.actions} role={props.role} pages={props.pages} onRetry={props.onRetryActions} emptyContext={emptyContext} />
+      <ActionCenter
+        i={3}
+        state={props.actions}
+        role={props.role}
+        pages={props.pages}
+        onRetry={props.onRetryActions}
+        emptyContext={emptyContext}
+      />
     </>
   );
 }

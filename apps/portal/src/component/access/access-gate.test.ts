@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { accessGate, type GateUser } from "./access-gate";
 
-const user = (overrides: Partial<GateUser>): GateUser => ({ approvalStatus: "approved", mustChangePassword: false, onboardingRequired: false, ...overrides });
+const user = (overrides: Partial<GateUser>): GateUser => ({
+  approvalStatus: "approved",
+  mustChangePassword: false,
+  onboardingRequired: false,
+  ...overrides,
+});
 
 describe("accessGate", () => {
   it("opens the workspace only for an approved account with its own password and a sent application", () => {
@@ -23,6 +28,8 @@ describe("accessGate", () => {
 
   it("shows a declined account as closed, whatever else is unfinished", () => {
     expect(accessGate(user({ approvalStatus: "rejected" }))).toBe("closed");
-    expect(accessGate(user({ approvalStatus: "rejected", mustChangePassword: true, onboardingRequired: true }))).toBe("closed");
+    expect(accessGate(user({ approvalStatus: "rejected", mustChangePassword: true, onboardingRequired: true }))).toBe(
+      "closed",
+    );
   });
 });

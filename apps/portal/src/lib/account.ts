@@ -2,7 +2,12 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
-import { MeResponseSchema, MyOrganizationsResponseSchema, type MeResponse, type MemberOrganization } from "@melp/contracts";
+import {
+  MeResponseSchema,
+  MyOrganizationsResponseSchema,
+  type MeResponse,
+  type MemberOrganization,
+} from "@melp/contracts";
 import { redirect } from "../i18n/navigation";
 import { apiGet } from "./api/server";
 
@@ -22,7 +27,10 @@ const SESSION_COOKIES = ["better-auth.session_token", "__Secure-better-auth.sess
  * client navigation); `cache` makes it one pair of API calls per request.
  */
 export const resolveAccount = cache(async (): Promise<AccountResult> => {
-  const [me, orgs] = await Promise.all([apiGet("/me", MeResponseSchema), apiGet("/me/organizations", MyOrganizationsResponseSchema)]);
+  const [me, orgs] = await Promise.all([
+    apiGet("/me", MeResponseSchema),
+    apiGet("/me/organizations", MyOrganizationsResponseSchema),
+  ]);
   if (me.kind === "unauthenticated" || orgs.kind === "unauthenticated") return { kind: "unauthenticated" };
   if (me.kind !== "ok" || orgs.kind !== "ok") return { kind: "unavailable" };
   return { kind: "ok", account: { me: me.data, organizations: orgs.data.organizations } };
@@ -39,5 +47,8 @@ export async function requireAccount(): Promise<Account | null> {
   const jar = await cookies();
   const hadSession = SESSION_COOKIES.some((name) => jar.has(name));
   const locale = await getLocale();
-  return redirect({ href: hadSession ? { pathname: "/sign-in", query: { reason: "session-ended" } } : "/sign-in", locale });
+  return redirect({
+    href: hadSession ? { pathname: "/sign-in", query: { reason: "session-ended" } } : "/sign-in",
+    locale,
+  });
 }

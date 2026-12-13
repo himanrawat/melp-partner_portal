@@ -41,11 +41,23 @@ export function caseSteps(status: SupportCaseStatus): readonly Step[] {
   switch (status) {
     case "open":
     case "in_progress":
-      return [{ id: "received", state: "done" }, { id: "working", state: "current" }, { id: "resolved", state: "waiting" }];
+      return [
+        { id: "received", state: "done" },
+        { id: "working", state: "current" },
+        { id: "resolved", state: "waiting" },
+      ];
     case "waiting_on_partner":
-      return [{ id: "received", state: "done" }, { id: "working", state: "action" }, { id: "resolved", state: "waiting" }];
+      return [
+        { id: "received", state: "done" },
+        { id: "working", state: "action" },
+        { id: "resolved", state: "waiting" },
+      ];
     case "resolved":
     case "closed":
-      return [{ id: "received", state: "done" }, { id: "working", state: "done" }, { id: "resolved", state: "done" }];
+      return [
+        { id: "received", state: "done" },
+        { id: "working", state: "done" },
+        { id: "resolved", state: "done" },
+      ];
   }
 }

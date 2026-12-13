@@ -79,9 +79,7 @@ describe("posting (as the ledger service)", () => {
   });
 
   it("rejects an empty journal", async () => {
-    await expect(inTransaction(db.ledger, {}, (c) => post(c, "earning:empty", []))).rejects.toThrow(
-      /0 posting\(s\)/,
-    );
+    await expect(inTransaction(db.ledger, {}, (c) => post(c, "earning:empty", []))).rejects.toThrow(/0 posting\(s\)/);
   });
 
   it("is not fooled by a temporary table named posting", async () => {
@@ -120,9 +118,9 @@ describe("posting (as the ledger service)", () => {
       [partnerAUsd, "USD", -700],
     ];
     await inTransaction(db.ledger, {}, (c) => post(c, "earning:retry-me", lines));
-    await expect(
-      inTransaction(db.ledger, {}, (c) => post(c, "earning:retry-me", lines)),
-    ).rejects.toThrow(/duplicate key/);
+    await expect(inTransaction(db.ledger, {}, (c) => post(c, "earning:retry-me", lines))).rejects.toThrow(
+      /duplicate key/,
+    );
   });
 });
 

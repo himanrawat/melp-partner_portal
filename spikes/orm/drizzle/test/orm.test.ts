@@ -75,7 +75,14 @@ describe("Drizzle spike", () => {
     await asApp.transaction(async (tx) => {
       const [v] = await tx
         .insert(schema.ruleVersion)
-        .values({ ruleSetId: set!.id, version: 1, status: "draft", schemaVersion: 1, payload: { rateBps: 1000 }, createdBy: author })
+        .values({
+          ruleSetId: set!.id,
+          version: 1,
+          status: "draft",
+          schemaVersion: 1,
+          payload: { rateBps: 1000 },
+          createdBy: author,
+        })
         .returning();
       await tx.update(schema.ruleVersion).set({ status: "in_review" }).where(eq(schema.ruleVersion.id, v!.id));
       await tx

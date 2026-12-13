@@ -1,4 +1,3 @@
-
 export type CorbelPalette = "mono" | "pastel" | "ocean" | "sage";
 export type CorbelTheme = "light" | "dark";
 
@@ -14,5 +13,8 @@ export interface CorbelDashboardProps {
   className?: string;
 }
 
-
-export interface Member { initials: string; name: string; hue: number }
+export interface Member {
+  initials: string;
+  name: string;
+  hue: number;
+}

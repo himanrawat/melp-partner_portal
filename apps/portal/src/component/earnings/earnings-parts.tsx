@@ -25,13 +25,23 @@ const NEEDS_ATTENTION: ReadonlySet<EarningStatus> = new Set(["held"]);
 export function StatusBadge({ status }: Readonly<{ status: EarningStatus }>) {
   const t = useTranslations("Earnings");
   const tone = NEEDS_ATTENTION.has(status) ? "bg-(--cb-pill) text-(--cb-on-pill)" : "cb-well cb-muted";
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${tone}`}>{t(`status_${status}`)}</span>;
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap ${tone}`}
+    >
+      {t(`status_${status}`)}
+    </span>
+  );
 }
 
 export function Freshness({ at }: Readonly<{ at: string }>) {
   const t = useTranslations("Earnings");
   const fmt = useDateFormat();
-  return <time dateTime={at} className="cb-faint text-[12px]">{t("refreshed", { time: fmt.moment(at) })}</time>;
+  return (
+    <time dateTime={at} className="cb-faint text-[12px]">
+      {t("refreshed", { time: fmt.moment(at) })}
+    </time>
+  );
 }
 
 type SectionProps = Readonly<{
@@ -54,7 +64,9 @@ export function Section({ id, title, i, busy = false, aside, className = "", chi
     <Land i={i} className={`cb-pane min-w-0 overflow-hidden ${className}`} aria-labelledby={id} aria-busy={busy}>
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-(--cb-line) px-5 py-3 max-sm:px-4">
         {/* tabIndex -1: focus moves here after Try again; it is not a tab stop */}
-        <h2 id={id} tabIndex={-1} className="text-[15px] font-semibold">{title}</h2>
+        <h2 id={id} tabIndex={-1} className="text-[15px] font-semibold">
+          {title}
+        </h2>
         {aside}
       </header>
       {children}
@@ -63,21 +75,39 @@ export function Section({ id, title, i, busy = false, aside, className = "", chi
 }
 
 /** A section read that showed nothing: why, that no amount is shown, and Try again. */
-export function SectionProblem({ title, failure, onRetry }: Readonly<{ title: string; failure: FailureKey; onRetry: () => void }>) {
+export function SectionProblem({
+  title,
+  failure,
+  onRetry,
+}: Readonly<{ title: string; failure: FailureKey; onRetry: () => void }>) {
   const t = useTranslations("Earnings");
   const tCommon = useTranslations("Common");
   return (
-    <StatePanel kind="loadFailed" size="compact" headingLevel={3} live className="p-5 max-sm:p-4" title={title}
-      description={`${t(failure)} ${t("noAmountShown")}`} actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
+    <StatePanel
+      kind="loadFailed"
+      size="compact"
+      headingLevel={3}
+      live
+      className="p-5 max-sm:p-4"
+      title={title}
+      description={`${t(failure)} ${t("noAmountShown")}`}
+      actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />}
+    />
   );
 }
 
 /** A section's placeholder while it reads: rows of the section's shape, announced once. */
-export function SectionLoading({ label, rows = 3, tall = false }: Readonly<{ label: string; rows?: number; tall?: boolean }>) {
+export function SectionLoading({
+  label,
+  rows = 3,
+  tall = false,
+}: Readonly<{ label: string; rows?: number; tall?: boolean }>) {
   const keys = Array.from({ length: rows }, (_, n) => `row-${n}`);
   return (
     <output aria-label={label} className="grid gap-3 p-5 max-sm:p-4">
-      {keys.map((key) => <div key={key} aria-hidden="true" className={`cb-well animate-pulse rounded-2xl ${tall ? "h-20" : "h-10"}`} />)}
+      {keys.map((key) => (
+        <div key={key} aria-hidden="true" className={`cb-well animate-pulse rounded-2xl ${tall ? "h-20" : "h-10"}`} />
+      ))}
     </output>
   );
 }
@@ -86,8 +116,10 @@ export function SectionLoading({ label, rows = 3, tall = false }: Readonly<{ lab
 export function Fact({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
     <div className="grid gap-0.5 border-t border-(--cb-line) py-2.5 text-[13px] first:border-t-0 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-4">
-      <dt className="cb-muted" dir="auto">{label}</dt>
-      <dd className="min-w-0 wrap-break-word font-medium sm:text-end">{children}</dd>
+      <dt className="cb-muted" dir="auto">
+        {label}
+      </dt>
+      <dd className="min-w-0 font-medium wrap-break-word sm:text-end">{children}</dd>
     </div>
   );
 }

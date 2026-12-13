@@ -45,19 +45,93 @@ export const HEAT: Record<"online" | "store", number[][]> = {
     [740, 690, 810, 880, 1240, 1500, 900],
   ],
 };
-export const heat = (s: Scope) => (s !== "all" ? HEAT[s] : HEAT.online.map((r, i) => r.map((v, j) => v + (HEAT.store[i]?.[j] ?? 0))));
-export interface Split { label: string; value: number }
+export const heat = (s: Scope) =>
+  s !== "all" ? HEAT[s] : HEAT.online.map((r, i) => r.map((v, j) => v + (HEAT.store[i]?.[j] ?? 0)));
+export interface Split {
+  label: string;
+  value: number;
+}
 export function visitSplit(s: Scope): { total: number; delta: number; label: string; parts: Split[] } {
   if (s === "store")
-    return { total: 52460, delta: 0.031, label: "Store footfall", parts: [{ label: "Walk-in", value: 37250 }, { label: "Click & collect", value: 11020 }, { label: "Appointments", value: 4190 }] };
+    return {
+      total: 52460,
+      delta: 0.031,
+      label: "Store footfall",
+      parts: [
+        { label: "Walk-in", value: 37250 },
+        { label: "Click & collect", value: 11020 },
+        { label: "Appointments", value: 4190 },
+      ],
+    };
   if (s === "online")
-    return { total: 162400, delta: 0.112, label: "Website visits", parts: [{ label: "Mobile", value: 103940 }, { label: "Desktop", value: 47100 }, { label: "Tablet", value: 11360 }] };
-  return { total: 214860, delta: 0.085, label: "Total visits", parts: [{ label: "Website", value: 162400 }, { label: "In store", value: 41440 }, { label: "Click & collect", value: 11020 }] };
+    return {
+      total: 162400,
+      delta: 0.112,
+      label: "Website visits",
+      parts: [
+        { label: "Mobile", value: 103940 },
+        { label: "Desktop", value: 47100 },
+        { label: "Tablet", value: 11360 },
+      ],
+    };
+  return {
+    total: 214860,
+    delta: 0.085,
+    label: "Total visits",
+    parts: [
+      { label: "Website", value: 162400 },
+      { label: "In store", value: 41440 },
+      { label: "Click & collect", value: 11020 },
+    ],
+  };
 }
-export const KPI: Record<Scope, { active: number; activeD: number; units: number; unitsD: number; conv: number; convD: number; score: number; scoreD: number; note: [string, string] }> = {
-  all: { active: 48320, activeD: 0.142, units: 3842, unitsD: 0.064, conv: 0.048, convD: -0.002, score: 86, scoreD: 3, note: ["Ahead of plan", "Both channels beat last month. Online did most of the lifting."] },
-  online: { active: 31140, activeD: 0.186, units: 2316, unitsD: 0.098, conv: 0.039, convD: -0.004, score: 91, scoreD: 6, note: ["Online is carrying the quarter", "Mobile checkout is converting better since the new payment page."] },
-  store: { active: 17180, activeD: 0.071, units: 1526, unitsD: 0.022, conv: 0.074, convD: 0.008, score: 74, scoreD: -2, note: ["Shops slightly behind plan", "Weekday footfall dipped at Harbor. Weekends are still strong."] },
+export const KPI: Record<
+  Scope,
+  {
+    active: number;
+    activeD: number;
+    units: number;
+    unitsD: number;
+    conv: number;
+    convD: number;
+    score: number;
+    scoreD: number;
+    note: [string, string];
+  }
+> = {
+  all: {
+    active: 48320,
+    activeD: 0.142,
+    units: 3842,
+    unitsD: 0.064,
+    conv: 0.048,
+    convD: -0.002,
+    score: 86,
+    scoreD: 3,
+    note: ["Ahead of plan", "Both channels beat last month. Online did most of the lifting."],
+  },
+  online: {
+    active: 31140,
+    activeD: 0.186,
+    units: 2316,
+    unitsD: 0.098,
+    conv: 0.039,
+    convD: -0.004,
+    score: 91,
+    scoreD: 6,
+    note: ["Online is carrying the quarter", "Mobile checkout is converting better since the new payment page."],
+  },
+  store: {
+    active: 17180,
+    activeD: 0.071,
+    units: 1526,
+    unitsD: 0.022,
+    conv: 0.074,
+    convD: 0.008,
+    score: 74,
+    scoreD: -2,
+    note: ["Shops slightly behind plan", "Weekday footfall dipped at Harbor. Weekends are still strong."],
+  },
 };
 export const UNIT_TARGET: Record<Scope, number> = { all: 5000, online: 3000, store: 2000 };
 export const EQ: Record<Scope, number[]> = {

@@ -23,7 +23,8 @@ export function progressSteps(quote: QuoteDetail): readonly Step[] {
   const reached = (state: StepState): StepState => (ended && state === "waiting" ? "stopped" : state);
   let decision = decisionState(quote.decision.state);
   // a decision finance had not made stops; one it made (changes requested) stays on record
-  if (quote.status === "withdrawn" && (quote.decision.state === "waiting" || quote.decision.state === "failed")) decision = "stopped";
+  if (quote.status === "withdrawn" && (quote.decision.state === "waiting" || quote.decision.state === "failed"))
+    decision = "stopped";
   return [
     { id: "request", state: "done" },
     { id: "decision", state: decision },
@@ -73,7 +74,16 @@ function orderState(quote: QuoteDetail): StepState {
   }
 }
 
-export type NextAction = "reply" | "retryDocument" | "awaitDecision" | "awaitDocumentStart" | "awaitDocument" | "documentFailed" | "awaitOperator" | "awaitOrder" | "none";
+export type NextAction =
+  | "reply"
+  | "retryDocument"
+  | "awaitDecision"
+  | "awaitDocumentStart"
+  | "awaitDocument"
+  | "documentFailed"
+  | "awaitOperator"
+  | "awaitOrder"
+  | "none";
 
 /** What happens next, and who acts: the person's permitted action first, then what Melp is doing. */
 export function nextAction(quote: QuoteDetail): NextAction {
@@ -82,7 +92,8 @@ export function nextAction(quote: QuoteDetail): NextAction {
   // an order Melp is already making goes on after the quote's validity ends
   if (quote.order.state === "pending") return "awaitOrder";
   // a document already being prepared goes on after the quote's validity ends
-  if (quote.decision.state === "approved" && quote.document.state === "generating" && quote.order.state === "none") return "awaitDocument";
+  if (quote.decision.state === "approved" && quote.document.state === "generating" && quote.order.state === "none")
+    return "awaitDocument";
   if (ENDED.has(quote.status)) return "none";
   if (quote.decision.state === "waiting" || quote.decision.state === "failed") return "awaitDecision";
   if (quote.decision.state !== "approved" || quote.order.state !== "none") return "none";

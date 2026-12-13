@@ -24,7 +24,10 @@ export default async function EarningsPage() {
    * failures. The import sits behind the NODE_ENV check so production builds
    * leave the preview and its fixtures out entirely.
    */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/earnings/earnings-dev-preview")).EarningsDevPreview;
+  const DevPreview =
+    process.env.NODE_ENV === "production"
+      ? null
+      : (await import("../../../../../component/earnings/earnings-dev-preview")).EarningsDevPreview;
   // The API sends payout details only to roles that manage them (null otherwise).
   const onboarding = await loadOnboarding();
   const record = onboarding.status === "ready" ? onboarding.data : null;
@@ -34,11 +37,16 @@ export default async function EarningsPage() {
     <WorkspaceShell current="earnings">
       {({ active }) => {
         // No earnings source until backend phase B-7: the page explains how earnings move and shows no amount.
-        const props = { api: null, payoutReminder: hasOnboarding(active.role) ? reminder : null } satisfies EarningsViewProps;
+        const props = {
+          api: null,
+          payoutReminder: hasOnboarding(active.role) ? reminder : null,
+        } satisfies EarningsViewProps;
         return (
           <>
             <PageHead title={tNav("earnings")} />
-            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
+            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">
+              {t("intro", { org: active.name })}
+            </p>
             {/* keyed by account: switching accounts (router.refresh keeps client state) reads afresh */}
             {DevPreview ? <DevPreview key={active.id} {...props} /> : <EarningsView key={active.id} {...props} />}
           </>

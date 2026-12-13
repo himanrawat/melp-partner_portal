@@ -9,13 +9,19 @@ export { failureKey, listFailureKey, type FailureKey } from "../../lib/api/failu
  * Where an active protection term stands at `now`. The end date is the API's
  * (deal policy and business calendar); this only measures the time to it.
  */
-export function protectionLeft(protection: Protection, now: Date): Readonly<{ daysLeft: number; elapsed: number }> | null {
+export function protectionLeft(
+  protection: Protection,
+  now: Date,
+): Readonly<{ daysLeft: number; elapsed: number }> | null {
   if (protection.state !== "active" || protection.startedAt === null || protection.endsAt === null) return null;
   const start = Date.parse(protection.startedAt);
   const end = Date.parse(protection.endsAt);
   const remaining = Math.max(0, end - now.getTime());
   const span = Math.max(1, end - start);
-  return { daysLeft: Math.ceil(remaining / MS_PER_DAY), elapsed: Math.min(1, Math.max(0, (now.getTime() - start) / span)) };
+  return {
+    daysLeft: Math.ceil(remaining / MS_PER_DAY),
+    elapsed: Math.min(1, Math.max(0, (now.getTime() - start) / span)),
+  };
 }
 
 export type ExtensionView = "available" | "requested" | "granted" | "denied" | "unavailable";
@@ -39,12 +45,17 @@ export type Step = Readonly<{ id: StepId; state: StepState; detail: string }>;
 
 /** Submission, review and workspace creation as three separate steps; a referral has no workspace step. */
 export function progressSteps(deal: DealDetail): readonly Step[] {
-  const submission: Step = deal.submission.state === "received"
-    ? { id: "submission", state: "done", detail: "received" }
-    : { id: "submission", state: "blocked", detail: "info_requested" };
+  const submission: Step =
+    deal.submission.state === "received"
+      ? { id: "submission", state: "done", detail: "received" }
+      : { id: "submission", state: "blocked", detail: "info_requested" };
   const review: Step = { id: "review", state: reviewState(deal.review.state), detail: deal.review.state };
   if (deal.kind === "referral") return [submission, review];
-  return [submission, review, { id: "workspace", state: workspaceState(deal.workspace.state), detail: deal.workspace.state }];
+  return [
+    submission,
+    review,
+    { id: "workspace", state: workspaceState(deal.workspace.state), detail: deal.workspace.state },
+  ];
 }
 
 function reviewState(state: DealDetail["review"]["state"]): StepState {
@@ -102,8 +113,16 @@ export function withFavorite(list: DealListResponse, id: string, favorite: boole
 export function toSummary(deal: DealDetail): DealSummary {
   const protectionEndsAt = deal.kind === "deal" ? deal.protection.endsAt : null;
   return {
-    id: deal.id, kind: deal.kind, direction: deal.direction, favorite: deal.favorite, company: deal.company,
-    title: deal.title, status: deal.status, protectionEndsAt, owner: deal.owner, updatedAt: deal.updatedAt,
+    id: deal.id,
+    kind: deal.kind,
+    direction: deal.direction,
+    favorite: deal.favorite,
+    company: deal.company,
+    title: deal.title,
+    status: deal.status,
+    protectionEndsAt,
+    owner: deal.owner,
+    updatedAt: deal.updatedAt,
   };
 }
 

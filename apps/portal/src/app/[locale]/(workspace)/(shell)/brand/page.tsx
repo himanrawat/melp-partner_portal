@@ -18,7 +18,10 @@ export default async function BrandPage() {
    * The import sits behind the NODE_ENV check so production builds leave the
    * preview and its fixtures out entirely.
    */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/brand/brand-dev-preview")).BrandDevPreview;
+  const DevPreview =
+    process.env.NODE_ENV === "production"
+      ? null
+      : (await import("../../../../../component/brand/brand-dev-preview")).BrandDevPreview;
   return (
     <WorkspaceShell current="brand">
       {({ active }) => {
@@ -26,8 +29,18 @@ export default async function BrandPage() {
         const props = { api: null } satisfies BrandViewProps;
         return (
           <>
-            <PageHead title={tNav("brand")} {...sectionTabs(active.role, "brand", (id) => tNav(id), (section) => tNav("sectionLabel", { section }))} />
-            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
+            <PageHead
+              title={tNav("brand")}
+              {...sectionTabs(
+                active.role,
+                "brand",
+                (id) => tNav(id),
+                (section) => tNav("sectionLabel", { section }),
+              )}
+            />
+            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">
+              {t("intro", { org: active.name })}
+            </p>
             {/* keyed by account: switching accounts (router.refresh keeps client state) reads afresh */}
             {DevPreview ? <DevPreview key={active.id} {...props} /> : <BrandView key={active.id} {...props} />}
           </>

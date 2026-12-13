@@ -22,9 +22,18 @@ export function PayoutsSection({ api, onAccessLost, className }: Props) {
   };
   const aside = read.status === "ready" ? <Freshness at={read.data.refreshedAt} /> : null;
   return (
-    <Section id={HEADING.payouts} title={t("payoutsTitle")} i={3} busy={read.status === "loading"} aside={aside} className={className}>
+    <Section
+      id={HEADING.payouts}
+      title={t("payoutsTitle")}
+      i={3}
+      busy={read.status === "loading"}
+      aside={aside}
+      className={className}
+    >
       {read.status === "loading" && <SectionLoading label={t("loadingPayouts")} rows={2} />}
-      {read.status === "failed" && <SectionProblem title={t("payoutsFailedTitle")} failure={read.failure} onRetry={again} />}
+      {read.status === "failed" && (
+        <SectionProblem title={t("payoutsFailedTitle")} failure={read.failure} onRetry={again} />
+      )}
       {read.status === "ready" && <PayoutsBody payouts={read.data} />}
     </Section>
   );
@@ -33,14 +42,24 @@ export function PayoutsSection({ api, onAccessLost, className }: Props) {
 function PayoutsBody({ payouts }: Readonly<{ payouts: PayoutsResponse }>) {
   const t = useTranslations("Earnings");
   const fmt = useDateFormat();
-  const nextRun = payouts.nextRunOn === null ? null : (
-    <p className="cb-muted px-5 pt-4 text-[13px] max-sm:px-4">{t("nextRun", { date: fmt.calendarDay(payouts.nextRunOn) })}</p>
-  );
+  const nextRun =
+    payouts.nextRunOn === null ? null : (
+      <p className="cb-muted px-5 pt-4 text-[13px] max-sm:px-4">
+        {t("nextRun", { date: fmt.calendarDay(payouts.nextRunOn) })}
+      </p>
+    );
   if (payouts.items.length === 0) {
     return (
       <div className="grid gap-1">
         {nextRun}
-        <StatePanel kind="empty" size="compact" headingLevel={3} className="p-5 max-sm:p-4" title={t("noPayoutsTitle")} description={t("noPayoutsBody")} />
+        <StatePanel
+          kind="empty"
+          size="compact"
+          headingLevel={3}
+          className="p-5 max-sm:p-4"
+          title={t("noPayoutsTitle")}
+          description={t("noPayoutsBody")}
+        />
       </div>
     );
   }
@@ -48,7 +67,9 @@ function PayoutsBody({ payouts }: Readonly<{ payouts: PayoutsResponse }>) {
     <div className="grid gap-1">
       {nextRun}
       <ul className="grid">
-        {payouts.items.map((payout) => <PayoutRow key={payout.id} payout={payout} />)}
+        {payouts.items.map((payout) => (
+          <PayoutRow key={payout.id} payout={payout} />
+        ))}
       </ul>
     </div>
   );
@@ -61,8 +82,12 @@ function PayoutRow({ payout }: Readonly<{ payout: Payout }>) {
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 border-t border-(--cb-line) px-5 py-3 first:border-t-0 max-sm:px-4">
       <span className="text-[13.5px] font-semibold">{period}</span>
-      <span className="text-[13.5px] font-semibold"><Amount money={payout.amount} /></span>
-      <span className="cb-muted col-span-2 text-[12.5px] leading-snug"><PayoutState payout={payout} /></span>
+      <span className="text-[13.5px] font-semibold">
+        <Amount money={payout.amount} />
+      </span>
+      <span className="cb-muted col-span-2 text-[12.5px] leading-snug">
+        <PayoutState payout={payout} />
+      </span>
     </li>
   );
 }
@@ -72,9 +97,17 @@ function PayoutState({ payout }: Readonly<{ payout: Payout }>) {
   const t = useTranslations("Earnings");
   const fmt = useDateFormat();
   if (payout.status === "paid" && payout.paidOn !== null && payout.reference !== null) {
-    return <>{t("withReference", { text: t("payout_paid", { date: fmt.calendarDay(payout.paidOn) }), reference: payout.reference })}</>;
+    return (
+      <>
+        {t("withReference", {
+          text: t("payout_paid", { date: fmt.calendarDay(payout.paidOn) }),
+          reference: payout.reference,
+        })}
+      </>
+    );
   }
-  if (payout.status === "scheduled" && payout.scheduledOn !== null) return <>{t("payout_scheduled", { date: fmt.calendarDay(payout.scheduledOn) })}</>;
+  if (payout.status === "scheduled" && payout.scheduledOn !== null)
+    return <>{t("payout_scheduled", { date: fmt.calendarDay(payout.scheduledOn) })}</>;
   if (payout.status === "failed" && payout.failure !== null) return <>{t(`payout_failed_${payout.failure}`)}</>;
   return <>{t("payout_preparing")}</>;
 }

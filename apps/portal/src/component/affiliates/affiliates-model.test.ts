@@ -9,7 +9,15 @@ const data = sample("sample", NOW);
 
 describe("fixtures", () => {
   it("meet the draft contract for every sample", () => {
-    for (const id of ["sample", "no_links", "no_policy", "cannot_create", "finish_onboarding", "await_approval", "track_not_eligible"] as const) {
+    for (const id of [
+      "sample",
+      "no_links",
+      "no_policy",
+      "cannot_create",
+      "finish_onboarding",
+      "await_approval",
+      "track_not_eligible",
+    ] as const) {
       expect(AffiliateLinksResponseSchema.safeParse(sample(id, NOW)).success).toBe(true);
     }
   });
@@ -17,7 +25,14 @@ describe("fixtures", () => {
 
 describe("linkTotals", () => {
   it("sums only links with figures, and says how many those are", () => {
-    expect(linkTotals(data.items)).toEqual({ active: 3, counted: 2, total: 4, clicks: 1702, signUps: 109, conversions: 23 });
+    expect(linkTotals(data.items)).toEqual({
+      active: 3,
+      counted: 2,
+      total: 4,
+      clicks: 1702,
+      signUps: 109,
+      conversions: 23,
+    });
   });
 
   it("counts nothing as measured when no link has figures", () => {
@@ -36,13 +51,21 @@ describe("addLink", () => {
 
 describe("link fields", () => {
   it("asks for a name and a destination the API offers", () => {
-    expect(validate({ name: " ", destinationId: "" }, data.destinations)).toEqual({ name: "required", destinationId: "required" });
-    expect(validate({ name: "Webinar", destinationId: "gone" }, data.destinations)).toEqual({ destinationId: "unavailable" });
+    expect(validate({ name: " ", destinationId: "" }, data.destinations)).toEqual({
+      name: "required",
+      destinationId: "required",
+    });
+    expect(validate({ name: "Webinar", destinationId: "gone" }, data.destinations)).toEqual({
+      destinationId: "unavailable",
+    });
     expect(validate({ name: "x".repeat(81), destinationId: "home" }, data.destinations)).toEqual({ name: "invalid" });
   });
 
   it("builds the request with a trimmed name", () => {
-    expect(toRequest({ name: "  Webinar  ", destinationId: "trial" }, data.destinations)).toEqual({ name: "Webinar", destinationId: "trial" });
+    expect(toRequest({ name: "  Webinar  ", destinationId: "trial" }, data.destinations)).toEqual({
+      name: "Webinar",
+      destinationId: "trial",
+    });
     expect(toRequest({ name: "", destinationId: "trial" }, data.destinations)).toBeNull();
   });
 });

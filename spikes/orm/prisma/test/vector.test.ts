@@ -43,7 +43,13 @@ describe.skipIf(!url)("Prisma 8: filtered vector search", () => {
     await admin.end();
     await promisify(execFile)(PRISMA, ["db", "update", "--no-advance-ref"], {
       cwd: VECTOR_DIR,
-      env: { ...process.env, DATABASE_URL: withDb(dbName), PRISMA_DISABLE_TELEMETRY: "1", DO_NOT_TRACK: "1", CI: "true" },
+      env: {
+        ...process.env,
+        DATABASE_URL: withDb(dbName),
+        PRISMA_DISABLE_TELEMETRY: "1",
+        DO_NOT_TRACK: "1",
+        CI: "true",
+      },
     });
     pool = new pg.Pool({ connectionString: withDb(dbName), max: 1 });
     // Seeding is not under test: 3,000 of partner B's chunks lie nearest the query,
@@ -74,7 +80,11 @@ describe.skipIf(!url)("Prisma 8: filtered vector search", () => {
   });
 
   const search = (iterative: "off" | "relaxed_order") => {
-    const db = postgres<Contract>({ contract: contractFromJson<Contract>(contractJson), pg: pool, extensions: [pgvector] });
+    const db = postgres<Contract>({
+      contract: contractFromJson<Contract>(contractJson),
+      pg: pool,
+      extensions: [pgvector],
+    });
     return db.transaction(async (tx) => {
       await tx.execute(tx.raw.sql`SET LOCAL enable_seqscan = off`.affectedCount().build());
       await tx.execute(

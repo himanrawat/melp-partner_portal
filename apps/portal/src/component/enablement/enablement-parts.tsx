@@ -24,7 +24,13 @@ const NEEDS_MEMBER: ReadonlySet<CourseStatus> = new Set(["in_progress"]);
 export function CourseStatusBadge({ status }: Readonly<{ status: CourseStatus }>) {
   const t = useTranslations("Enablement");
   const tone = NEEDS_MEMBER.has(status) ? "bg-(--cb-pill) text-(--cb-on-pill)" : "cb-well cb-muted";
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${tone}`}>{t(`status_${status}`)}</span>;
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap ${tone}`}
+    >
+      {t(`status_${status}`)}
+    </span>
+  );
 }
 
 /**
@@ -51,11 +57,18 @@ export function ProgressLine({ done, total, label }: Readonly<{ done: number; to
 export function Freshness({ at }: Readonly<{ at: string }>) {
   const t = useTranslations("Enablement");
   const fmt = useDateFormat();
-  return <time dateTime={at} className="cb-faint text-[12px]">{t("refreshed", { time: fmt.moment(at) })}</time>;
+  return (
+    <time dateTime={at} className="cb-faint text-[12px]">
+      {t("refreshed", { time: fmt.moment(at) })}
+    </time>
+  );
 }
 
 /** A failed change inside a working card: why, and what stayed as it was. Failed reads use StatePanel. */
-export function Problem({ failure, kept }: Readonly<{ failure: CompletionFailure | "failSaveUnavailable"; kept: "progressKept" | "nothingChanged" | null }>) {
+export function Problem({
+  failure,
+  kept,
+}: Readonly<{ failure: CompletionFailure | "failSaveUnavailable"; kept: "progressKept" | "nothingChanged" | null }>) {
   const t = useTranslations("Enablement");
   const text = kept === null ? t(failure) : `${t(failure)} ${t(kept)}`;
   return (
@@ -67,11 +80,17 @@ export function Problem({ failure, kept }: Readonly<{ failure: CompletionFailure
 }
 
 /** Placeholders in the shape of what is loading, announced once. */
-export function Placeholder({ label, rows = 3, tall = false }: Readonly<{ label: string; rows?: number; tall?: boolean }>) {
+export function Placeholder({
+  label,
+  rows = 3,
+  tall = false,
+}: Readonly<{ label: string; rows?: number; tall?: boolean }>) {
   const keys = Array.from({ length: rows }, (_, n) => `row-${n}`);
   return (
     <div role="status" aria-label={label} className="grid gap-3">
-      {keys.map((key) => <div key={key} aria-hidden="true" className={`cb-well animate-pulse rounded-2xl ${tall ? "h-28" : "h-12"}`} />)}
+      {keys.map((key) => (
+        <div key={key} aria-hidden="true" className={`cb-well animate-pulse rounded-2xl ${tall ? "h-28" : "h-12"}`} />
+      ))}
     </div>
   );
 }
@@ -79,8 +98,13 @@ export function Placeholder({ label, rows = 3, tall = false }: Readonly<{ label:
 export function BackButton({ onBack }: Readonly<{ onBack: () => void }>) {
   const t = useTranslations("Enablement");
   return (
-    <button type="button" onClick={onBack} className="cb-muted inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold hover:text-(--cb-text)">
-      <ArrowLeft size={15} aria-hidden="true" className="rtl:-scale-x-100" />{t("back")}
+    <button
+      type="button"
+      onClick={onBack}
+      className="cb-muted inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold hover:text-(--cb-text)"
+    >
+      <ArrowLeft size={15} aria-hidden="true" className="rtl:-scale-x-100" />
+      {t("back")}
     </button>
   );
 }
@@ -90,7 +114,14 @@ export function StaleNotice({ failure, onRetry }: Readonly<{ failure: FailureKey
   const t = useTranslations("Enablement");
   const tCommon = useTranslations("Common");
   return (
-    <StatePanel kind="loadFailed" size="compact" headingLevel={3} live title={t("staleTitle")} description={`${t(failure)} ${t("staleBody")}`}
-      actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
+    <StatePanel
+      kind="loadFailed"
+      size="compact"
+      headingLevel={3}
+      live
+      title={t("staleTitle")}
+      description={`${t(failure)} ${t("staleBody")}`}
+      actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />}
+    />
   );
 }

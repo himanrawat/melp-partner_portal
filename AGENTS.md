@@ -54,6 +54,7 @@ Every agent working in this repository (Claude Code, Codex, Cursor, subagents, a
 
 ## Verification before finishing
 
+- Run `pnpm format` before committing; CI fails on unformatted files (`pnpm format:check`).
 - Run the smallest relevant typecheck, lint, and tests for changed code; run broader checks when changing shared contracts or boundaries. Fix failures caused by the change.
 - Review the diff for duplicate components, hard-coded product values or copy, mutable props, inaccessible markup, unstable keys, deprecated APIs, and unnecessary complexity.
 - Report what changed, what was verified, and any remaining limitation. Do not claim a rule is enforced by tooling if it is only a review convention.

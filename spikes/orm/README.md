@@ -6,9 +6,9 @@ The [tech stack review](../../docs/TECH_STACK_AI_READINESS.txt) left the ORM ope
 
 ## Versions tested
 
-| | Version | Release status on 5 Dec 2026 |
-| --- | --- | --- |
-| Drizzle | `drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11 | **Stable** (`latest`). 1.0 is at `1.0.0-rc.6`. |
+|          | Version                                                                                    | Release status on 5 Dec 2026                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drizzle  | `drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11                                                | **Stable** (`latest`). 1.0 is at `1.0.0-rc.6`.                                                                                                                                     |
 | Prisma 8 | CLI `prisma` 8.0.0-rc.40; `@prisma/orm-*` and `@prisma/orm-extension-pgvector` 8.0.0-rc.28 | **Release candidate.** Its own README: "Until release 8.0 it is published as `8.0.0-rc.N` … any of those versions may contain breaking changes." The stable Prisma line is 7.10.1. |
 
 Prisma 8 is a new, contract-first product ("formerly Prisma Next"), not an upgrade of Prisma 7: different packages, schema (`contract.prisma`), migrations (`migration.ts`) and query API.
@@ -33,27 +33,27 @@ Prisma's CLI sends telemetry by default; every Prisma command in this spike ran 
 
 ## Results
 
-| Criterion | Drizzle 0.45 | Prisma 8 RC |
-| --- | --- | --- |
-| **1. RLS and the other database guarantees, tested as the real app role** (45 shared tests: tenancy, commercial rules, ledger, and five catalog tests for selected hand-written objects: FORCE RLS, named guard triggers, deferred balance triggers, the exclusion constraint, and balance-function security settings) | **45/45** | **45/45** |
-| ORM-level: tenant set per transaction, no leak on a pooled connection | Pass | Pass |
-| ORM-level: money as `bigint` above 2^53 | Pass | Pass |
-| ORM-level: rule lookup by event time (`effective @> $t`) | Typed builder with a `sql` fragment | Typed builder with an `fns.raw` fragment (and the raw lane). Neither has a native range filter. |
-| **2. Expand-and-contract**, populated database (1,000 rows), production migrate path, four code versions | **Pass** ([output](drizzle/expand-contract/output.txt)) | **Pass** ([output](prisma/expand-contract/output.txt)) |
-| **3. Filtered vector query** (pgvector 0.8.7, 3,000 rows, own SQL `EXPLAIN`ed) | Pass; uses the HNSW index; index **generated** by drizzle-kit | Pass; uses the HNSW index; index **hand-written**: rc.28 refuses it ("uses unregistered index type \"hnsw\"") |
-| **4. Day-to-day workflow** | See below | See below |
+| Criterion                                                                                                                                                                                                                                                                                                              | Drizzle 0.45                                                  | Prisma 8 RC                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **1. RLS and the other database guarantees, tested as the real app role** (45 shared tests: tenancy, commercial rules, ledger, and five catalog tests for selected hand-written objects: FORCE RLS, named guard triggers, deferred balance triggers, the exclusion constraint, and balance-function security settings) | **45/45**                                                     | **45/45**                                                                                                     |
+| ORM-level: tenant set per transaction, no leak on a pooled connection                                                                                                                                                                                                                                                  | Pass                                                          | Pass                                                                                                          |
+| ORM-level: money as `bigint` above 2^53                                                                                                                                                                                                                                                                                | Pass                                                          | Pass                                                                                                          |
+| ORM-level: rule lookup by event time (`effective @> $t`)                                                                                                                                                                                                                                                               | Typed builder with a `sql` fragment                           | Typed builder with an `fns.raw` fragment (and the raw lane). Neither has a native range filter.               |
+| **2. Expand-and-contract**, populated database (1,000 rows), production migrate path, four code versions                                                                                                                                                                                                               | **Pass** ([output](drizzle/expand-contract/output.txt))       | **Pass** ([output](prisma/expand-contract/output.txt))                                                        |
+| **3. Filtered vector query** (pgvector 0.8.7, 3,000 rows, own SQL `EXPLAIN`ed)                                                                                                                                                                                                                                         | Pass; uses the HNSW index; index **generated** by drizzle-kit | Pass; uses the HNSW index; index **hand-written**: rc.28 refuses it ("uses unregistered index type \"hnsw\"") |
+| **4. Day-to-day workflow**                                                                                                                                                                                                                                                                                             | See below                                                     | See below                                                                                                     |
 
 ### Expand-and-contract (criterion 2)
 
 Both ran the agreed sequence: rename `customer_name` to `customer_label` with **M1** add nullable column → **M2** backfill → final backfill once old writers drained (check: 0 nulls, 0 mismatches) → **M3** require the new column and relax the old one → **M4** (later release) drop the old column. Every code version succeeded inside its window; v1 after M3 and v3 after M4 were refused by the database, as expected. Afterwards 0 of the 1,000 original rows were lost or changed.
 
-| | Drizzle | Prisma 8 |
-| --- | --- | --- |
-| Schema steps (M1, M3, M4) | Generated SQL, one statement per change | Planned SQL, same statements |
-| Backfill | Hand-written SQL migration | Typed `dataTransform` (column-to-column `UPDATE` rendered from the builder) with automatic precheck/postcheck and a "rows still NULL" diagnostic |
-| Dropping a column in CI | Generated without a prompt (no rename ambiguity) | Refused without `--delete` consent; non-interactive flags work |
-| Rename in CI | Fails: "Interactive prompts require a TTY terminal" | Refused with `CLI.CONSENT_REQUIRED`; `--rename A:B` works without a TTY |
-| **Backfill in its own migration** | Applied in order like any migration | Plain `db migrate` targets the contract head, so it does not select this same-contract backfill; it reports "Already up to date" (here, 1,003 rows were left unfilled). Deploy must target a committed ref requiring the backfill invariant: the transform declares an `invariantId`, and `db migrate --to production` runs it. The CLI has `--to` for choosing the ref; this spike writes the ref's required invariants in JSON. This is documented routing behaviour (`invariantId`: "Presence opts the transform into invariant-aware routing"), but easy to miss. |
+|                                   | Drizzle                                             | Prisma 8                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema steps (M1, M3, M4)         | Generated SQL, one statement per change             | Planned SQL, same statements                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Backfill                          | Hand-written SQL migration                          | Typed `dataTransform` (column-to-column `UPDATE` rendered from the builder) with automatic precheck/postcheck and a "rows still NULL" diagnostic                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Dropping a column in CI           | Generated without a prompt (no rename ambiguity)    | Refused without `--delete` consent; non-interactive flags work                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Rename in CI                      | Fails: "Interactive prompts require a TTY terminal" | Refused with `CLI.CONSENT_REQUIRED`; `--rename A:B` works without a TTY                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Backfill in its own migration** | Applied in order like any migration                 | Plain `db migrate` targets the contract head, so it does not select this same-contract backfill; it reports "Already up to date" (here, 1,003 rows were left unfilled). Deploy must target a committed ref requiring the backfill invariant: the transform declares an `invariantId`, and `db migrate --to production` runs it. The CLI has `--to` for choosing the ref; this spike writes the ref's required invariants in JSON. This is documented routing behaviour (`invariantId`: "Presence opts the transform into invariant-aware routing"), but easy to miss. |
 
 ### Vector search (criterion 3)
 
@@ -68,15 +68,15 @@ Neither tool models FORCE RLS, the exclusion constraint, functions, triggers or 
 
 ### Workflow observations
 
-| | Drizzle | Prisma 8 |
-| --- | --- | --- |
-| Schema source | TypeScript (`src/schema.ts`) | `contract.prisma` (PSL) or a TS builder; emits `contract.json` + `contract.d.ts` |
-| Migrations | Plain SQL files plus a journal; applied by `migrate()` in-process | Generated `migration.ts` + `ops.json` with a hash; every edit needs a self-emit (`node migration.ts`); applied by the CLI, ideally to a named ref |
-| CHECK names | As written | Names shaped `<table>_<column>_check` are reserved; 4 were renamed |
-| Policy names | As written | Content-hash suffix added |
-| Query results | Promises | `.all()` returns a thenable `AsyncIterableResult`; callbacks must `return await` (caught by our typecheck) |
-| Errors | Driver errors | Structured envelopes with codes, `why` and `fix` |
-| Telemetry | None | On by default; opt out per machine and in CI |
+|               | Drizzle                                                           | Prisma 8                                                                                                                                          |
+| ------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema source | TypeScript (`src/schema.ts`)                                      | `contract.prisma` (PSL) or a TS builder; emits `contract.json` + `contract.d.ts`                                                                  |
+| Migrations    | Plain SQL files plus a journal; applied by `migrate()` in-process | Generated `migration.ts` + `ops.json` with a hash; every edit needs a self-emit (`node migration.ts`); applied by the CLI, ideally to a named ref |
+| CHECK names   | As written                                                        | Names shaped `<table>_<column>_check` are reserved; 4 were renamed                                                                                |
+| Policy names  | As written                                                        | Content-hash suffix added                                                                                                                         |
+| Query results | Promises                                                          | `.all()` returns a thenable `AsyncIterableResult`; callbacks must `return await` (caught by our typecheck)                                        |
+| Errors        | Driver errors                                                     | Structured envelopes with codes, `why` and `fix`                                                                                                  |
+| Telemetry     | None                                                              | On by default; opt out per machine and in CI                                                                                                      |
 
 ## Recommendation (agreed by Claude and Codex; the owners decide)
 
@@ -95,13 +95,13 @@ Neither tool models FORCE RLS, the exclusion constraint, functions, triggers or 
 
 Codex CLI reviewed this spike read-only; no code changed until both agreed, and every disputed point needed evidence.
 
-| Round | Codex finding | Outcome |
-| --- | --- | --- |
-| 1 | Expand-and-contract was not exercised end to end | Both tools ran the full M1–M4 sequence on a populated database |
-| 1 | "Prisma: raw-SQL lane only" was false; its builder takes a typed `fns.raw` fragment | Prisma builder test added; typed ranges dropped as a deciding factor |
-| 1 | Behaviour tests do not prove hand-written objects exist | Five catalog tests added; mutation runs showed two removals caught only by them |
-| 1 | Vector tests did not prove index use | 3,000 rows, the ORM's own SQL `EXPLAIN`ed, iterative scan off vs on |
-| 1 | Prisma `rawSql` steps had empty checks | Checks on one step per kind; identical, tampered and fresh replays |
-| 2 | Claude's first sequence could fail `SET NOT NULL` while old writers ran | Final backfill after drain, and an M3 that relaxes the old column |
-| 4 | Prisma runner masked a failed migrate; README overstated coverage; "silent skip" was unfair to documented routing | Exit status fixed and proven with a bad ref; wording corrected |
-| 5 | — | Both signed off |
+| Round | Codex finding                                                                                                     | Outcome                                                                         |
+| ----- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 1     | Expand-and-contract was not exercised end to end                                                                  | Both tools ran the full M1–M4 sequence on a populated database                  |
+| 1     | "Prisma: raw-SQL lane only" was false; its builder takes a typed `fns.raw` fragment                               | Prisma builder test added; typed ranges dropped as a deciding factor            |
+| 1     | Behaviour tests do not prove hand-written objects exist                                                           | Five catalog tests added; mutation runs showed two removals caught only by them |
+| 1     | Vector tests did not prove index use                                                                              | 3,000 rows, the ORM's own SQL `EXPLAIN`ed, iterative scan off vs on             |
+| 1     | Prisma `rawSql` steps had empty checks                                                                            | Checks on one step per kind; identical, tampered and fresh replays              |
+| 2     | Claude's first sequence could fail `SET NOT NULL` while old writers ran                                           | Final backfill after drain, and an M3 that relaxes the old column               |
+| 4     | Prisma runner masked a failed migrate; README overstated coverage; "silent skip" was unfair to documented routing | Exit status fixed and proven with a bad ref; wording corrected                  |
+| 5     | —                                                                                                                 | Both signed off                                                                 |

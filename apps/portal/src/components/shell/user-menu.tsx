@@ -11,7 +11,11 @@ import { SignOutButton } from "./sign-out-button";
 import { useDismiss } from "./use-dismiss";
 
 /** The signed-in person: initials that open a menu with their details, Settings, Support and Sign out. */
-export function UserMenu({ name, email, showSettings = true }: Readonly<{ name: string; email: string; showSettings?: boolean }>) {
+export function UserMenu({
+  name,
+  email,
+  showSettings = true,
+}: Readonly<{ name: string; email: string; showSettings?: boolean }>) {
   const locale = useLocale();
   const t = useTranslations("UserMenu");
   const tNav = useTranslations("Nav");
@@ -45,7 +49,7 @@ export function UserMenu({ name, email, showSettings = true }: Readonly<{ name: 
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
             transition={{ duration: 0.3, ease: CALM }}
           >
-            <div className="grid px-3 pb-2 pt-1.5 leading-[1.3]">
+            <div className="grid px-3 pt-1.5 pb-2 leading-[1.3]">
               <b className="truncate">{name}</b>
               <span className="m-muted truncate text-[13px]" dir="auto">
                 {email}

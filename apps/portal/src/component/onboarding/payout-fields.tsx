@@ -8,7 +8,12 @@ const AUTOCOMPLETE: Readonly<Partial<Record<PayoutKey, string>>> = { holder: "or
 const HINTED: ReadonlySet<PayoutKey> = new Set(["taxId", "account", "bankCode"]);
 
 /** The four payout fields, shared by the onboarding modal and Settings → Payouts. */
-export function PayoutFields({ idPrefix, values, errors, onChange }: Readonly<{
+export function PayoutFields({
+  idPrefix,
+  values,
+  errors,
+  onChange,
+}: Readonly<{
   idPrefix: string;
   values: FormValues<PayoutKey>;
   errors: FormErrors<PayoutKey>;

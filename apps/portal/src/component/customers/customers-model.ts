@@ -11,7 +11,6 @@ export function failureKey(result: Exclude<ApiResult<unknown>, { kind: "ok" }>):
   return "failUnavailable";
 }
 
-
 /** For a list read: no single customer was asked for, so a 404 is treated as an outage. */
 export function listFailureKey(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): FailureKey {
   const key = failureKey(result);

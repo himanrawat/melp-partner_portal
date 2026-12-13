@@ -61,6 +61,7 @@ The Melp Brand Guidelines (`docs/melp-brand_guidelines/index.html`) are binding:
   - time-range chips on every widget, and empty states that explain themselves.
 
   HubSpot sets the bar for craft and simplicity only. Colours, type and assets stay Melp's.
+
 - **Reference split:** Partner Center is the functional reference only. The portal's look is distinct and led by the Melp brand, not Fluent or Microsoft styling (user decision, 2026-12-05).
 
 ## Evidence on Hand

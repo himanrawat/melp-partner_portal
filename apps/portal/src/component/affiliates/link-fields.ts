@@ -1,4 +1,9 @@
-import { AffiliateLinkCreateSchema, AffiliateLinkFieldSchemas, type AffiliateDestination, type AffiliateLinkCreate } from "@melp/contracts/draft";
+import {
+  AffiliateLinkCreateSchema,
+  AffiliateLinkFieldSchemas,
+  type AffiliateDestination,
+  type AffiliateLinkCreate,
+} from "@melp/contracts/draft";
 
 export type LinkValues = Readonly<{ name: string; destinationId: string }>;
 export type FieldName = keyof LinkValues;
@@ -21,7 +26,10 @@ export function validate(values: LinkValues, destinations: readonly AffiliateDes
 }
 
 /** The request for a complete form, or null while anything is missing or invalid. */
-export function toRequest(values: LinkValues, destinations: readonly AffiliateDestination[]): AffiliateLinkCreate | null {
+export function toRequest(
+  values: LinkValues,
+  destinations: readonly AffiliateDestination[],
+): AffiliateLinkCreate | null {
   if (Object.keys(validate(values, destinations)).length > 0) return null;
   const result = AffiliateLinkCreateSchema.safeParse(values);
   return result.success ? result.data : null;

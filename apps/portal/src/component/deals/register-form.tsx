@@ -10,7 +10,16 @@ import { SelectMenu } from "../form/select-menu";
 import { BackButton } from "./deal-detail";
 import type { FailureKey } from "./deals-model";
 import { Problem } from "./deals-parts";
-import { groupsFor, toRequest, validate, type FieldDef, type FieldError, type FieldErrors, type FieldKey, type Values } from "./register-fields";
+import {
+  groupsFor,
+  toRequest,
+  validate,
+  type FieldDef,
+  type FieldError,
+  type FieldErrors,
+  type FieldKey,
+  type Values,
+} from "./register-fields";
 
 export const REGISTER_HEADING = "deal-register-title";
 const fieldId = (key: FieldKey) => `register-${key}`;
@@ -33,7 +42,16 @@ export type RegisterProps = Readonly<{
   onDraft: (values: Values) => void;
 }>;
 
-export function RegisterForm({ kind, eligibility, onKind, onSubmit, onRegistered, onCancel, draft, onDraft }: RegisterProps) {
+export function RegisterForm({
+  kind,
+  eligibility,
+  onKind,
+  onSubmit,
+  onRegistered,
+  onCancel,
+  draft,
+  onDraft,
+}: RegisterProps) {
   const t = useTranslations("Deals");
   const [values, setValues] = useState<Values>(draft ?? {});
   useEffect(() => onDraft(values), [onDraft, values]);
@@ -103,7 +121,9 @@ export function RegisterForm({ kind, eligibility, onKind, onSubmit, onRegistered
       <Land immediate className="cb-pane grid max-w-4xl gap-5 p-5 sm:p-6" aria-labelledby={REGISTER_HEADING}>
         <header className="grid gap-1">
           {/* tabIndex -1: focus moves here when the form opens (focusHeading); it is not a tab stop */}
-          <h2 id={REGISTER_HEADING} tabIndex={-1} className="text-[20px] font-semibold tracking-[-0.02em]">{t(`registerTitle_${kind}`)}</h2>
+          <h2 id={REGISTER_HEADING} tabIndex={-1} className="text-[20px] font-semibold tracking-[-0.02em]">
+            {t(`registerTitle_${kind}`)}
+          </h2>
           <p className="cb-muted max-w-2xl text-[13.5px] leading-relaxed">{t(`registerIntro_${kind}`)}</p>
         </header>
 
@@ -112,8 +132,21 @@ export function RegisterForm({ kind, eligibility, onKind, onSubmit, onRegistered
             <legend className="mb-2 text-[13px] font-semibold">{t("kindQuestion")}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {kinds.map((k) => (
-                <label key={k} className={`flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)] ${k === kind ? "shadow-[inset_0_0_0_1.5px_var(--cb-text)]" : ""}`}>
-                  <input type="radio" name="kind" value={k} checked={k === kind} aria-disabled={busy || undefined} onChange={() => { if (!busy) onKind(k); }} className="mt-1 accent-(--cb-text)" />
+                <label
+                  key={k}
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)] ${k === kind ? "shadow-[inset_0_0_0_1.5px_var(--cb-text)]" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="kind"
+                    value={k}
+                    checked={k === kind}
+                    aria-disabled={busy || undefined}
+                    onChange={() => {
+                      if (!busy) onKind(k);
+                    }}
+                    className="mt-1 accent-(--cb-text)"
+                  />
                   <span className="grid gap-0.5">
                     <span className="text-[13.5px] font-semibold">{t(`kind_${k}`)}</span>
                     <span className="cb-muted text-[12.5px]">{t(`kindHint_${k}`)}</span>
@@ -125,10 +158,17 @@ export function RegisterForm({ kind, eligibility, onKind, onSubmit, onRegistered
         )}
 
         <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-5" aria-describedby="register-required">
-          <p id="register-required" className="cb-faint text-[12.5px]">{t("requiredNote")}</p>
+          <p id="register-required" className="cb-faint text-[12.5px]">
+            {t("requiredNote")}
+          </p>
           {errorCount > 0 && (
             <p role="alert" className="m-alert text-[13px]" data-tone="error">
-              <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
+              <CircleAlert
+                size={18}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                className="mt-px flex-none text-(--m-red-700)"
+              />
               <span>{t("fixFields", { count: errorCount })}</span>
             </p>
           )}
@@ -136,15 +176,38 @@ export function RegisterForm({ kind, eligibility, onKind, onSubmit, onRegistered
             <fieldset key={group.id} className="grid gap-4 sm:grid-cols-2">
               <legend className="mb-3 text-[14px] font-semibold">{t(`group_${group.id}`)}</legend>
               {group.fields.map((field) => (
-                <Field key={field.key} field={field} value={values[field.key] ?? ""} error={errors[field.key]} busy={busy} onChange={(v) => setField(field.key, v)} />
+                <Field
+                  key={field.key}
+                  field={field}
+                  value={values[field.key] ?? ""}
+                  error={errors[field.key]}
+                  busy={busy}
+                  onChange={(v) => setField(field.key, v)}
+                />
               ))}
             </fieldset>
           ))}
           {failure && <Problem failure={failure} kept="keptValues" />}
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" className="m-btn m-btn-primary aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} aria-busy={busy || undefined}>{t(busy ? "submitting" : `submit_${kind}`)}</button>
+            <button
+              type="submit"
+              className="m-btn m-btn-primary aria-disabled:cursor-progress aria-disabled:opacity-60"
+              aria-disabled={busy || undefined}
+              aria-busy={busy || undefined}
+            >
+              {t(busy ? "submitting" : `submit_${kind}`)}
+            </button>
             {/* waits while sending, so the answer (the new record, or why it failed) is shown with the draft */}
-            <button type="button" className="m-btn aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} onClick={() => { if (!busy) onCancel(); }}>{t("cancel")}</button>
+            <button
+              type="button"
+              className="m-btn aria-disabled:cursor-progress aria-disabled:opacity-60"
+              aria-disabled={busy || undefined}
+              onClick={() => {
+                if (!busy) onCancel();
+              }}
+            >
+              {t("cancel")}
+            </button>
           </div>
         </form>
       </Land>
@@ -152,10 +215,23 @@ export function RegisterForm({ kind, eligibility, onKind, onSubmit, onRegistered
   );
 }
 
-const REGISTER_LABEL: Readonly<Record<DealKind, "registerDeal" | "registerReferral">> = { deal: "registerDeal", referral: "registerReferral" };
+const REGISTER_LABEL: Readonly<Record<DealKind, "registerDeal" | "registerReferral">> = {
+  deal: "registerDeal",
+  referral: "registerReferral",
+};
 
-function NotAllowed({ kind, reason, allowed, onKind, onCancel }: Readonly<{
-  kind: DealKind; reason: Extract<Eligibility, { allowed: false }>["reason"]; allowed: readonly DealKind[]; onKind: (kind: DealKind) => void; onCancel: () => void;
+function NotAllowed({
+  kind,
+  reason,
+  allowed,
+  onKind,
+  onCancel,
+}: Readonly<{
+  kind: DealKind;
+  reason: Extract<Eligibility, { allowed: false }>["reason"];
+  allowed: readonly DealKind[];
+  onKind: (kind: DealKind) => void;
+  onCancel: () => void;
 }>) {
   const t = useTranslations("Deals");
   return (
@@ -163,23 +239,53 @@ function NotAllowed({ kind, reason, allowed, onKind, onCancel }: Readonly<{
       <BackButton onBack={onCancel} />
       <Land immediate className="cb-pane max-w-3xl p-5 sm:p-6" aria-labelledby={REGISTER_HEADING}>
         {/* focus moves to the heading when the view opens; the kinds this account may register are the way forward */}
-        <StatePanel kind="noAccess" headingId={REGISTER_HEADING} focusableHeading title={t(`registerTitle_${kind}`)}
+        <StatePanel
+          kind="noAccess"
+          headingId={REGISTER_HEADING}
+          focusableHeading
+          title={t(`registerTitle_${kind}`)}
           description={t(`cannot_${reason}`, { kind: t(`kind_${kind}`) })}
-          actions={allowed.length === 0 ? undefined : allowed.map((k) => (
-            <button key={k} type="button" className="m-btn m-btn-primary" onClick={() => onKind(k)}>{t(REGISTER_LABEL[k])}</button>
-          ))} />
+          actions={
+            allowed.length === 0
+              ? undefined
+              : allowed.map((k) => (
+                  <button key={k} type="button" className="m-btn m-btn-primary" onClick={() => onKind(k)}>
+                    {t(REGISTER_LABEL[k])}
+                  </button>
+                ))
+          }
+        />
       </Land>
     </div>
   );
 }
 
-function Field({ field, value, error, busy, onChange }: Readonly<{ field: FieldDef; value: string; error: FieldError | undefined; busy: boolean; onChange: (value: string) => void }>) {
+function Field({
+  field,
+  value,
+  error,
+  busy,
+  onChange,
+}: Readonly<{
+  field: FieldDef;
+  value: string;
+  error: FieldError | undefined;
+  busy: boolean;
+  onChange: (value: string) => void;
+}>) {
   const t = useTranslations("Deals");
   const tOnb = useTranslations("Onboarding");
   const id = fieldId(field.key);
   const described = error ? `${id}-error` : undefined;
   // read-only while sending (not disabled), so the field keeps focus and what was sent stays what is shown
-  const common = { id, name: field.key, required: !field.optional, readOnly: busy, "aria-invalid": error ? true : undefined, "aria-describedby": described } as const;
+  const common = {
+    id,
+    name: field.key,
+    required: !field.optional,
+    readOnly: busy,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": described,
+  } as const;
   return (
     <div className={`grid min-w-0 content-start gap-1.5 ${field.wide ? "sm:col-span-2" : ""}`}>
       <label htmlFor={id} className="text-[13px] font-semibold">
@@ -199,7 +305,15 @@ function Field({ field, value, error, busy, onChange }: Readonly<{ field: FieldD
           onChange={onChange}
         />
       )}
-      {field.type === "textarea" && <textarea {...common} className="m-input h-auto min-h-24 py-3" dir="auto" value={value} onChange={(e) => onChange(e.target.value)} />}
+      {field.type === "textarea" && (
+        <textarea
+          {...common}
+          className="m-input h-auto min-h-24 py-3"
+          dir="auto"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
       {field.type !== "select" && field.type !== "textarea" && (
         <input
           {...common}
@@ -213,7 +327,11 @@ function Field({ field, value, error, busy, onChange }: Readonly<{ field: FieldD
           onChange={(e) => onChange(e.target.value)}
         />
       )}
-      {error && <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">{t(error === "required" ? "errorRequired" : `errorInvalid_${field.type}`)}</span>}
+      {error && (
+        <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">
+          {t(error === "required" ? "errorRequired" : `errorInvalid_${field.type}`)}
+        </span>
+      )}
     </div>
   );
 }

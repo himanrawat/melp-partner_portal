@@ -52,7 +52,9 @@ export function negate(a: Money): Money {
 
 export function compare(a: Money, b: Money): -1 | 0 | 1 {
   assertSameCurrency(a, b);
-  return a.amountMinor < b.amountMinor ? -1 : a.amountMinor > b.amountMinor ? 1 : 0;
+  if (a.amountMinor < b.amountMinor) return -1;
+  if (a.amountMinor > b.amountMinor) return 1;
+  return 0;
 }
 
 export function isZero(a: Money): boolean {
@@ -60,12 +62,7 @@ export function isZero(a: Money): boolean {
 }
 
 /** Multiplies by an integer ratio and rounds once, with the given mode. */
-export function multiplyRatio(
-  a: Money,
-  numerator: bigint,
-  denominator: bigint,
-  mode: RoundingMode,
-): Money {
+export function multiplyRatio(a: Money, numerator: bigint, denominator: bigint, mode: RoundingMode): Money {
   return money(divideRounded(a.amountMinor * numerator, denominator, mode), a.currency);
 }
 
@@ -93,6 +90,5 @@ export function allocate(a: Money, weights: readonly bigint[]): Money[] {
 
 /** Number of minor-unit digits for a currency, from the runtime's ISO 4217 data. */
 export function minorUnitDigits(currency: CurrencyCode): number {
-  return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
-    .maximumFractionDigits ?? 2;
+  return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }

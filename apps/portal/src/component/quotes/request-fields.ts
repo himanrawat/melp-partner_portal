@@ -26,28 +26,61 @@ export function emptyLine(key: string): LineValues {
 }
 
 export function emptyRequest(firstLineKey: string, hasCustomers: boolean): RequestValues {
-  return { customerKind: hasCustomers ? "existing" : "new", customerId: "", company: "", country: "", dealId: "", lines: [emptyLine(firstLineKey)], startOn: "", note: "" };
+  return {
+    customerKind: hasCustomers ? "existing" : "new",
+    customerId: "",
+    company: "",
+    country: "",
+    dealId: "",
+    lines: [emptyLine(firstLineKey)],
+    startOn: "",
+    note: "",
+  };
 }
 
 const WHOLE_NUMBER = /^\d+$/;
 const whole = (raw: string) => (WHOLE_NUMBER.test(raw.trim()) ? Number(raw.trim()) : Number.NaN);
 
 /** `offered`: a choice from the API's options; a value it no longer offers is "unavailable", not "invalid". */
-type Check = Readonly<{ id: string; raw: string; schema: { safeParse: (v: unknown) => { success: boolean } }; parse?: (raw: string) => unknown; optional?: boolean; offered?: boolean }>;
+type Check = Readonly<{
+  id: string;
+  raw: string;
+  schema: { safeParse: (v: unknown) => { success: boolean } };
+  parse?: (raw: string) => unknown;
+  optional?: boolean;
+  offered?: boolean;
+}>;
 
 /** A field that must name one of the API's current options. */
-const oneOf = (ids: readonly Readonly<{ id: string }>[]) => ({ safeParse: (v: unknown) => ({ success: ids.some((o) => o.id === v) }) });
+const oneOf = (ids: readonly Readonly<{ id: string }>[]) => ({
+  safeParse: (v: unknown) => ({ success: ids.some((o) => o.id === v) }),
+});
 
 function checksFor(values: RequestValues, options: RequestOptions): readonly Check[] {
-  const customer: Check[] = values.customerKind === "existing"
-    ? [{ id: "customerId", raw: values.customerId, schema: oneOf(options.customers), offered: true }]
-    : [{ id: "company", raw: values.company, schema: QuoteFieldSchemas.company }, { id: "country", raw: values.country, schema: QuoteFieldSchemas.country }];
+  const customer: Check[] =
+    values.customerKind === "existing"
+      ? [{ id: "customerId", raw: values.customerId, schema: oneOf(options.customers), offered: true }]
+      : [
+          { id: "company", raw: values.company, schema: QuoteFieldSchemas.company },
+          { id: "country", raw: values.country, schema: QuoteFieldSchemas.country },
+        ];
   const lines = values.lines.flatMap((line): Check[] => {
     const product = options.products.find((p) => p.id === line.productId);
     // a term must be one the chosen product is sold on
-    const term = { safeParse: (v: unknown) => ({ success: QuoteFieldSchemas.termMonths.safeParse(v).success && (product === undefined || (typeof v === "number" && product.termsMonths.includes(v))) }) };
+    const term = {
+      safeParse: (v: unknown) => ({
+        success:
+          QuoteFieldSchemas.termMonths.safeParse(v).success &&
+          (product === undefined || (typeof v === "number" && product.termsMonths.includes(v))),
+      }),
+    };
     return [
-      { id: lineField(line.key, "productId"), raw: line.productId, schema: { safeParse: (v: unknown) => ({ success: options.products.some((p) => p.id === v) }) }, offered: true },
+      {
+        id: lineField(line.key, "productId"),
+        raw: line.productId,
+        schema: { safeParse: (v: unknown) => ({ success: options.products.some((p) => p.id === v) }) },
+        offered: true,
+      },
       { id: lineField(line.key, "quantity"), raw: line.quantity, schema: QuoteFieldSchemas.quantity, parse: whole },
       { id: lineField(line.key, "termMonths"), raw: line.termMonths, schema: term, parse: whole },
     ];
@@ -85,14 +118,19 @@ export function validate(values: RequestValues, options: RequestOptions): Reques
 /** The request for a complete form, or null while anything is missing or invalid. */
 export function toRequest(values: RequestValues, options: RequestOptions): QuoteRequest | null {
   if (Object.keys(validate(values, options)).length > 0) return null;
-  const customer = values.customerKind === "existing"
-    ? { kind: "existing", customerId: values.customerId }
-    : { kind: "new", company: values.company.trim(), country: values.country };
+  const customer =
+    values.customerKind === "existing"
+      ? { kind: "existing", customerId: values.customerId }
+      : { kind: "new", company: values.company.trim(), country: values.country };
   const note = values.note.trim();
   const result = QuoteRequestSchema.safeParse({
     customer,
     dealId: values.dealId === "" ? null : values.dealId,
-    lines: values.lines.map((l) => ({ productId: l.productId, quantity: whole(l.quantity), termMonths: whole(l.termMonths) })),
+    lines: values.lines.map((l) => ({
+      productId: l.productId,
+      quantity: whole(l.quantity),
+      termMonths: whole(l.termMonths),
+    })),
     startOn: values.startOn,
     note: note === "" ? null : note,
   });

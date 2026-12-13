@@ -38,10 +38,18 @@ export const organization = pgTable(
         WHERE m.user_id = ${currentUser} AND m.status IN ('pending', 'active'))`,
     }),
     // A same-domain sign-up joins an organization that allows members (Phase 3); it never sees closed ones.
-    pgPolicy("organization_signup_reads_open", { for: "select", to: melpApp, using: sql`${partnerSignup} AND ${t.allowMembers} = true` }),
+    pgPolicy("organization_signup_reads_open", {
+      for: "select",
+      to: melpApp,
+      using: sql`${partnerSignup} AND ${t.allowMembers} = true`,
+    }),
     // Self sign-up (POST /sign-up) creates its own organization; it never reads others.
     // ...and cannot allow itself more members: only Melp decides that.
-    pgPolicy("organization_signup_inserts", { for: "insert", to: melpApp, withCheck: sql`${partnerSignup} AND ${t.allowMembers} = false` }),
+    pgPolicy("organization_signup_inserts", {
+      for: "insert",
+      to: melpApp,
+      withCheck: sql`${partnerSignup} AND ${t.allowMembers} = false`,
+    }),
     // Melp staff review and change any organization (staff API, ADR 0010).
     pgPolicy("organization_staff_all", { for: "all", to: melpApp, using: melpStaff, withCheck: melpStaff }),
   ],

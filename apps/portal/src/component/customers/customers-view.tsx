@@ -48,12 +48,17 @@ const SEARCH_PAUSE_MS = 300;
 function useOpenCustomer(): [string | null, (id: string | null) => void] {
   const id = useSearchParams().get("customer");
   const open = (next: string | null) => {
-    window.history.pushState(null, "", next === null ? window.location.pathname : `?${new URLSearchParams({ customer: next }).toString()}`);
+    window.history.pushState(
+      null,
+      "",
+      next === null ? window.location.pathname : `?${new URLSearchParams({ customer: next }).toString()}`,
+    );
   };
   return [id === "" ? null : id, open];
 }
 
-type DetailEntry = Readonly<{ status: "ready"; customer: CustomerDetail }> | Readonly<{ status: "failed"; failure: FailureKey }>;
+type DetailEntry =
+  Readonly<{ status: "ready"; customer: CustomerDetail }> | Readonly<{ status: "failed"; failure: FailureKey }>;
 
 function Customers({ initial, api }: Readonly<{ initial: CustomerListResponse | null; api: CustomersApi }>) {
   const [linkedId, open] = useOpenCustomer();
@@ -165,9 +170,12 @@ function Customers({ initial, api }: Readonly<{ initial: CustomerListResponse | 
     const wait = change.q === undefined ? 0 : SEARCH_PAUSE_MS;
     searchTimer.current = setTimeout(() => void runQuery(next), wait);
   };
-  useEffect(() => () => {
-    if (searchTimer.current !== null) clearTimeout(searchTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (searchTimer.current !== null) clearTimeout(searchTimer.current);
+    },
+    [],
+  );
 
   /*
    * A customer opened by a row, a link or Back is fetched once and kept for

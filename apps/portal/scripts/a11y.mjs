@@ -15,11 +15,14 @@ let browser;
 
 async function waitUntilReady() {
   for (let attempt = 0; attempt < 100; attempt++) {
-    if (server?.exitCode !== null && server?.exitCode !== undefined) throw new Error(`Portal exited: ${server.exitCode}`);
+    if (server?.exitCode !== null && server?.exitCode !== undefined)
+      throw new Error(`Portal exited: ${server.exitCode}`);
     try {
       const response = await fetch(`${base}/en/sign-in`);
       if (response.ok) return;
-    } catch { /* The server is starting. */ }
+    } catch {
+      /* The server is starting. */
+    }
     await delay(300);
   }
   throw new Error(`Portal did not become ready at ${base}`);
@@ -41,8 +44,8 @@ async function audit(locale, route, width) {
     }
     const report = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     if (report.violations.length) {
-      const failures = report.violations.map((violation) =>
-        `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`,
+      const failures = report.violations.map(
+        (violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`,
       );
       throw new Error(`${locale}/${route} at ${width}px: ${failures.join("; ")}`);
     }

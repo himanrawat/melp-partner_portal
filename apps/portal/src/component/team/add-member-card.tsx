@@ -77,15 +77,37 @@ export function AddMemberCard({ busy, failure, admins, isTaken, onAdd }: Props) 
         <AddedPanel added={added} onDone={() => setAdded(null)} />
       ) : (
         <>
-          <h2 id={`${FORM_ID}-title`} className="text-[17px] font-semibold tracking-[-0.015em]">{t("addTitle")}</h2>
+          <h2 id={`${FORM_ID}-title`} className="text-[17px] font-semibold tracking-[-0.015em]">
+            {t("addTitle")}
+          </h2>
           <p className="cb-faint mb-3 text-[12.5px]">{t("addBody")}</p>
           <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-3">
-            <TextField id={`${FORM_ID}-name`} label={t("nameLabel")} value={draft.name} autoComplete="off" error={errors.name && t(errors.name)} onChange={(v) => set("name", v)} />
-            <TextField id={`${FORM_ID}-email`} type="email" label={t("emailLabel")} value={draft.email} autoComplete="off" error={errors.email && t(errors.email)} onChange={(v) => set("email", v)} />
+            <TextField
+              id={`${FORM_ID}-name`}
+              label={t("nameLabel")}
+              value={draft.name}
+              autoComplete="off"
+              error={errors.name && t(errors.name)}
+              onChange={(v) => set("name", v)}
+            />
+            <TextField
+              id={`${FORM_ID}-email`}
+              type="email"
+              label={t("emailLabel")}
+              value={draft.email}
+              autoComplete="off"
+              error={errors.email && t(errors.email)}
+              onChange={(v) => set("email", v)}
+            />
             <RoleField value={draft.role} error={errors.role && t(errors.role)} onChange={(v) => set("role", v)} />
             {failure && <RowAlert id={`${FORM_ID}-problem`} failure={failure} admins={admins} />}
             <div>
-              <button type="submit" className="m-btn m-btn-primary aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} aria-busy={busy || undefined}>
+              <button
+                type="submit"
+                className="m-btn m-btn-primary aria-disabled:cursor-progress aria-disabled:opacity-60"
+                aria-disabled={busy || undefined}
+                aria-busy={busy || undefined}
+              >
                 {t(busy ? "adding" : "add")}
               </button>
             </div>
@@ -109,7 +131,9 @@ type TextFieldProps = Readonly<{
 function TextField({ id, label, value, type = "text", autoComplete, error, onChange }: TextFieldProps) {
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold">{label}</label>
+      <label htmlFor={id} className="text-[13px] font-semibold">
+        {label}
+      </label>
       <input
         id={id}
         className="m-input"
@@ -122,18 +146,28 @@ function TextField({ id, label, value, type = "text", autoComplete, error, onCha
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
       />
-      {error && <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">{error}</span>}
+      {error && (
+        <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">
+          {error}
+        </span>
+      )}
     </div>
   );
 }
 
-function RoleField({ value, error, onChange }: Readonly<{ value: BasicRole | ""; error: string | undefined; onChange: (role: BasicRole) => void }>) {
+function RoleField({
+  value,
+  error,
+  onChange,
+}: Readonly<{ value: BasicRole | ""; error: string | undefined; onChange: (role: BasicRole) => void }>) {
   const t = useTranslations("Team");
   const tRoles = useTranslations("Roles");
   const id = `${FORM_ID}-role`;
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold">{t("roleLabel")}</label>
+      <label htmlFor={id} className="text-[13px] font-semibold">
+        {t("roleLabel")}
+      </label>
       <SelectMenu
         id={id}
         options={BASIC_ROLES.map((r) => ({ value: r, label: tRoles(r) }))}
@@ -144,9 +178,15 @@ function RoleField({ value, error, onChange }: Readonly<{ value: BasicRole | "";
         invalid={Boolean(error)}
         describedBy={error ? `${id}-error` : `${id}-hint`}
       />
-      {error
-        ? <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">{error}</span>
-        : <span id={`${id}-hint`} className="cb-faint text-[12px]">{t("roleHint")}</span>}
+      {error ? (
+        <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">
+          {error}
+        </span>
+      ) : (
+        <span id={`${id}-hint`} className="cb-faint text-[12px]">
+          {t("roleHint")}
+        </span>
+      )}
     </div>
   );
 }
@@ -168,14 +208,25 @@ function AddedPanel({ added, onDone }: Readonly<{ added: Added; onDone: () => vo
       description={<p>{t("addedBody", { email: added.email })}</p>}
       detail={
         <span className="grid justify-items-center gap-1">
-          <code className="cb-well rounded-xl px-3 py-2 font-mono text-[13px] select-all" aria-label={t("temporaryPassword")}>{added.temporaryPassword}</code>
-          <span role="status" className="cb-faint text-[12px]">{copied && t(copied)}</span>
+          <code
+            className="cb-well rounded-xl px-3 py-2 font-mono text-[13px] select-all"
+            aria-label={t("temporaryPassword")}
+          >
+            {added.temporaryPassword}
+          </code>
+          <span role="status" className="cb-faint text-[12px]">
+            {copied && t(copied)}
+          </span>
         </span>
       }
       actions={
         <>
-          <button type="button" className="m-btn m-btn-ink" onClick={() => void copy()}>{t("copyPassword")}</button>
-          <button type="button" className="m-btn m-btn-quiet" onClick={onDone}>{t("addAnother")}</button>
+          <button type="button" className="m-btn m-btn-ink" onClick={() => void copy()}>
+            {t("copyPassword")}
+          </button>
+          <button type="button" className="m-btn m-btn-quiet" onClick={onDone}>
+            {t("addAnother")}
+          </button>
         </>
       }
     />

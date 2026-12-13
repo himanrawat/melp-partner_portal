@@ -17,7 +17,9 @@ let pat: string; // pending admin of otherOrg (Melp hasn't accepted it)
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  const orgs = await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Setup Co'), ('Waiting Co') RETURNING id");
+  const orgs = await db.owner.query<{ id: string }>(
+    "INSERT INTO organization (name) VALUES ('Setup Co'), ('Waiting Co') RETURNING id",
+  );
   [org, otherOrg] = orgs.rows.map((r) => r.id) as [string, string];
   const users = await db.auth.query<{ id: string }>(
     "INSERT INTO auth_user (name, email) VALUES ('Ada', 'ada@setup.example'), ('Fay', 'fay@setup.example'), ('Sid', 'sid@setup.example'), ('Pat', 'pat@waiting.example') RETURNING id",
@@ -46,30 +48,50 @@ const SEND = `INSERT INTO partner_payout (organization_id, status, tax_id, accou
 
 describe("partner agreement (ADR 0013)", () => {
   it("is accepted only by an admin Melp has accepted, in their own onboarding", async () => {
-    await expect(inTransaction(db.app, applicant(pat, otherOrg), (c) => c.query(ACCEPT, [otherOrg, pat]))).rejects.toThrow(/row-level security/);
-    await expect(inTransaction(db.app, member(sid, org), (c) => c.query(ACCEPT, [org, sid]))).rejects.toThrow(/row-level security/);
+    await expect(
+      inTransaction(db.app, applicant(pat, otherOrg), (c) => c.query(ACCEPT, [otherOrg, pat])),
+    ).rejects.toThrow(/row-level security/);
+    await expect(inTransaction(db.app, member(sid, org), (c) => c.query(ACCEPT, [org, sid]))).rejects.toThrow(
+      /row-level security/,
+    );
     await inTransaction(db.app, applicant(ada, org), (c) => c.query(ACCEPT, [org, ada]));
   });
 
   it("is read by every member and never changed", async () => {
-    const seen = await inTransaction(db.app, member(sid, org), (c) => c.query("SELECT signer_name FROM partner_agreement"));
+    const seen = await inTransaction(db.app, member(sid, org), (c) =>
+      c.query("SELECT signer_name FROM partner_agreement"),
+    );
     expect(seen.rows).toEqual([{ signer_name: "Ada" }]);
-    await expect(inTransaction(db.app, applicant(ada, org), (c) => c.query("UPDATE partner_agreement SET version = 'v2'"))).rejects.toThrow(/permission denied/);
+    await expect(
+      inTransaction(db.app, applicant(ada, org), (c) => c.query("UPDATE partner_agreement SET version = 'v2'")),
+    ).rejects.toThrow(/permission denied/);
   });
 });
 
 describe("payout details (ADR 0013)", () => {
   it("can be put off for later, then sent by a finance member", async () => {
-    await inTransaction(db.app, applicant(ada, org), (c) => c.query("INSERT INTO partner_payout (organization_id, status) VALUES ($1, 'deferred')", [org]));
+    await inTransaction(db.app, applicant(ada, org), (c) =>
+      c.query("INSERT INTO partner_payout (organization_id, status) VALUES ($1, 'deferred')", [org]),
+    );
     await inTransaction(db.app, member(fay, org), (c) =>
-      c.query(`UPDATE partner_payout SET status = 'in_review', tax_id = 'GB123', account_holder = 'Setup Co Ltd',
-        account = 'GB29NWBK60161331926819', bank_code = 'NWBKGB2L', submitted_at = now(), submitted_by = $1`, [fay]));
+      c.query(
+        `UPDATE partner_payout SET status = 'in_review', tax_id = 'GB123', account_holder = 'Setup Co Ltd',
+        account = 'GB29NWBK60161331926819', bank_code = 'NWBKGB2L', submitted_at = now(), submitted_by = $1`,
+        [fay],
+      ),
+    );
   });
 
   it("is hidden from other roles and other organizations", async () => {
-    expect((await inTransaction(db.app, member(sid, org), (c) => c.query("SELECT account FROM partner_payout"))).rowCount).toBe(0);
-    expect((await inTransaction(db.app, member(fay, org), (c) => c.query("SELECT account FROM partner_payout"))).rowCount).toBe(1);
-    await expect(inTransaction(db.app, applicant(pat, otherOrg), (c) => c.query(SEND, [otherOrg, pat]))).rejects.toThrow(/row-level security/);
+    expect(
+      (await inTransaction(db.app, member(sid, org), (c) => c.query("SELECT account FROM partner_payout"))).rowCount,
+    ).toBe(0);
+    expect(
+      (await inTransaction(db.app, member(fay, org), (c) => c.query("SELECT account FROM partner_payout"))).rowCount,
+    ).toBe(1);
+    await expect(
+      inTransaction(db.app, applicant(pat, otherOrg), (c) => c.query(SEND, [otherOrg, pat])),
+    ).rejects.toThrow(/row-level security/);
   });
 
   it("lets the admin see their own setup before choosing an organization (GET /me's gate)", async () => {
@@ -79,21 +101,35 @@ describe("payout details (ADR 0013)", () => {
       payout: (await c.query("SELECT organization_id FROM partner_payout")).rowCount,
     }));
     expect(seen).toEqual({ agreement: 1, payout: 1 });
-    const bySales = await inTransaction(db.app, noOrg(sid), (c) => c.query("SELECT organization_id FROM partner_payout"));
+    const bySales = await inTransaction(db.app, noOrg(sid), (c) =>
+      c.query("SELECT organization_id FROM partner_payout"),
+    );
     expect(bySales.rowCount).toBe(0);
   });
 
   it("is verified only by Melp", async () => {
-    await expect(inTransaction(db.app, member(ada, org), (c) => c.query("UPDATE partner_payout SET status = 'verified', decided_at = now()"))).rejects.toThrow(/row-level security/);
-    await inTransaction(db.app, staff, (c) => c.query("UPDATE partner_payout SET status = 'verified', decided_at = now() WHERE organization_id = $1", [org]));
+    await expect(
+      inTransaction(db.app, member(ada, org), (c) =>
+        c.query("UPDATE partner_payout SET status = 'verified', decided_at = now()"),
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await inTransaction(db.app, staff, (c) =>
+      c.query("UPDATE partner_payout SET status = 'verified', decided_at = now() WHERE organization_id = $1", [org]),
+    );
     const row = await inTransaction(db.app, member(ada, org), (c) => c.query("SELECT status FROM partner_payout"));
     expect(row.rows).toEqual([{ status: "verified" }]);
   });
 
   it("keeps details and status consistent", async () => {
-    await expect(inTransaction(db.app, staff, (c) =>
-      c.query("UPDATE partner_payout SET status = 'rejected' WHERE organization_id = $1", [org]))).rejects.toThrow(/partner_payout_reason_when_rejected/);
-    await expect(inTransaction(db.app, staff, (c) =>
-      c.query("UPDATE partner_payout SET account = NULL WHERE organization_id = $1", [org]))).rejects.toThrow(/partner_payout_details_when_sent/);
+    await expect(
+      inTransaction(db.app, staff, (c) =>
+        c.query("UPDATE partner_payout SET status = 'rejected' WHERE organization_id = $1", [org]),
+      ),
+    ).rejects.toThrow(/partner_payout_reason_when_rejected/);
+    await expect(
+      inTransaction(db.app, staff, (c) =>
+        c.query("UPDATE partner_payout SET account = NULL WHERE organization_id = $1", [org]),
+      ),
+    ).rejects.toThrow(/partner_payout_details_when_sent/);
   });
 });

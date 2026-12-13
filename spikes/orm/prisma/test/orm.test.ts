@@ -70,7 +70,11 @@ describe("Prisma 8 spike", () => {
   it("runs the rule lookup by event time (raw lane, and typed builder with a raw fragment)", async () => {
     const author = "00000000-0000-4000-8000-000000000001";
     const approver = "00000000-0000-4000-8000-000000000002";
-    const set = await asApp.orm.public.RuleSet.create({ kind: "commission", scopeLevel: "track", scopeKey: "referral" });
+    const set = await asApp.orm.public.RuleSet.create({
+      kind: "commission",
+      scopeLevel: "track",
+      scopeKey: "referral",
+    });
     await asApp.transaction(async (tx) => {
       const v = await tx.orm.public.RuleVersion.create({
         ruleSetId: set.id,
@@ -120,13 +124,27 @@ describe("Prisma 8 spike", () => {
 
   it("posts and reads money as bigint through the ledger login", async () => {
     const melp = await asOwner.orm.public.LedgerAccount.create({ organizationId: null, currency: "USD", code: "melp" });
-    const partner = await asOwner.orm.public.LedgerAccount.create({ organizationId: orgA, currency: "USD", code: "partner" });
+    const partner = await asOwner.orm.public.LedgerAccount.create({
+      organizationId: orgA,
+      currency: "USD",
+      code: "partner",
+    });
 
     const big = 9_007_199_254_740_993n; // above Number.MAX_SAFE_INTEGER: must not lose precision
     await asLedger.transaction(async (tx) => {
       const j = await tx.orm.public.JournalEntry.create({ sourceEvent: "orm:bigint" });
-      await tx.orm.public.Posting.create({ journalEntryId: j.id, accountId: melp.id, currency: "USD", amountMinor: big });
-      await tx.orm.public.Posting.create({ journalEntryId: j.id, accountId: partner.id, currency: "USD", amountMinor: -big });
+      await tx.orm.public.Posting.create({
+        journalEntryId: j.id,
+        accountId: melp.id,
+        currency: "USD",
+        amountMinor: big,
+      });
+      await tx.orm.public.Posting.create({
+        journalEntryId: j.id,
+        accountId: partner.id,
+        currency: "USD",
+        amountMinor: -big,
+      });
     });
 
     // .all() returns a thenable AsyncIterableResult, not a Promise: `return await` it.

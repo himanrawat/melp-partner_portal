@@ -27,9 +27,18 @@ export function TermsSection({ api, onAccessLost, className }: Props) {
   };
   const aside = read.status === "ready" ? <Freshness at={read.data.refreshedAt} /> : null;
   return (
-    <Section id={HEADING.terms} title={t("termsTitle")} i={4} busy={read.status === "loading"} aside={aside} className={className}>
+    <Section
+      id={HEADING.terms}
+      title={t("termsTitle")}
+      i={4}
+      busy={read.status === "loading"}
+      aside={aside}
+      className={className}
+    >
       {read.status === "loading" && <SectionLoading label={t("loadingTerms")} rows={2} tall />}
-      {read.status === "failed" && <SectionProblem title={t("termsFailedTitle")} failure={read.failure} onRetry={again} />}
+      {read.status === "failed" && (
+        <SectionProblem title={t("termsFailedTitle")} failure={read.failure} onRetry={again} />
+      )}
       {read.status === "ready" && <TermsBody terms={read.data} />}
     </Section>
   );
@@ -39,12 +48,21 @@ function TermsBody({ terms }: Readonly<{ terms: MyTermsResponse }>) {
   const t = useTranslations("Earnings");
   if (terms.versions.length === 0) {
     return (
-      <StatePanel kind="empty" size="compact" headingLevel={3} className="p-5 max-sm:p-4" title={t("noTermsTitle")} description={t("noTermsBody")} />
+      <StatePanel
+        kind="empty"
+        size="compact"
+        headingLevel={3}
+        className="p-5 max-sm:p-4"
+        title={t("noTermsTitle")}
+        description={t("noTermsBody")}
+      />
     );
   }
   return (
     <ul className="grid">
-      {terms.versions.map((version) => <TermsCard key={version.id} version={version} />)}
+      {terms.versions.map((version) => (
+        <TermsCard key={version.id} version={version} />
+      ))}
     </ul>
   );
 }
@@ -60,16 +78,20 @@ function TermsCard({ version }: Readonly<{ version: TermsVersion }>) {
   const t = useTranslations("Earnings");
   const fmt = useDateFormat();
   const from = fmt.calendarDay(version.effectiveFrom);
-  const span = version.effectiveTo === null
-    ? t("effectiveSince", { date: from })
-    // effectiveTo is the day the next version takes over, so this one's last day is the day before
-    : t("effectiveBetween", { start: from, end: fmt.calendarDay(dayBefore(version.effectiveTo)) });
+  const span =
+    version.effectiveTo === null
+      ? t("effectiveSince", { date: from })
+      : // effectiveTo is the day the next version takes over, so this one's last day is the day before
+        t("effectiveBetween", { start: from, end: fmt.calendarDay(dayBefore(version.effectiveTo)) });
   return (
     <li className="grid gap-2 border-t border-(--cb-line) px-5 py-4 first:border-t-0 max-sm:px-4">
       <div className="grid gap-0.5">
-        <h3 className="text-[14px] font-semibold" dir="auto">{version.name}</h3>
+        <h3 className="text-[14px] font-semibold" dir="auto">
+          {version.name}
+        </h3>
         <p className="cb-faint text-[12px]">
-          {t(`terms_${version.kind}`)} · {t("version", { number: version.version })} · {span} · <time dateTime={version.approvedAt}>{t("approvedOn", { date: fmt.day(version.approvedAt) })}</time>
+          {t(`terms_${version.kind}`)} · {t("version", { number: version.version })} · {span} ·{" "}
+          <time dateTime={version.approvedAt}>{t("approvedOn", { date: fmt.day(version.approvedAt) })}</time>
         </p>
       </div>
       <dl className="grid">
@@ -83,11 +105,21 @@ function TermsFacts({ version }: Readonly<{ version: TermsVersion }>) {
   const t = useTranslations("Earnings");
   const locale = useLocale();
   if (version.kind === "commission") {
-    return <>{version.rates.map((rate) => <Fact key={rate.id} label={rate.label}><bdi className="tabular-nums">{formatBasisPoints(locale, rate.bps)}</bdi></Fact>)}</>;
+    return (
+      <>
+        {version.rates.map((rate) => (
+          <Fact key={rate.id} label={rate.label}>
+            <bdi className="tabular-nums">{formatBasisPoints(locale, rate.bps)}</bdi>
+          </Fact>
+        ))}
+      </>
+    );
   }
   return (
     <>
-      <Fact label={t("fact_minimum")}><Amount money={version.minimum} /></Fact>
+      <Fact label={t("fact_minimum")}>
+        <Amount money={version.minimum} />
+      </Fact>
       <Fact label={t("fact_cadence")}>{t(`cadence_${version.cadence}`)}</Fact>
       <Fact label={t("fact_refundHold")}>{t("days", { count: version.refundHoldDays })}</Fact>
     </>

@@ -12,8 +12,9 @@ describe("loadWorkerConfig", () => {
   it("uses safe defaults whose timing budget fits inside the lease", () => {
     const config = loadWorkerConfig(base);
     expect(config.relay).toMatchObject({ leaseMs: 60_000, enqueueTimeoutMs: 5_000, batchSize: 20, maxAttempts: 12 });
-    expect(config.relay.enqueueTimeoutMs + config.database.connectTimeoutMs + config.database.statementTimeoutMs + 5_000)
-      .toBeLessThan(config.relay.leaseMs);
+    expect(
+      config.relay.enqueueTimeoutMs + config.database.connectTimeoutMs + config.database.statementTimeoutMs + 5_000,
+    ).toBeLessThan(config.relay.leaseMs);
     expect(config.redis.prefix).toBe("melp");
   });
 
@@ -36,7 +37,9 @@ describe("loadWorkerConfig", () => {
   });
 
   it("refuses a backoff cap below its base and a queue prefix that could collide", () => {
-    expect(() => loadWorkerConfig({ ...base, OUTBOX_BACKOFF_BASE_MS: "5000", OUTBOX_BACKOFF_MAX_MS: "1000" })).toThrow(ConfigError);
+    expect(() => loadWorkerConfig({ ...base, OUTBOX_BACKOFF_BASE_MS: "5000", OUTBOX_BACKOFF_MAX_MS: "1000" })).toThrow(
+      ConfigError,
+    );
     expect(() => loadWorkerConfig({ ...base, QUEUE_PREFIX: "bull:melp" })).toThrow(/QUEUE_PREFIX/);
   });
 });

@@ -4,7 +4,14 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import type { ApiResult } from "../../lib/api/result";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { DealKindSchema, type DealDetail, type DealKind, type DealListResponse, type DealSummary, type RegisterRequest } from "@melp/contracts/draft";
+import {
+  DealKindSchema,
+  type DealDetail,
+  type DealKind,
+  type DealListResponse,
+  type DealSummary,
+  type RegisterRequest,
+} from "@melp/contracts/draft";
 import { DealList } from "./deal-list";
 import { DealDetailView, BackButton, DETAIL_HEADING, type DetailAction } from "./deal-detail";
 import { dealsApi, type DealQuery, type DealsApi } from "./deals-api";
@@ -70,7 +77,10 @@ function useNow(): Date {
 /** Search waits for a pause in typing before asking the API. */
 const SEARCH_PAUSE_MS = 300;
 
-type View = Readonly<{ name: "list" }> | Readonly<{ name: "detail"; id: string }> | Readonly<{ name: "register"; kind: DealKind }>;
+type View =
+  | Readonly<{ name: "list" }>
+  | Readonly<{ name: "detail"; id: string }>
+  | Readonly<{ name: "register"; kind: DealKind }>;
 
 /** The view lives in the URL (?deal=… or ?register=…), so it can be linked to and Back works. */
 function useView(): [View, (next: View) => void] {
@@ -95,10 +105,21 @@ function useView(): [View, (next: View) => void] {
  * `stale`: the last refresh could not reach the API, so the copy on screen may
  * be out of date; its actions wait until a refresh succeeds.
  */
-type DetailEntry = Readonly<{ status: "ready"; deal: DealDetail; stale: boolean; /** a read of it is on its way: its actions wait for the answer */ checking: boolean }> | Readonly<{ status: "failed"; failure: FailureKey }>;
+type DetailEntry =
+  | Readonly<{
+      status: "ready";
+      deal: DealDetail;
+      stale: boolean;
+      /** a read of it is on its way: its actions wait for the answer */ checking: boolean;
+    }>
+  | Readonly<{ status: "failed"; failure: FailureKey }>;
 type DetailProblem = Readonly<{ action: DetailAction; failure: FailureKey }>;
 
-const HEADINGS: Readonly<Record<View["name"], string>> = { list: LIST_HEADING, detail: DETAIL_HEADING, register: REGISTER_HEADING };
+const HEADINGS: Readonly<Record<View["name"], string>> = {
+  list: LIST_HEADING,
+  detail: DETAIL_HEADING,
+  register: REGISTER_HEADING,
+};
 
 /** The heading of the view a viewKey names. */
 function headingOf(key: string): string {
@@ -134,7 +155,11 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
       pendingFocus.current = HEADINGS[view.name];
     }
     // only the list can drop a focused row; a detail still loading keeps its own pending heading
-    if (focusIfLost.current && view.name === "list" && (document.activeElement === null || document.activeElement === document.body)) {
+    if (
+      focusIfLost.current &&
+      view.name === "list" &&
+      (document.activeElement === null || document.activeElement === document.body)
+    ) {
       pendingFocus.current = LIST_HEADING;
     }
     focusIfLost.current = false;
@@ -234,7 +259,8 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
     for (const id of detailTickets.current.keys()) nextTicket(id);
     // the open record too, even if its first read has not arrived: it would otherwise wait on a skeleton
     const open = shownView.current.startsWith("detail:") ? shownView.current.slice("detail:".length) : null;
-    const ids = (d: Readonly<Record<string, DetailEntry>>) => (open === null ? Object.keys(d) : [...new Set([...Object.keys(d), open])]);
+    const ids = (d: Readonly<Record<string, DetailEntry>>) =>
+      open === null ? Object.keys(d) : [...new Set([...Object.keys(d), open])];
     setDetails((d) => Object.fromEntries(ids(d).map((id) => [id, { status: "failed", failure }])));
     if (open !== null) pendingFocus.current = DETAIL_HEADING;
   };
@@ -284,9 +310,12 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
     const wait = change.q === undefined ? 0 : SEARCH_PAUSE_MS;
     searchTimer.current = setTimeout(() => void runQuery(next), wait);
   };
-  useEffect(() => () => {
-    if (searchTimer.current !== null) clearTimeout(searchTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (searchTimer.current !== null) clearTimeout(searchTimer.current);
+    },
+    [],
+  );
 
   /*
    * A detail is read again every time it is opened (and on retry), so a
@@ -332,7 +361,8 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
         setDetailProblem((p) => (p[openId]?.failure === "failUnavailable" ? without(p, openId) : p));
       }
       setDetails((d) => {
-        if (result.kind === "ok") return { ...d, [openId]: { status: "ready", deal: result.data, stale: false, checking: false } };
+        if (result.kind === "ok")
+          return { ...d, [openId]: { status: "ready", deal: result.data, stale: false, checking: false } };
         const failure = failureKey(result);
         const shown = d[openId];
         /*
@@ -340,7 +370,8 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
          * A signed-out, denied or missing answer means the record may no longer
          * be the person's to see, so the copy goes.
          */
-        if (failure === "failUnavailable" && shown?.status === "ready") return { ...d, [openId]: { ...shown, stale: true, checking: false } };
+        if (failure === "failUnavailable" && shown?.status === "ready")
+          return { ...d, [openId]: { ...shown, stale: true, checking: false } };
         return { ...d, [openId]: { status: "failed", failure } };
       });
     });
@@ -369,12 +400,13 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
     });
   };
 
-  const markFavorite = (id: string, on: boolean) => setFavoriteBusy((s) => {
-    const next = new Set(s);
-    if (on) next.add(id);
-    else next.delete(id);
-    return next;
-  });
+  const markFavorite = (id: string, on: boolean) =>
+    setFavoriteBusy((s) => {
+      const next = new Set(s);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
 
   /**
    * Shows the star at once; puts back only this record's star if the change
@@ -413,7 +445,11 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
   };
 
   /** Runs one action on a record; its busy state and failure stay with that record. Resolves true on success. */
-  const act = async (id: string, action: DetailAction, call: () => Promise<ApiResult<DealDetail>>): Promise<boolean> => {
+  const act = async (
+    id: string,
+    action: DetailAction,
+    call: () => Promise<ApiResult<DealDetail>>,
+  ): Promise<boolean> => {
     if (inFlight.current.has(id)) return false;
     inFlight.current.add(id);
     nextTicket(id);
@@ -453,9 +489,12 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
    */
   const [drafts, setDrafts] = useState<Readonly<Partial<Record<DealKind, Values>>>>({});
   const draftKind = view.name === "register" ? view.kind : null;
-  const saveDraft = useCallback((values: Values) => {
-    if (draftKind !== null) setDrafts((d) => ({ ...d, [draftKind]: values }));
-  }, [draftKind]);
+  const saveDraft = useCallback(
+    (values: Values) => {
+      if (draftKind !== null) setDrafts((d) => ({ ...d, [draftKind]: values }));
+    },
+    [draftKind],
+  );
   const clearDraft = (kind: DealKind) => setDrafts((d) => without(d, kind));
 
   /**
@@ -485,7 +524,6 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
     go({ name: "list" });
   };
 
-
   // a record's star in the list waits while any request for it is on its way, including one sent from its detail
   const rowBusy = new Set([...favoriteBusy, ...Object.keys(detailBusy)]);
 
@@ -497,7 +535,17 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
    */
   if (view.name === "register") {
     if (listFailure === "failSession" || listFailure === "failDenied") {
-      return <Failed heading={REGISTER_HEADING} title={t(`registerTitle_${view.kind}`)} failure={listFailure} kept="registrationClosed" onBack={back} onRetry={retryList} loading={listLoading} />;
+      return (
+        <Failed
+          heading={REGISTER_HEADING}
+          title={t(`registerTitle_${view.kind}`)}
+          failure={listFailure}
+          kept="registrationClosed"
+          onBack={back}
+          onRetry={retryList}
+          loading={listLoading}
+        />
+      );
     }
     return (
       <RegisterForm
@@ -536,7 +584,16 @@ function Deals({ initial, api }: Readonly<{ initial: DealListResponse | null; ap
       setRetries((n) => n + 1);
     };
     if (entry.status === "failed") {
-      return <Failed heading={DETAIL_HEADING} title={t("detailFailedTitle")} failure={entry.failure} kept="kept" onBack={back} onRetry={retry} />;
+      return (
+        <Failed
+          heading={DETAIL_HEADING}
+          title={t("detailFailedTitle")}
+          failure={entry.failure}
+          kept="kept"
+          onBack={back}
+          onRetry={retry}
+        />
+      );
     }
     const deal = entry.deal;
     return (
@@ -592,7 +649,9 @@ function DetailLoading({ onBack }: Readonly<{ onBack: () => void }>) {
     <div className="grid gap-4">
       <BackButton onBack={onBack} />
       {/* tabIndex -1: focus moves here when the detail opens; it is not a tab stop */}
-      <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[17px] font-semibold">{t("loadingDeal")}</h2>
+      <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[17px] font-semibold">
+        {t("loadingDeal")}
+      </h2>
       <Skeleton />
     </div>
   );
@@ -626,9 +685,15 @@ function Failed({ heading, title, failure, kept, onBack, onRetry, loading = fals
       <BackButton onBack={onBack} />
       <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={heading}>
         {/* focus moves to the heading when the view opens */}
-        <StatePanel kind={failedKind(failure)} live headingId={heading} focusableHeading title={title}
+        <StatePanel
+          kind={failedKind(failure)}
+          live
+          headingId={heading}
+          focusableHeading
+          title={title}
           description={problemText({ t, failure, kept, change: false })}
-          actions={<RetryButton label={tCommon("retry")} busy={loading} busyLabel={t("loading")} onRetry={onRetry} />} />
+          actions={<RetryButton label={tCommon("retry")} busy={loading} busyLabel={t("loading")} onRetry={onRetry} />}
+        />
       </Land>
     </div>
   );

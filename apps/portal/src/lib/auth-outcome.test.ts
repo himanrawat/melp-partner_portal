@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { changePasswordOutcome, readAnswer, signInOutcome, signUpOutcome, type AuthAnswer } from "./auth-outcome";
 
-const answer = (status: number | null, code: string | null = null, field: string | null = null): AuthAnswer => ({ status, code, field });
+const answer = (status: number | null, code: string | null = null, field: string | null = null): AuthAnswer => ({
+  status,
+  code,
+  field,
+});
 const apiError = (code: string, path?: string) => ({
   error: { code, message: "…", requestId: "req-1", ...(path ? { details: [{ path, message: "…" }] } : {}) },
 });
@@ -53,12 +57,16 @@ describe("changePasswordOutcome", () => {
 
 describe("readAnswer", () => {
   it("reads the API's error envelope", () => {
-    expect(readAnswer(409, apiError("company_has_account", "email"))).toEqual(answer(409, "company_has_account", "email"));
+    expect(readAnswer(409, apiError("company_has_account", "email"))).toEqual(
+      answer(409, "company_has_account", "email"),
+    );
     expect(readAnswer(403, apiError("forbidden"))).toEqual(answer(403, "forbidden"));
   });
 
   it("reads Better Auth's error body", () => {
-    expect(readAnswer(403, { code: "ACCOUNT_CLOSED", message: "This account was closed." })).toEqual(answer(403, "ACCOUNT_CLOSED"));
+    expect(readAnswer(403, { code: "ACCOUNT_CLOSED", message: "This account was closed." })).toEqual(
+      answer(403, "ACCOUNT_CLOSED"),
+    );
   });
 
   it("keeps the status when the body is missing or unknown", () => {

@@ -101,10 +101,7 @@ export const ruleVersion = pgTable(
   },
   (t) => [
     unique().on(t.ruleSetId, t.version),
-    check(
-      "rule_version_status_check",
-      sql`${t.status} IN ('draft', 'in_review', 'approved', 'rejected', 'withdrawn')`,
-    ),
+    check("rule_version_status_check", sql`${t.status} IN ('draft', 'in_review', 'approved', 'rejected', 'withdrawn')`),
     check("approver_is_not_author", sql`${t.approvedBy} IS NULL OR ${t.approvedBy} <> ${t.createdBy}`),
     check(
       "approved_is_complete",

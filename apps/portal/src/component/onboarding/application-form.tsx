@@ -4,7 +4,19 @@ import { useRef, useState, type SubmitEvent } from "react";
 import { CircleAlert, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { OnboardingResponse, PartnerTrack } from "@melp/contracts/draft";
-import { SCREENS, SCREEN_SECTIONS, fieldsFor, sectionOf, toAnswers, validateScreen, type FieldDef, type FieldErrors, type ScreenId, type Section, type Values } from "./application-fields";
+import {
+  SCREENS,
+  SCREEN_SECTIONS,
+  fieldsFor,
+  sectionOf,
+  toAnswers,
+  validateScreen,
+  type FieldDef,
+  type FieldErrors,
+  type ScreenId,
+  type Section,
+  type Values,
+} from "./application-fields";
 import { regionFromLanguages } from "./country-region";
 import { useMounted } from "../../components/shared/hooks";
 import { failureKey, type FailureKey, type OnboardingApi } from "./onboarding-api";
@@ -139,15 +151,27 @@ export function ApplicationForm({ tracks, initial, api, onSent, leave, titleId, 
   const errorCount = Object.keys(errors).length;
   const last = screen === "partnership";
   const leaveButton = (
-    <button type="button" className="m-btn m-btn-quiet" onClick={leaveNow} disabled={busy || leaving} aria-busy={leaving}>
+    <button
+      type="button"
+      className="m-btn m-btn-quiet"
+      onClick={leaveNow}
+      disabled={busy || leaving}
+      aria-busy={leaving}
+    >
       <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
       {leave.label}
     </button>
   );
   const footer = (
     <>
-      {index > 0 && <button type="button" className="m-btn" disabled={busy} onClick={() => go("about")}>{t("back")}</button>}
-      <p role="status" className="cb-faint min-w-0 flex-1 text-[12px]">{saveNotice && t(saveNotice === "saved" ? "progressSaved" : "progressNotSaved")}</p>
+      {index > 0 && (
+        <button type="button" className="m-btn" disabled={busy} onClick={() => go("about")}>
+          {t("back")}
+        </button>
+      )}
+      <p role="status" className="cb-faint min-w-0 flex-1 text-[12px]">
+        {saveNotice && t(saveNotice === "saved" ? "progressSaved" : "progressNotSaved")}
+      </p>
       <button type="submit" disabled={busy} aria-busy={busy} className="m-btn m-btn-primary ms-auto px-6">
         {last ? t(busy ? "submitting" : "submit") : t("continue")}
       </button>
@@ -173,7 +197,15 @@ export function ApplicationForm({ tracks, initial, api, onSent, leave, titleId, 
         </p>
       )}
       {SCREEN_SECTIONS[screen].map((section) => (
-        <StepFields key={section} section={section} values={values} errors={errors} tracks={tracks} locked={locked} onChange={setField} />
+        <StepFields
+          key={section}
+          section={section}
+          values={values}
+          errors={errors}
+          tracks={tracks}
+          locked={locked}
+          onChange={setField}
+        />
       ))}
       {last && <Summary values={values} onEdit={() => go("about")} disabled={busy} />}
       {failure && <Problem id={`${FORM_ID}-problem`} failure={failure} />}
@@ -237,15 +269,33 @@ function Field({ section, field, value, error, options, readOnly, onChange }: Fi
   const choices = (options ?? []).map((o) => ({ value: o, label: label(field.key, o) }));
   const notes = (
     <>
-      {hintKey && <span id={`${id}-hint`} className="cb-faint text-[12px]">{t(hintKey)}</span>}
-      {error && <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">{t(errorKey(error, field.type))}</span>}
+      {hintKey && (
+        <span id={`${id}-hint`} className="cb-faint text-[12px]">
+          {t(hintKey)}
+        </span>
+      )}
+      {error && (
+        <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">
+          {t(errorKey(error, field.type))}
+        </span>
+      )}
     </>
   );
 
   if (field.picker) {
     return (
       <div className={`grid min-w-0 content-start gap-1.5 ${span}`}>
-        <ChoiceGroup id={id} name={field.key} legend={t(`field_${field.key}`)} options={choices} value={value} look={field.picker} invalid={Boolean(error)} describedBy={described} onChange={onChange} />
+        <ChoiceGroup
+          id={id}
+          name={field.key}
+          legend={t(`field_${field.key}`)}
+          options={choices}
+          value={value}
+          look={field.picker}
+          invalid={Boolean(error)}
+          describedBy={described}
+          onChange={onChange}
+        />
         {notes}
       </div>
     );
@@ -253,7 +303,9 @@ function Field({ section, field, value, error, options, readOnly, onChange }: Fi
 
   return (
     <div className={`grid min-w-0 content-start gap-1.5 ${span}`}>
-      <label htmlFor={id} className="text-[13px] font-semibold">{t(`field_${field.key}`)}</label>
+      <label htmlFor={id} className="text-[13px] font-semibold">
+        {t(`field_${field.key}`)}
+      </label>
       {field.type === "select" && (
         <SelectMenu
           id={id}
@@ -268,7 +320,13 @@ function Field({ section, field, value, error, options, readOnly, onChange }: Fi
         />
       )}
       {field.type === "textarea" && (
-        <textarea {...common} className="m-input h-auto min-h-28 py-3" dir="auto" value={value} onChange={(e) => onChange(e.target.value)} />
+        <textarea
+          {...common}
+          className="m-input h-auto min-h-28 py-3"
+          dir="auto"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
       )}
       {field.type !== "select" && field.type !== "textarea" && (
         <input
@@ -325,22 +383,31 @@ function Summary({ values, onEdit, disabled }: Readonly<{ values: Values; onEdit
   return (
     <section aria-labelledby={`${FORM_ID}-summary`} className="rounded-2xl p-4 shadow-[inset_0_0_0_1px_var(--cb-line)]">
       <header className="mb-1 flex items-center justify-between gap-3">
-        <h3 id={`${FORM_ID}-summary`} className="text-[13.5px] font-semibold">{t("summaryTitle")}</h3>
+        <h3 id={`${FORM_ID}-summary`} className="text-[13.5px] font-semibold">
+          {t("summaryTitle")}
+        </h3>
         <button type="button" disabled={disabled} className="m-btn h-8 px-3.5 text-[12.5px]" onClick={onEdit}>
           {t("editStep", { step: t("screen_about") })}
         </button>
       </header>
       <dl>
-        {SCREEN_SECTIONS.about.flatMap((section) => fieldsFor(section, values.partnership.track).map((field) => {
-          const raw = values[section][field.key]?.trim() ?? "";
-          const shown = field.type === "select" && raw ? label(field.key, raw) : raw;
-          return (
-            <div key={field.key} className="grid gap-0.5 border-t border-(--cb-line) py-2 text-[13px] first:border-t-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
-              <dt className="cb-muted">{t(`field_${field.key}`)}</dt>
-              <dd className="min-w-0 wrap-break-word font-medium" dir="auto">{shown || <span className="cb-faint">{t("notAnswered")}</span>}</dd>
-            </div>
-          );
-        }))}
+        {SCREEN_SECTIONS.about.flatMap((section) =>
+          fieldsFor(section, values.partnership.track).map((field) => {
+            const raw = values[section][field.key]?.trim() ?? "";
+            const shown = field.type === "select" && raw ? label(field.key, raw) : raw;
+            return (
+              <div
+                key={field.key}
+                className="grid gap-0.5 border-t border-(--cb-line) py-2 text-[13px] first:border-t-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4"
+              >
+                <dt className="cb-muted">{t(`field_${field.key}`)}</dt>
+                <dd className="min-w-0 font-medium wrap-break-word" dir="auto">
+                  {shown || <span className="cb-faint">{t("notAnswered")}</span>}
+                </dd>
+              </div>
+            );
+          }),
+        )}
       </dl>
     </section>
   );

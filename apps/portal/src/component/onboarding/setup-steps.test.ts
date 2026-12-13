@@ -32,7 +32,11 @@ describe("agreement fields", () => {
     const record = sampleOnboarding("agreement", NOW);
     const answers = record.application.status === "approved" ? record.application.answers : null;
     const values = agreementPrefill(answers);
-    expect(values).toMatchObject({ legalName: "Quayside Studios", signerName: "Mira Okafor", signerTitle: "Head of partnerships" });
+    expect(values).toMatchObject({
+      legalName: "Quayside Studios",
+      signerName: "Mira Okafor",
+      signerTitle: "Head of partnerships",
+    });
     expect(validateAgreement(values)).toEqual({ address: "required", city: "required", postalCode: "required" });
     const complete = { ...values, address: " 1 Harbour Row ", city: "London", postalCode: "E14 5AB" };
     expect(validateAgreement(complete)).toEqual({});
@@ -42,8 +46,16 @@ describe("agreement fields", () => {
 
 describe("payout fields", () => {
   it("checks account numbers against the contract", () => {
-    const values = { holder: "Quayside Studios Ltd", taxId: "GB123456789", account: "GB29 NWBK 6016 1331 9268 19", bankCode: "NWBKGB2L" };
+    const values = {
+      holder: "Quayside Studios Ltd",
+      taxId: "GB123456789",
+      account: "GB29 NWBK 6016 1331 9268 19",
+      bankCode: "NWBKGB2L",
+    };
     expect(validatePayout(values)).toEqual({});
-    expect(validatePayout({ ...values, account: "12", bankCode: "" })).toEqual({ account: "invalid", bankCode: "required" });
+    expect(validatePayout({ ...values, account: "12", bankCode: "" })).toEqual({
+      account: "invalid",
+      bankCode: "required",
+    });
   });
 });

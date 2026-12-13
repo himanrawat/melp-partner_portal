@@ -46,15 +46,17 @@ export const EarningStatusSchema = z.enum(["accrued", "eligible", "held", "paid"
 export type EarningStatus = z.infer<typeof EarningStatusSchema>;
 
 /** One currency's totals; every amount is in that currency. */
-export const CurrencyTotalsSchema = z.strictObject({
-  currency: CurrencyCodeSchema,
-  accrued: MoneySchema,
-  eligible: MoneySchema,
-  held: MoneySchema,
-  paid: MoneySchema,
-}).refine((t) => [t.accrued, t.eligible, t.held, t.paid].every((m) => m.currency === t.currency), {
-  message: "every total is in the row's currency",
-});
+export const CurrencyTotalsSchema = z
+  .strictObject({
+    currency: CurrencyCodeSchema,
+    accrued: MoneySchema,
+    eligible: MoneySchema,
+    held: MoneySchema,
+    paid: MoneySchema,
+  })
+  .refine((t) => [t.accrued, t.eligible, t.held, t.paid].every((m) => m.currency === t.currency), {
+    message: "every total is in the row's currency",
+  });
 export type CurrencyTotals = z.infer<typeof CurrencyTotalsSchema>;
 
 /**
@@ -66,7 +68,9 @@ export type CurrencyTotals = z.infer<typeof CurrencyTotalsSchema>;
 export const EarningsTotalsSchema = z.discriminatedUnion("reconciliation", [
   z.strictObject({
     reconciliation: z.literal("reconciled"),
-    currencies: z.array(CurrencyTotalsSchema).refine((rows) => new Set(rows.map((r) => r.currency)).size === rows.length, { message: "each currency once" }),
+    currencies: z
+      .array(CurrencyTotalsSchema)
+      .refine((rows) => new Set(rows.map((r) => r.currency)).size === rows.length, { message: "each currency once" }),
     refreshedAt: Timestamp,
   }),
   z.strictObject({
@@ -131,29 +135,47 @@ export const ReversedEntrySchema = z.strictObject({
 });
 export type ReversedEntry = z.infer<typeof ReversedEntrySchema>;
 
-export const LedgerEntrySchema = z.strictObject({
-  id: z.uuid(),
-  reference: EntryReference,
-  postedAt: Timestamp,
-  amount: SignedMoneySchema,
-  status: EarningStatusSchema,
-  source: EarningSourceSchema,
-  next: NextStepSchema,
-  /**
-   * The entry this one reverses, for a correction: enough for the partner to
-   * tell it apart from other entries for the same source, even when it is on
-   * another page.
-   */
-  reversalOf: ReversedEntrySchema.nullable(),
-}).refine((e) => NEXT_STEPS_FOR_STATUS[e.status].includes(e.next.kind), {
-  message: "the next step must fit the status",
-}).refine((e) => e.amount.amountMinor.startsWith("-") === (e.reversalOf !== null), {
-  message: "an amount is negative exactly when it reverses an earlier entry",
-}).refine((e) => e.reversalOf === null || (e.reversalOf.id !== e.id && e.reversalOf.reference !== e.reference && Date.parse(e.reversalOf.postedAt) <= Date.parse(e.postedAt)), {
-  message: "an entry reverses another, earlier entry",
-}).refine((e) => e.reversalOf === null || (e.reversalOf.amount.currency === e.amount.currency && `-${e.reversalOf.amount.amountMinor}` === e.amount.amountMinor), {
-  message: "a correction is the exact negative of the entry it reverses, in its currency",
-});
+export const LedgerEntrySchema = z
+  .strictObject({
+    id: z.uuid(),
+    reference: EntryReference,
+    postedAt: Timestamp,
+    amount: SignedMoneySchema,
+    status: EarningStatusSchema,
+    source: EarningSourceSchema,
+    next: NextStepSchema,
+    /**
+     * The entry this one reverses, for a correction: enough for the partner to
+     * tell it apart from other entries for the same source, even when it is on
+     * another page.
+     */
+    reversalOf: ReversedEntrySchema.nullable(),
+  })
+  .refine((e) => NEXT_STEPS_FOR_STATUS[e.status].includes(e.next.kind), {
+    message: "the next step must fit the status",
+  })
+  .refine((e) => e.amount.amountMinor.startsWith("-") === (e.reversalOf !== null), {
+    message: "an amount is negative exactly when it reverses an earlier entry",
+  })
+  .refine(
+    (e) =>
+      e.reversalOf === null ||
+      (e.reversalOf.id !== e.id &&
+        e.reversalOf.reference !== e.reference &&
+        Date.parse(e.reversalOf.postedAt) <= Date.parse(e.postedAt)),
+    {
+      message: "an entry reverses another, earlier entry",
+    },
+  )
+  .refine(
+    (e) =>
+      e.reversalOf === null ||
+      (e.reversalOf.amount.currency === e.amount.currency &&
+        `-${e.reversalOf.amount.amountMinor}` === e.amount.amountMinor),
+    {
+      message: "a correction is the exact negative of the entry it reverses, in its currency",
+    },
+  );
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>;
 
 /** GET /ledger — newest first, a page at a time; `nextCursor` is null on the last page. */
@@ -168,28 +190,33 @@ export const PayoutStatusSchema = z.enum(["preparing", "scheduled", "paid", "fai
 export type PayoutStatus = z.infer<typeof PayoutStatusSchema>;
 
 /** A payout of eligible earnings for one period and currency; prepared manually in Phase 1. */
-export const PayoutSchema = z.strictObject({
-  id: z.uuid(),
-  periodStart: Day,
-  periodEnd: Day,
-  amount: MoneySchema,
-  status: PayoutStatusSchema,
-  /** The day the payout is sent, once scheduled. */
-  scheduledOn: Day.nullable(),
-  paidOn: Day.nullable(),
-  /** Melp's payment reference, once paid. */
-  reference: z.string().min(1).nullable(),
-  /** Why a payout failed; the money stays eligible for the next run. */
-  failure: z.enum(["bank_rejected", "verification", "other"]).nullable(),
-}).refine((p) => p.periodStart <= p.periodEnd, {
-  message: "a period starts before it ends",
-}).refine((p) => p.status === "paid" || (p.status === "scheduled") === (p.scheduledOn !== null), {
-  message: "a scheduled payout has a send day; one still preparing or failed has none",
-}).refine((p) => (p.status === "paid") === (p.paidOn !== null) && (p.status === "paid") === (p.reference !== null), {
-  message: "a paid payout, and only a paid one, has a paid day and Melp's payment reference",
-}).refine((p) => (p.status === "failed") === (p.failure !== null), {
-  message: "only a failed payout has a failure reason",
-});
+export const PayoutSchema = z
+  .strictObject({
+    id: z.uuid(),
+    periodStart: Day,
+    periodEnd: Day,
+    amount: MoneySchema,
+    status: PayoutStatusSchema,
+    /** The day the payout is sent, once scheduled. */
+    scheduledOn: Day.nullable(),
+    paidOn: Day.nullable(),
+    /** Melp's payment reference, once paid. */
+    reference: z.string().min(1).nullable(),
+    /** Why a payout failed; the money stays eligible for the next run. */
+    failure: z.enum(["bank_rejected", "verification", "other"]).nullable(),
+  })
+  .refine((p) => p.periodStart <= p.periodEnd, {
+    message: "a period starts before it ends",
+  })
+  .refine((p) => p.status === "paid" || (p.status === "scheduled") === (p.scheduledOn !== null), {
+    message: "a scheduled payout has a send day; one still preparing or failed has none",
+  })
+  .refine((p) => (p.status === "paid") === (p.paidOn !== null) && (p.status === "paid") === (p.reference !== null), {
+    message: "a paid payout, and only a paid one, has a paid day and Melp's payment reference",
+  })
+  .refine((p) => (p.status === "failed") === (p.failure !== null), {
+    message: "only a failed payout has a failure reason",
+  });
 export type Payout = z.infer<typeof PayoutSchema>;
 
 /** GET /payouts — newest first. */
@@ -220,30 +247,43 @@ const TermsVersionBase = {
  * One approved terms version that has started. The API never sends a draft,
  * an unapproved version or one whose start day is still ahead.
  */
-export const TermsVersionSchema = z.discriminatedUnion("kind", [
-  z.strictObject({
-    ...TermsVersionBase,
-    kind: z.literal("commission"),
-    /** Each rate as the commission schedule labels it. */
-    rates: z.array(z.strictObject({ id: z.string().min(1), label: z.string().min(1), bps: Bps })).min(1).refine(uniqueIds, { message: "each rate once" }),
-  }),
-  z.strictObject({
-    ...TermsVersionBase,
-    kind: z.literal("payout_policy"),
-    minimum: MoneySchema,
-    cadence: z.enum(["monthly", "quarterly"]),
-    refundHoldDays: z.int().min(0),
-  }),
-]).refine((v) => v.effectiveTo === null || v.effectiveFrom < v.effectiveTo, {
-  message: "a version ends after it starts",
-});
+export const TermsVersionSchema = z
+  .discriminatedUnion("kind", [
+    z.strictObject({
+      ...TermsVersionBase,
+      kind: z.literal("commission"),
+      /** Each rate as the commission schedule labels it. */
+      rates: z
+        .array(z.strictObject({ id: z.string().min(1), label: z.string().min(1), bps: Bps }))
+        .min(1)
+        .refine(uniqueIds, { message: "each rate once" }),
+    }),
+    z.strictObject({
+      ...TermsVersionBase,
+      kind: z.literal("payout_policy"),
+      minimum: MoneySchema,
+      cadence: z.enum(["monthly", "quarterly"]),
+      refundHoldDays: z.int().min(0),
+    }),
+  ])
+  .refine((v) => v.effectiveTo === null || v.effectiveFrom < v.effectiveTo, {
+    message: "a version ends after it starts",
+  });
 export type TermsVersion = z.infer<typeof TermsVersionSchema>;
 
 /** GET /my-terms — current versions first. */
-export const MyTermsResponseSchema = z.strictObject({
-  versions: z.array(TermsVersionSchema).refine(uniqueIds, { message: "each version once" }),
-  refreshedAt: Timestamp,
-}).refine((r) => r.versions.every((v) => v.effectiveFrom <= dayOf(r.refreshedAt) && Date.parse(v.approvedAt) <= Date.parse(r.refreshedAt)), {
-  message: "only approved versions that have started",
-});
+export const MyTermsResponseSchema = z
+  .strictObject({
+    versions: z.array(TermsVersionSchema).refine(uniqueIds, { message: "each version once" }),
+    refreshedAt: Timestamp,
+  })
+  .refine(
+    (r) =>
+      r.versions.every(
+        (v) => v.effectiveFrom <= dayOf(r.refreshedAt) && Date.parse(v.approvedAt) <= Date.parse(r.refreshedAt),
+      ),
+    {
+      message: "only approved versions that have started",
+    },
+  );
 export type MyTermsResponse = z.infer<typeof MyTermsResponseSchema>;

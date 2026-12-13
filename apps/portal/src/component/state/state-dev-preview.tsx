@@ -22,18 +22,34 @@ const SPLIT_SAMPLE = STATE_PREVIEW.find((copy) => copy.kind === "empty");
 function Actions({ copy }: Readonly<{ copy: StatePreviewCopy }>) {
   return (
     <>
-      <button type="button" className={BUTTON[copy.tone]}>{copy.primary}</button>
-      {copy.secondary ? <button type="button" className="m-btn m-btn-quiet">{copy.secondary}</button> : null}
+      <button type="button" className={BUTTON[copy.tone]}>
+        {copy.primary}
+      </button>
+      {copy.secondary ? (
+        <button type="button" className="m-btn m-btn-quiet">
+          {copy.secondary}
+        </button>
+      ) : null}
     </>
   );
 }
 
-function Segmented<T extends string>({ label, options, value, onChange }: Readonly<{ label: string; options: readonly T[]; value: T; onChange: (v: T) => void }>) {
+function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: Readonly<{ label: string; options: readonly T[]; value: T; onChange: (v: T) => void }>) {
   return (
     <div role="group" aria-label={label} className="flex gap-1 rounded-full bg-(--cb-well) p-1">
       {options.map((option) => (
-        <button key={option} type="button" aria-pressed={option === value} onClick={() => onChange(option)}
-          className={`h-9 rounded-full px-3.5 text-[13px] font-medium capitalize ${option === value ? "bg-(--cb-surface) shadow-[inset_0_0_0_1px_var(--cb-line)]" : "cb-muted"}`}>
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === value}
+          onClick={() => onChange(option)}
+          className={`h-9 rounded-full px-3.5 text-[13px] font-medium capitalize ${option === value ? "bg-(--cb-surface) shadow-[inset_0_0_0_1px_var(--cb-line)]" : "cb-muted"}`}
+        >
           {option}
         </button>
       ))}
@@ -49,7 +65,7 @@ export function StateDevPreview() {
       <style>{STYLE}</style>
       <header className="mx-auto mb-8 flex max-w-6xl flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="cb-faint text-xs font-bold uppercase tracking-[0.16em]">component/state · dev preview</p>
+          <p className="cb-faint text-xs font-bold tracking-[0.16em] uppercase">component/state · dev preview</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em]">StatePanel</h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -60,15 +76,27 @@ export function StateDevPreview() {
       <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {STATE_PREVIEW.map((copy) => (
           <section key={copy.kind} aria-label={copy.label} className="cb-pane flex flex-col gap-3 p-5">
-            <p className="cb-faint text-[11px] font-bold uppercase tracking-[0.14em]">{copy.label}</p>
-            <StatePanel kind={copy.kind} title={copy.title} description={copy.description} detail={copy.detail} actions={<Actions copy={copy} />} />
+            <p className="cb-faint text-[11px] font-bold tracking-[0.14em] uppercase">{copy.label}</p>
+            <StatePanel
+              kind={copy.kind}
+              title={copy.title}
+              description={copy.description}
+              detail={copy.detail}
+              actions={<Actions copy={copy} />}
+            />
           </section>
         ))}
       </div>
-      <h2 className="mx-auto mb-4 mt-10 max-w-6xl text-lg font-semibold">Split layout, for wide panes</h2>
+      <h2 className="mx-auto mt-10 mb-4 max-w-6xl text-lg font-semibold">Split layout, for wide panes</h2>
       {SPLIT_SAMPLE ? (
         <div className="cb-pane mx-auto max-w-6xl p-8">
-          <StatePanel kind={SPLIT_SAMPLE.kind} headingLevel={3} title={SPLIT_SAMPLE.title} description={SPLIT_SAMPLE.description} actions={<Actions copy={SPLIT_SAMPLE} />} />
+          <StatePanel
+            kind={SPLIT_SAMPLE.kind}
+            headingLevel={3}
+            title={SPLIT_SAMPLE.title}
+            description={SPLIT_SAMPLE.description}
+            actions={<Actions copy={SPLIT_SAMPLE} />}
+          />
         </div>
       ) : null}
     </div>

@@ -12,7 +12,9 @@ export type BlockVerifier = (eventId: string, consumer: string) => Promise<boole
 export const blockVerifier =
   (pool: { query: (text: string, values: unknown[]) => Promise<{ rowCount: number | null }> }): BlockVerifier =>
   async (eventId, consumer) =>
-    ((await pool.query("SELECT 1 FROM outbox_consumer_block WHERE event_id = $1 AND consumer = $2", [eventId, consumer])).rowCount ?? 0) > 0;
+    ((
+      await pool.query("SELECT 1 FROM outbox_consumer_block WHERE event_id = $1 AND consumer = $2", [eventId, consumer])
+    ).rowCount ?? 0) > 0;
 
 /** Injection token: every consumer this worker process runs. Empty until the first consumer (4b). */
 export const OUTBOX_CONSUMERS = Symbol("OUTBOX_CONSUMERS");
@@ -105,7 +107,9 @@ export class ConsumerHost {
         prefix: this.options.prefix,
         concurrency: this.options.concurrency,
       });
-      worker.on("error", (error) => this.logger.error({ msg: "consumer worker error", consumer: consumer.name, errorType: errorType(error) }));
+      worker.on("error", (error) =>
+        this.logger.error({ msg: "consumer worker error", consumer: consumer.name, errorType: errorType(error) }),
+      );
       this.workers.push(worker);
     }
   }

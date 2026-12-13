@@ -4,7 +4,16 @@
  * so every palette and theme recolours the illustrations without new assets.
  */
 
-export const STATE_KINDS = ["empty", "noResults", "loadFailed", "noAccess", "notFound", "locked", "pending", "success"] as const;
+export const STATE_KINDS = [
+  "empty",
+  "noResults",
+  "loadFailed",
+  "noAccess",
+  "notFound",
+  "locked",
+  "pending",
+  "success",
+] as const;
 export type StateKind = (typeof STATE_KINDS)[number];
 
 export type StateTone = "primary" | "danger" | "warning" | "success";

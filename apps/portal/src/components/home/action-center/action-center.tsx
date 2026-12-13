@@ -50,13 +50,28 @@ const HEADING_ID = "home-actions";
 export const ACTION_CENTER_ID = "home-actions-card";
 
 /** Home's Action Center: what needs the partner, what waits on Melp, and what is suggested. */
-export function ActionCenter({ state, role, pages, i = 0, className = "col-span-12", onRetry, emptyContext = "default" }: Props) {
+export function ActionCenter({
+  state,
+  role,
+  pages,
+  i = 0,
+  className = "col-span-12",
+  onRetry,
+  emptyContext = "default",
+}: Props) {
   const t = useTranslations("Actions");
   return (
-    <Land i={i} id={ACTION_CENTER_ID} className={`cb-pane scroll-mt-24 p-5 max-sm:p-4 ${className}`} aria-labelledby={HEADING_ID}>
+    <Land
+      i={i}
+      id={ACTION_CENTER_ID}
+      className={`cb-pane scroll-mt-24 p-5 max-sm:p-4 ${className}`}
+      aria-labelledby={HEADING_ID}
+    >
       <header className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id={HEADING_ID} className="text-[17px] font-semibold tracking-[-0.015em]">{t("title")}</h2>
+          <h2 id={HEADING_ID} className="text-[17px] font-semibold tracking-[-0.015em]">
+            {t("title")}
+          </h2>
           <p className="cb-faint text-[12.5px]">{t("subtitle")}</p>
         </div>
         <Freshness state={state} />
@@ -71,17 +86,38 @@ function Freshness({ state }: Readonly<{ state: ActionsState }>) {
   const fmt = useDateFormat();
   if (state.status !== "ready" || state.data === null) return null;
   const { refreshedAt } = state.data;
-  return <p className="cb-faint text-[12px]"><time dateTime={refreshedAt}>{t("refreshed", { time: fmt.moment(refreshedAt) })}</time></p>;
+  return (
+    <p className="cb-faint text-[12px]">
+      <time dateTime={refreshedAt}>{t("refreshed", { time: fmt.moment(refreshedAt) })}</time>
+    </p>
+  );
 }
 
-function Body({ state, role, pages, onRetry, emptyContext }: Readonly<{ state: ActionsState; role: PartnerRole; pages: readonly PageId[]; onRetry?: () => void; emptyContext: EmptyContext }>) {
+function Body({
+  state,
+  role,
+  pages,
+  onRetry,
+  emptyContext,
+}: Readonly<{
+  state: ActionsState;
+  role: PartnerRole;
+  pages: readonly PageId[];
+  onRetry?: () => void;
+  emptyContext: EmptyContext;
+}>) {
   if (state.status === "loading") return <Skeleton />;
   if (state.status === "error") return <Unavailable lastRefreshedAt={state.lastRefreshedAt} onRetry={onRetry} />;
-  if (state.data === null || state.data.items.length === 0) return <Empty copy={emptyCopy(state.data !== null, emptyContext)} />;
+  if (state.data === null || state.data.items.length === 0)
+    return <Empty copy={emptyCopy(state.data !== null, emptyContext)} />;
   return <Groups items={orderActions(state.data.items, role)} pages={pages} role={role} />;
 }
 
-function Groups({ items, pages, role }: Readonly<{ items: readonly ActionItem[]; pages: readonly PageId[]; role: PartnerRole }>) {
+function Groups({
+  items,
+  pages,
+  role,
+}: Readonly<{ items: readonly ActionItem[]; pages: readonly PageId[]; role: PartnerRole }>) {
   const t = useTranslations("Actions");
   // items are ordered by kind first, so list position is also reading order
   const position = new Map(items.map((a, n) => [a.id, n]));
@@ -93,11 +129,24 @@ function Groups({ items, pages, role }: Readonly<{ items: readonly ActionItem[];
         const id = `${HEADING_ID}-${kind}`;
         return (
           <section key={kind} aria-labelledby={id}>
-            <h3 id={id} className="cb-faint mb-1 flex items-center gap-2 text-[11.5px] font-bold uppercase tracking-[0.12em]">
-              {t(`kind_${kind}`)}<span className="cb-well rounded-full px-2 py-px text-[11px] tracking-normal">{t("count", { count: group.length })}</span>
+            <h3
+              id={id}
+              className="cb-faint mb-1 flex items-center gap-2 text-[11.5px] font-bold tracking-[0.12em] uppercase"
+            >
+              {t(`kind_${kind}`)}
+              <span className="cb-well rounded-full px-2 py-px text-[11px] tracking-normal">
+                {t("count", { count: group.length })}
+              </span>
             </h3>
             <ul className="grid">
-              {group.map((item) => <Row key={item.id} item={item} target={targetOf(item.module, pages, role)} delay={0.25 + (position.get(item.id) ?? 0) * 0.05} />)}
+              {group.map((item) => (
+                <Row
+                  key={item.id}
+                  item={item}
+                  target={targetOf(item.module, pages, role)}
+                  delay={0.25 + (position.get(item.id) ?? 0) * 0.05}
+                />
+              ))}
             </ul>
           </section>
         );
@@ -142,19 +191,33 @@ function Row({ item, target, delay }: Readonly<{ item: ActionItem; target: Targe
       transition={{ duration: 0.6, ease: EXPO, delay }}
     >
       <div className="min-w-0">
-        <h4 className="wrap-break-word text-[14px] font-semibold" dir="auto">{t(`${item.type}.title`, args)}</h4>
+        <h4 className="text-[14px] font-semibold wrap-break-word" dir="auto">
+          {t(`${item.type}.title`, args)}
+        </h4>
         <p className="cb-muted mt-0.5 text-[12.5px] leading-relaxed">{t(`${item.type}.body`, args)}</p>
         <p className="cb-faint mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[12px]">
-          <span><Owner owner={item.owner} /></span>
-          {item.dueAt && <span><time dateTime={item.dueAt}>{t(dueKey, { date: fmt.day(item.dueAt) })}</time></span>}
+          <span>
+            <Owner owner={item.owner} />
+          </span>
+          {item.dueAt && (
+            <span>
+              <time dateTime={item.dueAt}>{t(dueKey, { date: fmt.day(item.dueAt) })}</time>
+            </span>
+          )}
         </p>
       </div>
       {target ? (
-        <Link href={target.href} className="inline-flex items-center gap-1 self-center whitespace-nowrap text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px]">
-          {t("open", { section: tNav(target.section) })}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+        <Link
+          href={target.href}
+          className="inline-flex items-center gap-1 self-center text-[12.5px] font-semibold whitespace-nowrap underline decoration-(--cb-line-2) underline-offset-[3px]"
+        >
+          {t("open", { section: tNav(target.section) })}
+          <ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
         </Link>
       ) : (
-        <span className="cb-well cb-faint self-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold">{t("comingSoon")}</span>
+        <span className="cb-well cb-faint self-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap">
+          {t("comingSoon")}
+        </span>
       )}
     </motion.li>
   );
@@ -193,7 +256,16 @@ function emptyCopy(connected: boolean, context: EmptyContext): EmptyCopy {
 
 function Empty({ copy }: Readonly<{ copy: EmptyCopy }>) {
   const t = useTranslations("Actions");
-  return <StatePanel kind="empty" size="compact" headingLevel={3} className="py-2" title={t(copy.title)} description={t(copy.body)} />;
+  return (
+    <StatePanel
+      kind="empty"
+      size="compact"
+      headingLevel={3}
+      className="py-2"
+      title={t(copy.title)}
+      description={t(copy.body)}
+    />
+  );
 }
 
 function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: string | null; onRetry?: () => void }>) {
@@ -204,16 +276,20 @@ function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: s
     <StatePanel
       kind="loadFailed"
       size="compact"
-     
+
       headingLevel={3}
       live
       className="py-2"
       title={t("errorTitle")}
       description={t("errorBody")}
       actions={onRetry ? <RetryButton label={tCommon("retry")} onRetry={onRetry} /> : undefined}
-      detail={lastRefreshedAt === null
-        ? t("neverRefreshed")
-        : <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>}
+      detail={
+        lastRefreshedAt === null ? (
+          t("neverRefreshed")
+        ) : (
+          <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>
+        )
+      }
     />
   );
 }
@@ -224,7 +300,9 @@ function Skeleton() {
   const t = useTranslations("Actions");
   return (
     <div>
-      <p className="sr-only" role="status">{t("loading")}</p>
+      <p className="sr-only" role="status">
+        {t("loading")}
+      </p>
       <ul className="grid" aria-hidden="true">
         {SKELETON_ROWS.map((id) => (
           <li key={id} className="grid gap-2 border-t border-(--cb-line) py-4 first:border-t-0">

@@ -32,13 +32,30 @@ export function useFinance(): FinanceState {
 const EMPTY_POINT: SeriesPoint = { d: new Date(0), l: "", fiat: 0, stocks: 0, crypto: 0 };
 
 /** Holds the period and currency, the derived series and the shared tooltip. */
-export function FinanceProvider({ data, period, currency, children }: Readonly<{ data: FinanceBentoData; period: Period; currency: Currency; children: ReactNode }>) {
+export function FinanceProvider({
+  data,
+  period,
+  currency,
+  children,
+}: Readonly<{ data: FinanceBentoData; period: Period; currency: Currency; children: ReactNode }>) {
   const reduce = usePrefersReducedMotion();
   const [tip, setTip] = useState<{ x: number; y: number; title: string; rows: TipRow[] } | null>(null);
-  const tipApi = useMemo<TipApi>(() => ({ show: (x, y, title, rows) => setTip({ x, y, title, rows }), hide: () => setTip(null) }), []);
+  const tipApi = useMemo<TipApi>(
+    () => ({ show: (x, y, title, rows) => setTip({ x, y, title, rows }), hide: () => setTip(null) }),
+    [],
+  );
   const series = useMemo(() => buildSeries(data.history, period), [data.history, period]);
   const value = useMemo<FinanceState>(
-    () => ({ data, period, currency, money: moneyFormatter(currency), series, latest: series.at(-1) ?? EMPTY_POINT, reduce, tip: tipApi }),
+    () => ({
+      data,
+      period,
+      currency,
+      money: moneyFormatter(currency),
+      series,
+      latest: series.at(-1) ?? EMPTY_POINT,
+      reduce,
+      tip: tipApi,
+    }),
     [data, period, currency, series, reduce, tipApi],
   );
   return (
@@ -55,7 +72,8 @@ function Tooltip({ tip }: Readonly<{ tip: { x: number; y: number; title: string;
   useLayoutEffect(() => {
     if (!tip || !box.current) return;
     const r = box.current.getBoundingClientRect();
-    let left = tip.x + 16, top = tip.y - r.height - 14;
+    let left = tip.x + 16,
+      top = tip.y - r.height - 14;
     if (left + r.width > window.innerWidth - 8) left = tip.x - r.width - 16;
     if (top < 8) top = tip.y + 16;
     setPos({ left, top });

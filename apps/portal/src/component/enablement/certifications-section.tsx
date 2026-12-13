@@ -19,28 +19,56 @@ export type CertificationsRead =
  * The member's certifications, read apart from the courses: a failed read
  * here leaves every course and its completion on screen.
  */
-export function CertificationsSection({ read, onRetry, onRetryStale }: Readonly<{ read: CertificationsRead; onRetry: () => void; onRetryStale: () => void }>) {
+export function CertificationsSection({
+  read,
+  onRetry,
+  onRetryStale,
+}: Readonly<{ read: CertificationsRead; onRetry: () => void; onRetryStale: () => void }>) {
   const t = useTranslations("Enablement");
   const tCommon = useTranslations("Common");
   return (
-    <Land i={2} className="cb-pane grid gap-3 p-5 max-sm:p-4" aria-labelledby={HEADING.certifications} aria-busy={read.status === "loading"}>
+    <Land
+      i={2}
+      className="cb-pane grid gap-3 p-5 max-sm:p-4"
+      aria-labelledby={HEADING.certifications}
+      aria-busy={read.status === "loading"}
+    >
       <header className="flex flex-wrap items-center justify-between gap-2">
         {/* tabIndex -1: focus moves here after Try again; it is not a tab stop */}
-        <h2 id={HEADING.certifications} tabIndex={-1} className="text-[15px] font-semibold">{t("certificationsTitle")}</h2>
+        <h2 id={HEADING.certifications} tabIndex={-1} className="text-[15px] font-semibold">
+          {t("certificationsTitle")}
+        </h2>
         {read.status === "ready" && <Freshness at={read.data.refreshedAt} />}
       </header>
       {read.status === "loading" && <Placeholder label={t("loadingCertifications")} rows={2} />}
       {read.status === "failed" && (
-        <StatePanel kind="loadFailed" size="compact" headingLevel={3} live title={t("certificationsFailedTitle")} description={`${t(read.failure)} ${t("progressKept")}`}
-          actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
+        <StatePanel
+          kind="loadFailed"
+          size="compact"
+          headingLevel={3}
+          live
+          title={t("certificationsFailedTitle")}
+          description={`${t(read.failure)} ${t("progressKept")}`}
+          actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />}
+        />
       )}
-      {read.status === "ready" && read.stale !== undefined && <StaleNotice failure={read.stale} onRetry={onRetryStale} />}
+      {read.status === "ready" && read.stale !== undefined && (
+        <StaleNotice failure={read.stale} onRetry={onRetryStale} />
+      )}
       {read.status === "ready" && read.data.items.length === 0 && (
-        <StatePanel kind="empty" size="compact" headingLevel={3} title={t("noCertificationsTitle")} description={t("noCertificationsBody")} />
+        <StatePanel
+          kind="empty"
+          size="compact"
+          headingLevel={3}
+          title={t("noCertificationsTitle")}
+          description={t("noCertificationsBody")}
+        />
       )}
       {read.status === "ready" && read.data.items.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {read.data.items.map((c) => <CertificationCard key={c.id} certification={c} />)}
+          {read.data.items.map((c) => (
+            <CertificationCard key={c.id} certification={c} />
+          ))}
         </ul>
       )}
     </Land>
@@ -56,14 +84,22 @@ function CertificationCard({ certification }: Readonly<{ certification: Certific
       <div className="flex items-start gap-2.5">
         <Award size={18} strokeWidth={1.6} aria-hidden="true" className="mt-0.5 flex-none" />
         <div className="grid min-w-0 gap-0.5">
-          <h3 className="text-[14px] font-semibold leading-snug" dir="auto">{c.name}</h3>
+          <h3 className="text-[14px] leading-snug font-semibold" dir="auto">
+            {c.name}
+          </h3>
           <p className="cb-muted text-[12.5px]">{t(`cert_${c.status}`)}</p>
         </div>
       </div>
-      <ProgressLine done={c.coursesDone} total={c.coursesTotal} label={t("coursesProgress", { done: c.coursesDone, total: c.coursesTotal })} />
+      <ProgressLine
+        done={c.coursesDone}
+        total={c.coursesTotal}
+        label={t("coursesProgress", { done: c.coursesDone, total: c.coursesTotal })}
+      />
       <ul className="cb-faint grid gap-0.5 text-[12px]">
         {c.earnedOn !== null && <li>{t("earnedOn", { date: fmt.calendarDay(c.earnedOn) })}</li>}
-        {c.expiresOn !== null && <li>{t(c.status === "expired" ? "expiredOn" : "expiresOn", { date: fmt.calendarDay(c.expiresOn) })}</li>}
+        {c.expiresOn !== null && (
+          <li>{t(c.status === "expired" ? "expiredOn" : "expiresOn", { date: fmt.calendarDay(c.expiresOn) })}</li>
+        )}
       </ul>
       {c.certificate !== null && <CertificateLink certificate={c.certificate} name={c.name} />}
     </li>
@@ -77,7 +113,11 @@ function CertificateLink({ certificate, name }: Readonly<{ certificate: Certific
     case "ready":
       return (
         <a href={certificate.url} target="_blank" rel="noopener noreferrer" className="m-btn w-fit">
-          <Download size={14} aria-hidden="true" />{t("downloadCertificate")}<span className="sr-only">: {name}, {t("opensInNewTab")}</span>
+          <Download size={14} aria-hidden="true" />
+          {t("downloadCertificate")}
+          <span className="sr-only">
+            : {name}, {t("opensInNewTab")}
+          </span>
         </a>
       );
     case "pending":

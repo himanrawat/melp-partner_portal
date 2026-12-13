@@ -20,7 +20,8 @@ import { IdentityService } from "../identity/identity.public.js";
 const { organization, organizationMembership, permissionGrant } = schema;
 const ADMIN_ROLE = "partner_admin";
 
-const membersNotAllowed = () => new ApiError("conflict", "Melp hasn't allowed this organization more members. Contact Melp.");
+const membersNotAllowed = () =>
+  new ApiError("conflict", "Melp hasn't allowed this organization more members. Contact Melp.");
 const noJoinRequest = () => new ApiError("not_found", "There is no such join request.");
 const noBasicMember = () => new ApiError("not_found", "There is no such member, or Melp manages their role.");
 const emailProblem = (message: string) => new ApiError("conflict", message, [{ path: "email", message }]);
@@ -55,17 +56,27 @@ export class TeamService {
     const org = await this.database.withTenant(ctx, (tx) => this.organizationOf(tx, ctx));
     if (!org.allowMembers) throw membersNotAllowed();
     if (companyDomainOf(input.email) !== org.emailDomain) {
-      throw emailProblem(org.emailDomain === null
-        ? "Use a personal email address: this organization has no company domain."
-        : `Use an email address at ${org.emailDomain}.`);
+      throw emailProblem(
+        org.emailDomain === null
+          ? "Use a personal email address: this organization has no company domain."
+          : `Use an email address at ${org.emailDomain}.`,
+      );
     }
-    if (await this.accounts.userIdByEmail(input.email)) throw emailProblem("An account with this email already exists.");
+    if (await this.accounts.userIdByEmail(input.email))
+      throw emailProblem("An account with this email already exists.");
 
     const temporaryPassword = newTemporaryPassword();
-    const userId = await this.accounts.createCredentialUser({ ...input, password: temporaryPassword, approvalStatus: "approved", mustChangePassword: true });
+    const userId = await this.accounts.createCredentialUser({
+      ...input,
+      password: temporaryPassword,
+      approvalStatus: "approved",
+      mustChangePassword: true,
+    });
     try {
       const team = await this.database.withTenant(ctx, async (tx) => {
-        await tx.insert(organizationMembership).values({ organizationId: ctx.organizationId, userId, role: input.role, status: "active" });
+        await tx
+          .insert(organizationMembership)
+          .values({ organizationId: ctx.organizationId, userId, role: input.role, status: "active" });
         return this.team(tx, ctx);
       });
       return { team, temporaryPassword };
@@ -79,13 +90,17 @@ export class TeamService {
   async changeRole(identity: RequestIdentity, membershipId: string, role: BasicRole): Promise<TeamResponse> {
     const ctx = await this.managerContext(identity);
     return this.database.withTenant(ctx, async (tx) => {
-      const changed = await tx.update(organizationMembership).set({ role })
-        .where(and(
-          eq(organizationMembership.id, membershipId),
-          eq(organizationMembership.organizationId, ctx.organizationId),
-          eq(organizationMembership.status, "active"),
-          ne(organizationMembership.role, ADMIN_ROLE),
-        ))
+      const changed = await tx
+        .update(organizationMembership)
+        .set({ role })
+        .where(
+          and(
+            eq(organizationMembership.id, membershipId),
+            eq(organizationMembership.organizationId, ctx.organizationId),
+            eq(organizationMembership.status, "active"),
+            ne(organizationMembership.role, ADMIN_ROLE),
+          ),
+        )
         .returning({ id: organizationMembership.id });
       if (changed.length === 0) throw noBasicMember();
       return this.team(tx, ctx);
@@ -102,7 +117,9 @@ export class TeamService {
     // Approval first: if the membership update then fails, the request stays pending and can be accepted again.
     await this.accounts.setApproval(userId, "approved");
     return this.database.withTenant(ctx, async (tx) => {
-      await tx.update(organizationMembership).set({ status: "active", role })
+      await tx
+        .update(organizationMembership)
+        .set({ status: "active", role })
         .where(and(eq(organizationMembership.id, membershipId), eq(organizationMembership.status, "pending")));
       return this.team(tx, ctx);
     });
@@ -115,7 +132,9 @@ export class TeamService {
     await this.accounts.setApproval(userId, "rejected");
     await this.accounts.endSessions(userId);
     return this.database.withTenant(ctx, async (tx) => {
-      await tx.update(organizationMembership).set({ status: "removed" })
+      await tx
+        .update(organizationMembership)
+        .set({ status: "removed" })
         .where(and(eq(organizationMembership.id, membershipId), eq(organizationMembership.status, "pending")));
       return this.team(tx, ctx);
     });
@@ -130,48 +149,66 @@ export class TeamService {
 
   /** Whether the caller's active role in this organization holds the permission. */
   private async can(tx: Tx, ctx: TenantContext, permission: string): Promise<boolean> {
-    const [grant] = await tx.select({ permission: permissionGrant.permission }).from(organizationMembership)
+    const [grant] = await tx
+      .select({ permission: permissionGrant.permission })
+      .from(organizationMembership)
       .innerJoin(permissionGrant, eq(permissionGrant.roleName, organizationMembership.role))
-      .where(and(eq(organizationMembership.organizationId, ctx.organizationId),
-        eq(organizationMembership.userId, ctx.userId), eq(organizationMembership.status, "active"),
-        eq(permissionGrant.permission, permission)));
+      .where(
+        and(
+          eq(organizationMembership.organizationId, ctx.organizationId),
+          eq(organizationMembership.userId, ctx.userId),
+          eq(organizationMembership.status, "active"),
+          eq(permissionGrant.permission, permission),
+        ),
+      );
     return grant !== undefined;
   }
 
   private async organizationOf(tx: Tx, ctx: TenantContext): Promise<Organization> {
-    const [row] = await tx.select({ allowMembers: organization.allowMembers, emailDomain: organization.emailDomain })
-      .from(organization).where(eq(organization.id, ctx.organizationId));
+    const [row] = await tx
+      .select({ allowMembers: organization.allowMembers, emailDomain: organization.emailDomain })
+      .from(organization)
+      .where(eq(organization.id, ctx.organizationId));
     if (!row) throw new ApiError("forbidden", "You no longer have access to that organization.");
     return row;
   }
 
   /** The user behind a pending join request of this organization; 404 otherwise. */
   private async joinRequester(tx: Tx, ctx: TenantContext, membershipId: string): Promise<string> {
-    const [row] = await tx.select({ userId: organizationMembership.userId }).from(organizationMembership)
-      .where(and(
-        eq(organizationMembership.id, membershipId),
-        eq(organizationMembership.organizationId, ctx.organizationId),
-        eq(organizationMembership.status, "pending"),
-        ne(organizationMembership.role, ADMIN_ROLE),
-      ));
+    const [row] = await tx
+      .select({ userId: organizationMembership.userId })
+      .from(organizationMembership)
+      .where(
+        and(
+          eq(organizationMembership.id, membershipId),
+          eq(organizationMembership.organizationId, ctx.organizationId),
+          eq(organizationMembership.status, "pending"),
+          ne(organizationMembership.role, ADMIN_ROLE),
+        ),
+      );
     if (!row) throw noJoinRequest();
     return row.userId;
   }
 
   private async team(tx: Tx, ctx: TenantContext): Promise<TeamResponse> {
-    const rows = await tx.select({
-      id: organizationMembership.id,
-      userId: organizationMembership.userId,
-      role: organizationMembership.role,
-      status: organizationMembership.status,
-      at: organizationMembership.createdAt,
-    }).from(organizationMembership)
+    const rows = await tx
+      .select({
+        id: organizationMembership.id,
+        userId: organizationMembership.userId,
+        role: organizationMembership.role,
+        status: organizationMembership.status,
+        at: organizationMembership.createdAt,
+      })
+      .from(organizationMembership)
       .where(eq(organizationMembership.organizationId, ctx.organizationId))
       .orderBy(asc(organizationMembership.createdAt), asc(organizationMembership.id));
     // Pending rows are visible only to the organization's admin (policy membership_admin_reads), not a new partner's own request.
     const active = rows.filter((row) => row.status === "active");
     const pending = rows.filter((row) => row.status === "pending" && row.role !== ADMIN_ROLE);
-    const profiles = await this.identity.memberProfiles(tx, [...active, ...pending].map((row) => row.userId));
+    const profiles = await this.identity.memberProfiles(
+      tx,
+      [...active, ...pending].map((row) => row.userId),
+    );
     const byId = new Map(profiles.map((profile) => [profile.id, profile]));
     const profileOf = (userId: string) => {
       const profile = byId.get(userId);

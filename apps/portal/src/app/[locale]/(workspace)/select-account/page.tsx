@@ -23,7 +23,8 @@ export default async function SelectAccountPage() {
   if (!account) return <WorkspaceUnavailable />;
   const { organizations, me } = account;
   const gate = accessGate(me.user);
-  if (gate !== "ready") return <GateScreen gate={gate} person={me.user} joinOrganization={me.joinRequest?.organizationName ?? null} />;
+  if (gate !== "ready")
+    return <GateScreen gate={gate} person={me.user} joinOrganization={me.joinRequest?.organizationName ?? null} />;
   if (organizations.length === 0) return redirect({ href: "/home", locale: await getLocale() });
   const t = await getTranslations("SelectAccount");
   return (
@@ -37,7 +38,11 @@ export default async function SelectAccountPage() {
           </h1>
           <p className="m-muted">{t("intro", { count: organizations.length })}</p>
         </div>
-        <AccountList organizations={organizations} activeId={me.activeOrganization?.id ?? null} workspace={await requestWorkspace()} />
+        <AccountList
+          organizations={organizations}
+          activeId={me.activeOrganization?.id ?? null}
+          workspace={await requestWorkspace()}
+        />
       </Land>
     </main>
   );

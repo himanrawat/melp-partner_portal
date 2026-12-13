@@ -14,7 +14,16 @@ import { Land } from "../../components/corbel/components/land";
 import { RetryButton } from "../state/retry-button";
 import { StatePanel } from "../state/state-panel";
 import type { StateKind } from "../state/state-kind";
-import { BackButton, DETAIL_HEADING, LIST_HEADING, problemText, REQUEST_HEADING, Skeleton, Unavailable, type Kept } from "./quotes-parts";
+import {
+  BackButton,
+  DETAIL_HEADING,
+  LIST_HEADING,
+  problemText,
+  REQUEST_HEADING,
+  Skeleton,
+  Unavailable,
+  type Kept,
+} from "./quotes-parts";
 import { RequestForm, type RequestOutcome } from "./request-form";
 import { useFocusRecovery } from "../layout/use-focus-recovery";
 import { nextListFailure } from "../../lib/api/failure";
@@ -69,10 +78,21 @@ function useView(): [View, (next: View) => void] {
 }
 
 /** `stale`: the last refresh could not reach the API; the copy may be out of date and its actions wait. */
-type DetailEntry = Readonly<{ status: "ready"; quote: QuoteDetail; stale: boolean; /** a read of it is on its way: its actions wait for the answer */ checking: boolean }> | Readonly<{ status: "failed"; failure: FailureKey }>;
+type DetailEntry =
+  | Readonly<{
+      status: "ready";
+      quote: QuoteDetail;
+      stale: boolean;
+      /** a read of it is on its way: its actions wait for the answer */ checking: boolean;
+    }>
+  | Readonly<{ status: "failed"; failure: FailureKey }>;
 type DetailProblem = Readonly<{ action: DetailAction; failure: FailureKey }>;
 
-const HEADINGS: Readonly<Record<View["name"], string>> = { list: LIST_HEADING, detail: DETAIL_HEADING, request: REQUEST_HEADING };
+const HEADINGS: Readonly<Record<View["name"], string>> = {
+  list: LIST_HEADING,
+  detail: DETAIL_HEADING,
+  request: REQUEST_HEADING,
+};
 
 /** The heading of the view a viewKey names. */
 function headingOf(key: string): string {
@@ -106,7 +126,11 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
       pendingFocus.current = HEADINGS[view.name];
     }
     // only the list can drop a focused row; a quote still loading keeps its own pending heading
-    if (focusIfLost.current && view.name === "list" && (document.activeElement === null || document.activeElement === document.body)) {
+    if (
+      focusIfLost.current &&
+      view.name === "list" &&
+      (document.activeElement === null || document.activeElement === document.body)
+    ) {
       pendingFocus.current = LIST_HEADING;
     }
     focusIfLost.current = false;
@@ -253,9 +277,12 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
     const wait = change.q === undefined ? 0 : SEARCH_PAUSE_MS;
     searchTimer.current = setTimeout(() => void runQuery(next), wait);
   };
-  useEffect(() => () => {
-    if (searchTimer.current !== null) clearTimeout(searchTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (searchTimer.current !== null) clearTimeout(searchTimer.current);
+    },
+    [],
+  );
 
   /*
    * A quote is read again every time it is opened (and on Retry), so finance's
@@ -354,7 +381,11 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
   };
 
   /** Runs one change on a quote; its busy state and failure stay with that quote. Resolves true on success. */
-  const act = async (id: string, action: DetailAction, call: () => Promise<ApiResult<QuoteDetail>>): Promise<boolean> => {
+  const act = async (
+    id: string,
+    action: DetailAction,
+    call: () => Promise<ApiResult<QuoteDetail>>,
+  ): Promise<boolean> => {
     if (inFlight.current.has(id)) return false;
     inFlight.current.add(id);
     nextTicket(id);
@@ -456,7 +487,18 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
    * form saves only when its values change.
    */
   if (view.name === "request") {
-    if (blocked !== null) return <Failed heading={REQUEST_HEADING} title={t("requestTitle")} failure={blocked} kept="requestClosed" onBack={back} onRetry={retryList} loading={listLoading} />;
+    if (blocked !== null)
+      return (
+        <Failed
+          heading={REQUEST_HEADING}
+          title={t("requestTitle")}
+          failure={blocked}
+          kept="requestClosed"
+          onBack={back}
+          onRetry={retryList}
+          loading={listLoading}
+        />
+      );
     return (
       <RequestForm
         permission={list?.request ?? null}
@@ -477,7 +519,18 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
   }
 
   if (view.name === "detail") {
-    if (blocked !== null) return <Failed heading={DETAIL_HEADING} title={t("detailFailedTitle")} failure={blocked} kept="noRowsShown" onBack={back} onRetry={retryList} loading={listLoading} />;
+    if (blocked !== null)
+      return (
+        <Failed
+          heading={DETAIL_HEADING}
+          title={t("detailFailedTitle")}
+          failure={blocked}
+          kept="noRowsShown"
+          onBack={back}
+          onRetry={retryList}
+          loading={listLoading}
+        />
+      );
     if (entry === undefined) return <DetailLoading onBack={back} />;
     // dropping the entry reads the quote again; focus waits for its heading, as the Retry button goes away
     /*
@@ -493,7 +546,16 @@ function Quotes({ initial, api }: Readonly<{ initial: QuoteListResponse | null; 
       setRetries((n) => n + 1);
     };
     // neutral wording: a quote that could not be read says nothing about the request it belongs to
-    if (entry.status === "failed") return <Failed heading={DETAIL_HEADING} title={t("detailFailedTitle")} failure={entry.failure} onBack={back} onRetry={retry} />;
+    if (entry.status === "failed")
+      return (
+        <Failed
+          heading={DETAIL_HEADING}
+          title={t("detailFailedTitle")}
+          failure={entry.failure}
+          onBack={back}
+          onRetry={retry}
+        />
+      );
     const quote = entry.quote;
     return (
       <QuoteDetailView
@@ -542,7 +604,9 @@ function DetailLoading({ onBack }: Readonly<{ onBack: () => void }>) {
     <div className="grid gap-4">
       <BackButton onBack={onBack} />
       {/* tabIndex -1: focus moves here when the detail opens; it is not a tab stop */}
-      <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[17px] font-semibold">{t("loadingQuote")}</h2>
+      <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[17px] font-semibold">
+        {t("loadingQuote")}
+      </h2>
       <Skeleton />
     </div>
   );
@@ -576,9 +640,15 @@ function Failed({ heading, title, failure, kept, onBack, onRetry, loading = fals
       <BackButton onBack={onBack} />
       <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={heading}>
         {/* focus moves to the heading when the view opens */}
-        <StatePanel kind={failedKind(failure)} live headingId={heading} focusableHeading title={title}
+        <StatePanel
+          kind={failedKind(failure)}
+          live
+          headingId={heading}
+          focusableHeading
+          title={title}
           description={problemText({ t, failure, kept, change: false })}
-          actions={<RetryButton label={tCommon("retry")} busy={loading} busyLabel={t("loading")} onRetry={onRetry} />} />
+          actions={<RetryButton label={tCommon("retry")} busy={loading} busyLabel={t("loading")} onRetry={onRetry} />}
+        />
       </Land>
     </div>
   );

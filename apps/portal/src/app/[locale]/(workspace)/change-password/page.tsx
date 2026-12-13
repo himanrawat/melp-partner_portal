@@ -26,7 +26,11 @@ export default async function ChangePasswordPage() {
     <div className="m relative isolate grid min-h-dvh place-items-center p-4 sm:p-6">
       <AccessBackdrop name={account.me.user.name} email={account.me.user.email} />
       <main className="grid w-full max-w-md">
-        <Land immediate className="cb-pane grid w-full max-w-md bg-(--cb-float) gap-5 p-7 sm:p-8" aria-labelledby="change-password-title">
+        <Land
+          immediate
+          className="cb-pane grid w-full max-w-md gap-5 bg-(--cb-float) p-7 sm:p-8"
+          aria-labelledby="change-password-title"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, shown as supplied */}
           <img src="/brand/melp-app-mark.svg" alt="" width={40} height={40} className="h-10 w-10" />
           <div className="grid gap-1.5">

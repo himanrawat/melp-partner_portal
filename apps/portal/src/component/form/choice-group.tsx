@@ -30,11 +30,27 @@ const DOT =
  * cards: arrow keys move between options and the group is announced with its
  * legend. Selection is shown by fill or border weight, never by colour alone.
  */
-export function ChoiceGroup({ id, name, legend, options, value, look, invalid, describedBy, disabled, onChange }: Props) {
+export function ChoiceGroup({
+  id,
+  name,
+  legend,
+  options,
+  value,
+  look,
+  invalid,
+  describedBy,
+  disabled,
+  onChange,
+}: Props) {
   const invalidRing = invalid ? "rounded-2xl shadow-[0_0_0_1.5px_var(--m-red-700)] p-1.5 -m-1.5" : "";
   const layout = look === "cards" ? "grid gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2";
   return (
-    <fieldset aria-describedby={describedBy} aria-invalid={invalid ? true : undefined} disabled={disabled} className="grid min-w-0 gap-2">
+    <fieldset
+      aria-describedby={describedBy}
+      aria-invalid={invalid ? true : undefined}
+      disabled={disabled}
+      className="grid min-w-0 gap-2"
+    >
       <legend className="mb-2 text-[13px] font-semibold">{legend}</legend>
       <div className={`${layout} ${invalidRing}`}>
         {options.map((option, n) => (

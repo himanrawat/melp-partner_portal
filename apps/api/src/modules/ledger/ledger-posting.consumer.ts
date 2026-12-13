@@ -12,7 +12,9 @@ type Payload = z.infer<typeof LedgerJournalRequested.payload>;
 export class LedgerPostingConsumer extends ReceiptConsumer<Payload> {
   readonly name = "ledger.post_journal";
 
-  constructor(pool: pg.Pool, registry: OutboxRegistry) { super(pool, registry); }
+  constructor(pool: pg.Pool, registry: OutboxRegistry) {
+    super(pool, registry);
+  }
 
   protected async apply(tx: ConsumerTx, event: ConsumedEvent<Payload>): Promise<void> {
     const orgId = event.organizationId;
@@ -23,8 +25,10 @@ export class LedgerPostingConsumer extends ReceiptConsumer<Payload> {
       WHERE id IN (${debitAccountId}, ${creditAccountId})`);
     if (accounts.rows.length !== 2) throw new PermanentConsumerError("UnknownLedgerAccount");
     if (accounts.rows.some((a) => a.currency !== currency)) throw new PermanentConsumerError("CurrencyMismatch");
-    if (accounts.rows.some((a) => a.organization_id !== null && a.organization_id !== orgId) ||
-        !accounts.rows.some((a) => a.organization_id === orgId)) {
+    if (
+      accounts.rows.some((a) => a.organization_id !== null && a.organization_id !== orgId) ||
+      !accounts.rows.some((a) => a.organization_id === orgId)
+    ) {
       throw new PermanentConsumerError("LedgerScopeMismatch");
     }
 
@@ -47,18 +51,29 @@ export class LedgerPostingConsumer extends ReceiptConsumer<Payload> {
       SELECT p.account_id, p.amount_minor::text AS amount_minor, p.currency
       FROM posting p JOIN journal_entry j ON j.id = p.journal_entry_id
       WHERE j.source_event = ${source}`);
-    const matching = existing.rows.length === 2 && existing.rows.every((p) => p.currency === currency) &&
+    const matching =
+      existing.rows.length === 2 &&
+      existing.rows.every((p) => p.currency === currency) &&
       existing.rows.some((p) => p.account_id === debitAccountId && p.amount_minor === amountMinor) &&
-      existing.rows.some((p) => p.account_id === creditAccountId && p.amount_minor === (-BigInt(amountMinor)).toString());
+      existing.rows.some(
+        (p) => p.account_id === creditAccountId && p.amount_minor === (-BigInt(amountMinor)).toString(),
+      );
     if (!matching) throw new PermanentConsumerError("ExistingJournalMismatch");
   }
 }
 
 /** Fail closed if a ledger consumer is accidentally given an owner or API login. */
 export async function assertLedgerLogin(pool: pg.Pool): Promise<void> {
-  const requirement = "The ledger worker needs a non-owner, non-bypass login with append-only journal INSERT and no journal UPDATE or DELETE.";
+  const requirement =
+    "The ledger worker needs a non-owner, non-bypass login with append-only journal INSERT and no journal UPDATE or DELETE.";
   const facts = await inspectLogin(pool);
-  if (facts.login !== facts.sessionLogin || facts.superuser || facts.bypassrls || facts.ownedTables > 0 || facts.unsafeMembership) {
+  if (
+    facts.login !== facts.sessionLogin ||
+    facts.superuser ||
+    facts.bypassrls ||
+    facts.ownedTables > 0 ||
+    facts.unsafeMembership
+  ) {
     throw new UnsafeDatabaseLoginError(facts.login, "has owner, bypass or inherited elevated rights", requirement);
   }
   const rights = await pool.query<{ can_post: boolean; can_change: boolean }>(`

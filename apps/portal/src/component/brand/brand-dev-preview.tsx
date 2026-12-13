@@ -45,7 +45,8 @@ type Refusal = Exclude<ApiResult<never>, { kind: "ok" }>;
 /** The failure the chosen switch puts on one call, or null when that call works. */
 function failureFor(failure: Failure, call: Call): Refusal | null {
   if (failure === "session") return { kind: "unauthenticated" };
-  if (failure === "invalid") return call === "submit" ? { kind: "failed", status: 422, code: "validation_failed" } : null;
+  if (failure === "invalid")
+    return call === "submit" ? { kind: "failed", status: 422, code: "validation_failed" } : null;
   return failure === call ? { kind: "unavailable" } : null;
 }
 
@@ -60,22 +61,38 @@ function createDevApi(data: BrandSample, failure: Failure, loading: boolean): Br
   };
   return {
     assets: () => answer("assets", () => data.assets),
-    downloadLink: (assetId) => answer("download", () => ({ url: `https://files.example/${assetId}`, expiresAt: new Date(Date.now() + LINK_LIFETIME_MS).toISOString() })),
+    downloadLink: (assetId) =>
+      answer("download", () => ({
+        url: `https://files.example/${assetId}`,
+        expiresAt: new Date(Date.now() + LINK_LIFETIME_MS).toISOString(),
+      })),
     requests: () => answer("requests", () => ({ items, refreshedAt: new Date().toISOString() })),
-    submit: (body) => answer("submit", () => {
-      const now = new Date().toISOString();
-      const asset = data.assets.items.find((a) => a.id === body.assetId);
-      next += 1;
-      const created: BrandRequest = {
-        id: crypto.randomUUID(), reference: `BR-${next}`, assetId: body.assetId, assetName: asset?.name ?? "Sample asset",
-        channel: body.channel, description: body.description, publishOn: body.publishOn, revises: body.revises,
-        status: "submitted", decision: { state: "waiting" }, revocation: null, canRevise: false,
-        history: [{ id: `h-${next}`, kind: "submitted", at: now }], submittedAt: now, updatedAt: now,
-      };
-      // a revision closes the request it revises for further revision
-      items = [created, ...items.map((r) => (r.id === body.revises ? { ...r, canRevise: false } : r))];
-      return created;
-    }),
+    submit: (body) =>
+      answer("submit", () => {
+        const now = new Date().toISOString();
+        const asset = data.assets.items.find((a) => a.id === body.assetId);
+        next += 1;
+        const created: BrandRequest = {
+          id: crypto.randomUUID(),
+          reference: `BR-${next}`,
+          assetId: body.assetId,
+          assetName: asset?.name ?? "Sample asset",
+          channel: body.channel,
+          description: body.description,
+          publishOn: body.publishOn,
+          revises: body.revises,
+          status: "submitted",
+          decision: { state: "waiting" },
+          revocation: null,
+          canRevise: false,
+          history: [{ id: `h-${next}`, kind: "submitted", at: now }],
+          submittedAt: now,
+          updatedAt: now,
+        };
+        // a revision closes the request it revises for further revision
+        items = [created, ...items.map((r) => (r.id === body.revises ? { ...r, canRevise: false } : r))];
+        return created;
+      }),
   };
 }
 
@@ -103,13 +120,32 @@ export function BrandDevPreview(props: BrandViewProps) {
       <BrandView key={`${mode}-${failure}`} {...props} api={api} />
       <aside
         aria-label="Development preview"
-        className="fixed bottom-23 inset-e-4 z-60 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:bottom-5 lg:inset-e-5"
+        className="fixed inset-e-4 bottom-23 z-60 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:inset-e-5 lg:bottom-5"
       >
         <FlaskConical size={15} strokeWidth={1.6} className="m-faint" aria-hidden="true" />
-        <label htmlFor={ids.mode} className="m-faint text-[11px] font-bold uppercase tracking-[0.12em]">Dev state</label>
-        <SelectMenu id={ids.mode} size="sm" className="w-48" options={MODES.map((m) => ({ value: m.id, label: m.label }))} value={mode} onChange={setMode} />
-        <label htmlFor={ids.failure} className="sr-only">Call outcome</label>
-        <SelectMenu id={ids.failure} size="sm" className="w-48" disabled={real} options={FAILURES.map((f) => ({ value: f.id, label: f.label }))} value={failure} onChange={setFailure} />
+        <label htmlFor={ids.mode} className="m-faint text-[11px] font-bold tracking-[0.12em] uppercase">
+          Dev state
+        </label>
+        <SelectMenu
+          id={ids.mode}
+          size="sm"
+          className="w-48"
+          options={MODES.map((m) => ({ value: m.id, label: m.label }))}
+          value={mode}
+          onChange={setMode}
+        />
+        <label htmlFor={ids.failure} className="sr-only">
+          Call outcome
+        </label>
+        <SelectMenu
+          id={ids.failure}
+          size="sm"
+          className="w-48"
+          disabled={real}
+          options={FAILURES.map((f) => ({ value: f.id, label: f.label }))}
+          value={failure}
+          onChange={setFailure}
+        />
       </aside>
     </div>
   );

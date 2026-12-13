@@ -4,7 +4,10 @@ import { emptyLine, emptyRequest, lineField, toRequest, validate, type RequestVa
 
 const CUSTOMER = "6f1a2b3c-4d5e-4f60-8a1b-000000000009";
 const options: RequestOptions = {
-  products: [{ id: "plan-a", name: "Plan A", termsMonths: [12, 24] }, { id: "plan-b", name: "Plan B", termsMonths: [12] }],
+  products: [
+    { id: "plan-a", name: "Plan A", termsMonths: [12, 24] },
+    { id: "plan-b", name: "Plan B", termsMonths: [12] },
+  ],
   customers: [{ id: CUSTOMER, name: "Northwind Test" }],
   deals: [],
 };
@@ -19,7 +22,12 @@ const filled: RequestValues = {
 describe("validate", () => {
   it("asks for what is required", () => {
     const errors = validate(emptyRequest("a", true), options);
-    expect(errors).toMatchObject({ customerId: "required", [lineField("a", "productId")]: "required", [lineField("a", "quantity")]: "required", startOn: "required" });
+    expect(errors).toMatchObject({
+      customerId: "required",
+      [lineField("a", "productId")]: "required",
+      [lineField("a", "quantity")]: "required",
+      startOn: "required",
+    });
     expect(errors.dealId).toBeUndefined();
     expect(errors.note).toBeUndefined();
   });
@@ -28,11 +36,16 @@ describe("validate", () => {
   });
   it("accepts only whole quantities and a term the product is sold on", () => {
     const line = { key: "a", productId: "plan-b", quantity: "2.5", termMonths: "24" };
-    expect(validate({ ...filled, lines: [line] }, options)).toEqual({ [lineField("a", "quantity")]: "invalid", [lineField("a", "termMonths")]: "invalid" });
+    expect(validate({ ...filled, lines: [line] }, options)).toEqual({
+      [lineField("a", "quantity")]: "invalid",
+      [lineField("a", "termMonths")]: "invalid",
+    });
   });
   it("flags a kept choice the API no longer offers", () => {
     const gone = "6f1a2b3c-4d5e-4f60-8a1b-000000000010";
-    expect(validate({ ...filled, customerId: gone, dealId: gone, lines: [{ ...LINE, productId: "plan-retired" }] }, options)).toEqual({
+    expect(
+      validate({ ...filled, customerId: gone, dealId: gone, lines: [{ ...LINE, productId: "plan-retired" }] }, options),
+    ).toEqual({
       customerId: "unavailable",
       dealId: "unavailable",
       [lineField("a", "productId")]: "unavailable",
@@ -47,8 +60,11 @@ describe("validate", () => {
 describe("toRequest", () => {
   it("builds the request with no price", () => {
     expect(toRequest(filled, options)).toEqual({
-      customer: { kind: "existing", customerId: CUSTOMER }, dealId: null,
-      lines: [{ productId: "plan-a", quantity: 25, termMonths: 24 }], startOn: "2027-01-01", note: null,
+      customer: { kind: "existing", customerId: CUSTOMER },
+      dealId: null,
+      lines: [{ productId: "plan-a", quantity: 25, termMonths: 24 }],
+      startOn: "2027-01-01",
+      note: null,
     });
   });
   it("is null while anything is wrong", () => {

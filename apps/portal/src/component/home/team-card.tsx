@@ -60,7 +60,11 @@ export function TeamCard({ team, className = "" }: Readonly<{ team: HomeTeam; cl
   if (state.status === "loading") {
     body = <div className="cb-well h-24 animate-pulse rounded-2xl motion-reduce:animate-none" aria-hidden="true" />;
   } else if (state.status === "error") {
-    body = <p className="cb-muted cb-well rounded-2xl p-4 text-[13px]" role="status">{t("teamUnavailable")}</p>;
+    body = (
+      <p className="cb-muted cb-well rounded-2xl p-4 text-[13px]" role="status">
+        {t("teamUnavailable")}
+      </p>
+    );
   } else {
     body = (
       <>
@@ -81,17 +85,32 @@ export function TeamCard({ team, className = "" }: Readonly<{ team: HomeTeam; cl
     );
   }
   return (
-    <Land i={5} className={`cb-pane p-5 max-sm:p-4 ${className}`} label={t("teamTitle")} aria-busy={state.status === "loading"}>
+    <Land
+      i={5}
+      className={`cb-pane p-5 max-sm:p-4 ${className}`}
+      label={t("teamTitle")}
+      aria-busy={state.status === "loading"}
+    >
       <header className="mb-3.5 flex min-h-8 flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">{t("teamTitle")} <InfoDot text={t("teamTip")} /></h2>
-        {state.status === "ready" && <span className="cb-faint text-[12.5px]">{t("teamMembers", { count: rows.length })}</span>}
+        <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">
+          {t("teamTitle")} <InfoDot text={t("teamTip")} />
+        </h2>
+        {state.status === "ready" && (
+          <span className="cb-faint text-[12.5px]">{t("teamMembers", { count: rows.length })}</span>
+        )}
       </header>
       {body}
       <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-(--cb-line) pt-3">
         {/* Only a team source knows about join requests; the account record alone says nothing either way. */}
-        <span className="cb-faint text-[12.5px]">{data ? t("teamRequests", { count: data.joinRequests.length }) : null}</span>
-        <Link href={HREF.team} className="inline-flex items-center gap-1 text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px] hover:decoration-current">
-          {t("teamManage")}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+        <span className="cb-faint text-[12.5px]">
+          {data ? t("teamRequests", { count: data.joinRequests.length }) : null}
+        </span>
+        <Link
+          href={HREF.team}
+          className="inline-flex items-center gap-1 text-[12.5px] font-semibold underline decoration-(--cb-line-2) underline-offset-[3px] hover:decoration-current"
+        >
+          {t("teamManage")}
+          <ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
         </Link>
       </footer>
     </Land>

@@ -18,7 +18,10 @@ export type Read<T> =
  * every amount on the page; an answer that arrives after the section has
  * gone or been read again is ignored.
  */
-export function useRead<T>(read: () => Promise<ApiResult<T>>, onAccessLost: (loss: AccessLoss) => void): [Read<T>, () => void] {
+export function useRead<T>(
+  read: () => Promise<ApiResult<T>>,
+  onAccessLost: (loss: AccessLoss) => void,
+): [Read<T>, () => void] {
   const [state, setState] = useState<Read<T>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 

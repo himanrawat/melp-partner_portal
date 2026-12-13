@@ -22,7 +22,10 @@ export default async function HomePage() {
    * figures. The import sits behind the NODE_ENV check so production builds
    * leave the preview and its placeholder data out entirely.
    */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../components/home/home-dev-preview")).HomeDevPreview;
+  const DevPreview =
+    process.env.NODE_ENV === "production"
+      ? null
+      : (await import("../../../../../components/home/home-dev-preview")).HomeDevPreview;
   // The same source the Team page reads; the API decides who may see it.
   const teamState = await loadTeam();
   const welcomed = (await cookies()).has(WELCOMED_COOKIE);
@@ -48,7 +51,12 @@ export default async function HomePage() {
           welcomed,
           team: {
             state: teamState,
-            me: { userId: account.me.user.id, name: account.me.user.name, email: account.me.user.email, role: active.role },
+            me: {
+              userId: account.me.user.id,
+              name: account.me.user.name,
+              email: account.me.user.email,
+              role: active.role,
+            },
           },
         } satisfies HomeOverviewProps;
         return DevPreview ? <DevPreview {...props} /> : <HomeOverview {...props} />;

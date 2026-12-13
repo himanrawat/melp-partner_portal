@@ -48,12 +48,22 @@ export function LockedView({ id }: Readonly<{ id: FullView }>) {
               Included in the full Corbel template
             </span>
           </div>
-          <h2 className="mt-4 text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[30px]">What this page holds in the full template</h2>
-          <p className="mt-2 text-[15px] leading-[1.45] text-white/80">{page.label} is one of the pages in the complete Corbel app. Here is what it does:</p>
+          <h2 className="mt-4 text-[26px] leading-[1.12] font-semibold tracking-[-0.03em] sm:text-[30px]">
+            What this page holds in the full template
+          </h2>
+          <p className="mt-2 text-[15px] leading-[1.45] text-white/80">
+            {page.label} is one of the pages in the complete Corbel app. Here is what it does:
+          </p>
         </div>
         <ul className="m-0 mt-5 grid list-none gap-3.5 px-1.5 pb-1.5">
           {FULL[id].map((pt, i) => (
-            <motion.li key={pt} className="flex gap-3 text-[15.5px] font-medium leading-normal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EXPO, delay: 0.2 + i * 0.06 }}>
+            <motion.li
+              key={pt}
+              className="flex gap-3 text-[15.5px] leading-normal font-medium"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: EXPO, delay: 0.2 + i * 0.06 }}
+            >
               <span aria-hidden="true" className="mt-2 h-2.5 w-2.5 flex-none rounded-full bg-(--cb-primary)" />
               {pt}
             </motion.li>
@@ -67,7 +77,7 @@ export function LockedView({ id }: Readonly<{ id: FullView }>) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.9, ease: EXPO, delay: 0.12 }}
       >
-        <div className="cb-sk cb-well pointer-events-none flex flex-1 select-none flex-col rounded-[18px] p-2.5 sm:p-3">
+        <div className="cb-sk cb-well pointer-events-none flex flex-1 flex-col rounded-[18px] p-2.5 select-none sm:p-3">
           <Sketch />
         </div>
       </motion.div>

@@ -7,7 +7,15 @@ export function Avatar({ m, size = 36, ring = false }: Readonly<{ m: Member; siz
   return (
     <span
       className="cb-av"
-      style={{ ["--h" as string]: String(m.hue), width: size, height: size, fontSize: size <= 28 ? 11 : 12, boxShadow: ring ? "0 0 0 2px var(--cb-bg)" : undefined } as CSSProperties}
+      style={
+        {
+          ["--h" as string]: String(m.hue),
+          width: size,
+          height: size,
+          fontSize: size <= 28 ? 11 : 12,
+          boxShadow: ring ? "0 0 0 2px var(--cb-bg)" : undefined,
+        } as CSSProperties
+      }
       aria-hidden="true"
     >
       {m.initials}

@@ -94,7 +94,11 @@ const document = {
         operationId: "getMyOrganizations",
         summary: "Active memberships for the current user",
         security: secured,
-        responses: { 200: { description: "Organizations", ...json("MyOrganizationsResponse") }, 401: errors[401], 500: errors[500] },
+        responses: {
+          200: { description: "Organizations", ...json("MyOrganizationsResponse") },
+          401: errors[401],
+          500: errors[500],
+        },
       },
     },
     "/me/active-organization": {
@@ -121,7 +125,9 @@ const document = {
         responses: {
           200: { description: "Signed up and signed in; the session cookie is set" },
           400: errors[400],
-          409: conflict("The email has an account (conflict), or its company domain belongs to an organization (company_has_account)"),
+          409: conflict(
+            "The email has an account (conflict), or its company domain belongs to an organization (company_has_account)",
+          ),
           500: errors[500],
         },
       },
@@ -138,9 +144,15 @@ const document = {
     "/onboarding": {
       get: {
         operationId: "getOnboarding",
-        summary: "The organization's partner application and onboarding progress (its admin, pending or approved; or an active member)",
+        summary:
+          "The organization's partner application and onboarding progress (its admin, pending or approved; or an active member)",
         security: secured,
-        responses: { 200: { description: "Onboarding progress", ...json("OnboardingResponse") }, 401: errors[401], 403: errors[403], 500: errors[500] },
+        responses: {
+          200: { description: "Onboarding progress", ...json("OnboardingResponse") },
+          401: errors[401],
+          403: errors[403],
+          500: errors[500],
+        },
       },
     },
     "/onboarding/application": {
@@ -162,7 +174,8 @@ const document = {
     "/onboarding/application/submit": {
       post: {
         operationId: "submitApplication",
-        summary: "Submit the partner application: approved at once if Melp already accepted the partner (the organization's admin)",
+        summary:
+          "Submit the partner application: approved at once if Melp already accepted the partner (the organization's admin)",
         security: secured,
         requestBody: { required: true, ...json("ApplicationAnswers") },
         responses: {
@@ -227,7 +240,12 @@ const document = {
         summary: "The accepted agreement and payout details in full (Melp staff)",
         security: staff,
         parameters: [uuidParam("organizationId")],
-        responses: { 200: { description: "Agreement and payout details", ...json("StaffSetupResponse") }, 401: errors[401], 404: conflict("No such organization"), 500: errors[500] },
+        responses: {
+          200: { description: "Agreement and payout details", ...json("StaffSetupResponse") },
+          401: errors[401],
+          404: conflict("No such organization"),
+          500: errors[500],
+        },
       },
     },
     "/staff/organizations/{organizationId}/payout/verify": {
@@ -236,7 +254,12 @@ const document = {
         summary: "Verify sent payout details (Melp staff)",
         security: staff,
         parameters: [uuidParam("organizationId")],
-        responses: { 204: { description: "Verified" }, 401: errors[401], 404: conflict("No payout details to decide on"), 500: errors[500] },
+        responses: {
+          204: { description: "Verified" },
+          401: errors[401],
+          404: conflict("No payout details to decide on"),
+          500: errors[500],
+        },
       },
     },
     "/staff/organizations/{organizationId}/payout/reject": {
@@ -246,7 +269,13 @@ const document = {
         security: staff,
         parameters: [uuidParam("organizationId")],
         requestBody: { required: true, ...json("RejectPayoutRequest") },
-        responses: { 204: { description: "Rejected" }, 400: errors[400], 401: errors[401], 404: conflict("No payout details to decide on"), 500: errors[500] },
+        responses: {
+          204: { description: "Rejected" },
+          400: errors[400],
+          401: errors[401],
+          404: conflict("No payout details to decide on"),
+          500: errors[500],
+        },
       },
     },
     "/staff/organizations/{organizationId}/application": {
@@ -254,8 +283,15 @@ const document = {
         operationId: "getPartnerApplication",
         summary: "An organization's partner application (Melp staff)",
         security: staff,
-        parameters: [{ name: "organizationId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        responses: { 200: { description: "The application", ...json("StaffApplicationResponse") }, 401: errors[401], 404: conflict("No application for this organization"), 500: errors[500] },
+        parameters: [
+          { name: "organizationId", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          200: { description: "The application", ...json("StaffApplicationResponse") },
+          401: errors[401],
+          404: conflict("No application for this organization"),
+          500: errors[500],
+        },
       },
     },
     "/staff/partner-requests": {
@@ -263,7 +299,11 @@ const document = {
         operationId: "listPartnerRequests",
         summary: "People waiting for Melp to accept their partner request (Melp staff)",
         security: staff,
-        responses: { 200: { description: "Oldest first", ...json("PartnerRequestsResponse") }, 401: errors[401], 500: errors[500] },
+        responses: {
+          200: { description: "Oldest first", ...json("PartnerRequestsResponse") },
+          401: errors[401],
+          500: errors[500],
+        },
       },
     },
     "/staff/partner-requests/{userId}/accept": {
@@ -273,7 +313,13 @@ const document = {
         security: staff,
         parameters: [{ name: "userId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
         requestBody: { required: true, ...json("AcceptPartnerRequest") },
-        responses: { 204: { description: "Accepted" }, 400: errors[400], 401: errors[401], 404: conflict("No pending request for this person"), 500: errors[500] },
+        responses: {
+          204: { description: "Accepted" },
+          400: errors[400],
+          401: errors[401],
+          404: conflict("No pending request for this person"),
+          500: errors[500],
+        },
       },
     },
     "/staff/partner-requests/{userId}/decline": {
@@ -282,7 +328,12 @@ const document = {
         summary: "Decline a partner request and close the account (Melp staff)",
         security: staff,
         parameters: [{ name: "userId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        responses: { 204: { description: "Declined" }, 401: errors[401], 404: conflict("No pending request for this person"), 500: errors[500] },
+        responses: {
+          204: { description: "Declined" },
+          401: errors[401],
+          404: conflict("No pending request for this person"),
+          500: errors[500],
+        },
       },
     },
     "/staff/organizations": {
@@ -290,7 +341,11 @@ const document = {
         operationId: "listOrganizations",
         summary: "Every partner organization with member counts and application status (Melp staff)",
         security: staff,
-        responses: { 200: { description: "Newest first", ...json("StaffOrganizationsResponse") }, 401: errors[401], 500: errors[500] },
+        responses: {
+          200: { description: "Newest first", ...json("StaffOrganizationsResponse") },
+          401: errors[401],
+          500: errors[500],
+        },
       },
     },
     "/staff/organizations/{organizationId}/members": {
@@ -299,7 +354,12 @@ const document = {
         summary: "Everyone with a membership in an organization, pending and removed included (Melp staff)",
         security: staff,
         parameters: [uuidParam("organizationId")],
-        responses: { 200: { description: "Oldest first", ...json("StaffMembersResponse") }, 401: errors[401], 404: conflict("No such organization"), 500: errors[500] },
+        responses: {
+          200: { description: "Oldest first", ...json("StaffMembersResponse") },
+          401: errors[401],
+          404: conflict("No such organization"),
+          500: errors[500],
+        },
       },
     },
     "/staff/organizations/{organizationId}": {
@@ -326,7 +386,13 @@ const document = {
         security: staff,
         parameters: [uuidParam("organizationId"), uuidParam("userId")],
         requestBody: { required: true, ...json("UpdateMembershipRequest") },
-        responses: { 204: { description: "Changed" }, 400: errors[400], 401: errors[401], 404: conflict("No active membership"), 500: errors[500] },
+        responses: {
+          204: { description: "Changed" },
+          400: errors[400],
+          401: errors[401],
+          404: conflict("No active membership"),
+          500: errors[500],
+        },
       },
     },
     "/actions": {
@@ -334,7 +400,12 @@ const document = {
         operationId: "getActions",
         summary: "The active organization's Action Center for the signed-in member",
         security: secured,
-        responses: { 200: { description: "The Action Center", ...json("ActionsResponse") }, 401: errors[401], 403: errors[403], 500: errors[500] },
+        responses: {
+          200: { description: "The Action Center", ...json("ActionsResponse") },
+          401: errors[401],
+          403: errors[403],
+          500: errors[500],
+        },
       },
     },
     "/team": {
@@ -342,7 +413,12 @@ const document = {
         operationId: "getTeam",
         summary: "The active organization's members; join requests for its admin",
         security: secured,
-        responses: { 200: { description: "The team", ...json("TeamResponse") }, 401: errors[401], 403: errors[403], 500: errors[500] },
+        responses: {
+          200: { description: "The team", ...json("TeamResponse") },
+          401: errors[401],
+          403: errors[403],
+          500: errors[500],
+        },
       },
     },
     "/team/members": {
@@ -356,7 +432,9 @@ const document = {
           400: errors[400],
           401: errors[401],
           403: errors[403],
-          409: conflict("Members are not allowed, the email has an account, or it is not from the organization's domain"),
+          409: conflict(
+            "Members are not allowed, the email has an account, or it is not from the organization's domain",
+          ),
           500: errors[500],
         },
       },
@@ -368,7 +446,14 @@ const document = {
         security: secured,
         parameters: [uuidParam("membershipId")],
         requestBody: { required: true, ...json("RoleChangeRequest") },
-        responses: { 200: { description: "The team", ...json("TeamResponse") }, 400: errors[400], 401: errors[401], 403: errors[403], 404: conflict("No such basic member"), 500: errors[500] },
+        responses: {
+          200: { description: "The team", ...json("TeamResponse") },
+          400: errors[400],
+          401: errors[401],
+          403: errors[403],
+          404: conflict("No such basic member"),
+          500: errors[500],
+        },
       },
     },
     "/team/join-requests/{membershipId}/accept": {
@@ -395,7 +480,13 @@ const document = {
         summary: "Decline a join request and close that account (partner admin)",
         security: secured,
         parameters: [uuidParam("membershipId")],
-        responses: { 200: { description: "The team", ...json("TeamResponse") }, 401: errors[401], 403: errors[403], 404: conflict("No such join request"), 500: errors[500] },
+        responses: {
+          200: { description: "The team", ...json("TeamResponse") },
+          401: errors[401],
+          403: errors[403],
+          404: conflict("No such join request"),
+          500: errors[500],
+        },
       },
     },
     "/staff/partners": {
@@ -429,8 +520,17 @@ const document = {
   },
   components: {
     securitySchemes: {
-      sessionCookie: { type: "apiKey", in: "cookie", name: "better-auth.session_token", description: "Better Auth session cookie; name may be configured by the auth library." },
-      staffToken: { type: "http", scheme: "bearer", description: "Melp staff API token (MELP_STAFF_API_TOKEN) until staff sign-in is designed (ADR 0010)." },
+      sessionCookie: {
+        type: "apiKey",
+        in: "cookie",
+        name: "better-auth.session_token",
+        description: "Better Auth session cookie; name may be configured by the auth library.",
+      },
+      staffToken: {
+        type: "http",
+        scheme: "bearer",
+        description: "Melp staff API token (MELP_STAFF_API_TOKEN) until staff sign-in is designed (ADR 0010).",
+      },
     },
     schemas: {
       AcceptPartnerRequest: component(AcceptPartnerRequestSchema, "input"),
@@ -475,7 +575,9 @@ if (process.argv.includes("--check")) {
   const committed = await readFile(output, "utf8").catch(() => "");
   const committedSource = await readFile(sourceOutput, "utf8").catch(() => "");
   if (committed !== generated || committedSource !== generatedSource) {
-    process.stderr.write("OpenAPI contract drift: run pnpm --filter @melp/contracts openapi:generate and commit the result.\n");
+    process.stderr.write(
+      "OpenAPI contract drift: run pnpm --filter @melp/contracts openapi:generate and commit the result.\n",
+    );
     process.exitCode = 1;
   }
 } else {

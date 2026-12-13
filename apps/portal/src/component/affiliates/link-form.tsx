@@ -9,7 +9,16 @@ import type { ApiResult } from "../../lib/api/result";
 import { SelectMenu } from "../form/select-menu";
 import { accessLost, failureKey, type FailureKey } from "./affiliates-model";
 import { Problem } from "./affiliates-parts";
-import { EMPTY_LINK, FIELD_ORDER, toRequest, validate, type FieldError, type FieldName, type LinkErrors, type LinkValues } from "./link-fields";
+import {
+  EMPTY_LINK,
+  FIELD_ORDER,
+  toRequest,
+  validate,
+  type FieldError,
+  type FieldName,
+  type LinkErrors,
+  type LinkValues,
+} from "./link-fields";
 
 type Props = Readonly<{
   /** Where focus goes once the sheet has closed: see useReturnFocus. */
@@ -30,7 +39,16 @@ const FORM_ID = "affiliate-link-form";
 const fieldId = (name: FieldName) => `affiliate-link-${name}`;
 
 /** Create a tracking link: a name the partner recognises, and the Melp page it points to. */
-export function LinkForm({ returnFocusTo, open, destinations, windowDays, onSubmit, onCreated, onAccessLost, onClose }: Props) {
+export function LinkForm({
+  returnFocusTo,
+  open,
+  destinations,
+  windowDays,
+  onSubmit,
+  onCreated,
+  onAccessLost,
+  onClose,
+}: Props) {
   const t = useTranslations("Affiliates");
   const tCommon = useTranslations("Common");
   const [wasOpen, setWasOpen] = useState(open);
@@ -98,30 +116,84 @@ export function LinkForm({ returnFocusTo, open, destinations, windowDays, onSubm
   const errorCount = Object.values(errors).filter(Boolean).length;
   const footer = (
     <>
-      <button type="button" className="m-btn aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} onClick={close}>{t("cancel")}</button>
-      <button type="submit" form={FORM_ID} className="m-btn m-btn-primary aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} aria-busy={busy || undefined}>
+      <button
+        type="button"
+        className="m-btn aria-disabled:cursor-progress aria-disabled:opacity-60"
+        aria-disabled={busy || undefined}
+        onClick={close}
+      >
+        {t("cancel")}
+      </button>
+      <button
+        type="submit"
+        form={FORM_ID}
+        className="m-btn m-btn-primary aria-disabled:cursor-progress aria-disabled:opacity-60"
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
+      >
         {busy ? t("creating") : t("create")}
       </button>
     </>
   );
 
   return (
-    <Sheet open={open} onClose={close} returnFocusTo={returnFocusTo} title={t("createTitle")} closeLabel={tCommon("close")} footer={footer}>
-      <form id={FORM_ID} onSubmit={(e) => void submit(e)} noValidate className="grid gap-4.5" aria-describedby="affiliate-link-intro">
+    <Sheet
+      open={open}
+      onClose={close}
+      returnFocusTo={returnFocusTo}
+      title={t("createTitle")}
+      closeLabel={tCommon("close")}
+      footer={footer}
+    >
+      <form
+        id={FORM_ID}
+        onSubmit={(e) => void submit(e)}
+        noValidate
+        className="grid gap-4.5"
+        aria-describedby="affiliate-link-intro"
+      >
         <p id="affiliate-link-intro" className="cb-muted text-[13px] leading-relaxed">
           {windowDays === null ? t("createIntroNoPolicy") : t("createIntro", { days: windowDays })}
         </p>
         {errorCount > 0 && (
           <p role="alert" className="m-alert text-[13px]" data-tone="error">
-            <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
+            <CircleAlert
+              size={18}
+              strokeWidth={1.8}
+              aria-hidden="true"
+              className="mt-px flex-none text-(--m-red-700)"
+            />
             <span>{t("fixFields", { count: errorCount })}</span>
           </p>
         )}
         <Field name="name" label={t("field_name")} hint={t("nameHint")} error={errors.name}>
-          {(common) => <input id={common.id} name="name" className="m-input" autoComplete="off" dir="auto" required readOnly={busy} aria-invalid={common.invalid || undefined} aria-describedby={common.describedBy} value={values.name} onChange={(e) => set("name", e.target.value)} />}
+          {(common) => (
+            <input
+              id={common.id}
+              name="name"
+              className="m-input"
+              autoComplete="off"
+              dir="auto"
+              required
+              readOnly={busy}
+              aria-invalid={common.invalid || undefined}
+              aria-describedby={common.describedBy}
+              value={values.name}
+              onChange={(e) => set("name", e.target.value)}
+            />
+          )}
         </Field>
         <Field name="destinationId" label={t("field_destination")} error={errors.destinationId}>
-          {(common) => <SelectMenu {...common} options={destinations.map((d) => ({ value: d.id, label: d.label }))} value={values.destinationId} placeholder={t("choose")} busy={busy} onChange={(v) => set("destinationId", v)} />}
+          {(common) => (
+            <SelectMenu
+              {...common}
+              options={destinations.map((d) => ({ value: d.id, label: d.label }))}
+              value={values.destinationId}
+              placeholder={t("choose")}
+              busy={busy}
+              onChange={(v) => set("destinationId", v)}
+            />
+          )}
         </Field>
         {failure && <Problem failure={failure} kept="keptValues" />}
       </form>
@@ -132,18 +204,40 @@ export function LinkForm({ returnFocusTo, open, destinations, windowDays, onSubm
 type Common = Readonly<{ id: string; invalid: boolean; describedBy: string | undefined; required: boolean }>;
 
 /** A labelled field with its hint and error; the control comes from the caller, wired to both. */
-function Field({ name, label, hint, error, children }: Readonly<{
-  name: FieldName; label: string; hint?: string; error: FieldError | undefined; children: (common: Common) => ReactNode;
+function Field({
+  name,
+  label,
+  hint,
+  error,
+  children,
+}: Readonly<{
+  name: FieldName;
+  label: string;
+  hint?: string;
+  error: FieldError | undefined;
+  children: (common: Common) => ReactNode;
 }>) {
   const t = useTranslations("Affiliates");
   const id = fieldId(name);
-  const described = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter((part) => part !== null).join(" ");
+  const described = [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
+    .filter((part) => part !== null)
+    .join(" ");
   return (
     <div className="grid min-w-0 content-start gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold">{label}</label>
-      {hint && <span id={`${id}-hint`} className="cb-faint text-[12px]">{hint}</span>}
+      <label htmlFor={id} className="text-[13px] font-semibold">
+        {label}
+      </label>
+      {hint && (
+        <span id={`${id}-hint`} className="cb-faint text-[12px]">
+          {hint}
+        </span>
+      )}
       {children({ id, invalid: Boolean(error), describedBy: described === "" ? undefined : described, required: true })}
-      {error && <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">{t(`error_${error}`)}</span>}
+      {error && (
+        <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">
+          {t(`error_${error}`)}
+        </span>
+      )}
     </div>
   );
 }

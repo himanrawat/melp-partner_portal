@@ -43,7 +43,15 @@
   color-scheme: light;
   color: var(--m-text);
   background: var(--m-bg);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family:
+    var(--font-inter),
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Arial,
+    sans-serif;
   font-size: 14px;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
@@ -98,7 +106,15 @@
 .m.cb {
   color: var(--m-text);
   background: var(--m-bg);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family:
+    var(--font-inter),
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Arial,
+    sans-serif;
 }
 
 @layer components {
@@ -128,7 +144,9 @@
   /* surfaces */
   .m-float {
     background: var(--m-float);
-    box-shadow: var(--m-shadow-pop), inset 0 0 0 1px var(--m-line);
+    box-shadow:
+      var(--m-shadow-pop),
+      inset 0 0 0 1px var(--m-line);
   }
   .m-well {
     background: var(--m-well);
@@ -148,7 +166,9 @@
     font-weight: 600;
     font-size: 13.5px;
     white-space: nowrap;
-    transition: background-color 0.2s, color 0.2s;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
   }
   .m-btn:hover {
     background: var(--m-glass-3);
@@ -212,7 +232,9 @@
   }
   /* an invalid field keeps its red edge and adds an outer ring when focused, so focus stays visible */
   .m-input[aria-invalid="true"]:focus {
-    box-shadow: inset 0 0 0 1.5px var(--m-red-700), 0 0 0 2px var(--m-ink);
+    box-shadow:
+      inset 0 0 0 1.5px var(--m-red-700),
+      0 0 0 2px var(--m-ink);
   }
 
   /* messages: a full border; the leading icon's colour carries the tone (no tinted fills, brand rule) */

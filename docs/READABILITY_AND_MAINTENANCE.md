@@ -4,15 +4,15 @@ This guide is for everyday changes to the current codebase. Read [AGENTS.md](../
 
 ## Current code map
 
-| Area | Where to start | Keep in mind |
-| --- | --- | --- |
-| Portal routes | `apps/portal/src/app/[locale]/` | Pages and layouts compose screens, load account data, and provide loading and error states. |
-| Portal UI | `apps/portal/src/components/` (existing), `apps/portal/src/component/` (new) | Search existing components before adding one. The singular `component/` root is the current rule for **new** portal UI. Move a legacy component only when safe and in scope. |
-| API calls | `apps/portal/src/lib/api/` | Keep server and browser access separate; validate responses with shared contracts. |
-| Localized copy | `apps/portal/src/i18n/messages/` | Product text belongs in `next-intl` messages for every supported locale. |
-| API modules | `apps/api/src/modules/` | Controllers expose HTTP, services/use cases coordinate work, and other modules use public providers. |
-| API platform | `apps/api/src/platform/` | Shared technical concerns such as authentication, database access, errors, worker runtime, and logging. |
-| Shared packages | `packages/contracts/`, `packages/kernel/`, `packages/db/`, `packages/ui/` | Contracts define network shapes; kernel owns pure money and rounding logic; database owns schema; UI holds shared styling. |
+| Area            | Where to start                                                               | Keep in mind                                                                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Portal routes   | `apps/portal/src/app/[locale]/`                                              | Pages and layouts compose screens, load account data, and provide loading and error states.                                                                                  |
+| Portal UI       | `apps/portal/src/components/` (existing), `apps/portal/src/component/` (new) | Search existing components before adding one. The singular `component/` root is the current rule for **new** portal UI. Move a legacy component only when safe and in scope. |
+| API calls       | `apps/portal/src/lib/api/`                                                   | Keep server and browser access separate; validate responses with shared contracts.                                                                                           |
+| Localized copy  | `apps/portal/src/i18n/messages/`                                             | Product text belongs in `next-intl` messages for every supported locale.                                                                                                     |
+| API modules     | `apps/api/src/modules/`                                                      | Controllers expose HTTP, services/use cases coordinate work, and other modules use public providers.                                                                         |
+| API platform    | `apps/api/src/platform/`                                                     | Shared technical concerns such as authentication, database access, errors, worker runtime, and logging.                                                                      |
+| Shared packages | `packages/contracts/`, `packages/kernel/`, `packages/db/`, `packages/ui/`    | Contracts define network shapes; kernel owns pure money and rounding logic; database owns schema; UI holds shared styling.                                                   |
 
 `packages/ui/src/index.ts` currently exports no components. Do not assume that a portal component is already shared across apps. Search its actual consumers before moving it there.
 
@@ -21,7 +21,7 @@ This guide is for everyday changes to the current codebase. Read [AGENTS.md](../
 1. **Trace the path through the feature.** For a portal change, start at the route, follow its imported component, then the API helper, contract, API controller, service, and tests as applicable. For an API change, trace from the controller to its data access and the response contract. Check callers before changing a public type or prop.
 2. **Find the owner of each value.** Account and business data come from the API; rates, limits, and deadlines come from their owning rule or configuration; product copy comes from message files; visual values come from theme tokens. Keep preview data in clearly named preview or test files.
 3. **Keep one reason to change per file.** A route should describe the screen, a component should own a clear UI behavior, and a helper should express one calculation or transformation. Extract a smaller component when it has its own state, behavior, accessibility contract, or repeated markup. Do not split a trivial element merely to create a file.
-4. **Use names that explain intent.** Prefer domain names such as `activeMembership` and `approvalStatus` over short names that require the reader to reconstruct meaning. Name non-obvious constants and explain their source. Add comments for *why* a constraint exists, not a line-by-line account of the code.
+4. **Use names that explain intent.** Prefer domain names such as `activeMembership` and `approvalStatus` over short names that require the reader to reconstruct meaning. Name non-obvious constants and explain their source. Add comments for _why_ a constraint exists, not a line-by-line account of the code.
 5. **Make branches and failure states visible.** Use early returns and named helpers for complex conditions. Keep nested ternaries and nested template strings out of production code. Validate external input at the boundary and handle loading, empty, error, and success states.
 6. **Preserve the public surface.** Frontend feature consumers should use the feature's `index.ts` where one exists. API modules should use exported NestJS providers and public types, rather than importing another module's repository or private file. Follow the dependency rules in [CODE_STRUCTURE.md](CODE_STRUCTURE.md).
 

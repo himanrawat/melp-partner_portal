@@ -9,7 +9,17 @@ import { useTooltip } from "./tooltip";
 const PAD = 18;
 
 /** Desktop waves above the centre line, mobile below; prior periods fade behind. */
-export function SessionsChart({ desktop, mobile, labels, colors }: Readonly<{ desktop: readonly number[][]; mobile: readonly number[][]; labels: SessionLabels; colors: { desktop: ColorPair; mobile: ColorPair } }>) {
+export function SessionsChart({
+  desktop,
+  mobile,
+  labels,
+  colors,
+}: Readonly<{
+  desktop: readonly number[][];
+  mobile: readonly number[][];
+  labels: SessionLabels;
+  colors: { desktop: ColorPair; mobile: ColorPair };
+}>) {
   const [ref, { width: W, height: H }] = useElementSize<HTMLDivElement>();
   const reduce = usePrefersReducedMotion();
   const tip = useTooltip();
@@ -27,7 +37,8 @@ export function SessionsChart({ desktop, mobile, labels, colors }: Readonly<{ de
 
   useEffect(() => {
     if (!W || !H) return;
-    const centre = H / 2, amp = H / 2 - 14;
+    const centre = H / 2,
+      amp = H / 2 - 14;
     const x = (i: number) => PAD + 6 + (i / (n - 1)) * (W - 2 * PAD - 12);
     let raf = 0;
     const t0 = performance.now();
@@ -36,7 +47,9 @@ export function SessionsChart({ desktop, mobile, labels, colors }: Readonly<{ de
       const grow = reduce ? 1 : easeOutCubic(Math.min(1, t / 1.3));
       sets.forEach((s, j) => {
         const breathe = reduce ? 1 : 1 + Math.sin(t * 1.2 + s.k * 0.9) * 0.035;
-        const P = s.a.map((v, i) => [x(i), centre + s.dir * (3 + (v / max) * amp * grow * breathe)] as [number, number]);
+        const P = s.a.map(
+          (v, i) => [x(i), centre + s.dir * (3 + (v / max) * amp * grow * breathe)] as [number, number],
+        );
         paths.current[j]?.setAttribute("d", smoothPath(P));
       });
       if (!reduce) raf = requestAnimationFrame(frame);
@@ -59,9 +72,18 @@ export function SessionsChart({ desktop, mobile, labels, colors }: Readonly<{ de
   };
 
   return (
-    <div ref={ref} className="relative min-h-35 flex-1 overflow-hidden rounded-[18px] border border-border bg-muted/40 dark:bg-muted/30">
+    <div
+      ref={ref}
+      className="relative min-h-35 flex-1 overflow-hidden rounded-[18px] border border-border bg-muted/40 dark:bg-muted/30"
+    >
       {W > 0 && (
-        <svg width={W} height={H} className="block" role="img" aria-label={`${labels.desktop} and ${labels.mobile} by hour`}>
+        <svg
+          width={W}
+          height={H}
+          className="block"
+          role="img"
+          aria-label={`${labels.desktop} and ${labels.mobile} by hour`}
+        >
           <defs>
             <linearGradient id={`${id}d`} x1="0" x2="1" y1="0" y2="0">
               <stop offset=".1" style={{ stopColor: colors.desktop[0] }} />
@@ -92,7 +114,16 @@ export function SessionsChart({ desktop, mobile, labels, colors }: Readonly<{ de
               opacity={[1, 0.55, 0.3][s.k] ?? 0.3}
             />
           ))}
-          {hover !== null && <line x1={X(hover)} x2={X(hover)} y1={4} y2={H - 4} className="stroke-muted-foreground/60" strokeWidth={1} />}
+          {hover !== null && (
+            <line
+              x1={X(hover)}
+              x2={X(hover)}
+              y1={4}
+              y2={H - 4}
+              className="stroke-muted-foreground/60"
+              strokeWidth={1}
+            />
+          )}
           <rect
             width={W}
             height={H}

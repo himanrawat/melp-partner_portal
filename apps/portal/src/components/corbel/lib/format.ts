@@ -2,7 +2,8 @@ import { initialsOf as nameInitials } from "../../../lib/initials";
 
 /* ── formatters ─────────────────────────────────────────────────────────── */
 export const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-export const money2 = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const money2 = (n: number) =>
+  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const moneyK = (n: number) => `$${(n / 1000).toFixed(1)}k`;
 export const num = (n: number) => Math.round(n).toLocaleString("en-US");
 export const pct = (n: number, d = 0) => `${(n * 100).toFixed(d)}%`;

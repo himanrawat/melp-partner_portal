@@ -4,7 +4,19 @@
  * migrations/0002_postlude.sql: Drizzle cannot declare them.
  */
 import { sql } from "drizzle-orm";
-import { bigint, char, check, integer, jsonb, pgPolicy, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  char,
+  check,
+  integer,
+  jsonb,
+  pgPolicy,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { melpApp } from "./roles.js";
 import { organization } from "./tenancy.js";
 import { currentOrg, currentUser } from "./types.js";
@@ -44,10 +56,7 @@ export const ruleVersion = pgTable(
   },
   (t) => [
     unique().on(t.ruleSetId, t.version),
-    check(
-      "rule_version_status_check",
-      sql`${t.status} IN ('draft', 'in_review', 'approved', 'rejected', 'withdrawn')`,
-    ),
+    check("rule_version_status_check", sql`${t.status} IN ('draft', 'in_review', 'approved', 'rejected', 'withdrawn')`),
     check("approver_is_not_author", sql`${t.approvedBy} IS NULL OR ${t.approvedBy} <> ${t.createdBy}`),
     check(
       "approved_is_complete",
@@ -66,7 +75,9 @@ export const ruleApproval = pgTable(
   "rule_approval",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    ruleVersionId: uuid("rule_version_id").notNull().references(() => ruleVersion.id),
+    ruleVersionId: uuid("rule_version_id")
+      .notNull()
+      .references(() => ruleVersion.id),
     approverId: uuid("approver_id").notNull(),
     decision: text("decision").notNull(),
     reasonCode: text("reason_code").notNull(),
@@ -83,7 +94,9 @@ export const calculation = pgTable(
   "calculation",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    organizationId: uuid("organization_id").notNull().references(() => organization.id),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id),
     sourceEvent: text("source_event").notNull().unique(),
     lockEvent: text("lock_event").notNull(),
     lockedAt: timestamp("locked_at", { withTimezone: true }).notNull(),
@@ -95,9 +108,14 @@ export const calculation = pgTable(
   },
   (t) => [
     check("calculation_currency_check", sql`${t.currency} ~ '^[A-Z]{3}$'`),
-    pgPolicy("calculation_partner_reads_own", { for: "select", to: melpApp, using: sql`${t.organizationId} = ${currentOrg}` }),
+    pgPolicy("calculation_partner_reads_own", {
+      for: "select",
+      to: melpApp,
+      using: sql`${t.organizationId} = ${currentOrg}`,
+    }),
     pgPolicy("calculation_partner_inserts_own", {
-      for: "insert", to: melpApp,
+      for: "insert",
+      to: melpApp,
       withCheck: sql`${t.organizationId} = ${currentOrg} AND ${t.createdBy} = ${currentUser}`,
     }),
   ],
@@ -107,18 +125,24 @@ export const calculation = pgTable(
 export const calculationRule = pgTable(
   "calculation_rule",
   {
-    calculationId: uuid("calculation_id").notNull().references(() => calculation.id),
-    ruleVersionId: uuid("rule_version_id").notNull().references(() => ruleVersion.id),
+    calculationId: uuid("calculation_id")
+      .notNull()
+      .references(() => calculation.id),
+    ruleVersionId: uuid("rule_version_id")
+      .notNull()
+      .references(() => ruleVersion.id),
     role: text("role").notNull(),
   },
   (t) => [
     unique().on(t.calculationId, t.ruleVersionId, t.role),
     pgPolicy("calculation_rule_partner_reads_own", {
-      for: "select", to: melpApp,
+      for: "select",
+      to: melpApp,
       using: sql`EXISTS (SELECT 1 FROM calculation c WHERE c.id = ${t.calculationId} AND c.organization_id = ${currentOrg})`,
     }),
     pgPolicy("calculation_rule_partner_inserts_own", {
-      for: "insert", to: melpApp,
+      for: "insert",
+      to: melpApp,
       withCheck: sql`EXISTS (SELECT 1 FROM calculation c WHERE c.id = ${t.calculationId} AND c.organization_id = ${currentOrg})`,
     }),
   ],

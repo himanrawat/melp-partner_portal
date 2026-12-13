@@ -41,7 +41,8 @@ type Refusal = Exclude<ApiResult<never>, { kind: "ok" }>;
 
 function failureFor(failure: Failure, call: "read" | "create"): Refusal | null {
   if (failure === "session") return { kind: "unauthenticated" };
-  if (failure === "refused") return call === "create" ? { kind: "failed", status: 422, code: "validation_failed" } : null;
+  if (failure === "refused")
+    return call === "create" ? { kind: "failed", status: 422, code: "validation_failed" } : null;
   return failure === call ? { kind: "unavailable" } : null;
 }
 
@@ -56,13 +57,25 @@ function createDevApi(id: SampleId, failure: Failure, loading: boolean): Affilia
   };
   return {
     links: () => answer("read", () => ({ ...data, items, refreshedAt: new Date().toISOString() })),
-    create: (body) => answer("create", () => {
-      next += 1;
-      const destination = data.destinations.find((d) => d.id === body.destinationId) ?? { id: body.destinationId, label: body.destinationId };
-      const link: AffiliateLink = { id: crypto.randomUUID(), name: body.name, destination, url: `https://go.example/s-${next}`, status: "active", performance: { state: "pending" }, createdAt: new Date().toISOString() };
-      items = [link, ...items];
-      return link;
-    }),
+    create: (body) =>
+      answer("create", () => {
+        next += 1;
+        const destination = data.destinations.find((d) => d.id === body.destinationId) ?? {
+          id: body.destinationId,
+          label: body.destinationId,
+        };
+        const link: AffiliateLink = {
+          id: crypto.randomUUID(),
+          name: body.name,
+          destination,
+          url: `https://go.example/s-${next}`,
+          status: "active",
+          performance: { state: "pending" },
+          createdAt: new Date().toISOString(),
+        };
+        items = [link, ...items];
+        return link;
+      }),
   };
 }
 
@@ -90,16 +103,40 @@ export function AffiliatesDevPreview(props: AffiliatesViewProps) {
 
   return (
     <div data-dev-fixture={real ? undefined : DEV_FIXTURE_MARKER}>
-      <AffiliatesView key={`${mode}-${failure}`} {...props} api={api} copy={failure === "copy" ? refuseCopy : props.copy} />
+      <AffiliatesView
+        key={`${mode}-${failure}`}
+        {...props}
+        api={api}
+        copy={failure === "copy" ? refuseCopy : props.copy}
+      />
       <aside
         aria-label="Development preview"
-        className="fixed bottom-23 inset-e-4 z-60 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:bottom-5 lg:inset-e-5"
+        className="fixed inset-e-4 bottom-23 z-60 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:inset-e-5 lg:bottom-5"
       >
         <FlaskConical size={15} strokeWidth={1.6} className="m-faint" aria-hidden="true" />
-        <label htmlFor={ids.mode} className="m-faint text-[11px] font-bold uppercase tracking-[0.12em]">Dev state</label>
-        <SelectMenu id={ids.mode} size="sm" className="w-48" options={MODES.map((m) => ({ value: m.id, label: m.label }))} value={mode} onChange={setMode} />
-        <label htmlFor={ids.failure} className="sr-only">Call outcome</label>
-        <SelectMenu id={ids.failure} size="sm" className="w-48" disabled={real} options={FAILURES.map((f) => ({ value: f.id, label: f.label }))} value={failure} onChange={setFailure} />
+        <label htmlFor={ids.mode} className="m-faint text-[11px] font-bold tracking-[0.12em] uppercase">
+          Dev state
+        </label>
+        <SelectMenu
+          id={ids.mode}
+          size="sm"
+          className="w-48"
+          options={MODES.map((m) => ({ value: m.id, label: m.label }))}
+          value={mode}
+          onChange={setMode}
+        />
+        <label htmlFor={ids.failure} className="sr-only">
+          Call outcome
+        </label>
+        <SelectMenu
+          id={ids.failure}
+          size="sm"
+          className="w-48"
+          disabled={real}
+          options={FAILURES.map((f) => ({ value: f.id, label: f.label }))}
+          value={failure}
+          onChange={setFailure}
+        />
       </aside>
     </div>
   );

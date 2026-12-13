@@ -13,8 +13,20 @@ export default function LocaleError({ reset }: Readonly<{ reset: () => void }>) 
   return (
     <main className="m grid min-h-dvh place-items-center p-6">
       <Land immediate role="alert" className="cb-pane w-full max-w-md p-8 max-sm:p-6">
-        <StatePanel kind="loadFailed" headingLevel={1} title={t("title")} description={t("body")}
-          actions={<><RetryButton label={tCommon("retry")} onRetry={reset} /><Link href="/home" className="m-btn">{tCommon("goHome")}</Link></>} />
+        <StatePanel
+          kind="loadFailed"
+          headingLevel={1}
+          title={t("title")}
+          description={t("body")}
+          actions={
+            <>
+              <RetryButton label={tCommon("retry")} onRetry={reset} />
+              <Link href="/home" className="m-btn">
+                {tCommon("goHome")}
+              </Link>
+            </>
+          }
+        />
       </Land>
     </main>
   );

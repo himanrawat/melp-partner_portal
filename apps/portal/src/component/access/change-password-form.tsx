@@ -56,7 +56,10 @@ export function ChangePasswordForm() {
     setBusy(true);
     setProblem(null);
     const outcome = changePasswordOutcome(
-      await postAuth(`${PUBLIC_API_URL}/me/password`, { currentPassword: readFormText(form, "currentPassword"), newPassword }),
+      await postAuth(`${PUBLIC_API_URL}/me/password`, {
+        currentPassword: readFormText(form, "currentPassword"),
+        newPassword,
+      }),
     );
     if (outcome === "ok") {
       /* stays busy: the page is navigating away */

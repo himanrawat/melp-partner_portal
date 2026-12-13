@@ -12,10 +12,14 @@
     "lint": "turbo lint",
     "test": "turbo test",
     "boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
-    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm build"
+    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "dependency-cruiser": "^18.9.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "^2.11.13",
     "typescript": "^5.9.0"
   }

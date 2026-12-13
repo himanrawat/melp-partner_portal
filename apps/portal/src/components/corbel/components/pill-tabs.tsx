@@ -30,9 +30,13 @@ function renderTabLabel<T extends string>(it: Readonly<PillItem<T>>, copy: boole
     <>
       {it.label}
       {it.count ? (
-        <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-4 ${badgeSurface}`}>{it.count}</span>
+        <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] leading-4 font-bold ${badgeSurface}`}>
+          {it.count}
+        </span>
       ) : null}
-      {it.locked ? <Lock size={12} strokeWidth={2.2} aria-hidden="true" className="-ml-0.5 flex-none opacity-55" /> : null}
+      {it.locked ? (
+        <Lock size={12} strokeWidth={2.2} aria-hidden="true" className="-ml-0.5 flex-none opacity-55" />
+      ) : null}
       {it.trail}
       {!copy && it.locked ? <span className="sr-only">, full template page</span> : null}
       {!copy && it.sr ? <span className="sr-only">{it.sr}</span> : null}
@@ -45,8 +49,18 @@ function tabHoverClass(active: boolean, ink: boolean): string {
   return ink ? "hover:bg-[var(--cb-well)]" : "cb-muted hover:text-[var(--cb-text)]";
 }
 
-export function PillTabs<T extends string>({ items, value, onSelect, label, variant }: Readonly<{
-  items: readonly PillItem<T>[]; value: T | null; onSelect?: (v: T) => void; label: string; variant: "ink" | "glass";
+export function PillTabs<T extends string>({
+  items,
+  value,
+  onSelect,
+  label,
+  variant,
+}: Readonly<{
+  items: readonly PillItem<T>[];
+  value: T | null;
+  onSelect?: (v: T) => void;
+  label: string;
+  variant: "ink" | "glass";
 }>) {
   const track = useRef<HTMLDivElement>(null);
   const l = useMotionValue(0);
@@ -57,23 +71,40 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
   const clip = useTransform([l, r, t, b], ([a, c, d, e]) => `inset(${d}px ${c}px ${e}px ${a}px round 999px)`);
   const prev = useRef<[number, number] | null>(null);
   const reduce = useReducedMotion();
-  const place = useCallback((animated: boolean) => {
-    const box = track.current;
-    if (!box) return;
-    const el = value ? box.querySelector<HTMLElement>(`[data-tab="${value}"]`) : null;
-    if (!el?.offsetWidth) { animate(op, 0, { duration: 0.2 }); prev.current = null; return; }
-    const W = box.scrollWidth, H = box.offsetHeight;
-    const L0 = el.offsetLeft, R0 = W - (el.offsetLeft + el.offsetWidth);
-    t.set(el.offsetTop); b.set(H - (el.offsetTop + el.offsetHeight));
-    const p = prev.current;
-    prev.current = [L0, R0];
-    if (!animated || reduce || !p) { l.set(L0); r.set(R0); animate(op, 1, { duration: p || !animated ? 0 : 0.25 }); return; }
-    animate(op, 1, { duration: 0.2 });
-    const right = L0 > p[0];
-    animate(l, L0, { duration: right ? 0.55 : 0.36, ease: right ? IN_OUT : [0.22, 1, 0.36, 1] });
-    animate(r, R0, { duration: right ? 0.36 : 0.55, ease: right ? [0.22, 1, 0.36, 1] : IN_OUT });
-  }, [value, reduce, l, r, t, b, op]);
-  useLayoutEffect(() => { place(true); }, [place]);
+  const place = useCallback(
+    (animated: boolean) => {
+      const box = track.current;
+      if (!box) return;
+      const el = value ? box.querySelector<HTMLElement>(`[data-tab="${value}"]`) : null;
+      if (!el?.offsetWidth) {
+        animate(op, 0, { duration: 0.2 });
+        prev.current = null;
+        return;
+      }
+      const W = box.scrollWidth,
+        H = box.offsetHeight;
+      const L0 = el.offsetLeft,
+        R0 = W - (el.offsetLeft + el.offsetWidth);
+      t.set(el.offsetTop);
+      b.set(H - (el.offsetTop + el.offsetHeight));
+      const p = prev.current;
+      prev.current = [L0, R0];
+      if (!animated || reduce || !p) {
+        l.set(L0);
+        r.set(R0);
+        animate(op, 1, { duration: p || !animated ? 0 : 0.25 });
+        return;
+      }
+      animate(op, 1, { duration: 0.2 });
+      const right = L0 > p[0];
+      animate(l, L0, { duration: right ? 0.55 : 0.36, ease: right ? IN_OUT : [0.22, 1, 0.36, 1] });
+      animate(r, R0, { duration: right ? 0.36 : 0.55, ease: right ? [0.22, 1, 0.36, 1] : IN_OUT });
+    },
+    [value, reduce, l, r, t, b, op],
+  );
+  useLayoutEffect(() => {
+    place(true);
+  }, [place]);
   useEffect(() => {
     const box = track.current;
     if (!box) return;
@@ -87,13 +118,30 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
     return items.map((it) => {
       const on = it.id === value;
       const inner = renderTabLabel(it, copy, badgeSurface);
-      const cls = `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${ink ? "px-4 py-2.5 text-[13.5px]" : "px-[15px] py-2 text-[13.5px]"}`;
+      const size = ink ? "px-4 py-2.5 text-[13.5px]" : "px-[15px] py-2 text-[13.5px]";
+      const cls = `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${size}`;
       const className = `${cls} relative z-1 transition-colors ${tabHoverClass(on, ink)}`;
-      return copy ? (
-        <span key={it.id} className={cls}>{inner}</span>
-      ) : it.href ? (
-        <Link key={it.id} href={it.href} data-tab={it.id} aria-current={(it.current ?? on) ? "page" : undefined} className={className}>{inner}</Link>
-      ) : (
+      if (copy) {
+        return (
+          <span key={it.id} className={cls}>
+            {inner}
+          </span>
+        );
+      }
+      if (it.href) {
+        return (
+          <Link
+            key={it.id}
+            href={it.href}
+            data-tab={it.id}
+            aria-current={(it.current ?? on) ? "page" : undefined}
+            className={className}
+          >
+            {inner}
+          </Link>
+        );
+      }
+      return (
         <button
           key={it.id}
           type="button"
@@ -109,7 +157,10 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
     });
   };
   return (
-    <nav aria-label={label} className={`cb-noscroll min-w-0 max-w-full overflow-x-auto rounded-full ${ink ? "bg-(--cb-glass) shadow-[inset_0_0_0_1px_var(--cb-rim)]" : "bg-(--cb-glass) shadow-[inset_0_0_0_1px_var(--cb-rim),var(--cb-shadow)] backdrop-blur-md"}`}>
+    <nav
+      aria-label={label}
+      className={`cb-noscroll max-w-full min-w-0 overflow-x-auto rounded-full ${ink ? "bg-(--cb-glass) shadow-[inset_0_0_0_1px_var(--cb-rim)]" : "bg-(--cb-glass) shadow-[inset_0_0_0_1px_var(--cb-rim),var(--cb-shadow)] backdrop-blur-md"}`}
+    >
       <div ref={track} className="relative flex w-max gap-0.5 p-1">
         {labelRow(false)}
         <motion.span

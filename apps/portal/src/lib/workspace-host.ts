@@ -30,7 +30,9 @@ export function baseDomainOf(value: string | undefined): string | null {
  * off or the host is not the base domain or one label under it (localhost, an
  * IP, a deeper subdomain): such requests keep the session's chosen account.
  */
-export function readWorkspaceHost(options: Readonly<{ host: string | null; protocol: string; base: string | null }>): WorkspaceHost | null {
+export function readWorkspaceHost(
+  options: Readonly<{ host: string | null; protocol: string; base: string | null }>,
+): WorkspaceHost | null {
   const { host, protocol, base } = options;
   if (base === null || !host) return null;
   let url: URL;

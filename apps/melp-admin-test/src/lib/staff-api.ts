@@ -14,9 +14,15 @@ export type StaffResult<T> = { ok: true; data: T } | { ok: false; message: strin
 type CallOptions = Readonly<{ method?: "GET" | "POST" | "PATCH"; body?: unknown }>;
 
 /** With a schema the response is validated against the contract; without one only success counts (204). */
-export function staffCall<S extends z.ZodType>(path: string, options: CallOptions & Readonly<{ schema: S }>): Promise<StaffResult<z.infer<S>>>;
+export function staffCall<S extends z.ZodType>(
+  path: string,
+  options: CallOptions & Readonly<{ schema: S }>,
+): Promise<StaffResult<z.infer<S>>>;
 export function staffCall(path: string, options?: CallOptions): Promise<StaffResult<undefined>>;
-export async function staffCall(path: string, options: CallOptions & Readonly<{ schema?: z.ZodType }> = {}): Promise<StaffResult<unknown>> {
+export async function staffCall(
+  path: string,
+  options: CallOptions & Readonly<{ schema?: z.ZodType }> = {},
+): Promise<StaffResult<unknown>> {
   const token = process.env.MELP_STAFF_API_TOKEN;
   if (!token) return { ok: false, message: "MELP_STAFF_API_TOKEN is not set for melp-admin-test (see .env.example)." };
   const headers: Record<string, string> = { authorization: `Bearer ${token}`, accept: "application/json" };
@@ -37,7 +43,9 @@ export async function staffCall(path: string, options: CallOptions & Readonly<{ 
   if (!res.ok) return { ok: false, message: errorMessage(res.status, json) };
   if (!options.schema) return { ok: true, data: undefined };
   const parsed = options.schema.safeParse(json);
-  return parsed.success ? { ok: true, data: parsed.data } : { ok: false, message: "The API's response does not match the contract." };
+  return parsed.success
+    ? { ok: true, data: parsed.data }
+    : { ok: false, message: "The API's response does not match the contract." };
 }
 
 function errorMessage(status: number, body: unknown): string {

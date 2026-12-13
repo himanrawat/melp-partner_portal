@@ -27,10 +27,18 @@ export function FinanceCard({
 }>) {
   const g = gradient ? GRADIENT[gradient] : null;
   return (
-    <section ref={cardRef} className={`card ${glass ? "glass" : ""} ${className}`} aria-label={label} style={{ transitionDelay: `${index * 60}ms` }}>
+    <section
+      ref={cardRef}
+      className={`card ${glass ? "glass" : ""} ${className}`}
+      aria-label={label}
+      style={{ transitionDelay: `${index * 60}ms` }}
+    >
       {g && (
         <>
-          <div className="g" style={{ background: `linear-gradient(180deg,${g.top} 0%,${g.base} 36%,${g.base} 74%,${g.bottom} 100%)` }} />
+          <div
+            className="g"
+            style={{ background: `linear-gradient(180deg,${g.top} 0%,${g.base} 36%,${g.base} 74%,${g.bottom} 100%)` }}
+          />
           <div className="core" style={{ background: g.core }} />
         </>
       )}
@@ -61,7 +69,19 @@ export function useProgress(restartKey: unknown, duration: number): number {
 }
 
 /** A number that tweens from its last value; re-formats when the currency changes. */
-export function Tween({ value, format, className, style, duration = 900 }: Readonly<{ value: number; format: (v: number) => string; className?: string; style?: CSSProperties; duration?: number }>) {
+export function Tween({
+  value,
+  format,
+  className,
+  style,
+  duration = 900,
+}: Readonly<{
+  value: number;
+  format: (v: number) => string;
+  className?: string;
+  style?: CSSProperties;
+  duration?: number;
+}>) {
   const { reduce, currency } = useFinance();
   const ref = useRef<HTMLSpanElement>(null);
   const from = useRef(0);
@@ -72,7 +92,8 @@ export function Tween({ value, format, className, style, duration = 900 }: Reado
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const a = from.current, t0 = performance.now();
+    const a = from.current,
+      t0 = performance.now();
     from.current = value;
     let raf = 0;
     const frame = (now: number) => {
@@ -113,7 +134,8 @@ export function DotNumber({ value }: Readonly<{ value: number }>) {
   const [shown, setShown] = useState(0);
   const cur = useRef(0);
   useEffect(() => {
-    const a = cur.current, t0 = performance.now();
+    const a = cur.current,
+      t0 = performance.now();
     let raf = 0;
     const frame = (now: number) => {
       const t = reduce ? 1 : Math.min(1, (now - t0) / 900);
@@ -156,7 +178,13 @@ export function DotNumber({ value }: Readonly<{ value: number }>) {
     }
   }
   return (
-    <svg className="dots" aria-hidden="true" width={used * pitch} height={7 * pitch} viewBox={`0 0 ${used * pitch} ${7 * pitch}`}>
+    <svg
+      className="dots"
+      aria-hidden="true"
+      width={used * pitch}
+      height={7 * pitch}
+      viewBox={`0 0 ${used * pitch} ${7 * pitch}`}
+    >
       {cells}
     </svg>
   );
@@ -164,7 +192,27 @@ export function DotNumber({ value }: Readonly<{ value: number }>) {
 
 /** A row of tick marks lit up to `fraction`, used for runway and goal progress. */
 /** `ticks`: top of a major tick, top of a minor tick, and the bottom of both. */
-export function TickBar({ fraction, count, height, major, ticks, animate, delay = 0, label, style }: Readonly<{ fraction: number; count: number; height: number; major: number; ticks: [number, number, number]; animate: "stroke" | "fade"; delay?: number; label?: ReactNode; style?: CSSProperties }>) {
+export function TickBar({
+  fraction,
+  count,
+  height,
+  major,
+  ticks,
+  animate,
+  delay = 0,
+  label,
+  style,
+}: Readonly<{
+  fraction: number;
+  count: number;
+  height: number;
+  major: number;
+  ticks: [number, number, number];
+  animate: "stroke" | "fade";
+  delay?: number;
+  label?: ReactNode;
+  style?: CSSProperties;
+}>) {
   const [ref, { width }] = useElementSize<SVGSVGElement>();
   const W = width || 220;
   return (
@@ -182,7 +230,11 @@ export function TickBar({ fraction, count, height, major, ticks, animate, delay 
             stroke={lit ? ACCENT : "rgba(255,255,255,.28)"}
             strokeWidth={1.6}
             strokeLinecap="round"
-            style={animate === "stroke" ? { transition: `stroke .2s ${i * 14}ms` } : { opacity: 0, animation: `fpb-fade .3s ${delay + i * 12}ms forwards` }}
+            style={
+              animate === "stroke"
+                ? { transition: `stroke .2s ${i * 14}ms` }
+                : { opacity: 0, animation: `fpb-fade .3s ${delay + i * 12}ms forwards` }
+            }
           />
         );
       })}
@@ -192,7 +244,12 @@ export function TickBar({ fraction, count, height, major, ticks, animate, delay 
 }
 
 /** Pill switch used for the period and currency controls. */
-export function Seg<T extends string>({ items, value, onChange, label }: Readonly<{ items: readonly T[]; value: T; onChange: (v: T) => void; label: string }>) {
+export function Seg<T extends string>({
+  items,
+  value,
+  onChange,
+  label,
+}: Readonly<{ items: readonly T[]; value: T; onChange: (v: T) => void; label: string }>) {
   return (
     <fieldset className="seg min-w-0">
       <legend className="sr-only">{label}</legend>

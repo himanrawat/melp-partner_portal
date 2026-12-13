@@ -1,4 +1,16 @@
-import { Body, Controller, HttpCode, Param, ParseUUIDPipe, Patch, Post, Get, Req, Res, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Get,
+  Req,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
 import {
   AcceptPartnerRequestSchema,
   ChangePasswordRequestSchema,
@@ -44,7 +56,8 @@ export class SignUpController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ ok: true }> {
     const signedIn = await this.access.signUp(body, fromNodeHeaders(req.headers));
-    if (!signedIn.ok) throw new ApiError("internal_error", "The account was created but could not be signed in. Sign in to continue.");
+    if (!signedIn.ok)
+      throw new ApiError("internal_error", "The account was created but could not be signed in. Sign in to continue.");
     for (const cookie of signedIn.headers.getSetCookie()) res.append("set-cookie", cookie);
     return { ok: true };
   }
@@ -148,7 +161,9 @@ export class StaffController {
 
   @Post("partners")
   @HttpCode(200)
-  createPartner(@Body(new ZodValidationPipe(CreatePartnerRequestSchema)) body: z.output<typeof CreatePartnerRequestSchema>): Promise<CreatePartnerResponse> {
+  createPartner(
+    @Body(new ZodValidationPipe(CreatePartnerRequestSchema)) body: z.output<typeof CreatePartnerRequestSchema>,
+  ): Promise<CreatePartnerResponse> {
     return this.access.createPartner(body);
   }
 }

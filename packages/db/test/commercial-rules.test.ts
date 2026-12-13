@@ -159,9 +159,7 @@ describe("approval time", () => {
 
 describe("no backdating", () => {
   it("rejects a start before the approval", async () => {
-    await expect(
-      inTransaction(db.app, {}, (c) => approvedVersion(c, 1, "-1 day")),
-    ).rejects.toThrow(/no_backdating/);
+    await expect(inTransaction(db.app, {}, (c) => approvedVersion(c, 1, "-1 day"))).rejects.toThrow(/no_backdating/);
   });
 
   it("rejects a start at transaction time in a transaction opened before approval", async () => {
@@ -184,9 +182,9 @@ describe("no backdating", () => {
 describe("no overlaps", () => {
   it("rejects a second approved version covering the same moment, at commit", async () => {
     await inTransaction(db.app, {}, (c) => approvedVersion(c, 1, "1 minute"));
-    await expect(
-      inTransaction(db.app, {}, (c) => approvedVersion(c, 2, "1 day")),
-    ).rejects.toThrow(/no_overlapping_approved_versions/);
+    await expect(inTransaction(db.app, {}, (c) => approvedVersion(c, 2, "1 day"))).rejects.toThrow(
+      /no_overlapping_approved_versions/,
+    );
   });
 
   it("allows overlapping drafts", async () => {
@@ -241,10 +239,7 @@ describe("supersession and lookup", () => {
 
     await inTransaction(db.app, {}, async (c) => {
       await c.query("UPDATE rule_version SET status = 'withdrawn' WHERE id = $1", [v2]);
-      await c.query(
-        "UPDATE rule_version SET effective = tstzrange(lower(effective), NULL, '[)') WHERE id = $1",
-        [v1],
-      );
+      await c.query("UPDATE rule_version SET effective = tstzrange(lower(effective), NULL, '[)') WHERE id = $1", [v1]);
     });
 
     await inTransaction(db.app, {}, async (c) => {
@@ -280,9 +275,9 @@ describe("immutability", () => {
       await submit(c, v);
       return v;
     });
-    await expect(
-      db.app.query("UPDATE rule_version SET status = 'draft' WHERE id = $1", [id]),
-    ).rejects.toThrow(/cannot move from in_review to draft/);
+    await expect(db.app.query("UPDATE rule_version SET status = 'draft' WHERE id = $1", [id])).rejects.toThrow(
+      /cannot move from in_review to draft/,
+    );
   });
 
   it("makes a rejected version final; changes go into a new draft", async () => {
@@ -292,9 +287,9 @@ describe("immutability", () => {
       await c.query("UPDATE rule_version SET status = 'rejected' WHERE id = $1", [v]);
       return v;
     });
-    await expect(
-      db.app.query("UPDATE rule_version SET status = 'in_review' WHERE id = $1", [id]),
-    ).rejects.toThrow(/cannot move from rejected/);
+    await expect(db.app.query("UPDATE rule_version SET status = 'in_review' WHERE id = $1", [id])).rejects.toThrow(
+      /cannot move from rejected/,
+    );
     await inTransaction(db.app, {}, (c) => insertDraft(c, 2, { ...PAYLOAD, rateBps: 1800 }));
   });
 
@@ -313,9 +308,9 @@ describe("immutability", () => {
 
   it("freezes identity", async () => {
     const id = await inTransaction(db.app, {}, (c) => insertDraft(c, 1));
-    await expect(
-      db.app.query("UPDATE rule_version SET id = gen_random_uuid() WHERE id = $1", [id]),
-    ).rejects.toThrow(/identity is immutable/);
+    await expect(db.app.query("UPDATE rule_version SET id = gen_random_uuid() WHERE id = $1", [id])).rejects.toThrow(
+      /identity is immutable/,
+    );
   });
 
   it("allows editing a draft", async () => {

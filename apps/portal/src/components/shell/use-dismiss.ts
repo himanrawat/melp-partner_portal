@@ -7,7 +7,12 @@ import { useEffect, type RefObject } from "react";
  * on Escape (returning focus to the trigger) or on a pointer press outside
  * `boxRef`.
  */
-export function useDismiss(open: boolean, close: () => void, boxRef: RefObject<HTMLElement | null>, triggerRef: RefObject<HTMLElement | null>) {
+export function useDismiss(
+  open: boolean,
+  close: () => void,
+  boxRef: RefObject<HTMLElement | null>,
+  triggerRef: RefObject<HTMLElement | null>,
+) {
   useEffect(() => {
     if (!open) return;
     boxRef.current?.querySelector<HTMLElement>("[data-menu-item]")?.focus();

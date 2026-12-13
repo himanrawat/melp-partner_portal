@@ -8,7 +8,9 @@ import { SelectMenu } from "../form/select-menu";
 
 /** Upper-cases the first letter as the language itself would ("español" → "Español"), by grapheme. */
 function capitalised(name: string, locale: Locale): string {
-  const first = new Intl.Segmenter(locale, { granularity: "grapheme" }).segment(name)[Symbol.iterator]().next().value?.segment ?? "";
+  const first =
+    new Intl.Segmenter(locale, { granularity: "grapheme" }).segment(name)[Symbol.iterator]().next().value?.segment ??
+    "";
   return first.toLocaleUpperCase(locale) + name.slice(first.length);
 }
 
@@ -40,9 +42,13 @@ export function LanguageSetting() {
 
   return (
     <div className="grid w-full gap-1.5 sm:w-60">
-      <label htmlFor={id} className="sr-only">{t("language")}</label>
+      <label htmlFor={id} className="sr-only">
+        {t("language")}
+      </label>
       <SelectMenu<Locale> id={id} options={OPTIONS} value={locale} onChange={choose} busy={busy} describedBy={hint} />
-      <small id={hint} className="cb-faint text-[12px]">{t("languageBody")}</small>
+      <small id={hint} className="cb-faint text-[12px]">
+        {t("languageBody")}
+      </small>
     </div>
   );
 }

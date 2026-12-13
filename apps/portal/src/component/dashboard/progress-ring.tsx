@@ -4,7 +4,11 @@ import { motion } from "motion/react";
 import { Count } from "../../components/corbel/components/count";
 import { IN_OUT } from "../../components/corbel/lib/motion";
 
-export function ProgressRing({ share, delay, locale = "en-US" }: Readonly<{
+export function ProgressRing({
+  share,
+  delay,
+  locale = "en-US",
+}: Readonly<{
   share: number;
   delay: number;
   locale?: string;

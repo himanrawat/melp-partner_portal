@@ -4,5 +4,4 @@ export const IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
 /* calm: no overshoot anywhere */
 export const BACK: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-
 export const CALM: [number, number, number, number] = [0.22, 1, 0.36, 1];

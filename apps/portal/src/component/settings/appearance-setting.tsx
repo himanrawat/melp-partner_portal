@@ -13,7 +13,11 @@ import { applyPalette, applyTheme } from "../appearance/theme";
 const PALETTE_LABEL_ID = "settings-palette";
 
 /** Light or dark and the colour palette, as in the Corbel template's Appearance card. */
-export function AppearanceSetting({ i, initialTheme, initialPalette }: Readonly<{ i: number; initialTheme: Theme; initialPalette: Palette }>) {
+export function AppearanceSetting({
+  i,
+  initialTheme,
+  initialPalette,
+}: Readonly<{ i: number; initialTheme: Theme; initialPalette: Palette }>) {
   const t = useTranslations("Settings");
   const reduce = useReducedMotion() ?? false;
   const [theme, setTheme] = useState(initialTheme);
@@ -22,10 +26,15 @@ export function AppearanceSetting({ i, initialTheme, initialPalette }: Readonly<
   const chooseTheme = (next: Theme) => {
     if (next === theme) return;
     const origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    switchThemeWithWipe(next, (value) => {
-      applyTheme(value);
-      setTheme(value);
-    }, origin, reduce);
+    switchThemeWithWipe(
+      next,
+      (value) => {
+        applyTheme(value);
+        setTheme(value);
+      },
+      origin,
+      reduce,
+    );
   };
   const choosePalette = (next: Palette) => {
     applyPalette(next);
@@ -35,7 +44,12 @@ export function AppearanceSetting({ i, initialTheme, initialPalette }: Readonly<
   return (
     <SetCard i={i} title={t("appearance")} sub={t("appearanceSub")}>
       <Row title={t("theme")} desc={t("themeBody")}>
-        <Segmented<Theme> items={THEMES.map((id) => ({ id, label: t(`theme_${id}`) }))} value={theme} label={t("theme")} onChange={chooseTheme} />
+        <Segmented<Theme>
+          items={THEMES.map((id) => ({ id, label: t(`theme_${id}`) }))}
+          value={theme}
+          label={t("theme")}
+          onChange={chooseTheme}
+        />
       </Row>
       <div className="border-t border-(--cb-line) pt-4">
         <Row id={PALETTE_LABEL_ID} title={t("palette")} desc={t("paletteBody")}>
@@ -43,7 +57,12 @@ export function AppearanceSetting({ i, initialTheme, initialPalette }: Readonly<
             value={palette}
             onChange={choosePalette}
             labelledBy={PALETTE_LABEL_ID}
-            labels={{ mono: t("palette_mono"), pastel: t("palette_pastel"), ocean: t("palette_ocean"), sage: t("palette_sage") }}
+            labels={{
+              mono: t("palette_mono"),
+              pastel: t("palette_pastel"),
+              ocean: t("palette_ocean"),
+              sage: t("palette_sage"),
+            }}
           />
         </Row>
       </div>

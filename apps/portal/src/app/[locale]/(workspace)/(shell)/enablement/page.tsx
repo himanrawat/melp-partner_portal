@@ -17,7 +17,10 @@ export default async function EnablementPage() {
    * The import sits behind the NODE_ENV check so production builds leave the
    * preview and its fixtures out entirely.
    */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/enablement/enablement-dev-preview")).EnablementDevPreview;
+  const DevPreview =
+    process.env.NODE_ENV === "production"
+      ? null
+      : (await import("../../../../../component/enablement/enablement-dev-preview")).EnablementDevPreview;
   return (
     <WorkspaceShell current="enablement">
       {({ active }) => {
@@ -26,7 +29,9 @@ export default async function EnablementPage() {
         return (
           <>
             <PageHead title={tNav("enablement")} />
-            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
+            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">
+              {t("intro", { org: active.name })}
+            </p>
             {/* keyed by account: switching accounts (router.refresh keeps client state) reads afresh */}
             {DevPreview ? <DevPreview key={active.id} {...props} /> : <EnablementView key={active.id} {...props} />}
           </>

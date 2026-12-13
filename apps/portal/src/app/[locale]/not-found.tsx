@@ -9,8 +9,17 @@ export default function NotFound() {
   return (
     <main className="m grid min-h-dvh place-items-center p-6">
       <Land immediate className="cb-pane w-full max-w-md p-8 max-sm:p-6">
-        <StatePanel kind="notFound" headingLevel={1} title={t("title")} description={t("body")}
-          actions={<Link href="/home" className="m-btn m-btn-ink">{tCommon("goHome")}</Link>} />
+        <StatePanel
+          kind="notFound"
+          headingLevel={1}
+          title={t("title")}
+          description={t("body")}
+          actions={
+            <Link href="/home" className="m-btn m-btn-ink">
+              {tCommon("goHome")}
+            </Link>
+          }
+        />
       </Land>
     </main>
   );
