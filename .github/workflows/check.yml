@@ -18,6 +18,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Prettier is the source of truth for formatting; fail fast before the slower checks.
+      - name: Formatting matches Prettier
+        run: pnpm format:check
       # Type checks, lint, import boundaries, tests and production builds.
       - run: pnpm check
       - name: Production build carries no development fixtures
