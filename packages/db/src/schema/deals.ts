@@ -103,6 +103,12 @@ export const referral = pgTable(
     customerName: text("customer_name").notNull(),
     customerWebsite: text("customer_website"),
     customerCountry: text("customer_country").notNull(),
+    /** Matched against deal registrations in Melp's conflict review. */
+    customerKey: text("customer_key")
+      .notNull()
+      .generatedAlwaysAs((): SQL =>
+        customerKey(referral.customerWebsite, referral.customerName, referral.customerCountry),
+      ),
     contactName: text("contact_name").notNull(),
     contactEmail: text("contact_email").notNull(),
     contactTitle: text("contact_title"),

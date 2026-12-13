@@ -93,8 +93,8 @@ export const outboxEvent = pgTable(
     pgPolicy("outbox_app_inserts", {
       for: "insert",
       to: melpApp,
-      withCheck: sql`${t.organizationId} = ${currentOrg}
-        OR (${t.organizationId} IS NULL AND current_setting('app.actor_kind', true) = 'melp_staff')`,
+      // A partner writes its own organization's events; Melp staff decide for any organization, or none.
+      withCheck: sql`${t.organizationId} = ${currentOrg} OR current_setting('app.actor_kind', true) = 'melp_staff'`,
     }),
     pgPolicy("outbox_worker_reads", { for: "select", to: melpWorker, using: sql`true` }),
     pgPolicy("outbox_worker_updates", { for: "update", to: melpWorker, using: sql`true`, withCheck: sql`true` }),

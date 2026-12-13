@@ -8,7 +8,7 @@ import { Database, type Tx } from "../../platform/database/database.js";
 import type { TenantContext } from "../../platform/database/tenant-context.js";
 import { ApiError } from "../../platform/errors/api-error.js";
 
-const { authSession, authUser, organization, organizationMembership } = schema;
+const { authSession, authUser, organization, organizationMembership, permissionGrant } = schema;
 const ADMIN_ROLE = "partner_admin";
 
 /** The signed-in user's own profile, organizations and active organization (ADR 0008). */
@@ -29,6 +29,22 @@ export class IdentityService {
       .select({ id: authUser.id, name: authUser.name, email: authUser.email })
       .from(authUser)
       .where(inArray(authUser.id, [...userIds]));
+  }
+
+  /** What the caller's role allows in the active organization, inside its tenant transaction. */
+  async permissions(tx: Tx, ctx: TenantContext): Promise<ReadonlySet<string>> {
+    const rows = await tx
+      .select({ permission: permissionGrant.permission })
+      .from(organizationMembership)
+      .innerJoin(permissionGrant, eq(permissionGrant.roleName, organizationMembership.role))
+      .where(
+        and(
+          eq(organizationMembership.organizationId, ctx.organizationId),
+          eq(organizationMembership.userId, ctx.userId),
+          eq(organizationMembership.status, "active"),
+        ),
+      );
+    return new Set(rows.map((row) => row.permission));
   }
 
   me(identity: RequestIdentity): Promise<MeResponse> {

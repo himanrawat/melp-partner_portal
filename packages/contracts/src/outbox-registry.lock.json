@@ -1,3 +1,6 @@
 {
-  "ledger.journal_requested@1": ["ledger.post_journal"]
+  "ledger.journal_requested@1": ["ledger.post_journal"],
+  "deals.submitted@1": ["notifications.deal_submitted"],
+  "deals.decided@1": ["notifications.deal_decided"],
+  "commercial_rules.approved@1": ["notifications.rule_approved"]
 }

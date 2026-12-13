@@ -1,23 +1,23 @@
 import { z } from "zod";
-import { CountryRegionSchema, PartnerTrackSchema } from "../onboarding.js";
+import { CountryRegionSchema, PartnerTrackSchema } from "./onboarding.js";
 import { boundedText } from "./text.js";
 
 /*
- * DRAFT — Deals and referrals (docs/PHASES.md, Module map row 4; built in
- * B-4 with the commercial-rules lifecycle). The UI track (UI-4) builds
- * against these shapes with fixtures. Not part of the published OpenAPI
- * document.
- *
- * Endpoints the portal expects (scoped to the active organization; partners
- * see only their own deals, a distributor also those its sub-resellers assign
- * to it, which arrive as `inbound`):
+ * Deals and referrals (docs/PHASES.md B-4; promoted from the draft contract
+ * once its empty, denied and error cases were served). Scoped to the active
+ * organization: partners see only their own deals. A distributor will also
+ * see those its sub-resellers assign to it, as `inbound`; that is not built
+ * yet, so the inbound tab is empty.
  *   GET  /deals?tab=&status=&q=        → DealListResponse
  *   GET  /deals/:id                    → DealDetail
  *   POST /deals                 RegisterRequest  → DealDetail
+ *   PUT  /deals/:id/favorite    FavoriteRequest  → DealDetail
+ * Expected later (the portal hides them while `actions` says false):
  *   POST /deals/:id/activity    AddInfoRequest   → DealDetail (the information Melp asked for)
  *   POST /deals/:id/extension   {}               → DealDetail
- *   PUT  /deals/:id/favorite    FavoriteRequest  → DealDetail
  *   POST /deals/:id/workspace   {}               → DealDetail (opens the joint Melp workspace)
+ *
+ * Melp staff decide through the staff API (StaffDeal* below, docs/STAFF_API.md).
  *
  * Every commercial value comes from the API, resolved from the active deal
  * policy and business calendar: the review target date, when protection ends,
@@ -87,10 +87,22 @@ export const DealSummarySchema = z.strictObject({
   status: DealStatusSchema,
   /** Deals only, once protection has started. */
   protectionEndsAt: Timestamp.nullable(),
-  owner: z.string().min(1),
+  /** The member who registered it; null once they are no longer an active member. */
+  owner: z.string().min(1).nullable(),
   updatedAt: Timestamp,
 });
 export type DealSummary = z.infer<typeof DealSummarySchema>;
+
+/** GET /deals query: one tab, optionally narrowed by status and a search of company and title. */
+export const DealListQuerySchema = z.strictObject({
+  tab: DealTabSchema.default("outbound"),
+  status: DealStatusSchema.optional(),
+  q: boundedText(1, 200).optional(),
+});
+export type DealListQuery = z.infer<typeof DealListQuerySchema>;
+
+/** GET /staff/deals query. */
+export const StaffDealListQuerySchema = z.strictObject({ status: DealStatusSchema.optional() });
 
 /** GET /deals — the list, its counts and its refresh time arrive together. */
 export const DealListResponseSchema = z.strictObject({
@@ -129,6 +141,7 @@ export const ProtectionSchema = z
     state: z.enum(["not_started", "active", "expired"]),
     startedAt: Timestamp.nullable(),
     endsAt: Timestamp.nullable(),
+    /** The extension terms, fixed when protection starts; null before that. */
     extension: z
       .strictObject({
         /** From the deal policy in force when protection started. */
@@ -138,11 +151,12 @@ export const ProtectionSchema = z
         state: z.enum(["none", "requested", "granted", "denied"]),
         reason: DealReasonSchema.nullable(),
       })
-      .refine((e) => e.used <= e.allowed, { message: "more extensions used than allowed" }),
+      .refine((e) => e.used <= e.allowed, { message: "more extensions used than allowed" })
+      .nullable(),
   })
-  .refine((p) => p.state === "not_started" || (p.startedAt !== null && p.endsAt !== null), {
-    // protection that started (active or expired) has the dates its countdown and history show
-    message: "started protection needs startedAt and endsAt",
+  .refine((p) => p.state === "not_started" || (p.startedAt !== null && p.endsAt !== null && p.extension !== null), {
+    // protection that started (active or expired) has the dates its countdown and history show, and its terms
+    message: "started protection needs startedAt, endsAt and its extension terms",
   });
 export type Protection = z.infer<typeof ProtectionSchema>;
 
@@ -205,7 +219,8 @@ const DetailBase = {
   customer: CustomerSchema,
   contact: ContactSchema,
   notes: z.string().min(1).nullable(),
-  submittedBy: z.string().min(1),
+  /** Null once the person is no longer an active member. */
+  submittedBy: z.string().min(1).nullable(),
   submission: SubmissionSchema,
   review: ReviewSchema,
   /** What the signed-in person may do now, decided by the API. */
@@ -262,3 +277,63 @@ export type AddInfoRequest = z.infer<typeof AddInfoRequestSchema>;
 /** PUT /deals/:id/favorite */
 export const FavoriteRequestSchema = z.strictObject({ favorite: z.boolean() });
 export type FavoriteRequest = z.infer<typeof FavoriteRequestSchema>;
+
+/*
+ * Staff API (ADR 0010; docs/STAFF_API.md), for Melp's admin app. Every write
+ * names the acting staff member in the X-Melp-Staff-Actor header.
+ *   GET  /staff/deals?status=                       → StaffDealsResponse
+ *   GET  /staff/deals/:id                           → StaffDealDetail
+ *   POST /staff/deals/:id/review        {}          → StaffDealDetail (manual CRM conflict review started)
+ *   POST /staff/deals/:id/decision      StaffDecision → StaffDealDetail
+ */
+
+/** Another registration or protection for the same customer (the manual CRM conflict review's evidence). */
+export const StaffDealConflictSchema = z.strictObject({
+  id: z.uuid(),
+  kind: DealKindSchema,
+  organizationId: z.uuid(),
+  organizationName: z.string().min(1),
+  status: DealStatusSchema,
+  protectionEndsAt: Timestamp.nullable(),
+});
+export type StaffDealConflict = z.infer<typeof StaffDealConflictSchema>;
+
+export const StaffDealSummarySchema = z.strictObject({
+  id: z.uuid(),
+  kind: DealKindSchema,
+  organizationId: z.uuid(),
+  organizationName: z.string().min(1),
+  company: z.string().min(1),
+  status: DealStatusSchema,
+  /** The review target from the approved deal policy and calendar at submission; null when none was approved. */
+  reviewDueAt: Timestamp.nullable(),
+  createdAt: Timestamp,
+});
+export type StaffDealSummary = z.infer<typeof StaffDealSummarySchema>;
+
+export const StaffDealsResponseSchema = z.strictObject({ items: z.array(StaffDealSummarySchema) });
+export type StaffDealsResponse = z.infer<typeof StaffDealsResponseSchema>;
+
+export const StaffDealDetailSchema = z.strictObject({
+  ...StaffDealSummarySchema.shape,
+  customer: CustomerSchema,
+  contact: ContactSchema,
+  /** How the customer is matched across partners (lower-case website host or company, with the country). */
+  customerKey: z.string().min(1),
+  conflicts: z.array(StaffDealConflictSchema),
+  protection: z
+    .strictObject({ state: z.enum(["active", "released"]), startedAt: Timestamp, endsAt: Timestamp })
+    .nullable(),
+});
+export type StaffDealDetail = z.infer<typeof StaffDealDetailSchema>;
+
+/** POST /staff/deals/:id/decision — a rejection or conflict records its reason. */
+export const StaffDecisionSchema = z.discriminatedUnion("decision", [
+  z.strictObject({ decision: z.literal("accepted"), note: boundedText(1, 2000).nullable() }),
+  z.strictObject({
+    decision: z.enum(["rejected", "conflict"]),
+    reason: DealReasonSchema,
+    note: boundedText(1, 2000).nullable(),
+  }),
+]);
+export type StaffDecision = z.infer<typeof StaffDecisionSchema>;

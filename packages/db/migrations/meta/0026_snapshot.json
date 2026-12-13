@@ -1789,6 +1789,16 @@
           "primaryKey": false,
           "notNull": true
         },
+        "customer_key": {
+          "name": "customer_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "lower(coalesce(regexp_replace(substring(\"referral\".\"customer_website\" from '^https://([^/:?#]+)'), '^www\\.', ''), btrim(\"referral\".\"customer_name\"))) || '|' || \"referral\".\"customer_country\"",
+            "type": "stored"
+          }
+        },
         "contact_name": {
           "name": "contact_name",
           "type": "text",
@@ -4045,7 +4055,7 @@
           "to": [
             "melp_app"
           ],
-          "withCheck": "\"outbox_event\".\"organization_id\" = app_current_org()\n        OR (\"outbox_event\".\"organization_id\" IS NULL AND current_setting('app.actor_kind', true) = 'melp_staff')"
+          "withCheck": "\"outbox_event\".\"organization_id\" = app_current_org() OR current_setting('app.actor_kind', true) = 'melp_staff'"
         },
         "outbox_worker_reads": {
           "name": "outbox_worker_reads",

@@ -75,25 +75,25 @@
         "calculation_organization_id_organization_id_fk": {
           "name": "calculation_organization_id_organization_id_fk",
           "tableFrom": "calculation",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "calculation_source_event_unique": {
           "name": "calculation_source_event_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "source_event"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -152,40 +152,40 @@
         "calculation_rule_calculation_id_calculation_id_fk": {
           "name": "calculation_rule_calculation_id_calculation_id_fk",
           "tableFrom": "calculation_rule",
+          "tableTo": "calculation",
           "columnsFrom": [
             "calculation_id"
           ],
-          "tableTo": "calculation",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "calculation_rule_rule_version_id_rule_version_id_fk": {
           "name": "calculation_rule_rule_version_id_rule_version_id_fk",
           "tableFrom": "calculation_rule",
+          "tableTo": "rule_version",
           "columnsFrom": [
             "rule_version_id"
           ],
-          "tableTo": "rule_version",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "calculation_rule_calculation_id_rule_version_id_role_unique": {
           "name": "calculation_rule_calculation_id_rule_version_id_role_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "calculation_id",
             "rule_version_id",
             "role"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -259,15 +259,15 @@
         "rule_approval_rule_version_id_rule_version_id_fk": {
           "name": "rule_approval_rule_version_id_rule_version_id_fk",
           "tableFrom": "rule_approval",
+          "tableTo": "rule_version",
           "columnsFrom": [
             "rule_version_id"
           ],
-          "tableTo": "rule_version",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -387,28 +387,28 @@
         "rule_correction_organization_id_organization_id_fk": {
           "name": "rule_correction_organization_id_organization_id_fk",
           "tableFrom": "rule_correction",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "rule_correction_rule_version_id_rule_version_id_fk": {
           "name": "rule_correction_rule_version_id_rule_version_id_fk",
           "tableFrom": "rule_correction",
+          "tableTo": "rule_version",
           "columnsFrom": [
             "rule_version_id"
           ],
-          "tableTo": "rule_version",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -485,12 +485,12 @@
       "uniqueConstraints": {
         "rule_set_kind_scope_level_scope_key_unique": {
           "name": "rule_set_kind_scope_level_scope_key_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "kind",
             "scope_level",
             "scope_key"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -592,26 +592,26 @@
         "rule_version_rule_set_id_rule_set_id_fk": {
           "name": "rule_version_rule_set_id_rule_set_id_fk",
           "tableFrom": "rule_version",
+          "tableTo": "rule_set",
           "columnsFrom": [
             "rule_set_id"
           ],
-          "tableTo": "rule_set",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "rule_version_rule_set_id_version_unique": {
           "name": "rule_version_rule_set_id_version_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "rule_set_id",
             "version"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -756,28 +756,28 @@
         "audit_event_organization_id_organization_id_fk": {
           "name": "audit_event_organization_id_organization_id_fk",
           "tableFrom": "audit_event",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "audit_event_actor_user_id_auth_user_id_fk": {
           "name": "audit_event_actor_user_id_auth_user_id_fk",
           "tableFrom": "audit_event",
+          "tableTo": "auth_user",
           "columnsFrom": [
             "actor_user_id"
           ],
-          "tableTo": "auth_user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -928,9 +928,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "deal_activity_referral": {
           "name": "deal_activity_referral",
@@ -949,50 +949,50 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "deal_activity_organization_id_organization_id_fk": {
           "name": "deal_activity_organization_id_organization_id_fk",
           "tableFrom": "deal_activity",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_activity_deal_registration_id_deal_registration_id_fk": {
           "name": "deal_activity_deal_registration_id_deal_registration_id_fk",
           "tableFrom": "deal_activity",
+          "tableTo": "deal_registration",
           "columnsFrom": [
             "deal_registration_id"
           ],
-          "tableTo": "deal_registration",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_activity_referral_id_referral_id_fk": {
           "name": "deal_activity_referral_id_referral_id_fk",
           "tableFrom": "deal_activity",
+          "tableTo": "referral",
           "columnsFrom": [
             "referral_id"
           ],
-          "tableTo": "referral",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1109,41 +1109,41 @@
         "deal_decision_organization_id_organization_id_fk": {
           "name": "deal_decision_organization_id_organization_id_fk",
           "tableFrom": "deal_decision",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_decision_deal_registration_id_deal_registration_id_fk": {
           "name": "deal_decision_deal_registration_id_deal_registration_id_fk",
           "tableFrom": "deal_decision",
+          "tableTo": "deal_registration",
           "columnsFrom": [
             "deal_registration_id"
           ],
-          "tableTo": "deal_registration",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_decision_referral_id_referral_id_fk": {
           "name": "deal_decision_referral_id_referral_id_fk",
           "tableFrom": "deal_decision",
+          "tableTo": "referral",
           "columnsFrom": [
             "referral_id"
           ],
-          "tableTo": "referral",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1237,60 +1237,60 @@
         "deal_favorite_organization_id_organization_id_fk": {
           "name": "deal_favorite_organization_id_organization_id_fk",
           "tableFrom": "deal_favorite",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_favorite_deal_registration_id_deal_registration_id_fk": {
           "name": "deal_favorite_deal_registration_id_deal_registration_id_fk",
           "tableFrom": "deal_favorite",
+          "tableTo": "deal_registration",
           "columnsFrom": [
             "deal_registration_id"
           ],
-          "tableTo": "deal_registration",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_favorite_referral_id_referral_id_fk": {
           "name": "deal_favorite_referral_id_referral_id_fk",
           "tableFrom": "deal_favorite",
+          "tableTo": "referral",
           "columnsFrom": [
             "referral_id"
           ],
-          "tableTo": "referral",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "deal_favorite_user_deal": {
           "name": "deal_favorite_user_deal",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "deal_registration_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "deal_favorite_user_referral": {
           "name": "deal_favorite_user_referral",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "referral_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -1412,51 +1412,51 @@
         "deal_protection_organization_id_organization_id_fk": {
           "name": "deal_protection_organization_id_organization_id_fk",
           "tableFrom": "deal_protection",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_protection_deal_registration_id_deal_registration_id_fk": {
           "name": "deal_protection_deal_registration_id_deal_registration_id_fk",
           "tableFrom": "deal_protection",
+          "tableTo": "deal_registration",
           "columnsFrom": [
             "deal_registration_id"
           ],
-          "tableTo": "deal_registration",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_protection_policy_version_id_rule_version_id_fk": {
           "name": "deal_protection_policy_version_id_rule_version_id_fk",
           "tableFrom": "deal_protection",
+          "tableTo": "rule_version",
           "columnsFrom": [
             "policy_version_id"
           ],
-          "tableTo": "rule_version",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "deal_protection_one_per_deal": {
           "name": "deal_protection_one_per_deal",
+          "nullsNotDistinct": false,
           "columns": [
             "deal_registration_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -1544,8 +1544,8 @@
           "primaryKey": false,
           "notNull": true,
           "generated": {
-            "type": "stored",
-            "as": "lower(coalesce(regexp_replace(substring(\"deal_registration\".\"customer_website\" from '^https://([^/:?#]+)'), '^www\\.', ''), btrim(\"deal_registration\".\"customer_name\"))) || '|' || \"deal_registration\".\"customer_country\""
+            "as": "lower(coalesce(regexp_replace(substring(\"deal_registration\".\"customer_website\" from '^https://([^/:?#]+)'), '^www\\.', ''), btrim(\"deal_registration\".\"customer_name\"))) || '|' || \"deal_registration\".\"customer_country\"",
+            "type": "stored"
           }
         },
         "contact_name": {
@@ -1653,50 +1653,50 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "deal_registration_organization_id_organization_id_fk": {
           "name": "deal_registration_organization_id_organization_id_fk",
           "tableFrom": "deal_registration",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_registration_review_policy_version_id_rule_version_id_fk": {
           "name": "deal_registration_review_policy_version_id_rule_version_id_fk",
           "tableFrom": "deal_registration",
+          "tableTo": "rule_version",
           "columnsFrom": [
             "review_policy_version_id"
           ],
-          "tableTo": "rule_version",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "deal_registration_review_calendar_version_id_rule_version_id_fk": {
           "name": "deal_registration_review_calendar_version_id_rule_version_id_fk",
           "tableFrom": "deal_registration",
+          "tableTo": "rule_version",
           "columnsFrom": [
             "review_calendar_version_id"
           ],
-          "tableTo": "rule_version",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1789,6 +1789,16 @@
           "primaryKey": false,
           "notNull": true
         },
+        "customer_key": {
+          "name": "customer_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "lower(coalesce(regexp_replace(substring(\"referral\".\"customer_website\" from '^https://([^/:?#]+)'), '^www\\.', ''), btrim(\"referral\".\"customer_name\"))) || '|' || \"referral\".\"customer_country\"",
+            "type": "stored"
+          }
+        },
         "contact_name": {
           "name": "contact_name",
           "type": "text",
@@ -1852,24 +1862,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "referral_organization_id_organization_id_fk": {
           "name": "referral_organization_id_organization_id_fk",
           "tableFrom": "referral",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1974,38 +1984,38 @@
         "workspace_link_organization_id_organization_id_fk": {
           "name": "workspace_link_organization_id_organization_id_fk",
           "tableFrom": "workspace_link",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "workspace_link_deal_registration_id_deal_registration_id_fk": {
           "name": "workspace_link_deal_registration_id_deal_registration_id_fk",
           "tableFrom": "workspace_link",
+          "tableTo": "deal_registration",
           "columnsFrom": [
             "deal_registration_id"
           ],
-          "tableTo": "deal_registration",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "workspace_link_one_per_deal": {
           "name": "workspace_link_one_per_deal",
+          "nullsNotDistinct": false,
           "columns": [
             "deal_registration_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -2097,28 +2107,28 @@
         "document_access_metadata_organization_id_organization_id_fk": {
           "name": "document_access_metadata_organization_id_organization_id_fk",
           "tableFrom": "document_access_metadata",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "document_access_metadata_owner_user_id_auth_user_id_fk": {
           "name": "document_access_metadata_owner_user_id_auth_user_id_fk",
           "tableFrom": "document_access_metadata",
+          "tableTo": "auth_user",
           "columnsFrom": [
             "owner_user_id"
           ],
-          "tableTo": "auth_user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2229,47 +2239,47 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "auth_session_user_id_auth_user_id_fk": {
           "name": "auth_session_user_id_auth_user_id_fk",
           "tableFrom": "auth_session",
+          "tableTo": "auth_user",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "auth_user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "auth_session_active_organization_id_organization_id_fk": {
           "name": "auth_session_active_organization_id_organization_id_fk",
           "tableFrom": "auth_session",
+          "tableTo": "organization",
           "columnsFrom": [
             "active_organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "auth_session_token_unique": {
           "name": "auth_session_token_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "token"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -2377,10 +2387,10 @@
       "uniqueConstraints": {
         "auth_user_email_unique": {
           "name": "auth_user_email_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "email"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -2486,9 +2496,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -2607,24 +2617,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "identity_link_user_id_auth_user_id_fk": {
           "name": "identity_link_user_id_auth_user_id_fk",
           "tableFrom": "identity_link",
+          "tableTo": "auth_user",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "auth_user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2675,10 +2685,10 @@
       "uniqueConstraints": {
         "journal_entry_source_event_unique": {
           "name": "journal_entry_source_event_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "source_event"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -2748,26 +2758,26 @@
         "ledger_account_organization_id_organization_id_fk": {
           "name": "ledger_account_organization_id_organization_id_fk",
           "tableFrom": "ledger_account",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "ledger_account_id_currency_unique": {
           "name": "ledger_account_id_currency_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "id",
             "currency"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -2846,39 +2856,39 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "posting_journal_entry_id_journal_entry_id_fk": {
           "name": "posting_journal_entry_id_journal_entry_id_fk",
           "tableFrom": "posting",
+          "tableTo": "journal_entry",
           "columnsFrom": [
             "journal_entry_id"
           ],
-          "tableTo": "journal_entry",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "posting_account_id_currency_ledger_account_id_currency_fk": {
           "name": "posting_account_id_currency_ledger_account_id_currency_fk",
           "tableFrom": "posting",
+          "tableTo": "ledger_account",
           "columnsFrom": [
             "account_id",
             "currency"
           ],
-          "tableTo": "ledger_account",
           "columnsTo": [
             "id",
             "currency"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2969,39 +2979,39 @@
         "organization_membership_organization_id_organization_id_fk": {
           "name": "organization_membership_organization_id_organization_id_fk",
           "tableFrom": "organization_membership",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "organization_membership_user_id_auth_user_id_fk": {
           "name": "organization_membership_user_id_auth_user_id_fk",
           "tableFrom": "organization_membership",
+          "tableTo": "auth_user",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "auth_user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "organization_membership_org_user": {
           "name": "organization_membership_org_user",
+          "nullsNotDistinct": false,
           "columns": [
             "organization_id",
             "user_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -3189,9 +3199,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "action_item_one_open_per_subject": {
           "name": "action_item_one_open_per_subject",
@@ -3216,25 +3226,25 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"action_item\".\"resolved_at\" IS NULL",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "action_item_organization_id_organization_id_fk": {
           "name": "action_item_organization_id_organization_id_fk",
           "tableFrom": "action_item",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3343,28 +3353,28 @@
         "partner_agreement_organization_id_organization_id_fk": {
           "name": "partner_agreement_organization_id_organization_id_fk",
           "tableFrom": "partner_agreement",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "partner_agreement_accepted_by_auth_user_id_fk": {
           "name": "partner_agreement_accepted_by_auth_user_id_fk",
           "tableFrom": "partner_agreement",
+          "tableTo": "auth_user",
           "columnsFrom": [
             "accepted_by"
           ],
-          "tableTo": "auth_user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3476,28 +3486,28 @@
         "partner_application_organization_id_organization_id_fk": {
           "name": "partner_application_organization_id_organization_id_fk",
           "tableFrom": "partner_application",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "partner_application_submitted_by_auth_user_id_fk": {
           "name": "partner_application_submitted_by_auth_user_id_fk",
           "tableFrom": "partner_application",
+          "tableTo": "auth_user",
           "columnsFrom": [
             "submitted_by"
           ],
-          "tableTo": "auth_user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3662,28 +3672,28 @@
         "partner_payout_organization_id_organization_id_fk": {
           "name": "partner_payout_organization_id_organization_id_fk",
           "tableFrom": "partner_payout",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "partner_payout_submitted_by_auth_user_id_fk": {
           "name": "partner_payout_submitted_by_auth_user_id_fk",
           "tableFrom": "partner_payout",
+          "tableTo": "auth_user",
           "columnsFrom": [
             "submitted_by"
           ],
-          "tableTo": "auth_user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3779,15 +3789,15 @@
         "outbox_consumer_block_event_id_outbox_event_id_fk": {
           "name": "outbox_consumer_block_event_id_outbox_event_id_fk",
           "tableFrom": "outbox_consumer_block",
+          "tableTo": "outbox_event",
           "columnsFrom": [
             "event_id"
           ],
-          "tableTo": "outbox_event",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -3976,10 +3986,10 @@
             }
           ],
           "isUnique": false,
-          "with": {},
-          "method": "btree",
           "where": "\"outbox_event\".\"status\" = 'pending'",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "outbox_event_receipt_check_idx": {
           "name": "outbox_event_receipt_check_idx",
@@ -3998,10 +4008,10 @@
             }
           ],
           "isUnique": false,
-          "with": {},
-          "method": "btree",
           "where": "\"outbox_event\".\"status\" = 'published' AND \"outbox_event\".\"receipts_complete_at\" IS NULL",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "outbox_event_blocked_idx": {
           "name": "outbox_event_blocked_idx",
@@ -4014,25 +4024,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
-          "method": "btree",
           "where": "\"outbox_event\".\"status\" = 'blocked'",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "outbox_event_organization_id_organization_id_fk": {
           "name": "outbox_event_organization_id_organization_id_fk",
           "tableFrom": "outbox_event",
+          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4045,7 +4055,7 @@
           "to": [
             "melp_app"
           ],
-          "withCheck": "\"outbox_event\".\"organization_id\" = app_current_org()\n        OR (\"outbox_event\".\"organization_id\" IS NULL AND current_setting('app.actor_kind', true) = 'melp_staff')"
+          "withCheck": "\"outbox_event\".\"organization_id\" = app_current_org() OR current_setting('app.actor_kind', true) = 'melp_staff'"
         },
         "outbox_worker_reads": {
           "name": "outbox_worker_reads",
@@ -4150,15 +4160,15 @@
         "outbox_receipt_event_id_outbox_event_id_fk": {
           "name": "outbox_receipt_event_id_outbox_event_id_fk",
           "tableFrom": "outbox_receipt",
+          "tableTo": "outbox_event",
           "columnsFrom": [
             "event_id"
           ],
-          "tableTo": "outbox_event",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -4278,15 +4288,15 @@
         "permission_grant_role_name_role_name_fk": {
           "name": "permission_grant_role_name_role_name_fk",
           "tableFrom": "permission_grant",
+          "tableTo": "role",
           "columnsFrom": [
             "role_name"
           ],
-          "tableTo": "role",
           "columnsTo": [
             "name"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -4359,17 +4369,17 @@
       "uniqueConstraints": {
         "organization_email_domain_unique": {
           "name": "organization_email_domain_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "email_domain"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "organization_slug_unique": {
           "name": "organization_slug_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {
@@ -4431,10 +4441,10 @@
   },
   "enums": {},
   "schemas": {},
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

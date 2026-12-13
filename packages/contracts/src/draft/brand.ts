@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { boundedText, characterCount } from "./text.js";
+import { boundedText, characterCount } from "../text.js";
 
 /*
  * DRAFT — Marketing kit and brand requests (docs/PHASES.md, Module map row 9;
