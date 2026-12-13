@@ -4,7 +4,8 @@ import { z } from "zod";
 export const AuditEventSchema = z.object({
   id: z.uuid(),
   organizationId: z.uuid(),
-  actorUserId: z.uuid(),
+  actorUserId: z.uuid().nullable(),
+  actorKind: z.enum(["partner", "staff_token"]),
   action: z.string(),
   targetType: z.string(),
   targetId: z.uuid(),

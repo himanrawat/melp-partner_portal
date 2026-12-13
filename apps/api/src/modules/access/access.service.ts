@@ -20,6 +20,7 @@ import { ApplicationAnswersSchema } from "@melp/contracts";
 import { schema } from "@melp/db";
 import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { Applications } from "../applications/applications.public.js";
+import { AuditWriter } from "../audit/audit.public.js";
 import { AuthAccounts } from "../../platform/auth/auth-accounts.js";
 import type { RequestIdentity } from "../../platform/auth/identity.js";
 import { newTemporaryPassword } from "../../platform/auth/temporary-password.js";
@@ -77,6 +78,7 @@ export class AccessService {
     private readonly database: Database,
     private readonly accounts: AuthAccounts,
     private readonly applications: Applications,
+    private readonly audit: AuditWriter,
   ) {}
 
   /**
@@ -160,6 +162,7 @@ export class AccessService {
     await this.database.withStaff(async (tx) => {
       await tx.update(organizationMembership).set({ status: "active", role })
         .where(and(eq(organizationMembership.userId, userId), eq(organizationMembership.organizationId, request.organizationId)));
+      await this.audit.writeStaff(tx, { organizationId: request.organizationId, action: "request.accepted", targetType: "user", targetId: userId });
       if (request.kind === "join") return;
       await tx.update(organization).set({ allowMembers: input.allowMembers }).where(eq(organization.id, request.organizationId));
       // A submitted application is approved with the partner; a draft is approved when it is submitted.
@@ -195,6 +198,7 @@ export class AccessService {
     await this.database.withStaff(async (tx) => {
       await tx.update(organizationMembership).set({ status: "removed" })
         .where(and(eq(organizationMembership.userId, userId), eq(organizationMembership.organizationId, request.organizationId)));
+      await this.audit.writeStaff(tx, { organizationId: request.organizationId, action: "request.declined", targetType: "user", targetId: userId });
       if (request.kind === "partner") await tx.update(organization).set({ emailDomain: null }).where(eq(organization.id, request.organizationId));
     });
   }
@@ -280,15 +284,22 @@ export class AccessService {
 
   /** Melp verifies sent payout details, or rejects them with a reason the partner sees. */
   async decidePayout(organizationId: string, decision: Readonly<{ verified: true } | { verified: false; reason: string }>): Promise<void> {
-    const decided = await this.database.withStaff((tx) => this.applications.decidePayout(tx, organizationId, decision));
-    if (!decided) throw new ApiError("not_found", "This organization has no payout details to decide on.");
+    await this.database.withStaff(async (tx) => {
+      if (!(await this.applications.decidePayout(tx, organizationId, decision))) {
+        throw new ApiError("not_found", "This organization has no payout details to decide on.");
+      }
+      await this.audit.writeStaff(tx, { organizationId, action: decision.verified ? "payout.verified" : "payout.rejected", targetType: "payout", targetId: organizationId });
+    });
   }
 
   async updateOrganization(organizationId: string, input: UpdateOrganizationRequest): Promise<StaffOrganization> {
     try {
-      const [row] = await this.database.withStaff((tx) =>
-        tx.update(organization).set({ allowMembers: input.allowMembers, slug: input.slug }).where(eq(organization.id, organizationId))
-          .returning({ id: organization.id, name: organization.name, slug: organization.slug, emailDomain: organization.emailDomain, allowMembers: organization.allowMembers }));
+      const [row] = await this.database.withStaff(async (tx) => {
+        const updated = await tx.update(organization).set({ allowMembers: input.allowMembers, slug: input.slug }).where(eq(organization.id, organizationId))
+          .returning({ id: organization.id, name: organization.name, slug: organization.slug, emailDomain: organization.emailDomain, allowMembers: organization.allowMembers });
+        if (updated.length > 0) await this.audit.writeStaff(tx, { organizationId, action: "organization.updated", targetType: "organization", targetId: organizationId });
+        return updated;
+      });
       if (!row) throw noOrganization();
       return row;
     } catch (error) {
@@ -299,10 +310,13 @@ export class AccessService {
 
   /** Melp changes any active member's role, admin included. */
   async updateMembership(organizationId: string, userId: string, input: UpdateMembershipRequest): Promise<void> {
-    const changed = await this.database.withStaff((tx) =>
-      tx.update(organizationMembership).set({ role: input.role })
+    const changed = await this.database.withStaff(async (tx) => {
+      const updated = await tx.update(organizationMembership).set({ role: input.role })
         .where(and(eq(organizationMembership.organizationId, organizationId), eq(organizationMembership.userId, userId), eq(organizationMembership.status, "active")))
-        .returning({ id: organizationMembership.id }));
+        .returning({ id: organizationMembership.id });
+      if (updated.length > 0) await this.audit.writeStaff(tx, { organizationId, action: "membership.updated", targetType: "membership", targetId: updated[0]!.id });
+      return updated;
+    });
     if (changed.length === 0) throw noMembership();
   }
 
@@ -314,9 +328,11 @@ export class AccessService {
     const temporaryPassword = newTemporaryPassword();
     const userId = await this.createUser({ ...input, password: temporaryPassword }, { approvalStatus: "approved", mustChangePassword: true });
     const organizationId = await this.withUserRollback(userId, () =>
-      this.database.withStaff((tx) =>
-        this.insertOrganization(tx, userId, { name: input.name, company: input.company, email: input.email, allowMembers: input.allowMembers }, input.role, "active"),
-      ),
+      this.database.withStaff(async (tx) => {
+        const id = await this.insertOrganization(tx, userId, { name: input.name, company: input.company, email: input.email, allowMembers: input.allowMembers }, input.role, "active");
+        await this.audit.writeStaff(tx, { organizationId: id, action: "partner.created", targetType: "organization", targetId: id });
+        return id;
+      }),
     );
     return { userId, organizationId, temporaryPassword };
   }

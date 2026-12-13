@@ -233,6 +233,8 @@ Verified after the last fixes: contract tests (138) and build, OpenAPI check, po
 
 **B-2 — Apply and onboard.** `partner_application`, `track_enrollment`, `agreement` (version and signature), `verification`; document metadata and signed access in `files`; account-approval enforcement deferred by ADR 0008; first e-signature provider and webhook reconciliation once the provider is chosen. The training gate reads completion from B-8.
 
+**B-2 open decisions:** ADR 0013's accepted agreement and masked payout details supply the current live onboarding flow. E-signature and webhook need a provider; emails need a provider; tax forms and payout-country rules need product decisions; training completion needs B-8. Files and signed document access wait for the storage decision. These are not active gates in the ADR 0013 flow.
+
 **B-3 — Team and settings.** Team listing, invitations and role changes deferred by ADR 0008, audited; a partner admin cannot grant Melp roles.
 
 **B-4 — Deals and referrals.** `deal_registration` (replacing the Phase 0 test fixture), `deal_activity`, `deal_decision`, `deal_protection`, `referral`, `workspace_link`; one compensation owner per deal; manual CRM conflict review. **Commercial-rules lifecycle is built here**: rule-set and rule-version API for the external admin app, second-person approval, impact preview, effective dating, withdrawal and audited corrections, with deal policy and business calendar as the first rule kinds.

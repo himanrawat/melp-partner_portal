@@ -217,6 +217,16 @@ describe("onboarding after Melp approved the application", () => {
     expect((await call("/onboarding", { cookie })).body.payout).toMatchObject({ status: "verified", bankCode: "NWBKGB21" });
     const listed = (await call("/staff/organizations", { staff: true })).body.organizations.find((o: { id: string }) => o.id === organizationId);
     expect(listed).toMatchObject({ agreementAccepted: true, payoutStatus: "verified" });
+    const audited = await call("/audit-events", { cookie });
+    expect(audited.res.status).toBe(200);
+    expect(audited.body.events.map((event: { action: string }) => event.action)).toEqual(expect.arrayContaining([
+      "application.submitted", "request.accepted", "agreement.accepted", "payout.deferred",
+      "payout.submitted", "payout.rejected", "payout.verified",
+    ]));
+    expect(audited.body.events.find((event: { action: string }) => event.action === "payout.verified")).toMatchObject({
+      actorKind: "staff_token", actorUserId: null,
+    });
+    expect(JSON.stringify(audited.body)).not.toContain(PAYOUT.taxId);
   });
 
   it("answers 404 to staff without an organization or details to decide on", async () => {

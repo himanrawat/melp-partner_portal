@@ -160,6 +160,8 @@ describe("the Melp staff API", () => {
     expect(org.rows[0]).toEqual({ allow_members: true });
     // Accepting again is not possible: the request is no longer pending.
     expect((await staff(`/staff/partner-requests/${userId}/accept`, { method: "POST", body: { allowMembers: false } })).res.status).toBe(404);
+    const audit = await db.owner.query("SELECT actor_kind, actor_user_id FROM audit_event WHERE organization_id = (SELECT id FROM organization WHERE email_domain = 'quayside.example') AND action = 'request.accepted'");
+    expect(audit.rows).toEqual([{ actor_kind: "staff_token", actor_user_id: null }]);
   });
 
   it("declines a request: signed out, refused at sign-in, and the company domain released", async () => {
@@ -172,6 +174,8 @@ describe("the Melp staff API", () => {
     expect(again.res.status).toBe(403);
     expect(again.body.code).toBe("ACCOUNT_CLOSED");
     expect((await signUp("kim@declined.example", "Declined Ltd, second try")).res.status).toBe(200);
+    const audit = await db.owner.query("SELECT actor_kind, actor_user_id FROM audit_event WHERE target_id = $1 AND action = 'request.declined'", [userId]);
+    expect(audit.rows).toEqual([{ actor_kind: "staff_token", actor_user_id: null }]);
   });
 
   it("answers 404 for someone without a pending request", async () => {
@@ -189,6 +193,8 @@ describe("partners Melp creates (temporary password)", () => {
     expect(res.status).toBe(200);
     temporaryPassword = CreatePartnerResponseSchema.parse(body).temporaryPassword;
     expect(temporaryPassword.length).toBeGreaterThanOrEqual(20);
+    const audit = await db.owner.query("SELECT actor_kind, actor_user_id FROM audit_event WHERE organization_id = $1 AND action = 'partner.created'", [body.organizationId]);
+    expect(audit.rows).toEqual([{ actor_kind: "staff_token", actor_user_id: null }]);
   });
 
   it("refuses a company domain that already has an organization", async () => {
