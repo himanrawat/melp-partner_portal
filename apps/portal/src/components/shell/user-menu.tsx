@@ -6,7 +6,7 @@ import { LifeBuoy, Settings } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "../../i18n/navigation";
 import { initialsOf } from "../../lib/initials";
-import { CALM } from "./motion";
+import { CALM } from "../corbel/lib/motion";
 import { SignOutButton } from "./sign-out-button";
 import { useDismiss } from "./use-dismiss";
 

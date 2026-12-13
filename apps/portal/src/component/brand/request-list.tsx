@@ -23,7 +23,7 @@ export function RequestList({ list, onOpen, onBrowse }: Props) {
   if (list.items.length === 0) {
     return (
       <div className="grid gap-6">
-        <StatePanel kind="empty" layout="split" headingId={HEADING.requests} focusableHeading title={t("noRequestsTitle")} description={t("noRequestsBody")}
+        <StatePanel kind="empty" headingId={HEADING.requests} focusableHeading title={t("noRequestsTitle")} description={t("noRequestsBody")}
           actions={onBrowse === null ? undefined : <button type="button" className="m-btn m-btn-ink" onClick={onBrowse}>{t("browseLibrary")}</button>} />
         <RequestFlow />
       </div>

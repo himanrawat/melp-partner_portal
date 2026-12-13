@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { SupportView, type SupportViewProps } from "../../../../../component/support/support-view";
-import { PageTitle } from "../../../../../components/shell/page-title";
+import { PageHead } from "../../../../../components/corbel/shell/page-head";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +25,7 @@ export default async function SupportPage() {
         const props = { api: null } satisfies SupportViewProps;
         return (
           <>
-            <PageTitle title={tNav("support")} />
+            <PageHead title={tNav("support")} />
             <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
             {/* keyed by account: switching accounts (router.refresh keeps client state) reads afresh, and drops any draft */}
             {DevPreview ? <DevPreview key={active.id} {...props} /> : <SupportView key={active.id} {...props} />}

@@ -103,7 +103,7 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
     const kind = read.failure === "failSession" || read.failure === "failDenied" ? "noAccess" : "loadFailed";
     return (
       <Land immediate className="cb-pane grid max-w-3xl gap-4 p-6 max-sm:p-5" aria-labelledby={HEADING.cases}>
-        <StatePanel kind={kind} layout="split" live headingId={HEADING.cases} focusableHeading title={t("failedTitle")} description={t(read.failure)}
+        <StatePanel kind={kind} live headingId={HEADING.cases} focusableHeading title={t("failedTitle")} description={t(read.failure)}
           actions={<RetryButton label={tCommon("retry")} onRetry={retry} />} />
         <p className="cb-muted text-[13px] leading-relaxed">{t("failedContact")}</p>
       </Land>
@@ -128,7 +128,7 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
       <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
         <Land i={4} className="cb-pane min-w-0 p-5 max-sm:p-4" aria-labelledby={HEADING.cases}>
           {data.items.length === 0 ? (
-            <StatePanel kind="empty" layout="split" headingId={HEADING.cases} focusableHeading title={t("noCasesTitle")}
+            <StatePanel kind="empty" headingId={HEADING.cases} focusableHeading title={t("noCasesTitle")}
               description={data.canCreate ? t("noCasesBody") : t("noCasesCannotCreate")} actions={create ?? undefined} />
           ) : (
             <div className="grid gap-3">
@@ -196,9 +196,9 @@ function Figures({ items, contact }: Readonly<{ items: readonly SupportCase[]; c
 function NotConnected() {
   const t = useTranslations("Support");
   return (
-    <Land i={1} className="cb-pane grid max-w-3xl gap-4 p-6 max-sm:p-5" aria-labelledby={HEADING.page}>
-      <StatePanel kind="empty" layout="split" headingId={HEADING.page} title={t("notConnectedTitle")} description={t("whatItHolds")} />
-      <p className="text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
+    <Land i={1} className="mx-auto grid w-full max-w-3xl gap-4 py-6" aria-labelledby={HEADING.page}>
+      <StatePanel kind="empty" headingId={HEADING.page} title={t("notConnectedTitle")} description={t("whatItHolds")} />
+      <p className="text-center text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
     </Land>
   );
 }

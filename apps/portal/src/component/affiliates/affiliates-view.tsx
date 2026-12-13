@@ -117,7 +117,7 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
     const kind = read.failure === "failSession" || read.failure === "failDenied" ? "noAccess" : "loadFailed";
     return (
       <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={HEADING.links}>
-        <StatePanel kind={kind} layout="split" live headingId={HEADING.links} focusableHeading title={t("failedTitle")} description={t(read.failure)}
+        <StatePanel kind={kind} live headingId={HEADING.links} focusableHeading title={t("failedTitle")} description={t(read.failure)}
           actions={<RetryButton label={tCommon("retry")} onRetry={retry} />} />
       </Land>
     );
@@ -140,7 +140,7 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
       <Land i={4} className="cb-pane min-w-0 p-5 max-sm:p-4" aria-labelledby={HEADING.links}>
         {data.items.length === 0 ? (
           <div className="grid gap-6">
-            <StatePanel kind="empty" layout="split" headingId={HEADING.links} focusableHeading title={t("noLinksTitle")}
+            <StatePanel kind="empty" headingId={HEADING.links} focusableHeading title={t("noLinksTitle")}
               description={data.canCreate ? t("noLinksBody") : t("noLinksCannotCreate")} actions={create ?? undefined} />
             <LinkFlow />
           </div>
@@ -248,7 +248,7 @@ function Ineligible({ reason }: Readonly<{ reason: AffiliateIneligibleReason }>)
   const t = useTranslations("Affiliates");
   return (
     <Land i={1} className="cb-pane grid max-w-4xl gap-6 p-6 max-sm:p-5" aria-labelledby={HEADING.links}>
-      <StatePanel kind={INELIGIBLE_KIND[reason]} layout="split" headingId={HEADING.links} focusableHeading title={t("ineligibleTitle")} description={t(`ineligible_${reason}`)} />
+      <StatePanel kind={INELIGIBLE_KIND[reason]} headingId={HEADING.links} focusableHeading title={t("ineligibleTitle")} description={t(`ineligible_${reason}`)} />
       <LinkFlow />
     </Land>
   );
@@ -258,10 +258,10 @@ function Ineligible({ reason }: Readonly<{ reason: AffiliateIneligibleReason }>)
 function NotConnected() {
   const t = useTranslations("Affiliates");
   return (
-    <Land i={1} className="cb-pane grid max-w-4xl gap-6 p-6 max-sm:p-5" aria-labelledby={HEADING.page}>
-      <StatePanel kind="empty" layout="split" headingId={HEADING.page} title={t("notConnectedTitle")} description={t("whatItHolds")} />
+    <Land i={1} className="mx-auto grid w-full max-w-4xl gap-6 py-6" aria-labelledby={HEADING.page}>
+      <StatePanel kind="empty" headingId={HEADING.page} title={t("notConnectedTitle")} description={t("whatItHolds")} />
       <LinkFlow />
-      <p className="text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
+      <p className="text-center text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
     </Land>
   );
 }

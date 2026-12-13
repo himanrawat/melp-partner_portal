@@ -39,7 +39,7 @@ function TermsBody({ terms }: Readonly<{ terms: MyTermsResponse }>) {
   const t = useTranslations("Earnings");
   if (terms.versions.length === 0) {
     return (
-      <StatePanel kind="empty" size="compact" layout="split" headingLevel={3} className="p-5 max-sm:p-4" title={t("noTermsTitle")} description={t("noTermsBody")} />
+      <StatePanel kind="empty" size="compact" headingLevel={3} className="p-5 max-sm:p-4" title={t("noTermsTitle")} description={t("noTermsBody")} />
     );
   }
   return (

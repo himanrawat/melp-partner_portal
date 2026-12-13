@@ -90,7 +90,7 @@ export function StaleNotice({ failure, onRetry }: Readonly<{ failure: FailureKey
   const t = useTranslations("Enablement");
   const tCommon = useTranslations("Common");
   return (
-    <StatePanel kind="loadFailed" size="compact" layout="split" headingLevel={3} live title={t("staleTitle")} description={`${t(failure)} ${t("staleBody")}`}
+    <StatePanel kind="loadFailed" size="compact" headingLevel={3} live title={t("staleTitle")} description={`${t(failure)} ${t("staleBody")}`}
       actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
   );
 }

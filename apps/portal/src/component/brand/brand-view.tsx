@@ -278,7 +278,7 @@ function ReadFailed({ failure, headingId, title, onRetry }: Readonly<{ failure: 
     requestAnimationFrame(() => document.getElementById(headingId)?.focus());
   };
   return (
-    <StatePanel kind={kind} layout="split" live headingId={headingId} focusableHeading title={title} description={t(failure)}
+    <StatePanel kind={kind} live headingId={headingId} focusableHeading title={title} description={t(failure)}
       actions={<RetryButton label={tCommon("retry")} onRetry={again} />} />
   );
 }
@@ -330,10 +330,10 @@ function FigureValue({ value, loading, format }: Readonly<{ value: number | null
 function NotConnected() {
   const t = useTranslations("Brand");
   return (
-    <Land i={1} className="cb-pane grid max-w-4xl gap-6 p-6 max-sm:p-5" aria-labelledby={HEADING.page}>
-      <StatePanel kind="empty" layout="split" headingId={HEADING.page} title={t("notConnectedTitle")} description={t("whatItHolds")} />
+    <Land i={1} className="mx-auto grid w-full max-w-4xl gap-6 py-6" aria-labelledby={HEADING.page}>
+      <StatePanel kind="empty" headingId={HEADING.page} title={t("notConnectedTitle")} description={t("whatItHolds")} />
       <RequestFlow />
-      <p className="text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
+      <p className="text-center text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
     </Land>
   );
 }

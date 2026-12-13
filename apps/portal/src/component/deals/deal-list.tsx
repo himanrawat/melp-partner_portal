@@ -188,7 +188,7 @@ function EmptyList({ filtered, nothingYet, tab, list, onClear }: Readonly<{ filt
   }
   if (!nothingYet) return <StatePanel kind="empty" size="compact" headingLevel={3} className={pane} title={t(`emptyTab_${tab}`)} />;
   return (
-    <StatePanel kind="empty" layout="split" headingLevel={3} className={pane} title={t("emptyTitle")}
+    <StatePanel kind="empty" headingLevel={3} className={pane} title={t("emptyTitle")}
       description={<><p>{t("emptyBody")}</p><Eligibilities list={list} /></>} />
   );
 }
@@ -229,17 +229,17 @@ function NotConnected({ failure, loading, onRegister, onRetry }: NotConnectedPro
   const tCommon = useTranslations("Common");
   if (failure !== null && HIDES_ROWS.has(failure)) {
     return (
-      <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING} aria-busy={loading}>
+      <Land i={1} className="mx-auto w-full max-w-3xl py-6" aria-labelledby={LIST_HEADING} aria-busy={loading}>
         {/* focus moves to the heading when the list view opens; it is not a tab stop */}
-        <StatePanel kind="loadFailed" layout="split" headingId={LIST_HEADING} focusableHeading title={t("errorTitle")}
+        <StatePanel kind="loadFailed" headingId={LIST_HEADING} focusableHeading title={t("errorTitle")}
           description={<Problem failure={failure} kept="registrationClosed" />}
           actions={<RetryButton label={tCommon("retry")} busyLabel={t("loading")} busy={loading} onRetry={onRetry} />} />
       </Land>
     );
   }
   return (
-    <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
-      <StatePanel kind="empty" layout="split" headingId={LIST_HEADING} focusableHeading title={t("emptyTitle")}
+    <Land i={1} className="mx-auto w-full max-w-3xl py-6" aria-labelledby={LIST_HEADING}>
+      <StatePanel kind="empty" headingId={LIST_HEADING} focusableHeading title={t("emptyTitle")}
         description={<><p>{t("emptyBody")}</p><p>{t("eligibilityUnknown")}</p></>}
         detail={t("notConnected")}
         actions={<RegisterButtons eligibility={null} onRegister={onRegister} />} />

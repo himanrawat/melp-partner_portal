@@ -67,7 +67,7 @@ export function SectionProblem({ title, failure, onRetry }: Readonly<{ title: st
   const t = useTranslations("Earnings");
   const tCommon = useTranslations("Common");
   return (
-    <StatePanel kind="loadFailed" size="compact" layout="split" headingLevel={3} live className="p-5 max-sm:p-4" title={title}
+    <StatePanel kind="loadFailed" size="compact" headingLevel={3} live className="p-5 max-sm:p-4" title={title}
       description={`${t(failure)} ${t("noAmountShown")}`} actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
   );
 }

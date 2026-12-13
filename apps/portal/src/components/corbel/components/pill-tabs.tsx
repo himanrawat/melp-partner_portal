@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { Lock } from "lucide-react";
+import { Link } from "../../../i18n/navigation";
 import { IN_OUT } from "../lib/motion";
 
 /** Tabs with a pill whose two edges travel on their own: it stretches toward
     the new tab, never scales, and the label turns light exactly at its edge. */
 export interface PillItem<T extends string> {
   id: T;
+  href?: string;
   label: string;
   count?: number;
   /** A page that lives only in the full template: a faint lock after the label. */
@@ -44,7 +46,7 @@ function tabHoverClass(active: boolean, ink: boolean): string {
 }
 
 export function PillTabs<T extends string>({ items, value, onSelect, label, variant }: Readonly<{
-  items: readonly PillItem<T>[]; value: T | null; onSelect: (v: T) => void; label: string; variant: "ink" | "glass";
+  items: readonly PillItem<T>[]; value: T | null; onSelect?: (v: T) => void; label: string; variant: "ink" | "glass";
 }>) {
   const track = useRef<HTMLDivElement>(null);
   const l = useMotionValue(0);
@@ -86,8 +88,11 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
       const on = it.id === value;
       const inner = renderTabLabel(it, copy, badgeSurface);
       const cls = `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${ink ? "px-4 py-2.5 text-[13.5px]" : "px-[15px] py-2 text-[13.5px]"}`;
+      const className = `${cls} relative z-1 transition-colors ${tabHoverClass(on, ink)}`;
       return copy ? (
         <span key={it.id} className={cls}>{inner}</span>
+      ) : it.href ? (
+        <Link key={it.id} href={it.href} data-tab={it.id} aria-current={(it.current ?? on) ? "page" : undefined} className={className}>{inner}</Link>
       ) : (
         <button
           key={it.id}
@@ -95,8 +100,8 @@ export function PillTabs<T extends string>({ items, value, onSelect, label, vari
           data-tab={it.id}
           aria-current={(it.current ?? on) ? "page" : undefined}
           {...it.attrs}
-          onClick={() => onSelect(it.id)}
-          className={`${cls} relative z-1 transition-colors ${tabHoverClass(on, ink)}`}
+          onClick={() => onSelect?.(it.id)}
+          className={className}
         >
           {inner}
         </button>

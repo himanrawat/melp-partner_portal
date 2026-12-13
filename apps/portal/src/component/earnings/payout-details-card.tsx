@@ -11,7 +11,7 @@ import { PAYOUT_KEYS, payoutPrefill, toPayoutDetails, validatePayout, type FormE
 import { StatePanel } from "../state/state-panel";
 import { Section } from "./earnings-parts";
 
-/** The card's anchor, which Home's payout reminder links to (nav.ts PAYOUT_DETAILS_HREF). */
+/** The card's anchor on Settings → Payouts, which Home's payout reminder links to (nav.ts PAYOUT_DETAILS_HREF). */
 const CARD_ID = "payout-details";
 const HEADING_ID = "earnings-payout-details-title";
 const FORM_ID = "payout-details-form";

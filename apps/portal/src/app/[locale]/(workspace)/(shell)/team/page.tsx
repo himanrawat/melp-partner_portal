@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { loadTeam } from "../../../../../component/team/team-source";
 import { TeamView, type TeamViewProps } from "../../../../../component/team/team-view";
-import { PageTitle } from "../../../../../components/shell/page-title";
+import { PageHead } from "../../../../../components/corbel/shell/page-head";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,7 +30,7 @@ export default async function TeamPage() {
         } satisfies TeamViewProps;
         return (
           <>
-            <PageTitle title={tNav("team")} />
+            <PageHead title={tNav("team")} />
             <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
             {DevPreview ? <DevPreview {...props} /> : <TeamView {...props} />}
           </>

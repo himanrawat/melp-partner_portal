@@ -236,7 +236,7 @@ function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: s
     <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5">
       <StatePanel
         kind="loadFailed"
-        layout="split"
+       
         live
         title={t("errorTitle")}
         description={t("errorBody")}

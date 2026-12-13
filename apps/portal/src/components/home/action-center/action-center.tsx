@@ -121,9 +121,9 @@ function argsOf(item: ActionItem): Record<string, string | number> {
 
 type Target = Readonly<{ href: ComponentProps<typeof Link>["href"]; section: PageId }>;
 
-/** Where an action opens: its module's page, or for onboarding the payout details on Earnings (ADR 0013). Null when this member cannot open it. */
+/** Where an action opens: its module's page, or for onboarding the payout details in Settings (ADR 0013). Null when this member cannot open it. */
 function targetOf(module: ActionModule, pages: readonly PageId[], role: PartnerRole): Target | null {
-  if (module === "onboarding") return hasOnboarding(role) ? { href: PAYOUT_DETAILS_HREF, section: "earnings" } : null;
+  if (module === "onboarding") return hasOnboarding(role) ? { href: PAYOUT_DETAILS_HREF, section: "settings" } : null;
   const page = pages.find((p) => p === module);
   return page ? { href: HREF[page], section: page } : null;
 }
@@ -193,7 +193,7 @@ function emptyCopy(connected: boolean, context: EmptyContext): EmptyCopy {
 
 function Empty({ copy }: Readonly<{ copy: EmptyCopy }>) {
   const t = useTranslations("Actions");
-  return <StatePanel kind="empty" size="compact" layout="split" headingLevel={3} className="py-2" title={t(copy.title)} description={t(copy.body)} />;
+  return <StatePanel kind="empty" size="compact" headingLevel={3} className="py-2" title={t(copy.title)} description={t(copy.body)} />;
 }
 
 function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: string | null; onRetry?: () => void }>) {
@@ -204,7 +204,7 @@ function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: s
     <StatePanel
       kind="loadFailed"
       size="compact"
-      layout="split"
+     
       headingLevel={3}
       live
       className="py-2"

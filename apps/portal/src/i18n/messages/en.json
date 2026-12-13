@@ -18,6 +18,8 @@
   },
   "Nav": {
     "label": "Pages",
+    "sectionLabel": "In {section}",
+    "theme": "Theme",
     "tools": "Workspace and tools",
     "home": "Home",
     "onboarding": "Onboarding",
@@ -35,7 +37,10 @@
     "notificationsEmptyTitle": "No notifications yet",
     "notificationsEmptyBody": "Updates from Melp about your account, deals and payouts will show up here.",
     "themeToLight": "Switch to light theme",
-    "themeToDark": "Switch to dark theme"
+    "themeToDark": "Switch to dark theme",
+    "more": "More",
+    "moreClose": "Close more pages",
+    "moreShowing": ", showing {page}"
   },
   "SignIn": {
     "title": "Sign in",
@@ -233,7 +238,7 @@
     "journeyWorkTitle": "Register deals and earn",
     "journeyWorkBody": "Register deals and referrals, follow Melp's decisions and see what you've earned.",
     "setupAccountTitle": "Your account",
-    "journey_payout": "Add where Melp pays your commission, now or later from Earnings."
+    "journey_payout": "Add where Melp pays your commission, now or later from Settings → Payouts."
   },
   "Actions": {
     "title": "Action Center",
@@ -320,6 +325,7 @@
     "profileHint": "Your name and email come from your sign-in account.",
     "workspaceSub": "The partner account you're working in now.",
     "tab_preferences": "Preferences",
+    "tab_payout": "Payouts",
     "language": "Language",
     "languageSub": "The language the portal is shown in.",
     "languageBody": "Remembered on this device.",
@@ -501,7 +507,7 @@
     "payoutHint_account": "Spaces and hyphens are fine.",
     "payoutHint_bankCode": "SWIFT/BIC, sort code, IFSC or routing number.",
     "addLater": "Add later",
-    "addLaterHint": "Choose Add later to open your workspace now. Payouts wait until you add these details on the Earnings page.",
+    "addLaterHint": "Choose Add later to open your workspace now. Payouts wait until you add these details in Settings → Payouts.",
     "savePayout": "Save details",
     "introTitle": "A quick introduction to Melp",
     "introBody": "A short video on how the partner portal works.",

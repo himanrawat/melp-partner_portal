@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ChevronRight } from "lucide-react";
 import { Land } from "../../components/corbel/components/land";
+import { PAYOUT_DETAILS_HREF } from "../../components/shell/nav";
+import { Link } from "../../i18n/navigation";
 import { RetryButton } from "../state/retry-button";
 import { StatePanel } from "../state/state-panel";
 import type { EarningsApi } from "./earnings-api";
@@ -14,17 +17,25 @@ import { PayoutsSection } from "./payouts-section";
 import { TermsSection } from "./terms-section";
 import { TotalsSection } from "./totals-section";
 
+const EXPLAINER_ID = "earnings-how-it-works";
+
 export type EarningsViewProps = Readonly<{
   /**
    * Where the page reads from. null: no earnings source yet (before backend
    * phase B-7), so the page explains how earnings work and shows no amount.
    */
   api: EarningsApi | null;
+  /**
+   * Payout details put off ("Add later") or rejected (onboarding stages.ts
+   * payoutReminder), for roles that manage them; null otherwise. The empty
+   * state then links to Settings › Payouts, since nothing is paid without them.
+   */
+  payoutReminder?: "deferred" | "rejected" | null;
 }>;
 
 /** Earnings (docs/PHASES.md, UI-7): totals, ledger rows, payouts and My terms, each read on its own. */
-export function EarningsView({ api }: EarningsViewProps) {
-  if (api === null) return <NotConnected />;
+export function EarningsView({ api, payoutReminder = null }: EarningsViewProps) {
+  if (api === null) return <NotConnected payoutReminder={payoutReminder} />;
   return <Connected api={api} />;
 }
 
@@ -102,29 +113,45 @@ function AccessLost({ loss, checking, onRetry }: Readonly<{ loss: AccessLoss; ch
   return (
     <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={HEADING.lost}>
       {/* focus moves to the heading when the sections are removed */}
-      <StatePanel kind="noAccess" layout="split" live headingId={HEADING.lost} focusableHeading title={t("lostTitle")}
+      <StatePanel kind="noAccess" live headingId={HEADING.lost} focusableHeading title={t("lostTitle")}
         description={`${t(loss)} ${t("noAmountShown")}`}
         actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} busy={checking} busyLabel={t("checkingAccess")} />} />
     </Land>
   );
 }
 
-/** Before B-7: how earnings move, and that the account's ledger isn't connected yet. No figure, not even zero. */
-function NotConnected() {
+/**
+ * Before B-7: a status-first empty state (what is here, why, the one step
+ * forward), then how earnings move, as reference below it. No amount.
+ * Payout details put off or rejected get the step forward: nothing is paid
+ * without them.
+ */
+function NotConnected({ payoutReminder }: Readonly<{ payoutReminder: "deferred" | "rejected" | null }>) {
   const t = useTranslations("Earnings");
+  const tOnboarding = useTranslations("Onboarding");
   const stages = ["accrued", "eligible", "held", "paid"] as const;
+  const action = payoutReminder && (
+    <Link href={PAYOUT_DETAILS_HREF} className="m-btn m-btn-ink">
+      {tOnboarding(`homePayout_${payoutReminder}`)}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+    </Link>
+  );
   return (
-    <Land i={1} className="cb-pane grid max-w-3xl gap-5 p-6 max-sm:p-5" aria-labelledby={HEADING.totals}>
-      <StatePanel kind="empty" layout="split" headingId={HEADING.totals} title={t("notConnectedTitle")} description={t("howAccrues")} />
-      <dl className="grid gap-2 sm:grid-cols-2">
-        {stages.map((status) => (
-          <div key={status} className="cb-well grid gap-0.5 rounded-2xl p-3.5">
-            <dt className="text-[13px] font-semibold">{t(`status_${status}`)}</dt>
-            <dd className="cb-muted text-[12.5px] leading-snug">{t(`meaning_${status}`)}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
-    </Land>
+    <div className="mx-auto grid w-full max-w-3xl gap-10 py-6">
+      <Land i={1} aria-labelledby={HEADING.totals}>
+        <StatePanel kind="empty" headingId={HEADING.totals} title={t("noneTitle")} description={t("notConnectedBody")} actions={action || undefined} />
+      </Land>
+      <Land i={2} className="grid gap-3" aria-labelledby={EXPLAINER_ID}>
+        <h2 id={EXPLAINER_ID} className="text-[15px] font-semibold">{t("notConnectedTitle")}</h2>
+        <p className="cb-muted text-[13px] leading-relaxed">{t("howAccrues")}</p>
+        <dl className="grid gap-2 sm:grid-cols-2">
+          {stages.map((status) => (
+            <div key={status} className="cb-well grid gap-0.5 rounded-2xl p-3.5">
+              <dt className="text-[13px] font-semibold">{t(`status_${status}`)}</dt>
+              <dd className="cb-muted text-[12.5px] leading-snug">{t(`meaning_${status}`)}</dd>
+            </div>
+          ))}
+        </dl>
+      </Land>
+    </div>
   );
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { QuotesView, type QuotesViewProps } from "../../../../../component/quotes/quotes-view";
-import { PageTitle } from "../../../../../components/shell/page-title";
+import { PageHead } from "../../../../../components/corbel/shell/page-head";
+import { sectionTabs } from "../../../../../components/shell/nav";
 import { WorkspaceShell } from "../../../../../components/shell/workspace-shell";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +26,7 @@ export default async function QuotesPage() {
         const props = { state: { status: "ready", data: null } } satisfies QuotesViewProps;
         return (
           <>
-            <PageTitle title={tNav("quotes")} />
+            <PageHead title={tNav("quotes")} {...sectionTabs(active.role, "quotes", (id) => tNav(id), (section) => tNav("sectionLabel", { section }))} />
             <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
             {/* keyed by account: switching accounts (router.refresh keeps client state) starts empty, dropping cached records and reads on their way */}
             {DevPreview ? <DevPreview key={active.id} {...props} /> : <QuotesView key={active.id} {...props} />}

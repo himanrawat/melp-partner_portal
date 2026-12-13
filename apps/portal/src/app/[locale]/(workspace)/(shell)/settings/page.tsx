@@ -4,15 +4,17 @@ import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "../../../../../i18n/navigation";
+import { PayoutDetailsCard } from "../../../../../component/earnings/payout-details-card";
 import { loadOnboarding } from "../../../../../component/onboarding/onboarding-source";
 import { AppearanceSetting } from "../../../../../component/settings/appearance-setting";
 import { LanguageSetting } from "../../../../../component/settings/language-setting";
 import { AgreementCard, CompanyDetailsCard } from "../../../../../component/settings/partner-details";
 import { ReadOnlyField } from "../../../../../component/settings/read-only-field";
 import { SettingsTabs } from "../../../../../component/settings/settings-tabs";
+import { StatePanel } from "../../../../../component/state/state-panel";
 import { SetCard } from "../../../../../components/corbel/settings/form-controls";
-import { HREF, SETTINGS_TABS, navFor, type SettingsTab } from "../../../../../components/shell/nav";
-import { PageTitle } from "../../../../../components/shell/page-title";
+import { HREF, navFor, settingsTabsFor, type SettingsTab } from "../../../../../components/shell/nav";
+import { PageHead } from "../../../../../components/corbel/shell/page-head";
 import { SignOutButton } from "../../../../../components/shell/sign-out-button";
 import { WorkspaceShell, type WorkspaceContext } from "../../../../../components/shell/workspace-shell";
 import { teamPreviewEnabled } from "../../../../../lib/feature-flags";
@@ -55,6 +57,28 @@ async function ProfilePanel({ account, active }: WorkspaceContext) {
         <p className="cb-faint text-[12px]">{t("profileHint")}</p>
       </SetCard>
     </>
+  );
+}
+
+/** Payout details (ADR 0013): only rendered for roles whose tab list includes it (settingsTabsFor). */
+async function PayoutPanel({ active }: WorkspaceContext) {
+  const t = await getTranslations("Earnings");
+  // The API sends payout details only to roles that manage them (null otherwise).
+  const onboarding = await loadOnboarding();
+  const record = onboarding.status === "ready" ? onboarding.data : null;
+  if (!record?.payout) {
+    return (
+      <div className="cb-pane p-5 max-sm:p-4">
+        <StatePanel kind="loadFailed" title={t("payoutDetailsTitle")} description={t("failUnavailable")} />
+      </div>
+    );
+  }
+  return (
+    <PayoutDetailsCard
+      key={`payout-${active.id}`}
+      initial={record.payout}
+      holder={record.agreement.status === "accepted" ? record.agreement.legalName : ""}
+    />
   );
 }
 
@@ -117,8 +141,8 @@ async function WorkspacePanel({ active }: WorkspaceContext) {
 /**
  * Profile, preferences (language, look, sign out) and workspace (the
  * account, company details and agreement). `?tab=` opens a tab. Onboarding
- * itself happens in the modal over the workspace; payout details are on
- * Earnings (ADR 0013).
+ * itself happens in the modal over the workspace; payout details have
+ * their own tab, for admins and finance members (ADR 0013).
  */
 export default async function SettingsPage({ searchParams }: Readonly<{ searchParams: Query }>) {
   const t = await getTranslations("Settings");
@@ -126,15 +150,16 @@ export default async function SettingsPage({ searchParams }: Readonly<{ searchPa
   return (
     <WorkspaceShell current="settings">
       {(ctx) => {
-        const tabs = SETTINGS_TABS;
+        const tabs = settingsTabsFor(ctx.active.role);
         const panels: Record<SettingsTab, ReactNode> = {
           profile: <ProfilePanel {...ctx} />,
           preferences: <PreferencesPanel />,
           workspace: <WorkspacePanel {...ctx} />,
+          payout: tabs.includes("payout") ? <PayoutPanel {...ctx} /> : null,
         };
         return (
           <>
-            <PageTitle title={t("title")} />
+            <PageHead title={t("title")} />
             <SettingsTabs tabs={tabs} initial={tabFrom(query.tab, tabs)} panels={panels} />
           </>
         );

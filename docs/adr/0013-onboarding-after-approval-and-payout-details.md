@@ -35,7 +35,7 @@ The product owner asked for the following:
 - **Training** is removed from onboarding. Enablement keeps its own course states.
 - **Settings › Partner setup is removed:**
   - Company details and the accepted agreement are read-only cards in Settings › Workspace.
-  - Payout details (status, form, replace) are a card at the top of Earnings for admins and finance.
+  - Payout details (status, form, replace) are a card for admins and finance. First placed at the top of Earnings; moved to its own Settings › Payouts tab on 2026-12-13 by owner direction.
   - Home shows "Add payout details" or "Fix payout details" with a dot while details are deferred or rejected. Action Center onboarding items link there too.
 - **Endpoints:**
   - Partner: `POST /onboarding/agreement`, `PUT /onboarding/payout`, `POST /onboarding/payout/later`.

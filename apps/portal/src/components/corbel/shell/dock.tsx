@@ -1,158 +1,49 @@
 "use client";
-
-import { useEffect, useState, type RefObject } from "react";
+/* eslint-disable react-hooks/refs -- passed trigger ref is attached to the button; values are read only in events */
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, CircleHelp, Kanban, Lock, Moon, MoreHorizontal, Settings, ShoppingCart, Sun, type LucideIcon } from "lucide-react";
-import { Logo } from "../components/logo";
-import { PAGES, type View } from "../data/navigation";
-import { BACK, EXPO } from "../lib/motion";
-import type { CorbelTheme } from "../types";
-import { NotificationsPanel } from "./notifications-panel";
+import { Bell, Lock, Moon, MoreHorizontal, Sun, type LucideIcon } from "lucide-react";
+import { Link } from "../../../i18n/navigation";
+import { BACK } from "../lib/motion";
+import { NotificationsPanel, type NoticeItem } from "./notifications-panel";
 
-type DockButton = {
-  id: string;
+export type DockItem = { id: string; label: string; icon: LucideIcon; href?: string; onClick?: (el: HTMLElement) => void; current?: boolean; locked?: boolean; badge?: number };
+
+export function Dock({ label, phoneItems, railItems, more, notifications, theme }: Readonly<{
   label: string;
-  icon: LucideIcon;
-  onClick: (el: HTMLButtonElement) => void;
-  current?: boolean;
-  expanded?: boolean;
-  bell?: boolean;
-  locked?: boolean;
-  className?: string;
-};
-
-const BADGE = "absolute right-px top-0.5 h-[18px] min-w-[18px] rounded-full bg-[var(--cb-coral)] px-[5px] text-center text-[11px] font-bold leading-[18px] text-[#14202a]";
-
-/**
- * The dock: a dark pill at the left edge (lg+), a bar at the bottom below.
- * It owns the notifications popover; the phone's More sheet is rendered by
- * the shell, and this only toggles it.
- */
-export function Dock({
-  view,
-  theme,
-  openOrders,
-  moreSheetOpen,
-  moreButtonRef,
-  onGo,
-  onToggleMoreSheet,
-  onToggleTheme,
-}: Readonly<{
-  view: View;
-  theme: CorbelTheme;
-  openOrders: number;
-  moreSheetOpen: boolean;
-  moreButtonRef: RefObject<HTMLButtonElement | null>;
-  onGo: (v: View) => void;
-  onToggleMoreSheet: () => void;
-  onToggleTheme: (el: HTMLElement) => void;
+  phoneItems: readonly DockItem[];
+  railItems: readonly DockItem[];
+  more?: { label: string; expanded: boolean; on?: boolean; onToggle: () => void; buttonRef: RefObject<HTMLButtonElement | null>; controls: string };
+  notifications: { label: string; title: string; unreadIds?: ReadonlySet<string>; items?: readonly NoticeItem[]; empty?: ReactNode; markAllLabel?: string; onMarkAllRead?: () => void };
+  theme: { value: "light" | "dark"; tip: string; toLight: string; toDark: string; onToggle: (el: HTMLElement) => void };
 }>) {
   const [bell, setBell] = useState(false);
-  const [unread, setUnread] = useState<Set<string>>(() => new Set(["n1", "n2", "n3"]));
-  const go = (v: View) => {
-    setBell(false);
-    onGo(v);
-  };
-
-  /* close the bell on Esc or an outside click */
+  const bellRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!bell) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setBell(false);
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!(e.target as HTMLElement).closest("[data-cb-bell]")) setBell(false);
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onDown);
-    };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setBell(false); bellRef.current?.focus(); } };
+    const onDown = (event: PointerEvent) => { if (!navRef.current?.contains(event.target as Node)) setBell(false); };
+    window.addEventListener("keydown", onKey); window.addEventListener("pointerdown", onDown);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); };
   }, [bell]);
-
-  /* phones: the pages that are not on the dock live behind More */
-  const inSheet = PAGES[view].full === true || view === "settings";
-  const buttons: DockButton[] = [
-    { id: "workspace", label: "Workspace", icon: Kanban, onClick: () => go("workspace"), current: view === "workspace", locked: true, className: "max-lg:hidden" },
-    { id: "settings", label: "Settings", icon: Settings, onClick: () => go("settings"), current: view === "settings", className: "max-lg:hidden" },
-    { id: "help", label: "Help center", icon: CircleHelp, onClick: () => go("help"), current: view === "help", locked: true, className: "max-lg:hidden" },
-    {
-      id: "more",
-      label: "More pages",
-      icon: MoreHorizontal,
-      onClick: () => {
-        setBell(false);
-        onToggleMoreSheet();
-      },
-      expanded: moreSheetOpen,
-      className: "lg:hidden",
-    },
-    { id: "bell", label: "Notifications", icon: Bell, onClick: () => setBell((b) => !b), expanded: bell, bell: true },
-    { id: "theme", label: theme === "dark" ? "Switch to light theme" : "Switch to dark theme", icon: theme === "dark" ? Sun : Moon, onClick: onToggleTheme },
-  ];
-  const labelFor = (b: DockButton) => {
-    if (b.locked) return `${b.label}, full template page`;
-    return b.id === "more" && inSheet ? `${b.label}, showing ${PAGES[view].label}` : b.label;
+  const renderItem = (item: DockItem, placement: string) => {
+    const content = <><item.icon size={18} aria-hidden="true" />{item.badge !== undefined && item.badge > 0 && <span className="absolute end-px top-0.5 h-[18px] min-w-[18px] rounded-full bg-[var(--cb-coral)] px-[5px] text-center text-[11px] font-bold leading-[18px] text-[#14202a]">{item.badge}</span>}{item.locked && <Lock size={9} strokeWidth={2.6} aria-hidden="true" className="absolute bottom-2 end-2 opacity-60" />}<span className="cb-tipr">{item.label}</span></>;
+    if (item.href) return <Link key={item.id} href={item.href} className={`cb-dock-btn ${placement}`} aria-label={item.label} aria-current={item.current ? "page" : undefined}>{content}</Link>;
+    return <button key={item.id} type="button" className={`cb-dock-btn ${placement}`} aria-label={item.label} aria-current={item.current ? "page" : undefined} onClick={(event) => item.onClick?.(event.currentTarget)}>{content}</button>;
   };
-
-  return (
-    <div className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center lg:absolute lg:inset-x-auto lg:bottom-0 lg:left-5 lg:top-0 lg:items-center">
-      <motion.nav
-        aria-label="Workspace and tools"
-        data-cb-bell=""
-        className="relative flex gap-1 rounded-full bg-(--cb-dock) p-1.5 text-(--cb-on-dock) shadow-[0_20px_40px_-18px_rgba(10,20,30,.5)] lg:flex-col lg:p-2 [.cb[data-theme=dark]_&]:shadow-[inset_0_0_0_1px_var(--cb-line),0_20px_40px_-18px_rgba(0,0,0,.6)] [.cb[data-theme=dark]_&]:backdrop-blur-[18px]"
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.7, ease: EXPO, delay: 0.1 }}
-      >
-        <button type="button" onClick={() => go("dashboard")} aria-current={view === "dashboard" ? "page" : undefined} aria-label="Dashboard" className="cb-dock-btn lg:hidden">
-          <Logo className="h-4.5 w-4.5" />
-        </button>
-        <button type="button" onClick={() => go("orders")} aria-current={view === "orders" ? "page" : undefined} aria-label={`Orders, ${openOrders} open`} className="cb-dock-btn lg:hidden">
-          <ShoppingCart size={18} aria-hidden="true" />
-          <span className={BADGE}>{openOrders}</span>
-        </button>
-        <span className="mx-1 my-2.5 w-px bg-white/15 lg:hidden" aria-hidden="true" />
-        {buttons.map((b) => (
-          <div key={b.id} className="contents">
-            {b.id === "bell" && <span className="mx-1 my-2.5 w-px bg-white/15 lg:mx-2.5 lg:my-1 lg:h-px lg:w-auto" aria-hidden="true" />}
-            <button
-              type="button"
-              ref={
-                b.id === "more"
-                  ? (el) => {
-                      moreButtonRef.current = el;
-                    }
-                  : undefined
-              }
-              onClick={(e) => b.onClick(e.currentTarget)}
-              aria-label={labelFor(b)}
-              aria-current={b.current ? "page" : undefined}
-              aria-expanded={b.bell || b.id === "more" ? b.expanded : undefined}
-              aria-haspopup={b.bell || b.id === "more" ? "dialog" : undefined}
-              aria-controls={b.id === "more" && b.expanded ? "cb-more-sheet" : undefined}
-              data-on={b.id === "more" && inSheet ? "true" : undefined}
-              className={`cb-dock-btn ${b.className ?? ""}`}
-            >
-              <motion.span
-                key={b.id === "theme" ? theme : b.id}
-                className="inline-flex"
-                initial={b.id === "theme" ? { opacity: 0, scale: 0.8 } : false}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.45, ease: BACK }}
-              >
-                <b.icon size={18} aria-hidden="true" />
-              </motion.span>
-              {b.bell && unread.size > 0 && <span className="absolute right-2.75 top-2.5 h-2 w-2 rounded-full bg-(--cb-down) shadow-[0_0_0_2px_var(--cb-dock)]" aria-hidden="true" />}
-              {b.locked && <Lock size={9} strokeWidth={2.6} aria-hidden="true" className="absolute bottom-2 right-2 opacity-60" />}
-              <span className="cb-tipr">{b.id === "theme" ? "Theme" : b.label}</span>
-            </button>
-          </div>
-        ))}
-
-        <AnimatePresence>{bell && <NotificationsPanel unread={unread} onMarkAllRead={() => setUnread(new Set())} />}</AnimatePresence>
-      </motion.nav>
-    </div>
-  );
+  const themeLabel = theme.value === "dark" ? theme.toLight : theme.toDark;
+  const ThemeIcon = theme.value === "dark" ? Sun : Moon;
+  return <div className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center lg:absolute lg:inset-x-auto lg:bottom-0 lg:start-5 lg:top-0 lg:items-center">
+    <nav ref={navRef} aria-label={label} className="cb-in-dock relative flex gap-1 rounded-full bg-(--cb-dock) p-1.5 text-(--cb-on-dock) shadow-[0_20px_40px_-18px_rgba(10,20,30,.5)] lg:flex-col lg:p-2 [.cb[data-theme=dark]_&]:shadow-[inset_0_0_0_1px_var(--cb-line),0_20px_40px_-18px_rgba(0,0,0,.6)] [.cb[data-theme=dark]_&]:backdrop-blur-[18px]">
+      {phoneItems.map((item) => renderItem(item, "lg:hidden"))}
+      {more && <button ref={more.buttonRef} type="button" onClick={() => { setBell(false); more.onToggle(); }} aria-label={more.label} aria-expanded={more.expanded} aria-haspopup="dialog" aria-controls={more.expanded ? more.controls : undefined} data-on={more.on ? "true" : undefined} className="cb-dock-btn lg:hidden"><MoreHorizontal size={18} aria-hidden="true" /><span className="cb-tipr">{more.label}</span></button>}
+      {(phoneItems.length > 0 || more) && <span className="mx-1 my-2.5 w-px bg-white/15 lg:hidden" aria-hidden="true" />}
+      {railItems.map((item) => renderItem(item, "max-lg:hidden"))}
+      <span className="mx-1 my-2.5 w-px bg-white/15 lg:mx-2.5 lg:my-1 lg:h-px lg:w-auto" aria-hidden="true" />
+      <button ref={bellRef} type="button" onClick={() => setBell((open) => !open)} aria-label={notifications.label} aria-expanded={bell} aria-haspopup="dialog" className="cb-dock-btn"><Bell size={18} aria-hidden="true" />{notifications.unreadIds && notifications.unreadIds.size > 0 && <span className="absolute end-2.75 top-2.5 h-2 w-2 rounded-full bg-(--cb-down) shadow-[0_0_0_2px_var(--cb-dock)]" aria-hidden="true" />}<span className="cb-tipr">{notifications.label}</span></button>
+      <button type="button" onClick={(event) => theme.onToggle(event.currentTarget)} aria-label={themeLabel} className="cb-dock-btn"><motion.span key={theme.value} className="inline-flex" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: BACK }}><ThemeIcon size={18} aria-hidden="true" /></motion.span><span className="cb-tipr">{theme.tip}</span></button>
+      <AnimatePresence>{bell && <NotificationsPanel title={notifications.title} items={notifications.items} unreadIds={notifications.unreadIds} empty={notifications.empty} markAllLabel={notifications.markAllLabel} onMarkAllRead={notifications.onMarkAllRead} />}</AnimatePresence>
+    </nav>
+  </div>;
 }

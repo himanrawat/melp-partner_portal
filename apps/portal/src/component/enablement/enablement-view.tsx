@@ -281,7 +281,7 @@ function Connected({ api }: Readonly<{ api: EnablementApi }>) {
   if (lost !== null) {
     return (
       <Land immediate className="cb-pane grid max-w-3xl gap-4 p-6 max-sm:p-5" aria-labelledby={HEADING.access}>
-        <StatePanel kind="noAccess" layout="split" live headingId={HEADING.access} focusableHeading title={t("accessLostTitle")} description={t(lost)}
+        <StatePanel kind="noAccess" live headingId={HEADING.access} focusableHeading title={t("accessLostTitle")} description={t(lost)}
           actions={<RetryButton label={tCommon("retry")} onRetry={retryAccess} />} />
       </Land>
     );
@@ -324,7 +324,7 @@ function Connected({ api }: Readonly<{ api: EnablementApi }>) {
       )}
       {courses.status === "failed" && (
         <Land i={1} className="cb-pane p-6 max-sm:p-5" aria-labelledby={HEADING.courses}>
-          <StatePanel kind="loadFailed" layout="split" live headingId={HEADING.courses} focusableHeading title={t("coursesFailedTitle")} description={t(courses.failure)}
+          <StatePanel kind="loadFailed" live headingId={HEADING.courses} focusableHeading title={t("coursesFailedTitle")} description={t(courses.failure)}
             actions={<RetryButton label={tCommon("retry")} onRetry={retryCourses} />} />
         </Land>
       )}
@@ -353,14 +353,14 @@ function CourseUnavailable({ read, onRetry }: Readonly<{ read: CoursesRead; onRe
   if (read.status === "failed") {
     return (
       <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={HEADING.course}>
-        <StatePanel kind="loadFailed" layout="split" live headingId={HEADING.course} focusableHeading title={t("courseFailedTitle")} description={t(read.failure)}
+        <StatePanel kind="loadFailed" live headingId={HEADING.course} focusableHeading title={t("courseFailedTitle")} description={t(read.failure)}
           actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
       </Land>
     );
   }
   return (
     <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={HEADING.course}>
-      <StatePanel kind="notFound" layout="split" headingId={HEADING.course} focusableHeading title={t("courseFailedTitle")} description={t("failNotFound")} />
+      <StatePanel kind="notFound" headingId={HEADING.course} focusableHeading title={t("courseFailedTitle")} description={t("failNotFound")} />
     </Land>
   );
 }
@@ -369,9 +369,9 @@ function CourseUnavailable({ read, onRetry }: Readonly<{ read: CoursesRead; onRe
 function NotConnected() {
   const t = useTranslations("Enablement");
   return (
-    <Land i={1} className="cb-pane grid max-w-3xl gap-4 p-6 max-sm:p-5" aria-labelledby={HEADING.courses}>
-      <StatePanel kind="empty" layout="split" headingId={HEADING.courses} title={t("notConnectedTitle")} description={t("whatItHolds")} />
-      <p className="text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
+    <Land i={1} className="mx-auto grid w-full max-w-3xl gap-4 py-6" aria-labelledby={HEADING.courses}>
+      <StatePanel kind="empty" headingId={HEADING.courses} title={t("notConnectedTitle")} description={t("whatItHolds")} />
+      <p className="text-center text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
     </Land>
   );
 }

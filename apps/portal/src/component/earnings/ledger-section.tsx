@@ -136,7 +136,7 @@ function LedgerBody({ page, filtered, onClear, more, onMore }: BodyProps) {
   }
   if (page.items.length === 0) {
     return (
-      <StatePanel kind="empty" size="compact" layout="split" headingLevel={3} className="p-5 max-sm:p-4" title={t("noEntriesTitle")} description={t("howAccrues")} />
+      <StatePanel kind="empty" size="compact" headingLevel={3} className="p-5 max-sm:p-4" title={t("noEntriesTitle")} description={t("howAccrues")} />
     );
   }
   return (

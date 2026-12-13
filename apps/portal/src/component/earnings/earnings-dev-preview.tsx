@@ -100,7 +100,7 @@ export function EarningsDevPreview(props: EarningsViewProps) {
 
   return (
     <div data-dev-fixture={real ? undefined : DEV_FIXTURE_MARKER}>
-      <EarningsView key={`${mode}-${failure}`} api={api} />
+      <EarningsView key={`${mode}-${failure}`} {...props} api={api} />
       <aside
         aria-label="Development preview"
         className="fixed bottom-23 inset-e-4 z-80 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:bottom-5 lg:inset-e-5"

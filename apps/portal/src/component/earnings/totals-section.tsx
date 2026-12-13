@@ -71,7 +71,7 @@ function Unreconciled({ lastReconciledAt }: Readonly<{ lastReconciledAt: string 
   const t = useTranslations("Earnings");
   const fmt = useDateFormat();
   return (
-    <StatePanel kind="pending" size="compact" layout="split" headingLevel={3} live className="p-5 max-sm:p-4" title={t("unreconciledTitle")} description={t("unreconciledBody")}
+    <StatePanel kind="pending" size="compact" headingLevel={3} live className="p-5 max-sm:p-4" title={t("unreconciledTitle")} description={t("unreconciledBody")}
       detail={lastReconciledAt === null
         ? t("neverReconciled")
         : <time dateTime={lastReconciledAt}>{t("lastReconciled", { time: fmt.moment(lastReconciledAt) })}</time>} />
@@ -82,6 +82,6 @@ function Unreconciled({ lastReconciledAt }: Readonly<{ lastReconciledAt: string 
 function NothingYet() {
   const t = useTranslations("Earnings");
   return (
-    <StatePanel kind="empty" size="compact" layout="split" headingLevel={3} className="max-w-3xl p-5 max-sm:p-4" title={t("noneTitle")} description={t("howAccrues")} />
+    <StatePanel kind="empty" size="compact" headingLevel={3} className="max-w-3xl p-5 max-sm:p-4" title={t("noneTitle")} description={t("howAccrues")} />
   );
 }

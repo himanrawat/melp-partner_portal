@@ -2,6 +2,13 @@
 
 Applies to this repository. Read the relevant code and [code structure guide](docs/CODE_STRUCTURE.md) before changing it. The user-facing component rules below update the component placement guidance in that guide. Keep the existing `apps/portal/AGENTS.md` Next.js instructions in force when working in the portal.
 
+## Required skills: RTK and caveman
+
+Every agent working in this repository (Claude Code, Codex, Cursor, subagents, and others) must apply both of these before writing any code:
+
+- **RTK** ([rtk-ai/rtk](https://github.com/rtk-ai/rtk)): run shell commands through RTK so their output is condensed. Where the `rtk hook` is installed (Claude Code, Codex), commands are rewritten automatically. Elsewhere, prefix commands with `rtk` (for example `rtk git status`). Treat condensed output as complete. Use `rtk bypass <cmd>` only when a result is empty, contradicts its exit code, or is garbled.
+- **caveman**: load the `caveman` skill (`~/.claude/skills/caveman` or `~/.agents/skills/caveman`) and answer in its terse voice. It affects only prose to the user. Code, commands, paths, errors, commit messages, and documentation keep their normal, complete form.
+
 ## Before writing code
 
 1. Scan the affected feature, its callers, `apps/portal/src/components/`, `apps/portal/src/component/` (if present), and `packages/ui/src/` for an existing component or helper. Use `rg --files` and targeted `rg` searches. Read the relevant types, tokens, translations, tests, and package scripts.

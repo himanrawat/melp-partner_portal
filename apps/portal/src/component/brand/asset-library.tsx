@@ -138,7 +138,7 @@ function NoAssets({ reason }: Readonly<{ reason: NoAssetsReason }>) {
   const t = useTranslations("Brand");
   return (
     <div className="grid gap-6">
-      <StatePanel kind={NO_ASSETS_KIND[reason]} layout="split" headingId={HEADING.library} focusableHeading title={t("noAssetsTitle")} description={t(`noAssets_${reason}`)} />
+      <StatePanel kind={NO_ASSETS_KIND[reason]} headingId={HEADING.library} focusableHeading title={t("noAssetsTitle")} description={t(`noAssets_${reason}`)} />
       <RequestFlow />
     </div>
   );

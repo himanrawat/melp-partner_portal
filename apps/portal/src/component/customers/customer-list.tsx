@@ -132,7 +132,7 @@ function NoneAssigned() {
   const t = useTranslations("Customers");
   return (
     <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
-      <StatePanel kind="empty" layout="split" headingId={LIST_HEADING} focusableHeading title={t("noneTitle")}
+      <StatePanel kind="empty" headingId={LIST_HEADING} focusableHeading title={t("noneTitle")}
         description={<><p>{t("pilotBody")}</p><p>{t("noneBody")}</p></>} />
     </Land>
   );
@@ -146,7 +146,7 @@ function FailedList({ failure, onRetry }: Readonly<{ failure: FailureKey; onRetr
   return (
     <section className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
       {/* focus returns to the heading from a detail when the list could not be read */}
-      <StatePanel kind="loadFailed" layout="split" live headingId={LIST_HEADING} focusableHeading title={t("errorTitle")}
+      <StatePanel kind="loadFailed" live headingId={LIST_HEADING} focusableHeading title={t("errorTitle")}
         description={`${t(failure)} ${t("noDataShown")}`}
         actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
     </section>
@@ -158,7 +158,7 @@ function PilotScope({ access }: Readonly<{ access: CustomerAccess | null }>) {
   const reason = access !== null && !access.granted ? t(`denied_${access.reason}`) : t("notConnected");
   return (
     <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={LIST_HEADING}>
-      <StatePanel kind="noAccess" layout="split" headingId={LIST_HEADING} focusableHeading title={t("pilotTitle")}
+      <StatePanel kind="noAccess" headingId={LIST_HEADING} focusableHeading title={t("pilotTitle")}
         description={<><p>{t("pilotBody")}</p><p className="text-(--cb-text)">{reason}</p></>} />
     </Land>
   );

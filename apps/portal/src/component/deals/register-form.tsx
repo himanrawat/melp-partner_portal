@@ -163,7 +163,7 @@ function NotAllowed({ kind, reason, allowed, onKind, onCancel }: Readonly<{
       <BackButton onBack={onCancel} />
       <Land immediate className="cb-pane max-w-3xl p-5 sm:p-6" aria-labelledby={REGISTER_HEADING}>
         {/* focus moves to the heading when the view opens; the kinds this account may register are the way forward */}
-        <StatePanel kind="noAccess" layout="split" headingId={REGISTER_HEADING} focusableHeading title={t(`registerTitle_${kind}`)}
+        <StatePanel kind="noAccess" headingId={REGISTER_HEADING} focusableHeading title={t(`registerTitle_${kind}`)}
           description={t(`cannot_${reason}`, { kind: t(`kind_${kind}`) })}
           actions={allowed.length === 0 ? undefined : allowed.map((k) => (
             <button key={k} type="button" className="m-btn m-btn-primary" onClick={() => onKind(k)}>{t(REGISTER_LABEL[k])}</button>

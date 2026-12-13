@@ -68,7 +68,7 @@ export function StateDevPreview() {
       <h2 className="mx-auto mb-4 mt-10 max-w-6xl text-lg font-semibold">Split layout, for wide panes</h2>
       {SPLIT_SAMPLE ? (
         <div className="cb-pane mx-auto max-w-6xl p-8">
-          <StatePanel kind={SPLIT_SAMPLE.kind} layout="split" headingLevel={3} title={SPLIT_SAMPLE.title} description={SPLIT_SAMPLE.description} actions={<Actions copy={SPLIT_SAMPLE} />} />
+          <StatePanel kind={SPLIT_SAMPLE.kind} headingLevel={3} title={SPLIT_SAMPLE.title} description={SPLIT_SAMPLE.description} actions={<Actions copy={SPLIT_SAMPLE} />} />
         </div>
       ) : null}
     </div>

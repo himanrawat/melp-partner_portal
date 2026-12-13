@@ -20,7 +20,7 @@ export async function AccessBackdrop({ name, email }: Readonly<{ name: string; e
   const pages = navFor(PREVIEW_ROLE, { teamPreviewEnabled: false });
   return (
     <div aria-hidden="true" inert className="pointer-events-none fixed inset-0 -z-10 select-none overflow-hidden opacity-80 blur-[6px]">
-      <ShellFrame user={{ name, email }} active={null} organizations={[]} pages={pages} current="home" theme={theme}>
+      <ShellFrame initial={{ user: { name, email }, active: null, organizations: [], pages, current: "home", theme, workspace: null }}>
         <HomeOverview
           name={name}
           org=""

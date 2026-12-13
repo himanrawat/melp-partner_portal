@@ -576,7 +576,7 @@ function Failed({ heading, title, failure, kept, onBack, onRetry, loading = fals
       <BackButton onBack={onBack} />
       <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={heading}>
         {/* focus moves to the heading when the view opens */}
-        <StatePanel kind={failedKind(failure)} layout="split" live headingId={heading} focusableHeading title={title}
+        <StatePanel kind={failedKind(failure)} live headingId={heading} focusableHeading title={title}
           description={problemText({ t, failure, kept, change: false })}
           actions={<RetryButton label={tCommon("retry")} busy={loading} busyLabel={t("loading")} onRetry={onRetry} />} />
       </Land>

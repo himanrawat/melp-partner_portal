@@ -307,7 +307,7 @@ function NotAllowed({ reason, onCancel }: Readonly<{ reason: Extract<RequestPerm
       <BackButton onBack={onCancel} />
       <Land immediate className="cb-pane grid gap-6 p-5 sm:p-6" aria-labelledby={REQUEST_HEADING}>
         {/* focus moves to the heading when the view opens; before B-6 nothing is refused, there is just nothing to request from yet */}
-        <StatePanel kind={reason === null ? "empty" : "noAccess"} layout="split" headingId={REQUEST_HEADING} focusableHeading title={t("requestUnavailableTitle")}
+        <StatePanel kind={reason === null ? "empty" : "noAccess"} headingId={REQUEST_HEADING} focusableHeading title={t("requestUnavailableTitle")}
           description={reason === null ? t("requestNotConnected") : t(`cannot_${reason}`)} />
         <ManualPath />
       </Land>

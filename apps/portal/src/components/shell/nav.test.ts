@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { HREF, SETTINGS_TABS, hasOnboarding, navFor } from "./nav";
+import { PARTNER_ROLES } from "@melp/contracts";
+import { HREF, MAX_NAV_TABS, SETTINGS_TABS, hasOnboarding, navFor, navTabsFor, settingsTabsFor, tabOf } from "./nav";
 
 describe("navFor", () => {
   it("gives each role its own pages, Home first", () => {
@@ -22,7 +23,14 @@ describe("navFor", () => {
   });
 
   it("has no Partner setup tab in Settings: each part lives under its own page", () => {
-    expect(SETTINGS_TABS).toEqual(["profile", "preferences", "workspace"]);
+    expect(SETTINGS_TABS).toEqual(["profile", "preferences", "workspace", "payout"]);
+  });
+
+  it("shows the Payouts tab only to roles that manage payout details", () => {
+    expect(settingsTabsFor("partner_admin")).toContain("payout");
+    expect(settingsTabsFor("partner_finance")).toContain("payout");
+    expect(settingsTabsFor("partner_sales")).toEqual(["profile", "preferences", "workspace"]);
+    expect(settingsTabsFor("partner_marketing")).not.toContain("payout");
   });
 
   it("shows read-only Customers to admins and sales reps; the API decides whether the account is in the pilot", () => {
@@ -62,5 +70,27 @@ describe("navFor", () => {
   it("hides the optional Team preview when its flag is off", () => {
     expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand", "affiliates"]);
     expect(navFor("partner_admin", { teamPreviewEnabled: true })).toContain("team");
+  });
+});
+
+describe("navTabsFor", () => {
+  it("folds a partner admin's pages into five tabs, Team left to the person menu", () => {
+    const tabs = navTabsFor(navFor("partner_admin"));
+    expect(tabs.map((tab) => tab.id)).toEqual(["home", "deals", "earnings", "enablement", "brand"]);
+    expect(tabs.find((tab) => tab.id === "deals")?.pages).toEqual(["deals", "customers", "quotes"]);
+    expect(tabs.find((tab) => tab.id === "brand")?.pages).toEqual(["brand", "affiliates"]);
+    expect(tabs.flatMap((tab) => tab.pages)).not.toContain("team");
+  });
+
+  it("keeps every role within the tab limit", () => {
+    for (const role of PARTNER_ROLES) expect(navTabsFor(navFor(role)).length).toBeLessThanOrEqual(MAX_NAV_TABS);
+  });
+
+  it("groups only the pages the role sees and finds the tab of a sub-page", () => {
+    const tabs = navTabsFor(navFor("partner_marketing"));
+    expect(tabs.map((tab) => tab.id)).toEqual(["home", "enablement", "brand"]);
+    expect(tabOf(tabs, "affiliates")?.id).toBe("brand");
+    expect(tabOf(tabs, "deals")).toBeUndefined();
+    expect(tabOf(tabs, null)).toBeUndefined();
   });
 });

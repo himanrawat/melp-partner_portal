@@ -100,7 +100,7 @@ function NoCourses({ reason }: Readonly<{ reason: NoCoursesReason }>) {
   );
   return (
     <Land i={1} className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={HEADING.courses}>
-      <StatePanel kind={NO_COURSES_KIND[reason]} layout="split" headingId={HEADING.courses} focusableHeading title={t("noCoursesTitle")} description={description} />
+      <StatePanel kind={NO_COURSES_KIND[reason]} headingId={HEADING.courses} focusableHeading title={t("noCoursesTitle")} description={description} />
     </Land>
   );
 }

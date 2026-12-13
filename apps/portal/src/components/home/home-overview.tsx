@@ -76,7 +76,9 @@ export function HomeOverview({ name, org, role, approval, sections, pages, actio
     const done = () => {
       rememberWelcomed();
       setSeenWelcome(true);
+      // phones scroll the window; from lg the shell's <main> scrolls
       window.scrollTo({ top: 0 });
+      document.getElementById("main")?.scrollTo({ top: 0 });
     };
     return <JoiningWelcome {...joining} onDone={done} />;
   }

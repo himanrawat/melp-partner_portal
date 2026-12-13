@@ -40,7 +40,7 @@ function PayoutsBody({ payouts }: Readonly<{ payouts: PayoutsResponse }>) {
     return (
       <div className="grid gap-1">
         {nextRun}
-        <StatePanel kind="empty" size="compact" layout="split" headingLevel={3} className="p-5 max-sm:p-4" title={t("noPayoutsTitle")} description={t("noPayoutsBody")} />
+        <StatePanel kind="empty" size="compact" headingLevel={3} className="p-5 max-sm:p-4" title={t("noPayoutsTitle")} description={t("noPayoutsBody")} />
       </div>
     );
   }

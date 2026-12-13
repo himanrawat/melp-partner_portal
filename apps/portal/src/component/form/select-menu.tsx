@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
 import { useLocale } from "next-intl";
-import { CALM } from "../../components/shell/motion";
+import { CALM } from "../../components/corbel/lib/motion";
 
 export type SelectOption<T extends string> = Readonly<{ value: T; label: string }>;
 

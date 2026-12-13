@@ -7,7 +7,7 @@ import { PAYOUT_KEYS, type FormErrors, type FormValues, type PayoutKey } from ".
 const AUTOCOMPLETE: Readonly<Partial<Record<PayoutKey, string>>> = { holder: "organization" };
 const HINTED: ReadonlySet<PayoutKey> = new Set(["taxId", "account", "bankCode"]);
 
-/** The four payout fields, shared by the onboarding modal and the Earnings page. */
+/** The four payout fields, shared by the onboarding modal and Settings → Payouts. */
 export function PayoutFields({ idPrefix, values, errors, onChange }: Readonly<{
   idPrefix: string;
   values: FormValues<PayoutKey>;

@@ -1,33 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Odometer } from "../components/odometer";
-import { PillTabs } from "../components/pill-tabs";
+import { PillTabs, type PillItem } from "../components/pill-tabs";
 import { RiseTitle } from "../components/rise-title";
-import { PAGES, SUBS, TITLES, tabOf, type View } from "../data/navigation";
 import { num } from "../lib/format";
 import { EXPO } from "../lib/motion";
 
 /** Page title, the glass row of sub-pages for grouped tabs, and the live-shoppers pill. */
-export function PageHead({ view, onGo }: Readonly<{ view: View; onGo: (v: View) => void }>) {
-  const curTab = tabOf(view);
-  const subs = curTab ? SUBS[curTab] : undefined;
+export function PageHead({ title, subs, subValue, subLabel, aside, onSelect }: Readonly<{ title: string; subs?: readonly PillItem<string>[]; subValue?: string | null; subLabel?: string; aside?: ReactNode; onSelect?: (value: string) => void }>) {
   return (
     <div className="mb-5 flex min-h-12 flex-wrap items-center gap-x-[clamp(20px,2.4vw,36px)] gap-y-3 max-md:mb-4">
-      <RiseTitle key={view} text={TITLES[view]} />
-      {subs && (
-        <motion.div key={`sub-${curTab}`} className="min-w-0 max-w-full max-md:order-3" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: EXPO }}>
-          <PillTabs<View> variant="glass" label="In this section" value={view} onSelect={onGo} items={subs.map((x) => ({ id: x.id, label: x.label, locked: PAGES[x.id].full }))} />
+      <RiseTitle key={title} text={title} />
+      {subs && subs.length >= 2 && (
+        <motion.div key={subLabel} className="min-w-0 max-w-full max-md:order-3" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: EXPO }}>
+          <PillTabs variant="glass" label={subLabel ?? title} value={subValue ?? null} items={subs} onSelect={onSelect} />
         </motion.div>
       )}
-      <LiveShoppers />
+      {aside}
     </div>
   );
 }
 
 /** Shoppers right now; the figure drifts a little every few seconds. */
-function LiveShoppers() {
+export function LiveShoppers() {
   const [live, setLive] = useState(1284);
   useEffect(() => {
     let seed = 172;

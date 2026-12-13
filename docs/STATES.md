@@ -8,7 +8,7 @@ Live preview of every state, in every palette and theme: `/templates/states` (de
 
 ## 1. The pattern
 
-Each state has four parts, always in this order:
+Each state has four parts, always in this order, stacked and centred (the pattern most product empty states follow; there is no side-by-side layout):
 
 1. **An explanatory illustration** ("product snapshot"): a small, word-free slice of the portal caught in that state, such as the half-filled deal form, the failed toast over a greyed chart, or the tier bar a third full. It shows what will be here or what went wrong; it is decorative (`aria-hidden`) and never carries meaning alone.
 2. **A heading** that says what is (or is not) here.
@@ -40,7 +40,6 @@ import { RetryButton } from "../state/retry-button";
 
 <StatePanel
   kind="loadFailed"
-  layout="split"            // "stacked" (default): centred, for cards. "split": beside the text, for wide panes
   size="compact"            // optional: smaller scene for cards, popovers, table bodies
   headingLevel={3}          // 1 whole page, 2 page section (default), 3 inside a card or table
   live                      // role="status": the state replaced content in place

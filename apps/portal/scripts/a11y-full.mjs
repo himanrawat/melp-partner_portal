@@ -91,7 +91,7 @@ async function scan(locale, route, width, state = "active") {
       const focused = await page.evaluate(() => document.activeElement !== document.body && document.activeElement !== document.documentElement);
       if (!focused) throw new Error(`${locale}/${route} (${state}): keyboard focus did not enter page`);
     }
-    await checkDock(page, `${locale}/${route} (${state}) ${width}px`, width);
+    await checkDock(page, `${locale}/${route} (${state}) ${width}px`);
     scanned += 1;
     process.stdout.write(`PASS ${locale}/${route} ${state} ${width}px\n`);
   } finally {
@@ -100,41 +100,29 @@ async function scan(locale, route, width, state = "active") {
 }
 
 /**
- * The dock is fixed, so it never widens the document and the overflow check
- * above can't see it run off the screen. It must fit the viewport with
- * 44px buttons and the current page in view; below lg, a role with more
- * pages than fit scrolls the bar, and a focused button scrolls into view.
+ * Corbel's dock is fixed, so it never widens the document and the overflow
+ * check above can't see it run off the screen. It must fit the viewport with
+ * 44px buttons, and the current page (when it has a dock button) in view.
+ * One nav serves both placements: buttons for the other breakpoint are
+ * display:none and are skipped.
  */
-async function checkDock(page, where, width) {
-  if ((await page.locator(".m-dock nav").count()) === 0) return;
-  const inView = () => page.evaluate(() => {
-    const nav = document.querySelector(".m-dock nav").getBoundingClientRect();
+async function checkDock(page, where) {
+  const dock = page.locator("nav:has(.cb-dock-btn)");
+  if ((await dock.count()) === 0) return;
+  const result = await page.evaluate(() => {
+    const nav = document.querySelector("nav:has(.cb-dock-btn)").getBoundingClientRect();
+    const shown = [...document.querySelectorAll(".cb-dock-btn")].filter((b) => b.offsetParent !== null);
     const fits = (el) => {
-      const r = el?.getBoundingClientRect();
-      return r ? r.left >= nav.left - 1 && r.right <= nav.right + 1 && r.top >= nav.top - 1 && r.bottom <= nav.bottom + 1 : true;
+      const r = el.getBoundingClientRect();
+      return r.left >= nav.left - 1 && r.right <= nav.right + 1 && r.top >= nav.top - 1 && r.bottom <= nav.bottom + 1;
     };
-    const sizes = [...document.querySelectorAll(".m-dock-btn")].map((b) => Math.round(b.getBoundingClientRect().width));
     return {
       onScreen: nav.left >= 0 && nav.right <= innerWidth && nav.top >= 0 && nav.bottom <= innerHeight,
-      current: fits(document.querySelector('.m-dock [aria-current="page"]')),
-      focused: fits(document.activeElement?.closest(".m-dock") ? document.activeElement : null),
-      small: sizes.filter((w) => w < 44).length,
+      inside: shown.every(fits),
+      small: shown.filter((b) => Math.round(b.getBoundingClientRect().width) < 44).length,
     };
   });
-  const first = await inView();
-  if (!first.onScreen || !first.current || first.small > 0) throw new Error(`${where}: dock ${JSON.stringify(first)}`);
-  if (width >= 1024) return;
-  await page.locator(".m-dock-btn").last().focus();
-  await page.waitForTimeout(150);
-  const last = await inView();
-  if (!last.focused) {
-    const debug = await page.evaluate(() => {
-      const r = (el) => { const b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; };
-      const t = document.querySelector(".m-dock-track");
-      return { nav: r(document.querySelector(".m-dock nav")), focused: r(document.activeElement), active: document.activeElement.className, scroll: t.scrollLeft, sw: t.scrollWidth, cw: t.clientWidth };
-    });
-    throw new Error(`${where}: focused dock button scrolled out of view ${JSON.stringify(debug)}`);
-  }
+  if (!result.onScreen || !result.inside || result.small > 0) throw new Error(`${where}: dock ${JSON.stringify(result)}`);
 }
 
 /**

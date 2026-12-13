@@ -8,7 +8,7 @@ import type { MemberOrganization } from "@melp/contracts";
 import { useRouter } from "../../i18n/navigation";
 import { switchAccount } from "../../lib/switch-account";
 import { workspaceUrl, type WorkspaceHost } from "../../lib/workspace-host";
-import { CALM } from "./motion";
+import { CALM } from "../corbel/lib/motion";
 import { useToast } from "./toasts";
 import { useDismiss } from "./use-dismiss";
 
