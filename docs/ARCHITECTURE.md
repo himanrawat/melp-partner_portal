@@ -10,15 +10,15 @@ This document explains how the portal is built and why. It covers the main parts
 
 These drivers decide most design choices below. When two goals conflict, the higher one wins.
 
-| # | Driver | What it means in practice |
-| --- | --- | --- |
-| 1 | **Partners never see each other's data** | Checked in the API *and* enforced again by PostgreSQL row-level security (RLS). |
-| 2 | **Money is exact and traceable** | Integer minor units, an append-only ledger, idempotent payouts, every amount traceable to the rule that produced it. |
-| 3 | **Commercial terms are data, not code** | Admins change rates, prices and policies through a versioned, approved workflow. No deploy needed. |
-| 4 | **Every consequential action is auditable** | Who did what, for which organization, when, and why. |
-| 5 | **Deploys never take the portal down** | Immutable builds, rolling releases, backward-compatible database changes. |
-| 6 | **Accessible in 8 locales** | WCAG 2.1 AA, right-to-left Arabic, locale-aware dates, numbers and currency. |
-| 7 | **Ready for AI later** | Typed, permission-checked commands and document metadata now, so AI can reuse them in Phase 3. |
+| #   | Driver                                      | What it means in practice                                                                                            |
+| --- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Partners never see each other's data**    | Checked in the API _and_ enforced again by PostgreSQL row-level security (RLS).                                      |
+| 2   | **Money is exact and traceable**            | Integer minor units, an append-only ledger, idempotent payouts, every amount traceable to the rule that produced it. |
+| 3   | **Commercial terms are data, not code**     | Admins change rates, prices and policies through a versioned, approved workflow. No deploy needed.                   |
+| 4   | **Every consequential action is auditable** | Who did what, for which organization, when, and why.                                                                 |
+| 5   | **Deploys never take the portal down**      | Immutable builds, rolling releases, backward-compatible database changes.                                            |
+| 6   | **Accessible in 8 locales**                 | WCAG 2.1 AA, right-to-left Arabic, locale-aware dates, numbers and currency.                                         |
+| 7   | **Ready for AI later**                      | Typed, permission-checked commands and document metadata now, so AI can reuse them in Phase 3.                       |
 
 ## 2. System context
 
@@ -76,14 +76,14 @@ flowchart TB
   worker --> s3
 ```
 
-| Container | Responsibility | Must not |
-| --- | --- | --- |
-| `apps/portal` | Partner screens, rendering, i18n, form UX. | Read the database, hold business rules, or decide permissions. |
+| Container                 | Responsibility                                                                                                                                                                                                  | Must not                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `apps/portal`             | Partner screens, rendering, i18n, form UX.                                                                                                                                                                      | Read the database, hold business rules, or decide permissions.                                                           |
 | Melp admin app (external) | Melp staff work, including commercial-rules management, and checking that the API and portal behave correctly. An existing application outside this repository ([ADR 0007](adr/0007-admin-app-is-external.md)). | Be trusted by the API. It is one more API client; staff endpoints are authorized in the API and database like any other. |
-| `apps/api` HTTP | Authentication, authorization, validation, business rules, transactions, audit. | Trust anything the browser says about role or organization. |
-| `apps/api` worker | Outbox relay, notifications, deadline checks, eligibility, payout preparation, processing of stored provider events. | Be the record of anything; it only acts on database state. Expose a public HTTP endpoint. |
-| PostgreSQL | All durable state: records, ledger, rule versions, audit, outbox. | — |
-| Redis | Job delivery and disposable cache. | Hold data whose loss changes a business outcome. |
+| `apps/api` HTTP           | Authentication, authorization, validation, business rules, transactions, audit.                                                                                                                                 | Trust anything the browser says about role or organization.                                                              |
+| `apps/api` worker         | Outbox relay, notifications, deadline checks, eligibility, payout preparation, processing of stored provider events.                                                                                            | Be the record of anything; it only acts on database state. Expose a public HTTP endpoint.                                |
+| PostgreSQL                | All durable state: records, ledger, rule versions, audit, outbox.                                                                                                                                               | —                                                                                                                        |
+| Redis                     | Job delivery and disposable cache.                                                                                                                                                                              | Hold data whose loss changes a business outcome.                                                                         |
 
 The HTTP and worker processes come from the same codebase so they share modules, but they scale and deploy as separate services. The security boundary is the API plus the database, never the frontend.
 
@@ -91,26 +91,26 @@ The HTTP and worker processes come from the same codebase so they share modules,
 
 The API is a **modular monolith**: one deployable, split into NestJS feature modules that each own one business area and its tables. A module's public interface is the set of providers it lists in its NestJS `exports`; another module imports that NestJS module and injects an exported provider, or reacts to its domain events. Nothing else crosses the boundary. This keeps the code easy to split later without paying for microservices now. ([NestJS modules](https://docs.nestjs.com/modules))
 
-| Module | Owns | Phase |
-| --- | --- | --- |
-| `identity` | Sessions, identity links, invites. | 0 |
-| `organizations` | Organizations, memberships, roles, permission grants. | 0 |
-| `audit` | Audit events (append-only). | 0 |
-| `commercial-rules` | Rate cards, price books, payout and deal policies, business calendars, their versions and approvals. | 0 design, 1 build |
-| `onboarding` | Applications, agreements, verifications, training gates. | 1 |
-| `deals` | Deal registrations, referrals, decisions, protection, workspace links. | 1 |
-| `customers` | Pilot reseller customer visibility. | 1 |
-| `quotes-orders` | Quotes, manual orders; self-serve orders in Phase 2. | 1 |
-| `ledger` | Accounts, journal entries, postings, commission calculations. | 1 |
-| `payouts` | Eligibility, payout batches, provider reconciliation. | 1 manual, 2 automated |
-| `enablement` | Courses, completions, certifications. | 1 |
-| `brand` | Brand assets, requests, decisions, revocations. | 1 |
-| `affiliates` | Affiliate links and attribution. | 1 |
-| `support` | Support cases. | 1 |
-| `notifications` | Email and in-app notices, Action Center items. | 1 |
-| `files` | Document metadata, signed access. | 1 |
-| `hierarchy`, `provisioning`, `mdf`, `crm-sync`, `tiers`, `api-access` | Phase 2 capabilities. | 2 |
-| `marketplace`, `developer`, `directory`, `co-sell`, `search` | Phase 3 capabilities. | 3 |
+| Module                                                                | Owns                                                                                                 | Phase                 |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------- |
+| `identity`                                                            | Sessions, identity links, invites.                                                                   | 0                     |
+| `organizations`                                                       | Organizations, memberships, roles, permission grants.                                                | 0                     |
+| `audit`                                                               | Audit events (append-only).                                                                          | 0                     |
+| `commercial-rules`                                                    | Rate cards, price books, payout and deal policies, business calendars, their versions and approvals. | 0 design, 1 build     |
+| `onboarding`                                                          | Applications, agreements, verifications, training gates.                                             | 1                     |
+| `deals`                                                               | Deal registrations, referrals, decisions, protection, workspace links.                               | 1                     |
+| `customers`                                                           | Pilot reseller customer visibility.                                                                  | 1                     |
+| `quotes-orders`                                                       | Quotes, manual orders; self-serve orders in Phase 2.                                                 | 1                     |
+| `ledger`                                                              | Accounts, journal entries, postings, commission calculations.                                        | 1                     |
+| `payouts`                                                             | Eligibility, payout batches, provider reconciliation.                                                | 1 manual, 2 automated |
+| `enablement`                                                          | Courses, completions, certifications.                                                                | 1                     |
+| `brand`                                                               | Brand assets, requests, decisions, revocations.                                                      | 1                     |
+| `affiliates`                                                          | Affiliate links and attribution.                                                                     | 1                     |
+| `support`                                                             | Support cases.                                                                                       | 1                     |
+| `notifications`                                                       | Email and in-app notices, Action Center items.                                                       | 1                     |
+| `files`                                                               | Document metadata, signed access.                                                                    | 1                     |
+| `hierarchy`, `provisioning`, `mdf`, `crm-sync`, `tiers`, `api-access` | Phase 2 capabilities.                                                                                | 2                     |
+| `marketplace`, `developer`, `directory`, `co-sell`, `search`          | Phase 3 capabilities.                                                                                | 3                     |
 
 Dependency direction is one-way: a module may depend on `commercial-rules`, `organizations` and `audit`, but those never depend back on business modules. `ledger` depends on nothing except shared primitives. Business modules never post to it directly: they write an outbox event, and the worker's ledger service posts the journal (§8).
 
@@ -170,18 +170,18 @@ This is the part of the system that makes commercial terms dynamic. All rates in
 
 ### 7.1 What is configurable
 
-| Rule kind | Examples (all values proposed, pending finance) | Phase |
-| --- | --- | --- |
-| Commission schedule | Affiliate stepped % of first-12-month net collected revenue; referral one-time %. | 1 |
-| Discount schedule | Reseller discount by tier; registered-deal bonus points; overall cap. | 1 |
-| Price book | Products, plans, list prices per currency. | 1 |
-| Payout policy | Minimum payout and carry-forward, payout cadence (the worker derives due runs from it), refund hold days. | 1 |
-| Deal policy | Response target in business days, protection days, extension days, maximum extensions. | 1 |
-| Business calendar | Time zone and holidays used for business-day deadlines. | 1 |
-| Attribution policy | Affiliate attribution window. | 1 |
-| Tier policy | Tier thresholds per motion, review cycle. | 2 (manual in 1) |
-| Distributor pool, wholesale, MDF budgets | Two-level pool split, wholesale margin, MDF allocation. | 2 |
-| Rounding policy | Rounding mode (for example half-up or half-even) and where rounding happens (per line or per total). | 1 |
+| Rule kind                                | Examples (all values proposed, pending finance)                                                           | Phase           |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------- |
+| Commission schedule                      | Affiliate stepped % of first-12-month net collected revenue; referral one-time %.                         | 1               |
+| Discount schedule                        | Reseller discount by tier; registered-deal bonus points; overall cap.                                     | 1               |
+| Price book                               | Products, plans, list prices per currency.                                                                | 1               |
+| Payout policy                            | Minimum payout and carry-forward, payout cadence (the worker derives due runs from it), refund hold days. | 1               |
+| Deal policy                              | Response target in business days, protection days, extension days, maximum extensions.                    | 1               |
+| Business calendar                        | Time zone and holidays used for business-day deadlines.                                                   | 1               |
+| Attribution policy                       | Affiliate attribution window.                                                                             | 1               |
+| Tier policy                              | Tier thresholds per motion, review cycle.                                                                 | 2 (manual in 1) |
+| Distributor pool, wholesale, MDF budgets | Two-level pool split, wholesale margin, MDF allocation.                                                   | 2               |
+| Rounding policy                          | Rounding mode (for example half-up or half-even) and where rounding happens (per line or per total).      | 1               |
 
 **What admins control:** the numbers, caps, rounding policy, lock event and payout cadence, and which calculation type each rule uses, chosen from a fixed list.
 
@@ -361,15 +361,15 @@ Every API action is a typed, permission-checked command, so the AI phase reuses 
 
 ## 17. Open decisions
 
-| Decision | Owner | Blocks |
-| --- | --- | --- |
-| Hosting and regions | Operations owner with security owner | Phase 0 production |
-| Melp OIDC compatibility; enterprise SSO need | Program admin with security owner | Phase 0 sign-in |
-| Lock point per track for commission and discount | Finance approver with legal owner | Phase 1 calculations |
-| Who may draft vs approve each rule kind | Finance approver with program admin | Phase 1 commercial rules |
-| FX policy and supported payout currencies | Finance approver | Phase 1 ledger |
-| Payout provider | Finance approver | Phase 2 automation |
-| Secret storage and rotation | Operations owner with security owner | Phase 0 production |
+| Decision                                         | Owner                                | Blocks                   |
+| ------------------------------------------------ | ------------------------------------ | ------------------------ |
+| Hosting and regions                              | Operations owner with security owner | Phase 0 production       |
+| Melp OIDC compatibility; enterprise SSO need     | Program admin with security owner    | Phase 0 sign-in          |
+| Lock point per track for commission and discount | Finance approver with legal owner    | Phase 1 calculations     |
+| Who may draft vs approve each rule kind          | Finance approver with program admin  | Phase 1 commercial rules |
+| FX policy and supported payout currencies        | Finance approver                     | Phase 1 ledger           |
+| Payout provider                                  | Finance approver                     | Phase 2 automation       |
+| Secret storage and rotation                      | Operations owner with security owner | Phase 0 production       |
 
 ## 18. Glossary
 
@@ -384,18 +384,18 @@ Every API action is a typed, permission-checked command, so the AI phase reuses 
 
 Claude drafted this document and [CODE_STRUCTURE.md](CODE_STRUCTURE.md). Codex CLI reviewed both against current official documentation. Each side had to back every disagreement with a source. Both signed off after three rounds on 5 December 2026.
 
-| Original draft | Agreed change | Evidence |
-| --- | --- | --- |
-| Rounding and payout cadence were fixed in code | Both are admin-set policy data; calculation types stay in code | [Stripe: manage prices](https://docs.stripe.com/products-prices/manage-prices) |
-| Codex proposed admin-configurable precedence between scopes | **Rejected by Claude, accepted by Codex:** precedence stays fixed (most specific wins); stacking is explicit in the calculation type | Program rules in the phase-plan prompt need no reordering of scopes |
-| Versions were "immutable", yet periods were open-ended | Supersession closes the predecessor's period; withdrawal restores it; half-open `tstzrange` exclusion; no backdating, corrections are a separate approved workflow | [PostgreSQL range constraints](https://www.postgresql.org/docs/17/rangetypes.html#RANGETYPES-CONSTRAINT) |
-| One `rule_version_id` per calculation | Every rule version used, the inputs and the ordered steps are stored | [Modern Treasury: ledger guarantees](https://docs.moderntreasury.com/ledgers/docs/ledgers-guarantees) |
-| Cached "current version" invalidated only on approval | Financial decisions always read the database; display caches expire at effective boundaries | Follows from effective-dated lookup |
-| Authorization before opening the RLS transaction | Tenant context is set first, then the record is loaded and checked on the same connection | [PostgreSQL SET](https://www.postgresql.org/docs/17/sql-set.html) |
-| Cross-module views were allowed | Views must use `security_invoker = true` | [PostgreSQL CREATE VIEW](https://www.postgresql.org/docs/17/sql-createview.html) |
-| Ledger balance rule stated, not enforced | Deferred constraint trigger, no UPDATE or DELETE on postings, unique source event | [PostgreSQL CREATE TRIGGER](https://www.postgresql.org/docs/17/sql-createtrigger.html) |
-| Provider idempotency key prevents double payment | Durable payout intent; provider keys are a short-term safeguard (Stripe may prune them after 24 hours) | [Stripe: idempotent requests](https://docs.stripe.com/api/idempotent_requests) |
-| Module imports through `index.ts` barrels | NestJS exported providers and `*.public.ts`; no API barrels | [NestJS: circular dependency](https://docs.nestjs.com/fundamentals/circular-dependency) |
-| Worker handled provider webhooks | The API receives and verifies them; the worker processes stored events | [Stripe webhooks](https://docs.stripe.com/webhooks) |
-| "UUID v7 preferred" | PostgreSQL 17 has no native `uuidv7()`; generate v7 in the app until production runs PostgreSQL 18 | [PG17](https://www.postgresql.org/docs/17/functions-uuid.html), [PG18](https://www.postgresql.org/docs/18/functions-uuid.html) |
-| Body parsing not considered | Phase 0 task: route-specific parsing for Better Auth and raw webhook bodies | [Better Auth: NestJS](https://better-auth.com/docs/integrations/nestjs), [NestJS: raw body](https://docs.nestjs.com/faq/raw-body) |
+| Original draft                                              | Agreed change                                                                                                                                                      | Evidence                                                                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Rounding and payout cadence were fixed in code              | Both are admin-set policy data; calculation types stay in code                                                                                                     | [Stripe: manage prices](https://docs.stripe.com/products-prices/manage-prices)                                                    |
+| Codex proposed admin-configurable precedence between scopes | **Rejected by Claude, accepted by Codex:** precedence stays fixed (most specific wins); stacking is explicit in the calculation type                               | Program rules in the phase-plan prompt need no reordering of scopes                                                               |
+| Versions were "immutable", yet periods were open-ended      | Supersession closes the predecessor's period; withdrawal restores it; half-open `tstzrange` exclusion; no backdating, corrections are a separate approved workflow | [PostgreSQL range constraints](https://www.postgresql.org/docs/17/rangetypes.html#RANGETYPES-CONSTRAINT)                          |
+| One `rule_version_id` per calculation                       | Every rule version used, the inputs and the ordered steps are stored                                                                                               | [Modern Treasury: ledger guarantees](https://docs.moderntreasury.com/ledgers/docs/ledgers-guarantees)                             |
+| Cached "current version" invalidated only on approval       | Financial decisions always read the database; display caches expire at effective boundaries                                                                        | Follows from effective-dated lookup                                                                                               |
+| Authorization before opening the RLS transaction            | Tenant context is set first, then the record is loaded and checked on the same connection                                                                          | [PostgreSQL SET](https://www.postgresql.org/docs/17/sql-set.html)                                                                 |
+| Cross-module views were allowed                             | Views must use `security_invoker = true`                                                                                                                           | [PostgreSQL CREATE VIEW](https://www.postgresql.org/docs/17/sql-createview.html)                                                  |
+| Ledger balance rule stated, not enforced                    | Deferred constraint trigger, no UPDATE or DELETE on postings, unique source event                                                                                  | [PostgreSQL CREATE TRIGGER](https://www.postgresql.org/docs/17/sql-createtrigger.html)                                            |
+| Provider idempotency key prevents double payment            | Durable payout intent; provider keys are a short-term safeguard (Stripe may prune them after 24 hours)                                                             | [Stripe: idempotent requests](https://docs.stripe.com/api/idempotent_requests)                                                    |
+| Module imports through `index.ts` barrels                   | NestJS exported providers and `*.public.ts`; no API barrels                                                                                                        | [NestJS: circular dependency](https://docs.nestjs.com/fundamentals/circular-dependency)                                           |
+| Worker handled provider webhooks                            | The API receives and verifies them; the worker processes stored events                                                                                             | [Stripe webhooks](https://docs.stripe.com/webhooks)                                                                               |
+| "UUID v7 preferred"                                         | PostgreSQL 17 has no native `uuidv7()`; generate v7 in the app until production runs PostgreSQL 18                                                                 | [PG17](https://www.postgresql.org/docs/17/functions-uuid.html), [PG18](https://www.postgresql.org/docs/18/functions-uuid.html)    |
+| Body parsing not considered                                 | Phase 0 task: route-specific parsing for Better Auth and raw webhook bodies                                                                                        | [Better Auth: NestJS](https://better-auth.com/docs/integrations/nestjs), [NestJS: raw body](https://docs.nestjs.com/faq/raw-body) |

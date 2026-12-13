@@ -4,7 +4,7 @@
 
 This guide says where code goes, which code may depend on which, and the conventions that keep the codebase easy to change. For how the system works as a whole, read [ARCHITECTURE.md](ARCHITECTURE.md) first.
 
-> **Partly built.** This guide describes the structure we are building toward. Phase 0 has added `packages/kernel`, the API `platform/` layer, the shared error contract, Vitest, import-boundary checks and the database reference tests. `pnpm check` runs type checks, lint, boundaries, tests and builds. Items marked *(to add)* below do not exist yet.
+> **Partly built.** This guide describes the structure we are building toward. Phase 0 has added `packages/kernel`, the API `platform/` layer, the shared error contract, Vitest, import-boundary checks and the database reference tests. `pnpm check` runs type checks, lint, boundaries, tests and builds. Items marked _(to add)_ below do not exist yet.
 
 ## 1. Five rules to remember
 
@@ -39,14 +39,14 @@ This follows the Turborepo convention of `apps/` for deployables and `packages/`
 
 ### What each package may import
 
-| Package | May import | Must not import |
-| --- | --- | --- |
-| `kernel` | Nothing (standard library only) | Any other workspace package or framework |
-| `contracts` | `kernel`, `zod` | `db`, `ui`, any app |
-| `db` | `kernel`, ORM | `contracts`, `ui`, any app |
-| `ui` | `kernel`, React, Tailwind | `db`, `api` |
-| `apps/portal` | `contracts`, `ui`, `kernel` | `db`, `apps/api` |
-| `apps/api` | `contracts`, `db`, `kernel` | `ui`, frontend apps |
+| Package       | May import                      | Must not import                          |
+| ------------- | ------------------------------- | ---------------------------------------- |
+| `kernel`      | Nothing (standard library only) | Any other workspace package or framework |
+| `contracts`   | `kernel`, `zod`                 | `db`, `ui`, any app                      |
+| `db`          | `kernel`, ORM                   | `contracts`, `ui`, any app               |
+| `ui`          | `kernel`, React, Tailwind       | `db`, `api`                              |
+| `apps/portal` | `contracts`, `ui`, `kernel`     | `db`, `apps/api`                         |
+| `apps/api`    | `contracts`, `db`, `kernel`     | `ui`, frontend apps                      |
 
 `kernel` and `contracts` are compiled packages: they build to `dist/`, and Turborepo builds them before anything that depends on them ([ADR 0003](adr/0003-es-modules-and-compiled-shared-packages.md)). `packages/kernel` stays small on purpose. If something needs a framework or is used by only one module, it does not belong there. There is no `utils` or `common` dumping ground.
 
@@ -103,13 +103,13 @@ modules/deals/
 └─ __tests__/                 Integration tests for this module
 ```
 
-| Layer | Responsibility | Can import |
-| --- | --- | --- |
-| `api` | Parse request with contract schema, call one use case, map result to response. No business logic. | `application`, `contracts` |
-| `application` | One use case per file: check action permission, open the tenant transaction, load, check record policy, call domain, save, write audit and outbox. | `domain`, `infrastructure` interfaces, other modules' exported providers |
-| `domain` | Calculations and state rules (for example, "protection can be extended once"). Pure functions and plain objects; easy to unit test. | `kernel` only |
-| `infrastructure` | Repositories and adapters that implement interfaces the application layer defines. | `db`, external SDKs |
-| `jobs` | Thin queue handlers that call application use cases. | `application` |
+| Layer            | Responsibility                                                                                                                                     | Can import                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `api`            | Parse request with contract schema, call one use case, map result to response. No business logic.                                                  | `application`, `contracts`                                               |
+| `application`    | One use case per file: check action permission, open the tenant transaction, load, check record policy, call domain, save, write audit and outbox. | `domain`, `infrastructure` interfaces, other modules' exported providers |
+| `domain`         | Calculations and state rules (for example, "protection can be extended once"). Pure functions and plain objects; easy to unit test.                | `kernel` only                                                            |
+| `infrastructure` | Repositories and adapters that implement interfaces the application layer defines.                                                                 | `db`, external SDKs                                                      |
+| `jobs`           | Thin queue handlers that call application use cases.                                                                                               | `application`                                                            |
 
 This is the layered "ports and adapters" approach applied pragmatically. We do not add a layer until a module needs it: a simple read-only module may have only `api`, `application` and `infrastructure`.
 
@@ -117,7 +117,7 @@ This is the layered "ports and adapters" approach applied pragmatically. We do n
 
 - **Synchronously:** add the other module to your module's `imports`, then inject one of the providers it lists in `exports`, for example `CommercialRulesService.resolve(...)`. TypeScript imports from another module may target only its `*.module.ts` and `*.public.ts` files.
 - **Asynchronously:** write an outbox event (`deal.accepted`) that other modules subscribe to.
-- **Never:** import another module's repository, query its tables, or import from its internal folders. The boundary lint rule *(to add)* fails the build.
+- **Never:** import another module's repository, query its tables, or import from its internal folders. The boundary lint rule _(to add)_ fails the build.
 - **No barrel files in the API.** NestJS warns that barrel files re-exporting module and provider classes can cause circular dependencies, so the API does not use `index.ts` re-exports. ([NestJS: modules](https://docs.nestjs.com/modules), [circular dependency](https://docs.nestjs.com/fundamentals/circular-dependency))
 
 ## 4. Frontend structure (`apps/portal`)
@@ -182,18 +182,18 @@ Contracts describe what crosses the network. They are not database models. Chang
 
 ## 6. Naming conventions
 
-| Thing | Convention | Example |
-| --- | --- | --- |
-| Folders and files | kebab-case | `register-deal.command.ts` |
-| File role suffix | `.command`, `.query`, `.controller`, `.repository`, `.adapter`, `.job`, `.test` | `decide-deal.command.ts` |
-| Types, classes, React components | PascalCase | `DealRegistration`, `DealTable` |
-| Functions, variables | camelCase, verb first for functions | `calculateCommission` |
-| Database tables and columns | snake_case, singular table names | `deal_registration.organization_id` |
-| Permissions | `area.action` | `commercial_rules.approve` |
-| Events | `area.past-tense-verb` | `deal.accepted` |
-| Money values | suffix `Minor` and carry currency | `amountMinor`, `currency` |
-| Rates | suffix `Bps` | `discountBps` |
-| Booleans | `is`, `has`, `can` prefix | `isProtected` |
+| Thing                            | Convention                                                                      | Example                             |
+| -------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------- |
+| Folders and files                | kebab-case                                                                      | `register-deal.command.ts`          |
+| File role suffix                 | `.command`, `.query`, `.controller`, `.repository`, `.adapter`, `.job`, `.test` | `decide-deal.command.ts`            |
+| Types, classes, React components | PascalCase                                                                      | `DealRegistration`, `DealTable`     |
+| Functions, variables             | camelCase, verb first for functions                                             | `calculateCommission`               |
+| Database tables and columns      | snake_case, singular table names                                                | `deal_registration.organization_id` |
+| Permissions                      | `area.action`                                                                   | `commercial_rules.approve`          |
+| Events                           | `area.past-tense-verb`                                                          | `deal.accepted`                     |
+| Money values                     | suffix `Minor` and carry currency                                               | `amountMinor`, `currency`           |
+| Rates                            | suffix `Bps`                                                                    | `discountBps`                       |
+| Booleans                         | `is`, `has`, `can` prefix                                                       | `isProtected`                       |
 
 ## 7. Conventions that protect correctness
 
@@ -213,16 +213,16 @@ Contracts describe what crosses the network. They are not database models. Chang
 
 **Logging.** Structured logs with request ID. Never log tax, bank, personal or token data.
 
-**Comments.** Explain *why*, not *what*. Link to the PHASES.md or ADR section when a rule comes from a business decision.
+**Comments.** Explain _why_, not _what_. Link to the PHASES.md or ADR section when a rule comes from a business decision.
 
 ## 8. Testing
 
-| Kind | Tool | Lives in | What it proves |
-| --- | --- | --- | --- |
-| Unit | Vitest | Next to the file: `deal.test.ts` | Domain rules, calculations, formatting. Fast, no database. |
+| Kind        | Tool                                                         | Lives in                                                                                         | What it proves                                                                                                                                                                                  |
+| ----------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit        | Vitest                                                       | Next to the file: `deal.test.ts`                                                                 | Domain rules, calculations, formatting. Fast, no database.                                                                                                                                      |
 | Integration | Vitest + real PostgreSQL (`@melp/db/testing`) and real Redis | `*.integration.test.ts`, run by `pnpm --filter <app> test:integration`; also `packages/db/test/` | Use cases against the database as the **real app role**, including RLS and cross-partner denial. Worker tests inject Redis failures with a freezable proxy, never by stopping the shared Redis. |
-| Contract | Vitest | `packages/contracts` | Schemas accept and reject the right shapes. |
-| End-to-end | Playwright | `apps/*/e2e/` | Key journeys, keyboard use, Arabic layout, empty/error/loading states. |
+| Contract    | Vitest                                                       | `packages/contracts`                                                                             | Schemas accept and reject the right shapes.                                                                                                                                                     |
+| End-to-end  | Playwright                                                   | `apps/*/e2e/`                                                                                    | Key journeys, keyboard use, Arabic layout, empty/error/loading states.                                                                                                                          |
 
 Every new API route needs a test that partner A cannot read or change partner B's record. Every money calculation needs a test that asserts the complete set of rule versions it used.
 
@@ -230,15 +230,15 @@ Every new API route needs a test that partner A cannot read or change partner B'
 
 A dependency rule only fails CI if it is configured with error severity; every rule in `.dependency-cruiser.cjs` is. Run them alone with `pnpm boundaries`.
 
-| Rule | Tool |
-| --- | --- |
-| Package import rules (§2) | dependency-cruiser (`.dependency-cruiser.cjs`) |
+| Rule                        | Tool                                                                                                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Package import rules (§2)   | dependency-cruiser (`.dependency-cruiser.cjs`)                                                                                                                     |
 | Module front-door rule (§3) | Same tool, at error severity. API: cross-module imports may target only `*.module.ts` and `*.public.ts`. Frontends: cross-feature imports only through `index.ts`. |
-| Types | TypeScript `strict`, no `any` without a comment explaining why |
-| Formatting | Prettier, run in CI *(to add)* |
-| No business literals | Review checklist; a lint rule can flag suspicious numeric literals in `domain/` but cannot catch every case |
-| Ownership | `CODEOWNERS` *(to add, once owners are named)*: `commercial-rules`, `ledger`, `payouts` and `db` migrations need a second reviewer |
-| All checks | `pnpm check` in CI on every push and pull request, plus the database job (`pnpm --filter @melp/db test:integration` against PostgreSQL) |
+| Types                       | TypeScript `strict`, no `any` without a comment explaining why                                                                                                     |
+| Formatting                  | Prettier, run in CI _(to add)_                                                                                                                                     |
+| No business literals        | Review checklist; a lint rule can flag suspicious numeric literals in `domain/` but cannot catch every case                                                        |
+| Ownership                   | `CODEOWNERS` _(to add, once owners are named)_: `commercial-rules`, `ledger`, `payouts` and `db` migrations need a second reviewer                                 |
+| All checks                  | `pnpm check` in CI on every push and pull request, plus the database job (`pnpm --filter @melp/db test:integration` against PostgreSQL)                            |
 
 ## 10. How we work
 
@@ -249,7 +249,7 @@ A dependency rule only fails CI if it is configured with error severity; every r
 
 ## 11. Adding a feature: worked example
 
-*Task: let a partner request the one allowed protection extension on a deal.*
+_Task: let a partner request the one allowed protection extension on a deal._
 
 1. **Contract:** add `requestExtension` request and response schemas in `packages/contracts/src/deals/`.
 2. **Domain:** add `canExtend(protection, policy)` in `modules/deals/domain/protection-period.ts`. The extension length and maximum count come from the `deal_policy` rule passed in. Unit test it.

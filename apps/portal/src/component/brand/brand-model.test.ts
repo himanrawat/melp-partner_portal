@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { BrandAssetsResponseSchema, BrandRequestListResponseSchema, type BrandAsset, type BrandRequest } from "@melp/contracts/draft";
+import {
+  BrandAssetsResponseSchema,
+  BrandRequestListResponseSchema,
+  type BrandAsset,
+  type BrandRequest,
+} from "@melp/contracts/draft";
 import { addRequest, closeRevised, requestCounts, reviewSteps, stopUseState, withSent } from "./brand-model";
 import { sample } from "./fixtures/brand";
 import { toRequest, validate } from "./request-fields";
@@ -10,7 +15,14 @@ const byStatus = (status: BrandRequest["status"]) => data.requests.items.find((r
 
 describe("fixtures", () => {
   it("meet the draft contract for every sample", () => {
-    for (const id of ["sample", "no_requests", "lockup_limited", "finish_onboarding", "await_approval", "none_published"] as const) {
+    for (const id of [
+      "sample",
+      "no_requests",
+      "lockup_limited",
+      "finish_onboarding",
+      "await_approval",
+      "none_published",
+    ] as const) {
       const s = sample(id, NOW);
       expect(BrandAssetsResponseSchema.safeParse(s.assets).success).toBe(true);
       expect(BrandRequestListResponseSchema.safeParse(s.requests).success).toBe(true);
@@ -26,13 +38,22 @@ describe("requestCounts", () => {
 
   it("no longer counts a request once a revision of it was sent", () => {
     const original = byStatus("changes_requested");
-    const revision: BrandRequest = { ...byStatus("submitted"), id: "3c2b1a0f-4d5e-4f60-8a1b-000000000999", revises: original.id };
+    const revision: BrandRequest = {
+      ...byStatus("submitted"),
+      id: "3c2b1a0f-4d5e-4f60-8a1b-000000000999",
+      revises: original.id,
+    };
     expect(requestCounts([revision, original]).open).toBe(1);
   });
 });
 
 describe("stopUseState", () => {
-  const revocation = { revokedAt: "2026-12-10T09:00:00Z", revokedBy: "Sample approver", reason: "r", stopUseBy: "2026-12-17" };
+  const revocation = {
+    revokedAt: "2026-12-10T09:00:00Z",
+    revokedBy: "Sample approver",
+    reason: "r",
+    stopUseBy: "2026-12-17",
+  };
 
   it("counts whole days left, with the day itself still due", () => {
     expect(stopUseState(revocation, "2026-12-12")).toEqual({ kind: "due", daysLeft: 5 });
@@ -56,7 +77,11 @@ describe("reviewSteps", () => {
 describe("addRequest", () => {
   it("puts the new request first without repeating it", () => {
     const fresh = { ...byStatus("submitted"), id: "5b8e2f14-7a3c-4d1e-9b2a-000000009999" };
-    expect(addRequest(data.requests.items, fresh).map((r) => r.id).at(0)).toBe(fresh.id);
+    expect(
+      addRequest(data.requests.items, fresh)
+        .map((r) => r.id)
+        .at(0),
+    ).toBe(fresh.id);
     expect(addRequest([fresh], fresh)).toHaveLength(1);
   });
 });
@@ -68,7 +93,11 @@ describe("request fields", () => {
   const values = { assetId: requestable.id, channel: "website", description: "On our partner page.", publishOn: "" };
 
   it("asks for every required field", () => {
-    expect(validate({ assetId: "", channel: "", description: "  ", publishOn: "" }, assets)).toEqual({ assetId: "required", channel: "required", description: "required" });
+    expect(validate({ assetId: "", channel: "", description: "  ", publishOn: "" }, assets)).toEqual({
+      assetId: "required",
+      channel: "required",
+      description: "required",
+    });
   });
 
   it("refuses an asset the API does not let this member request", () => {
@@ -82,7 +111,10 @@ describe("request fields", () => {
     expect(validate({ ...values, assetId: retired }, assets, retired)).toEqual({});
     // and only that asset: a revision can't switch to another one
     expect(validate(values, assets, retired)).toEqual({ assetId: "unavailable" });
-    expect(toRequest({ ...values, assetId: retired }, assets, { id: byStatus("changes_requested").id, assetId: retired })?.assetId).toBe(retired);
+    expect(
+      toRequest({ ...values, assetId: retired }, assets, { id: byStatus("changes_requested").id, assetId: retired })
+        ?.assetId,
+    ).toBe(retired);
   });
 
   it("counts the intended use in user-perceived characters", () => {
@@ -91,9 +123,17 @@ describe("request fields", () => {
   });
 
   it("builds the request with a trimmed use, an optional day and the request it revises", () => {
-    expect(toRequest({ ...values, description: "  Partner page  " }, assets, null)).toEqual({ assetId: requestable.id, channel: "website", description: "Partner page", publishOn: null, revises: null });
+    expect(toRequest({ ...values, description: "  Partner page  " }, assets, null)).toEqual({
+      assetId: requestable.id,
+      channel: "website",
+      description: "Partner page",
+      publishOn: null,
+      revises: null,
+    });
     const revises = byStatus("changes_requested");
-    expect(toRequest({ ...values, assetId: revises.assetId, publishOn: "2027-01-05" }, assets, revises)?.revises).toBe(revises.id);
+    expect(toRequest({ ...values, assetId: revises.assetId, publishOn: "2027-01-05" }, assets, revises)?.revises).toBe(
+      revises.id,
+    );
     expect(toRequest({ ...values, channel: "" }, assets, null)).toBeNull();
   });
 });

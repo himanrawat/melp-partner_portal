@@ -18,7 +18,10 @@ export default async function QuotesPage() {
    * failures. The import sits behind the NODE_ENV check so production builds
    * leave the preview and its fixtures out entirely.
    */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/quotes/quotes-dev-preview")).QuotesDevPreview;
+  const DevPreview =
+    process.env.NODE_ENV === "production"
+      ? null
+      : (await import("../../../../../component/quotes/quotes-dev-preview")).QuotesDevPreview;
   return (
     <WorkspaceShell current="quotes">
       {({ active }) => {
@@ -26,8 +29,18 @@ export default async function QuotesPage() {
         const props = { state: { status: "ready", data: null } } satisfies QuotesViewProps;
         return (
           <>
-            <PageHead title={tNav("quotes")} {...sectionTabs(active.role, "quotes", (id) => tNav(id), (section) => tNav("sectionLabel", { section }))} />
-            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
+            <PageHead
+              title={tNav("quotes")}
+              {...sectionTabs(
+                active.role,
+                "quotes",
+                (id) => tNav(id),
+                (section) => tNav("sectionLabel", { section }),
+              )}
+            />
+            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">
+              {t("intro", { org: active.name })}
+            </p>
             {/* keyed by account: switching accounts (router.refresh keeps client state) starts empty, dropping cached records and reads on their way */}
             {DevPreview ? <DevPreview key={active.id} {...props} /> : <QuotesView key={active.id} {...props} />}
           </>

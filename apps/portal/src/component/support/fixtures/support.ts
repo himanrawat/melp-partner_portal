@@ -19,21 +19,36 @@ function message(id: string, from: SupportMessage["from"], body: string, sentAt:
 function cases(now: Date): SupportCase[] {
   return [
     {
-      id: uuid(1), reference: "SAMPLE-104", subject: "Sample question about a payout", topic: "earnings", status: "waiting_on_partner",
-      createdAt: at(now, -30), updatedAt: at(now, -1),
+      id: uuid(1),
+      reference: "SAMPLE-104",
+      subject: "Sample question about a payout",
+      topic: "earnings",
+      status: "waiting_on_partner",
+      createdAt: at(now, -30),
+      updatedAt: at(now, -1),
       messages: [
         message("a1", "partner", "Sample description of the question.\nA second sample line.", at(now, -30)),
         message("a2", "melp", "Sample answer asking for one more detail.", at(now, -1)),
       ],
     },
     {
-      id: uuid(2), reference: "SAMPLE-103", subject: "Sample deal registration issue", topic: "deals", status: "open",
-      createdAt: at(now, -2), updatedAt: at(now, -2),
+      id: uuid(2),
+      reference: "SAMPLE-103",
+      subject: "Sample deal registration issue",
+      topic: "deals",
+      status: "open",
+      createdAt: at(now, -2),
+      updatedAt: at(now, -2),
       messages: [message("b1", "partner", "Sample description of a deal issue.", at(now, -2))],
     },
     {
-      id: uuid(3), reference: "SAMPLE-101", subject: "Sample sign-in problem", topic: "technical", status: "resolved",
-      createdAt: at(now, -200), updatedAt: at(now, -150),
+      id: uuid(3),
+      reference: "SAMPLE-101",
+      subject: "Sample sign-in problem",
+      topic: "technical",
+      status: "resolved",
+      createdAt: at(now, -200),
+      updatedAt: at(now, -150),
       messages: [
         message("c1", "partner", "Sample description of a sign-in problem.", at(now, -200)),
         message("c2", "melp", "Sample answer with the fix.", at(now, -150)),

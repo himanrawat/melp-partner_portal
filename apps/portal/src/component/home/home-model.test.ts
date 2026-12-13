@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { sampleOnboarding } from "../onboarding/fixtures/onboarding";
-import { criterionShare, homeStage, moneyFromUnits, niceMax, relativeChange, shares, stageShares, weakestCriterion } from "./home-model";
+import {
+  criterionShare,
+  homeStage,
+  moneyFromUnits,
+  niceMax,
+  relativeChange,
+  shares,
+  stageShares,
+  weakestCriterion,
+} from "./home-model";
 
 const NOW = new Date("2026-12-11T09:00:00Z");
 
@@ -43,7 +52,13 @@ describe("shares", () => {
 describe("criterionShare", () => {
   it("caps at the threshold and reads money criteria as amounts", () => {
     expect(criterionShare({ id: "won_deals", current: 8, target: 5 })).toBe(1);
-    expect(criterionShare({ id: "revenue", current: { amountMinor: "250", currency: "USD" }, target: { amountMinor: "1000", currency: "USD" } })).toBe(0.25);
+    expect(
+      criterionShare({
+        id: "revenue",
+        current: { amountMinor: "250", currency: "USD" },
+        target: { amountMinor: "1000", currency: "USD" },
+      }),
+    ).toBe(0.25);
   });
 });
 

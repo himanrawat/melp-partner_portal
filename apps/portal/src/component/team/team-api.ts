@@ -22,6 +22,7 @@ const id = (value: string) => encodeURIComponent(value);
 export const teamApi: TeamApi = {
   addMember: (request) => apiSend("POST", "/team/members", request, AddMemberResponseSchema),
   changeRole: (memberId, role) => apiSend("PATCH", `/team/members/${id(memberId)}`, { role }, TeamResponseSchema),
-  acceptJoin: (requestId, role) => apiSend("POST", `/team/join-requests/${id(requestId)}/accept`, { role }, TeamResponseSchema),
+  acceptJoin: (requestId, role) =>
+    apiSend("POST", `/team/join-requests/${id(requestId)}/accept`, { role }, TeamResponseSchema),
   declineJoin: (requestId) => apiSend("POST", `/team/join-requests/${id(requestId)}/decline`, {}, TeamResponseSchema),
 };

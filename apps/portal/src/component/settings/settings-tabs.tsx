@@ -22,7 +22,11 @@ function rememberTab(tab: SettingsTab) {
  * panel. Every tab's content stays mounted (hidden when not chosen), so an
  * application in progress keeps what was typed when another tab is opened.
  */
-export function SettingsTabs({ tabs, initial, panels }: Readonly<{
+export function SettingsTabs({
+  tabs,
+  initial,
+  panels,
+}: Readonly<{
   tabs: readonly SettingsTab[];
   initial: SettingsTab;
   panels: Readonly<Record<SettingsTab, ReactNode>>;

@@ -46,16 +46,22 @@ beforeAll(async () => {
     "INSERT INTO audit_event (organization_id, actor_user_id, action, target_type, target_id) VALUES ($1, $2, 'membership.changed', 'membership', $3), ($4, $2, 'membership.changed', 'membership', $3)",
     [orgA, admin.id, target, orgB],
   );
-  const select = (cookie: string) => fetch(`${base}/me/active-organization`, {
-    method: "PUT", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ organizationId: orgA }),
-  });
+  const select = (cookie: string) =>
+    fetch(`${base}/me/active-organization`, {
+      method: "PUT",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ organizationId: orgA }),
+    });
   expect((await select(admin.cookie)).status).toBe(200);
   expect((await select(sales.cookie)).status).toBe(200);
   adminCookie = admin.cookie;
   salesCookie = sales.cookie;
 });
 
-afterAll(async () => { await app?.close(); await db?.drop(); });
+afterAll(async () => {
+  await app?.close();
+  await db?.drop();
+});
 
 describe("GET /audit-events", () => {
   it("returns redacted events for the active organization to its partner admin", async () => {

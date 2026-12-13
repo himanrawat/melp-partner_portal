@@ -1,4 +1,17 @@
-import { Building2, FileText, GraduationCap, Handshake, House, LifeBuoy, Link2, Palette, Settings, Users, Wallet, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  FileText,
+  GraduationCap,
+  Handshake,
+  House,
+  LifeBuoy,
+  Link2,
+  Palette,
+  Settings,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import type { PageId } from "./nav";
 
 /** One icon per workspace page (ink or white, 1.6px stroke per brand). */

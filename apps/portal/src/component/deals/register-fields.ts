@@ -1,4 +1,10 @@
-import { CountryRegionSchema, RegisterFieldSchemas, RegisterRequestSchema, type DealKind, type RegisterRequest } from "@melp/contracts/draft";
+import {
+  CountryRegionSchema,
+  RegisterFieldSchemas,
+  RegisterRequestSchema,
+  type DealKind,
+  type RegisterRequest,
+} from "@melp/contracts/draft";
 
 export type FieldKey = keyof typeof RegisterFieldSchemas;
 export type Values = Readonly<Partial<Record<FieldKey, string>>>;
@@ -15,7 +21,10 @@ export type FieldDef = Readonly<{
   wide?: boolean;
 }>;
 
-export type FieldGroup = Readonly<{ id: "customer" | "contact" | "opportunity" | "notes"; fields: readonly FieldDef[] }>;
+export type FieldGroup = Readonly<{
+  id: "customer" | "contact" | "opportunity" | "notes";
+  fields: readonly FieldDef[];
+}>;
 
 const CUSTOMER: FieldGroup = {
   id: "customer",
@@ -81,9 +90,19 @@ export function toRequest(kind: DealKind, values: Values): RegisterRequest | nul
     contact: { name: v("contactName"), email: v("contactEmail"), title: v("contactTitle") },
     notes: v("notes"),
   };
-  const request = kind === "deal"
-    ? { ...base, kind, opportunity: { title: v("title"), description: v("description"), seats: v("seats"), expectedCloseOn: v("expectedCloseOn") } }
-    : { ...base, kind };
+  const request =
+    kind === "deal"
+      ? {
+          ...base,
+          kind,
+          opportunity: {
+            title: v("title"),
+            description: v("description"),
+            seats: v("seats"),
+            expectedCloseOn: v("expectedCloseOn"),
+          },
+        }
+      : { ...base, kind };
   const result = RegisterRequestSchema.safeParse(request);
   return result.success ? result.data : null;
 }

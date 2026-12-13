@@ -20,13 +20,17 @@ export function useToasts() {
 
 export function Toasts({ toasts }: Readonly<{ toasts: readonly Toast[] }>) {
   return (
-    <div className="pointer-events-none fixed inset-x-3 bottom-23 z-90 grid justify-items-center gap-2 lg:bottom-4.5" role="status" aria-live="polite">
+    <div
+      className="pointer-events-none fixed inset-x-3 bottom-23 z-90 grid justify-items-center gap-2 lg:bottom-4.5"
+      role="status"
+      aria-live="polite"
+    >
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div
             key={t.id}
             layout
-            className="pointer-events-auto flex max-w-[min(400px,calc(100vw-36px))] items-center gap-2.5 rounded-full bg-(--cb-pill) py-2.5 pl-2.5 pr-4 text-[13.5px] font-semibold text-(--cb-on-pill) shadow-(--cb-shadow-pop)"
+            className="pointer-events-auto flex max-w-[min(400px,calc(100vw-36px))] items-center gap-2.5 rounded-full bg-(--cb-pill) py-2.5 pr-4 pl-2.5 text-[13.5px] font-semibold text-(--cb-on-pill) shadow-(--cb-shadow-pop)"
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.2 } }}

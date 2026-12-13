@@ -1,4 +1,10 @@
-import { AgreementAcceptanceSchema, PayoutDetailsSchema, type AgreementAcceptance, type ApplicationAnswers, type PayoutDetails } from "@melp/contracts";
+import {
+  AgreementAcceptanceSchema,
+  PayoutDetailsSchema,
+  type AgreementAcceptance,
+  type ApplicationAnswers,
+  type PayoutDetails,
+} from "@melp/contracts";
 import type { z } from "zod";
 
 export type FormValues<K extends string> = Readonly<Record<K, string>>;
@@ -10,7 +16,11 @@ export const PAYOUT_KEYS = ["holder", "taxId", "account", "bankCode"] as const;
 export type PayoutKey = (typeof PAYOUT_KEYS)[number];
 
 /** Each field checked against the contract's own schema for it. */
-function validate<K extends string>(keys: readonly K[], values: FormValues<K>, shape: Readonly<Record<K, z.ZodType>>): FormErrors<K> {
+function validate<K extends string>(
+  keys: readonly K[],
+  values: FormValues<K>,
+  shape: Readonly<Record<K, z.ZodType>>,
+): FormErrors<K> {
   const errors: Partial<Record<K, "required" | "invalid">> = {};
   for (const key of keys) {
     const value = values[key].trim();
@@ -20,8 +30,10 @@ function validate<K extends string>(keys: readonly K[], values: FormValues<K>, s
   return errors;
 }
 
-export const validateAgreement = (values: FormValues<AgreementKey>) => validate(AGREEMENT_KEYS, values, AgreementAcceptanceSchema.shape);
-export const validatePayout = (values: FormValues<PayoutKey>) => validate(PAYOUT_KEYS, values, PayoutDetailsSchema.shape);
+export const validateAgreement = (values: FormValues<AgreementKey>) =>
+  validate(AGREEMENT_KEYS, values, AgreementAcceptanceSchema.shape);
+export const validatePayout = (values: FormValues<PayoutKey>) =>
+  validate(PAYOUT_KEYS, values, PayoutDetailsSchema.shape);
 
 /**
  * The agreement's fields, filled from the approved application: the company
@@ -59,5 +71,10 @@ export function payoutPrefill(holder: string): FormValues<PayoutKey> {
 }
 
 export function toPayoutDetails(values: FormValues<PayoutKey>): PayoutDetails {
-  return { holder: values.holder.trim(), taxId: values.taxId.trim(), account: values.account.trim(), bankCode: values.bankCode.trim() };
+  return {
+    holder: values.holder.trim(),
+    taxId: values.taxId.trim(),
+    account: values.account.trim(),
+    bankCode: values.bankCode.trim(),
+  };
 }

@@ -1,16 +1,59 @@
 import type { TeamResponse } from "@melp/contracts";
 import { describe, expect, it } from "vitest";
-import { adminNames, alreadyInvolved, canManage, failureKey, isBasicRole, memberRows, savingMembers, withPending, withProblem, withRole, withoutRequest, type Me, type PendingChange } from "./team-model";
+import {
+  adminNames,
+  alreadyInvolved,
+  canManage,
+  failureKey,
+  isBasicRole,
+  memberRows,
+  savingMembers,
+  withPending,
+  withProblem,
+  withRole,
+  withoutRequest,
+  type Me,
+  type PendingChange,
+} from "./team-model";
 
 const AT = "2026-12-11T09:00:00Z";
 const me: Me = { userId: "u-me", name: "Ana Silva", email: "ana@example.com", role: "partner_admin" };
 const team: TeamResponse = {
   members: [
-    { id: "00000000-0000-4000-8000-000000000002", userId: "u-2", name: "Zoë Brandt", email: "zoe@example.com", role: "partner_sales", joinedAt: AT },
-    { id: "00000000-0000-4000-8000-000000000003", userId: "u-3", name: "Émile Durand", email: "emile@example.com", role: "partner_admin", joinedAt: AT },
-    { id: "00000000-0000-4000-8000-000000000001", userId: "u-me", name: "Ana Silva", email: "ana@example.com", role: "partner_admin", joinedAt: AT },
+    {
+      id: "00000000-0000-4000-8000-000000000002",
+      userId: "u-2",
+      name: "Zoë Brandt",
+      email: "zoe@example.com",
+      role: "partner_sales",
+      joinedAt: AT,
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000003",
+      userId: "u-3",
+      name: "Émile Durand",
+      email: "emile@example.com",
+      role: "partner_admin",
+      joinedAt: AT,
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000001",
+      userId: "u-me",
+      name: "Ana Silva",
+      email: "ana@example.com",
+      role: "partner_admin",
+      joinedAt: AT,
+    },
   ],
-  joinRequests: [{ id: "00000000-0000-4000-8000-000000000009", userId: "u-9", name: "Nia New", email: "New@Example.com", requestedAt: AT }],
+  joinRequests: [
+    {
+      id: "00000000-0000-4000-8000-000000000009",
+      userId: "u-9",
+      name: "Nia New",
+      email: "New@Example.com",
+      requestedAt: AT,
+    },
+  ],
   allowMembers: true,
   refreshedAt: AT,
 };
@@ -101,7 +144,10 @@ describe("pending changes", () => {
 describe("problems", () => {
   it("keeps each failed change with its own item and clears only the one changed again", () => {
     const both = withProblem(withProblem(new Map(), "a", "failDenied"), "b", "failConflict");
-    expect([...both]).toEqual([["a", "failDenied"], ["b", "failConflict"]]);
+    expect([...both]).toEqual([
+      ["a", "failDenied"],
+      ["b", "failConflict"],
+    ]);
     expect([...withProblem(both, "a", null)]).toEqual([["b", "failConflict"]]);
   });
 });

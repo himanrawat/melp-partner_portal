@@ -19,16 +19,16 @@ Optional **detail** line underneath: last refresh, a support reference.
 
 ## 2. Kinds and when to use them
 
-| `kind` | Use when | Tone | Typical action |
-|---|---|---|---|
-| `empty` | Nothing exists yet (first run, nothing assigned, nothing to act on) | palette primary | Create the first item |
-| `noResults` | Filters or search hide everything | palette primary | Clear filters |
-| `loadFailed` | A read failed; the outage is not the person's fault | danger | `RetryButton` |
-| `noAccess` | Role, pilot grant or session does not allow this view | warning | Request access |
-| `notFound` | The record or page does not exist | palette primary | Search, or go Home |
-| `locked` | A gate the person can clear (next tier, missing step) | warning | See criteria |
-| `pending` | Someone else has the next step (review, reconciliation) | palette primary | What happens next |
-| `success` | An action just completed | success | View the result |
+| `kind`       | Use when                                                            | Tone            | Typical action        |
+| ------------ | ------------------------------------------------------------------- | --------------- | --------------------- |
+| `empty`      | Nothing exists yet (first run, nothing assigned, nothing to act on) | palette primary | Create the first item |
+| `noResults`  | Filters or search hide everything                                   | palette primary | Clear filters         |
+| `loadFailed` | A read failed; the outage is not the person's fault                 | danger          | `RetryButton`         |
+| `noAccess`   | Role, pilot grant or session does not allow this view               | warning         | Request access        |
+| `notFound`   | The record or page does not exist                                   | palette primary | Search, or go Home    |
+| `locked`     | A gate the person can clear (next tier, missing step)               | warning         | See criteria          |
+| `pending`    | Someone else has the next step (review, reconciliation)             | palette primary | What happens next     |
+| `success`    | An action just completed                                            | success         | View the result       |
 
 Tones come from Corbel palette tokens (`--cb-primary`, `--cb-down`, `--cb-warn`, `--cb-up` and their `-soft` pairs), so Mono, Pastel, Ocean and Sage, light and dark, all recolour the scenes with no extra assets.
 
@@ -40,16 +40,16 @@ import { RetryButton } from "../state/retry-button";
 
 <StatePanel
   kind="loadFailed"
-  size="compact"            // optional: smaller scene for cards, popovers, table bodies
-  headingLevel={3}          // 1 whole page, 2 page section (default), 3 inside a card or table
-  live                      // role="status": the state replaced content in place
-  headingId={LIST_HEADING}  // with focusableHeading, a view can move focus to the heading
+  size="compact" // optional: smaller scene for cards, popovers, table bodies
+  headingLevel={3} // 1 whole page, 2 page section (default), 3 inside a card or table
+  live // role="status": the state replaced content in place
+  headingId={LIST_HEADING} // with focusableHeading, a view can move focus to the heading
   focusableHeading
   title={t("errorTitle")}
   description={t("errorBody")}
   actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />}
   detail={<time dateTime={at}>{t("lastRefresh", { time: fmt.moment(at) })}</time>}
-/>
+/>;
 ```
 
 Rules:

@@ -35,7 +35,9 @@ export function StepFrame({ formId, titleId, progress, title, intro, leave, foot
     <form id={formId} onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
       <div className="grid gap-3.5 px-7 pt-5 max-sm:px-5">
         <div className="flex min-h-10 items-center justify-between gap-3">
-          <span className="m-faint text-[13px]">{t("stepCount", { n: progress.current + 1, total: progress.labels.length })}</span>
+          <span className="m-faint text-[13px]">
+            {t("stepCount", { n: progress.current + 1, total: progress.labels.length })}
+          </span>
           {leave}
         </div>
         <StepList progress={progress} />
@@ -43,7 +45,9 @@ export function StepFrame({ formId, titleId, progress, title, intro, leave, foot
       <div className="m-scroll grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-7 py-6 max-sm:px-5">
         <div className="grid gap-1">
           {/* tabIndex -1: focus is moved here when the step appears; it is not a tab stop */}
-          <h2 ref={heading} id={titleId} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h2>
+          <h2 ref={heading} id={titleId} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.02em]">
+            {title}
+          </h2>
           <div className="m-faint text-[14px]">{intro}</div>
         </div>
         {children}
@@ -62,7 +66,10 @@ function StepList({ progress }: Readonly<{ progress: StepProgress }>) {
         const here = n === progress.current;
         return (
           <li key={label} aria-current={here ? "step" : undefined} className="grid gap-1.5">
-            <span className={`h-1 rounded-full ${done || here ? "bg-(--cb-pill)" : "bg-(--cb-line-2)"}`} aria-hidden="true" />
+            <span
+              className={`h-1 rounded-full ${done || here ? "bg-(--cb-pill)" : "bg-(--cb-line-2)"}`}
+              aria-hidden="true"
+            />
             <span className={`flex items-center gap-1 text-[12px] font-semibold ${here ? "" : "cb-faint"}`}>
               {done && <Check size={13} strokeWidth={2.2} aria-hidden="true" />}
               {label}
@@ -76,7 +83,16 @@ function StepList({ progress }: Readonly<{ progress: StepProgress }>) {
 }
 
 /** A labelled text input with its hint and error, for the agreement and payout steps. */
-export function TextField({ id, label, value, error, hint, autoComplete, wide, onChange }: Readonly<{
+export function TextField({
+  id,
+  label,
+  value,
+  error,
+  hint,
+  autoComplete,
+  wide,
+  onChange,
+}: Readonly<{
   id: string;
   label: string;
   value: string;
@@ -89,7 +105,9 @@ export function TextField({ id, label, value, error, hint, autoComplete, wide, o
   const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className={`grid min-w-0 content-start gap-1.5 ${wide ? "sm:col-span-2" : ""}`}>
-      <label htmlFor={id} className="text-[13px] font-semibold">{label}</label>
+      <label htmlFor={id} className="text-[13px] font-semibold">
+        {label}
+      </label>
       <input
         id={id}
         name={id}
@@ -103,8 +121,16 @@ export function TextField({ id, label, value, error, hint, autoComplete, wide, o
         className="m-input"
         onChange={(e) => onChange(e.target.value)}
       />
-      {hint && <span id={`${id}-hint`} className="cb-faint text-[12px]">{hint}</span>}
-      {error && <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">{error}</span>}
+      {hint && (
+        <span id={`${id}-hint`} className="cb-faint text-[12px]">
+          {hint}
+        </span>
+      )}
+      {error && (
+        <span id={`${id}-error`} className="text-[12px] font-semibold text-(--m-red-700)">
+          {error}
+        </span>
+      )}
     </div>
   );
 }

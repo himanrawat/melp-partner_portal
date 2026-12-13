@@ -41,7 +41,9 @@ export function createAuth(config: AppConfig, pool: pg.Pool) {
     advanced: {
       database: { generateId: "uuid" },
       // One sign-in for every organization subdomain (ADR 0012).
-      ...(config.auth.portalBaseDomain === null ? {} : { crossSubDomainCookies: { enabled: true, domain: config.auth.portalBaseDomain } }),
+      ...(config.auth.portalBaseDomain === null
+        ? {}
+        : { crossSubDomainCookies: { enabled: true, domain: config.auth.portalBaseDomain } }),
     },
     emailAndPassword: { enabled: true, disableSignUp: true },
     databaseHooks: {
@@ -49,7 +51,9 @@ export function createAuth(config: AppConfig, pool: pg.Pool) {
         create: {
           before: async (session) => {
             const row = await pool.query<{ approval_status: string }>(
-              "SELECT approval_status FROM auth_user WHERE id = $1", [session.userId]);
+              "SELECT approval_status FROM auth_user WHERE id = $1",
+              [session.userId],
+            );
             if (row.rows[0]?.approval_status === "rejected") {
               throw new APIError("FORBIDDEN", { code: ACCOUNT_CLOSED, message: "This account was closed." });
             }

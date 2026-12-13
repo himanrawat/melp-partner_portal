@@ -64,7 +64,7 @@ export function CardsTile({ cards, reduced }: Readonly<{ cards: readonly Web3Car
                 onClick={() => !isFront && setOrder((o) => [...o.filter((x) => x !== id), id])}
                 aria-label={`${c.label} card ending ${c.last4}${isFront ? ", selected" : ", bring to front"}`}
                 aria-pressed={isFront}
-                className="group absolute left-1/2 block w-[calc(100%-32px)] max-w-75 rounded-xl p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group absolute left-1/2 block w-[calc(100%-32px)] max-w-75 rounded-xl p-0 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 style={{
                   top: (depth - fromFront) * PEEK,
                   zIndex: pos + 1,
@@ -73,7 +73,9 @@ export function CardsTile({ cards, reduced }: Readonly<{ cards: readonly Web3Car
                   opacity: mounted ? 1 : 0,
                   color: c.ink,
                   boxShadow: "0 -10px 28px -14px oklch(0 0 0 / 0.75)",
-                  transition: reduced ? "none" : `top 650ms cubic-bezier(0.34, 1.35, 0.64, 1), transform 650ms cubic-bezier(0.34, 1.35, 0.64, 1), opacity 500ms ease ${pos * 90}ms`,
+                  transition: reduced
+                    ? "none"
+                    : `top 650ms cubic-bezier(0.34, 1.35, 0.64, 1), transform 650ms cubic-bezier(0.34, 1.35, 0.64, 1), opacity 500ms ease ${pos * 90}ms`,
                   cursor: isFront ? "default" : "pointer",
                 }}
               >
@@ -88,7 +90,11 @@ export function CardsTile({ cards, reduced }: Readonly<{ cards: readonly Web3Car
           })}
 
           {/* Spacer: gives the stack its real height so the front card is never squeezed */}
-          <div aria-hidden className="invisible mx-auto w-[calc(100%-32px)] max-w-75 shrink-0" style={{ marginTop: depth * PEEK }}>
+          <div
+            aria-hidden
+            className="invisible mx-auto w-[calc(100%-32px)] max-w-75 shrink-0"
+            style={{ marginTop: depth * PEEK }}
+          >
             <div style={{ paddingTop: "30%" }} />
           </div>
         </div>
@@ -106,13 +112,17 @@ export function CardsTile({ cards, reduced }: Readonly<{ cards: readonly Web3Car
           aria-live="polite"
         >
           <div className="min-w-0">
-            <p className="truncate font-mono text-[15px] font-semibold tabular-nums tracking-[0.08em]">•••• •••• •••• {front.last4}</p>
+            <p className="truncate font-mono text-[15px] font-semibold tracking-[0.08em] tabular-nums">
+              •••• •••• •••• {front.last4}
+            </p>
             <p className="mt-1 truncate text-[11px] text-muted-foreground">
               {front.holder ?? front.label}
               {front.expiry ? ` · ${front.expiry}` : ""}
             </p>
           </div>
-          {front.balance && <p className="shrink-0 font-mono text-[15px] font-semibold tabular-nums">{front.balance}</p>}
+          {front.balance && (
+            <p className="shrink-0 font-mono text-[15px] font-semibold tabular-nums">{front.balance}</p>
+          )}
         </div>
       </div>
     </Tile>

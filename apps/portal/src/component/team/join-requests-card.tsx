@@ -38,11 +38,21 @@ export function JoinRequestsCard({ requests, allowMembers, problems, admins, onA
   return (
     <Land i={2} className="cb-pane p-5 max-sm:p-4" aria-labelledby={REQUESTS_HEADING_ID}>
       {/* tabIndex -1: focus lands here after a request is decided; it is not a tab stop. The shared focus-visible outline shows it. */}
-      <h2 id={REQUESTS_HEADING_ID} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("requestsTitle")}</h2>
+      <h2 id={REQUESTS_HEADING_ID} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">
+        {t("requestsTitle")}
+      </h2>
       <p className="cb-faint mb-1 text-[12.5px]">{t(allowMembers ? "requestsBody" : "requestsNotAllowed")}</p>
       <ul className="grid">
         {requests.map((request) => (
-          <Request key={request.id} request={request} allowMembers={allowMembers} problem={problems.get(request.id) ?? null} admins={admins} onAccept={onAccept} onDecline={onDecline} />
+          <Request
+            key={request.id}
+            request={request}
+            allowMembers={allowMembers}
+            problem={problems.get(request.id) ?? null}
+            admins={admins}
+            onAccept={onAccept}
+            onDecline={onDecline}
+          />
         ))}
       </ul>
     </Land>
@@ -68,22 +78,45 @@ function Request({ request, allowMembers, problem, admins, onAccept, onDecline }
   return (
     <li className="grid gap-3 border-t border-(--cb-line) py-3.5 first:border-t-0">
       <div className="min-w-0">
-        <p className="truncate text-[14px] font-semibold" dir="auto">{request.name}</p>
-        <p className="cb-muted truncate text-[12.5px]" dir="auto">{request.email}</p>
-        <p className="cb-faint text-[12px]"><time dateTime={request.requestedAt}>{t("requested", { date: fmt.day(request.requestedAt) })}</time></p>
+        <p className="truncate text-[14px] font-semibold" dir="auto">
+          {request.name}
+        </p>
+        <p className="cb-muted truncate text-[12.5px]" dir="auto">
+          {request.email}
+        </p>
+        <p className="cb-faint text-[12px]">
+          <time dateTime={request.requestedAt}>{t("requested", { date: fmt.day(request.requestedAt) })}</time>
+        </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {allowMembers && (
           <>
-            <label htmlFor={roleId} className="sr-only">{t("roleFor", { name: request.name })}</label>
-            <SelectMenu id={roleId} size="sm" className="min-w-40" options={BASIC_ROLES.map((r) => ({ value: r, label: tRoles(r) }))} value={role} onChange={setRole} />
-            <button id={acceptButtonId(request.id)} type="button" className="m-btn m-btn-ink h-8 px-3.5 text-[12.5px]" aria-describedby={problem ? problemId : undefined} onClick={() => onAccept(request, role)}>
-              {t("accept")}<span className="sr-only"> {request.name}</span>
+            <label htmlFor={roleId} className="sr-only">
+              {t("roleFor", { name: request.name })}
+            </label>
+            <SelectMenu
+              id={roleId}
+              size="sm"
+              className="min-w-40"
+              options={BASIC_ROLES.map((r) => ({ value: r, label: tRoles(r) }))}
+              value={role}
+              onChange={setRole}
+            />
+            <button
+              id={acceptButtonId(request.id)}
+              type="button"
+              className="m-btn m-btn-ink h-8 px-3.5 text-[12.5px]"
+              aria-describedby={problem ? problemId : undefined}
+              onClick={() => onAccept(request, role)}
+            >
+              {t("accept")}
+              <span className="sr-only"> {request.name}</span>
             </button>
           </>
         )}
         <button type="button" className="m-btn h-8 px-3.5 text-[12.5px]" onClick={() => onDecline(request)}>
-          {t("decline")}<span className="sr-only"> {request.name}</span>
+          {t("decline")}
+          <span className="sr-only"> {request.name}</span>
         </button>
       </div>
       {problem && <RowAlert id={problemId} failure={problem} admins={admins} />}

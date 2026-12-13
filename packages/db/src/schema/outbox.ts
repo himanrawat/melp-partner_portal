@@ -64,28 +64,32 @@ export const outboxEvent = pgTable(
     check("outbox_event_topic_format", sql`${t.topic} ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'`),
     check("outbox_event_schema_version_positive", sql`${t.schemaVersion} >= 1`),
     check("outbox_event_status_values", sql`${t.status} IN ('pending', 'published', 'blocked')`),
-    check(
-      "outbox_event_published_has_time",
-      sql`(${t.status} = 'published') = (${t.publishedAt} IS NOT NULL)`,
-    ),
+    check("outbox_event_published_has_time", sql`(${t.status} = 'published') = (${t.publishedAt} IS NOT NULL)`),
     check("outbox_event_attempts_non_negative", sql`${t.attempts} >= 0`),
     check(
       "outbox_event_payload_size",
       sql`octet_length(${t.payload}::text) <= ${sql.raw(String(MAX_OUTBOX_PAYLOAD_BYTES))}`,
     ),
-    check("outbox_event_error_type_format", sql`${t.lastErrorType} IS NULL OR ${t.lastErrorType} ~ '^[A-Za-z][A-Za-z0-9_]{0,99}$'`),
+    check(
+      "outbox_event_error_type_format",
+      sql`${t.lastErrorType} IS NULL OR ${t.lastErrorType} ~ '^[A-Za-z][A-Za-z0-9_]{0,99}$'`,
+    ),
     check(
       "outbox_event_receipt_columns_published",
       sql`(${t.receiptsCompleteAt} IS NULL AND ${t.nextReceiptCheckAt} IS NULL) OR ${t.status} = 'published'`,
     ),
     // The relay's work queue: due, unpublished events, oldest first.
-    index("outbox_event_due_idx").on(t.nextAttemptAt, t.id).where(sql`${t.status} = 'pending'`),
+    index("outbox_event_due_idx")
+      .on(t.nextAttemptAt, t.id)
+      .where(sql`${t.status} = 'pending'`),
     // Repair's work queue: published events still awaiting a receipt, by next check.
     index("outbox_event_receipt_check_idx")
       .on(t.nextReceiptCheckAt, t.id)
       .where(sql`${t.status} = 'published' AND ${t.receiptsCompleteAt} IS NULL`),
     // The blocked count in the worker's progress signals.
-    index("outbox_event_blocked_idx").on(t.id).where(sql`${t.status} = 'blocked'`),
+    index("outbox_event_blocked_idx")
+      .on(t.id)
+      .where(sql`${t.status} = 'blocked'`),
     pgPolicy("outbox_app_inserts", {
       for: "insert",
       to: melpApp,
@@ -117,7 +121,11 @@ export const outboxReceipt = pgTable(
     primaryKey({ columns: [t.eventId, t.consumer] }),
     check("outbox_receipt_consumer_format", sql`${t.consumer} ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'`),
     pgPolicy("receipt_worker_reads", { for: "select", to: melpWorker, using: sql`true` }),
-    pgPolicy("receipt_ledger_inserts", { for: "insert", to: melpLedger, withCheck: sql`${t.consumer} LIKE 'ledger.%'` }),
+    pgPolicy("receipt_ledger_inserts", {
+      for: "insert",
+      to: melpLedger,
+      withCheck: sql`${t.consumer} LIKE 'ledger.%'`,
+    }),
     pgPolicy("receipt_ledger_reads", { for: "select", to: melpLedger, using: sql`${t.consumer} LIKE 'ledger.%'` }),
   ],
 ).enableRLS();

@@ -59,7 +59,19 @@ function isTypedCharacter(e: KeyboardEvent<HTMLButtonElement>): boolean {
  * pointer only passed over.
  */
 export function SelectMenu<T extends string>({
-  id, options, value, onChange, placeholder = "", name, required, invalid, describedBy, disabled, busy, size = "md", className = "",
+  id,
+  options,
+  value,
+  onChange,
+  placeholder = "",
+  name,
+  required,
+  invalid,
+  describedBy,
+  disabled,
+  busy,
+  size = "md",
+  className = "",
 }: SelectMenuProps<T>) {
   const locale = useLocale();
   const listId = useId();
@@ -81,7 +93,11 @@ export function SelectMenu<T extends string>({
 
   const openList = (start: number) => {
     const rect = buttonRef.current?.getBoundingClientRect();
-    setUpwards(rect !== undefined && window.innerHeight - rect.bottom < MIN_ROOM_BELOW_PX && rect.top > window.innerHeight - rect.bottom);
+    setUpwards(
+      rect !== undefined &&
+        window.innerHeight - rect.bottom < MIN_ROOM_BELOW_PX &&
+        rect.top > window.innerHeight - rect.bottom,
+    );
     setActive(Math.min(Math.max(start, 0), options.length - 1));
     keyed.current = false;
     openRef.current = true;
@@ -245,10 +261,15 @@ export function SelectMenu<T extends string>({
           if (!boxRef.current?.contains(e.relatedTarget)) leave();
         }}
         onKeyDown={onKey}
-        className={`flex w-full items-center justify-between gap-2 rounded-[14px] bg-(--m-glass-3) ps-3.5 pe-2.5 text-start font-medium outline-none transition-shadow disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress aria-disabled:opacity-60 ${height} ${ring}`}
+        className={`flex w-full items-center justify-between gap-2 rounded-[14px] bg-(--m-glass-3) ps-3.5 pe-2.5 text-start font-medium transition-shadow outline-none disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress aria-disabled:opacity-60 ${height} ${ring}`}
       >
         <span className={`truncate ${selected ? "" : "m-faint"}`}>{selected?.label ?? placeholder}</span>
-        <ChevronDown size={16} strokeWidth={1.8} aria-hidden="true" className={`flex-none transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          size={16}
+          strokeWidth={1.8}
+          aria-hidden="true"
+          className={`flex-none transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
       <AnimatePresence>
         {open && (

@@ -50,7 +50,10 @@ const cookieFrom = (res: Response) =>
 
 /** Self sign-up (POST /sign-up): each email's domain becomes a new pending organization. */
 async function signUp(email: string, name: string) {
-  const { res } = await call("/sign-up", { method: "POST", body: { email, password: PASSWORD, name, company: `${name} Co` } });
+  const { res } = await call("/sign-up", {
+    method: "POST",
+    body: { email, password: PASSWORD, name, company: `${name} Co` },
+  });
   expect(res.status).toBe(200);
   return cookieFrom(res);
 }
@@ -87,11 +90,21 @@ describe("sign-up and sign-in", () => {
     const cookie = await signUp("priya@northwind.example", "Priya Raman");
     const session = await call("/api/auth/get-session", { cookie });
     expect(session.res.status).toBe(200);
-    expect(session.body).toMatchObject({ user: { email: "priya@northwind.example" }, session: { id: expect.any(String) } });
+    expect(session.body).toMatchObject({
+      user: { email: "priya@northwind.example" },
+      session: { id: expect.any(String) },
+    });
     const { res, body } = await call("/me", { cookie });
     expect(res.status).toBe(200);
     expect(body).toEqual({
-      user: { id: expect.any(String), email: "priya@northwind.example", name: "Priya Raman", approvalStatus: "pending", mustChangePassword: false, onboardingRequired: true },
+      user: {
+        id: expect.any(String),
+        email: "priya@northwind.example",
+        name: "Priya Raman",
+        approvalStatus: "pending",
+        mustChangePassword: false,
+        onboardingRequired: true,
+      },
       activeOrganization: null,
       joinRequest: null,
     });
@@ -109,7 +122,13 @@ describe("sign-up and sign-in", () => {
   it("ignores an approval status sent at sign-up", async () => {
     await call("/sign-up", {
       method: "POST",
-      body: { email: "sneaky@example.com", password: PASSWORD, name: "Sneaky", company: "Sneaky Co", approvalStatus: "approved" },
+      body: {
+        email: "sneaky@example.com",
+        password: PASSWORD,
+        name: "Sneaky",
+        company: "Sneaky Co",
+        approvalStatus: "approved",
+      },
     });
     const row = await db.auth.query("SELECT approval_status FROM auth_user WHERE email = 'sneaky@example.com'");
     expect(row.rows.map((r) => r.approval_status)).not.toContain("approved");
@@ -157,7 +176,11 @@ describe("the session guard", () => {
   it("lets the portal origin call the API with credentials (CORS preflight)", async () => {
     const res = await fetch(`${base}/api/auth/sign-in/email`, {
       method: "OPTIONS",
-      headers: { origin: PORTAL, "access-control-request-method": "POST", "access-control-request-headers": "content-type" },
+      headers: {
+        origin: PORTAL,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
     });
     expect(res.headers.get("access-control-allow-origin")).toBe(PORTAL);
     expect(res.headers.get("access-control-allow-credentials")).toBe("true");
@@ -186,17 +209,27 @@ describe("organizations", () => {
 
   it("lists only the organizations the user belongs to", async () => {
     const { body } = await call("/me/organizations", { cookie });
-    expect(body).toEqual({ organizations: [{ id: orgA, name: "Northwind Systems", slug: "northwind-systems", role: "partner_finance" }] });
+    expect(body).toEqual({
+      organizations: [{ id: orgA, name: "Northwind Systems", slug: "northwind-systems", role: "partner_finance" }],
+    });
   });
 
   it("refuses to switch to an organization the user does not belong to", async () => {
-    const { res, body } = await call("/me/active-organization", { method: "PUT", body: { organizationId: orgB }, cookie });
+    const { res, body } = await call("/me/active-organization", {
+      method: "PUT",
+      body: { organizationId: orgB },
+      cookie,
+    });
     expect(res.status).toBe(404);
     expect(body.error.code).toBe("not_found");
   });
 
   it("validates the request body", async () => {
-    const { res, body } = await call("/me/active-organization", { method: "PUT", body: { organizationId: "nope" }, cookie });
+    const { res, body } = await call("/me/active-organization", {
+      method: "PUT",
+      body: { organizationId: "nope" },
+      cookie,
+    });
     expect(res.status).toBe(400);
     expect(body.error.code).toBe("validation_failed");
   });
@@ -204,9 +237,19 @@ describe("organizations", () => {
   it("switches to a member organization and shows it on /me", async () => {
     const put = await call("/me/active-organization", { method: "PUT", body: { organizationId: orgA }, cookie });
     expect(put.res.status).toBe(200);
-    expect(put.body).toEqual({ id: orgA, name: "Northwind Systems", slug: "northwind-systems", role: "partner_finance" });
+    expect(put.body).toEqual({
+      id: orgA,
+      name: "Northwind Systems",
+      slug: "northwind-systems",
+      role: "partner_finance",
+    });
     const me = await call("/me", { cookie });
-    expect(me.body.activeOrganization).toEqual({ id: orgA, name: "Northwind Systems", slug: "northwind-systems", role: "partner_finance" });
+    expect(me.body.activeOrganization).toEqual({
+      id: orgA,
+      name: "Northwind Systems",
+      slug: "northwind-systems",
+      role: "partner_finance",
+    });
   });
 
   it("switches only the current session, not the user's other sessions", async () => {
@@ -224,14 +267,25 @@ describe("organizations", () => {
       expect((await call("/me", { cookie: otherCookie })).body.activeOrganization.id).toBe(orgB);
       expect((await call("/me", { cookie })).body.activeOrganization.id).toBe(orgA);
     } finally {
-      await db.owner.query("DELETE FROM organization_membership WHERE organization_id = $1 AND user_id = $2", [orgB, mei]);
+      await db.owner.query("DELETE FROM organization_membership WHERE organization_id = $1 AND user_id = $2", [
+        orgB,
+        mei,
+      ]);
     }
   });
 
   it("builds a tenant context that shows only that organization's rows", async () => {
     const identity = app.get(IdentityService);
-    const session = await db.auth.query<{ id: string }>("SELECT id FROM auth_session WHERE user_id = $1 AND active_organization_id IS NOT NULL", [mei]);
-    const ctx = await identity.tenantContext({ userId: mei, sessionId: session.rows[0]!.id, activeOrganizationId: orgA, workspaceSlug: null });
+    const session = await db.auth.query<{ id: string }>(
+      "SELECT id FROM auth_session WHERE user_id = $1 AND active_organization_id IS NOT NULL",
+      [mei],
+    );
+    const ctx = await identity.tenantContext({
+      userId: mei,
+      sessionId: session.rows[0]!.id,
+      activeOrganizationId: orgA,
+      workspaceSlug: null,
+    });
     expect(ctx).toEqual({ organizationId: orgA, userId: mei, actorKind: "partner_member" });
     const deals = await app.get(Database).withTenant(ctx, (tx) => tx.select().from(schema.dealRegistration));
     expect(deals.map((d) => d.customerName)).toEqual(["Customer of A"]);
@@ -241,7 +295,12 @@ describe("organizations", () => {
     const identity = app.get(IdentityService);
     await expect(
       identity.setActiveOrganization(
-        { userId: mei, sessionId: "00000000-0000-4000-8000-000000000000", activeOrganizationId: null, workspaceSlug: null },
+        {
+          userId: mei,
+          sessionId: "00000000-0000-4000-8000-000000000000",
+          activeOrganizationId: null,
+          workspaceSlug: null,
+        },
         orgA,
       ),
     ).rejects.toMatchObject({ code: "unauthenticated" });
@@ -249,7 +308,9 @@ describe("organizations", () => {
 
   it("refuses a tenant context for an organization the user does not belong to", async () => {
     const identity = app.get(IdentityService);
-    await expect(identity.tenantContext({ userId: mei, sessionId: "unused", activeOrganizationId: orgB, workspaceSlug: null })).rejects.toMatchObject({
+    await expect(
+      identity.tenantContext({ userId: mei, sessionId: "unused", activeOrganizationId: orgB, workspaceSlug: null }),
+    ).rejects.toMatchObject({
       code: "forbidden",
     });
   });
@@ -261,7 +322,9 @@ describe("organizations", () => {
       expect(me.body.activeOrganization).toBeNull();
       expect((await call("/me/organizations", { cookie })).body).toEqual({ organizations: [] });
       const identity = app.get(IdentityService);
-      await expect(identity.tenantContext({ userId: mei, sessionId: "unused", activeOrganizationId: orgA, workspaceSlug: null })).rejects.toMatchObject({
+      await expect(
+        identity.tenantContext({ userId: mei, sessionId: "unused", activeOrganizationId: orgA, workspaceSlug: null }),
+      ).rejects.toMatchObject({
         code: "forbidden",
       });
     } finally {

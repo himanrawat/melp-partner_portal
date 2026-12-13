@@ -3,8 +3,21 @@ import type { Web3Card } from "../types";
 function Chip() {
   return (
     <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden>
-      <rect x="0.5" y="0.5" width="25" height="19" rx="4.5" fill="oklch(0.9 0.06 90)" stroke="oklch(0.62 0.07 80 / 0.6)" />
-      <path d="M0.5 7h7.5v6H0.5M25.5 7H18v6h7.5M8 0.5v19M18 0.5v19M8 10h10" fill="none" stroke="oklch(0.6 0.07 80 / 0.55)" strokeWidth="0.9" />
+      <rect
+        x="0.5"
+        y="0.5"
+        width="25"
+        height="19"
+        rx="4.5"
+        fill="oklch(0.9 0.06 90)"
+        stroke="oklch(0.62 0.07 80 / 0.6)"
+      />
+      <path
+        d="M0.5 7h7.5v6H0.5M25.5 7H18v6h7.5M8 0.5v19M18 0.5v19M8 10h10"
+        fill="none"
+        stroke="oklch(0.6 0.07 80 / 0.55)"
+        strokeWidth="0.9"
+      />
     </svg>
   );
 }
@@ -46,9 +59,14 @@ export function CardFace({ c, glare }: Readonly<{ c: Web3Card; glare: number }>)
         <span className="shrink-0 font-mono text-[12px] font-semibold tabular-nums">**** {c.last4}</span>
       </span>
 
-      <span className="absolute bottom-3.5 right-4 opacity-70" aria-hidden>
+      <span className="absolute right-4 bottom-3.5 opacity-70" aria-hidden>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M15.5 2.5a13 13 0 0 1 0 19" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          <path
+            d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M15.5 2.5a13 13 0 0 1 0 19"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
         </svg>
       </span>
     </>

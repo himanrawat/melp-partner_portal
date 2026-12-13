@@ -48,7 +48,9 @@ export function Web3Bento({
             <span className="size-2 rounded-full" style={{ background: accent }} aria-hidden />
             {network}
           </span>
-          <span className="rounded-full bg-foreground px-3 py-1.5 font-mono text-[12px] font-semibold text-background">{account}</span>
+          <span className="rounded-full bg-foreground px-3 py-1.5 font-mono text-[12px] font-semibold text-background">
+            {account}
+          </span>
         </div>
       </nav>
 

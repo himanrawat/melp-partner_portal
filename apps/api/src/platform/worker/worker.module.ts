@@ -39,10 +39,16 @@ export class WorkerLifecycle implements OnApplicationBootstrap, OnApplicationShu
       signals,
       relay: new OutboxRelay(pool, queues, registry, config.relay, config.repair.afterMs, signals),
       repair: new OutboxRepair(pool, queues, registry, config.repair, config.relay.enqueueTimeoutMs, signals),
-      consumers: new ConsumerHost(consumers, registry, () => createConsumerConnection(config.redis.url), {
-        prefix: config.redis.prefix,
-        concurrency: config.consumers.concurrency,
-      }, blockVerifier(pool)),
+      consumers: new ConsumerHost(
+        consumers,
+        registry,
+        () => createConsumerConnection(config.redis.url),
+        {
+          prefix: config.redis.prefix,
+          concurrency: config.consumers.concurrency,
+        },
+        blockVerifier(pool),
+      ),
     });
   }
 

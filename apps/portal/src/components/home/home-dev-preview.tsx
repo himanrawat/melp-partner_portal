@@ -23,7 +23,9 @@ const MODES: { id: Mode; label: string }[] = [
 ];
 
 /** What a mode changes on Home; anything left out comes from the real account. */
-type Overrides = Partial<Pick<HomeOverviewProps, "approval" | "actions" | "onboarding" | "summary" | "team" | "welcomed">>;
+type Overrides = Partial<
+  Pick<HomeOverviewProps, "approval" | "actions" | "onboarding" | "summary" | "team" | "welcomed">
+>;
 
 /**
  * Development only (the Home page never renders this in a production build;
@@ -48,8 +50,12 @@ export function HomeDevPreview(props: HomeOverviewProps) {
     const now = new Date();
     const actions = sampleActions(now);
     const summary = sampleHome(now);
-    const team = { state: { status: "ready" as const, data: sampleTeam("team", props.team.me, now) }, me: props.team.me };
-    const withOnboarding = (id: SampleId) => (props.onboarding === null ? null : { status: "ready" as const, data: sampleOnboarding(id, now) });
+    const team = {
+      state: { status: "ready" as const, data: sampleTeam("team", props.team.me, now) },
+      me: props.team.me,
+    };
+    const withOnboarding = (id: SampleId) =>
+      props.onboarding === null ? null : { status: "ready" as const, data: sampleOnboarding(id, now) };
     return {
       real: {},
       joined: {
@@ -80,12 +86,18 @@ export function HomeDevPreview(props: HomeOverviewProps) {
         approval: "approved",
         onboarding: withOnboarding("done"),
         // Onboarding is finished, so no onboarding action is left.
-        actions: { status: "ready", data: { ...actions, items: actions.items.filter((a) => a.module !== "onboarding") } },
+        actions: {
+          status: "ready",
+          data: { ...actions, items: actions.items.filter((a) => a.module !== "onboarding") },
+        },
         summary,
         team,
       },
       loading: { actions: { status: "loading" }, team: { state: { status: "loading" }, me: props.team.me } },
-      error: { actions: { status: "error", lastRefreshedAt: actions.refreshedAt }, team: { state: { status: "error", lastRefreshedAt: null }, me: props.team.me } },
+      error: {
+        actions: { status: "error", lastRefreshedAt: actions.refreshedAt },
+        team: { state: { status: "error", lastRefreshedAt: null }, me: props.team.me },
+      },
     };
   }, [props.onboarding, props.team.me]);
 
@@ -101,13 +113,17 @@ export function HomeDevPreview(props: HomeOverviewProps) {
 
       <aside
         aria-label="Development preview"
-        className="fixed bottom-23 inset-e-4 z-80 flex items-center gap-2 rounded-full bg-(--m-float) py-1.5 pe-1.5 ps-3 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:bottom-5 lg:inset-e-5"
+        className="fixed inset-e-4 bottom-23 z-80 flex items-center gap-2 rounded-full bg-(--m-float) py-1.5 ps-3 pe-1.5 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:inset-e-5 lg:bottom-5"
       >
         <FlaskConical size={15} strokeWidth={1.6} className="m-faint" aria-hidden="true" />
-        <span className="m-faint text-[11px] font-bold uppercase tracking-[0.12em]">Dev</span>
+        <span className="m-faint text-[11px] font-bold tracking-[0.12em] uppercase">Dev</span>
         <Segmented small label="Home preview" items={MODES} value={mode} onChange={setMode} />
-        <NextLink href="/templates/partner-home" className="m-faint inline-flex items-center gap-0.5 rounded-full px-2 py-1 text-[12px] font-semibold hover:text-(--m-ink)">
-          Plan<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+        <NextLink
+          href="/templates/partner-home"
+          className="m-faint inline-flex items-center gap-0.5 rounded-full px-2 py-1 text-[12px] font-semibold hover:text-(--m-ink)"
+        >
+          Plan
+          <ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
         </NextLink>
       </aside>
     </div>

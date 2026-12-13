@@ -62,19 +62,31 @@ export const partnerApplication = pgTable(
     // GET /me and the access check read whether the person's own organization still needs onboarding.
     pgPolicy("application_admin_reads", { for: "select", to: melpApp, using: isApplicant(t.organizationId) }),
     // Members of an active organization read its onboarding progress (Settings › Partner setup).
-    pgPolicy("application_member_reads", { for: "select", to: melpApp,
-      using: sql`${partnerMember} AND ${t.organizationId} = ${currentOrg}` }),
+    pgPolicy("application_member_reads", {
+      for: "select",
+      to: melpApp,
+      using: sql`${partnerMember} AND ${t.organizationId} = ${currentOrg}`,
+    }),
     // Only the admin's own onboarding transaction, for its own organization, writes answers.
-    pgPolicy("application_applicant_inserts", { for: "insert", to: melpApp,
-      withCheck: sql`${partnerApplicant} AND ${t.organizationId} = ${currentOrg} AND ${isApplicant(t.organizationId)} AND ${t.status} = 'draft'` }),
+    pgPolicy("application_applicant_inserts", {
+      for: "insert",
+      to: melpApp,
+      withCheck: sql`${partnerApplicant} AND ${t.organizationId} = ${currentOrg} AND ${isApplicant(t.organizationId)} AND ${t.status} = 'draft'`,
+    }),
     // ...and only while it is a draft: a submitted application no longer changes.
-    pgPolicy("application_applicant_updates", { for: "update", to: melpApp,
+    pgPolicy("application_applicant_updates", {
+      for: "update",
+      to: melpApp,
       using: sql`${partnerApplicant} AND ${t.organizationId} = ${currentOrg} AND ${isApplicant(t.organizationId)} AND ${t.status} = 'draft'`,
       withCheck: sql`${partnerApplicant} AND ${t.organizationId} = ${currentOrg} AND ${isApplicant(t.organizationId)}
-        AND (${t.status} IN ('draft', 'submitted') OR (${t.status} = 'approved' AND ${isAcceptedAdmin(t.organizationId)}))` }),
+        AND (${t.status} IN ('draft', 'submitted') OR (${t.status} = 'approved' AND ${isAcceptedAdmin(t.organizationId)}))`,
+    }),
     // Self sign-up creates its organization's draft, after its own pending membership.
-    pgPolicy("application_signup_inserts", { for: "insert", to: melpApp,
-      withCheck: sql`${partnerSignup} AND ${t.status} = 'draft' AND ${isApplicant(t.organizationId)}` }),
+    pgPolicy("application_signup_inserts", {
+      for: "insert",
+      to: melpApp,
+      withCheck: sql`${partnerSignup} AND ${t.status} = 'draft' AND ${isApplicant(t.organizationId)}`,
+    }),
     // Melp staff create, read and approve applications (staff API).
     pgPolicy("application_staff_all", { for: "all", to: melpApp, using: melpStaff, withCheck: melpStaff }),
   ],
@@ -113,11 +125,17 @@ export const partnerAgreement = pgTable(
   },
   (t) => [
     // Every active member reads it (Settings › Workspace); the accepted admin always reads their own (GET /me's gate).
-    pgPolicy("agreement_member_reads", { for: "select", to: melpApp,
-      using: sql`(${partnerMember} AND ${t.organizationId} = ${currentOrg}) OR ${isAcceptedAdmin(t.organizationId)}` }),
+    pgPolicy("agreement_member_reads", {
+      for: "select",
+      to: melpApp,
+      using: sql`(${partnerMember} AND ${t.organizationId} = ${currentOrg}) OR ${isAcceptedAdmin(t.organizationId)}`,
+    }),
     // Only the accepted admin, in their own onboarding transaction, accepts it.
-    pgPolicy("agreement_admin_accepts", { for: "insert", to: melpApp,
-      withCheck: sql`${partnerApplicant} AND ${t.organizationId} = ${currentOrg} AND ${isAcceptedAdmin(t.organizationId)}` }),
+    pgPolicy("agreement_admin_accepts", {
+      for: "insert",
+      to: melpApp,
+      withCheck: sql`${partnerApplicant} AND ${t.organizationId} = ${currentOrg} AND ${isAcceptedAdmin(t.organizationId)}`,
+    }),
     pgPolicy("agreement_staff_all", { for: "all", to: melpApp, using: melpStaff, withCheck: melpStaff }),
   ],
 ).enableRLS();
@@ -150,19 +168,31 @@ export const partnerPayout = pgTable(
   (t) => [
     check("partner_payout_status_values", sql`${t.status} IN ('deferred', 'in_review', 'verified', 'rejected')`),
     // Details exist exactly when they were sent.
-    check("partner_payout_details_when_sent", sql`(${t.status} = 'deferred') = (${t.account} IS NULL)
+    check(
+      "partner_payout_details_when_sent",
+      sql`(${t.status} = 'deferred') = (${t.account} IS NULL)
       AND (${t.account} IS NULL) = (${t.taxId} IS NULL) AND (${t.account} IS NULL) = (${t.accountHolder} IS NULL)
-      AND (${t.account} IS NULL) = (${t.bankCode} IS NULL)`),
+      AND (${t.account} IS NULL) = (${t.bankCode} IS NULL)`,
+    ),
     check("partner_payout_reason_when_rejected", sql`(${t.status} = 'rejected') = (${t.reason} IS NOT NULL)`),
     // Admins and finance members read, send and change their organization's details, never as verified or rejected.
     // Read through the person's own admin or finance membership, with or without an organization chosen (GET /me's gate).
-    pgPolicy("payout_manager_reads", { for: "select", to: melpApp,
-      using: sql`(${partnerApplicant} OR ${partnerMember}) AND ${isPayoutManager(t.organizationId)}` }),
-    pgPolicy("payout_manager_inserts", { for: "insert", to: melpApp,
-      withCheck: sql`${ownPartnerTransaction(t.organizationId)} AND ${isPayoutManager(t.organizationId)} AND ${t.status} IN ('deferred', 'in_review')` }),
-    pgPolicy("payout_manager_updates", { for: "update", to: melpApp,
+    pgPolicy("payout_manager_reads", {
+      for: "select",
+      to: melpApp,
+      using: sql`(${partnerApplicant} OR ${partnerMember}) AND ${isPayoutManager(t.organizationId)}`,
+    }),
+    pgPolicy("payout_manager_inserts", {
+      for: "insert",
+      to: melpApp,
+      withCheck: sql`${ownPartnerTransaction(t.organizationId)} AND ${isPayoutManager(t.organizationId)} AND ${t.status} IN ('deferred', 'in_review')`,
+    }),
+    pgPolicy("payout_manager_updates", {
+      for: "update",
+      to: melpApp,
       using: sql`${ownPartnerTransaction(t.organizationId)} AND ${isPayoutManager(t.organizationId)}`,
-      withCheck: sql`${ownPartnerTransaction(t.organizationId)} AND ${isPayoutManager(t.organizationId)} AND ${t.status} IN ('deferred', 'in_review')` }),
+      withCheck: sql`${ownPartnerTransaction(t.organizationId)} AND ${isPayoutManager(t.organizationId)} AND ${t.status} IN ('deferred', 'in_review')`,
+    }),
     pgPolicy("payout_staff_all", { for: "all", to: melpApp, using: melpStaff, withCheck: melpStaff }),
   ],
 ).enableRLS();

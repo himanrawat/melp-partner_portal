@@ -33,7 +33,10 @@ export class AuthPoolLifecycle implements OnModuleInit, OnApplicationShutdown {
       provide: AUTH_POOL,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) =>
-        createPool({ ...config.database, url: config.auth.databaseUrl, poolMax: Math.min(config.database.poolMax, 5) }, "melp-auth"),
+        createPool(
+          { ...config.database, url: config.auth.databaseUrl, poolMax: Math.min(config.database.poolMax, 5) },
+          "melp-auth",
+        ),
     },
     {
       provide: AUTH,

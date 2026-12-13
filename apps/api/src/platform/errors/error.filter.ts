@@ -1,10 +1,4 @@
-import {
-  type ArgumentsHost,
-  Catch,
-  type ExceptionFilter,
-  HttpException,
-  Logger,
-} from "@nestjs/common";
+import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger } from "@nestjs/common";
 import type { ErrorCode, ErrorResponse } from "@melp/contracts";
 import type { Response } from "express";
 import { currentRequestContext } from "../observability/request-context.js";

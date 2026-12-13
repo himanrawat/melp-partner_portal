@@ -12,8 +12,14 @@ export function characterCount(text: string): number {
  * shown as "2,000 characters" holds for every script and emoji.
  */
 export function boundedText(min: number, max: number) {
-  return z.string().trim().refine((text) => {
-    const count = characterCount(text);
-    return count >= min && count <= max;
-  }, { message: `between ${min} and ${max} characters` });
+  return z
+    .string()
+    .trim()
+    .refine(
+      (text) => {
+        const count = characterCount(text);
+        return count >= min && count <= max;
+      },
+      { message: `between ${min} and ${max} characters` },
+    );
 }

@@ -30,7 +30,9 @@ export function TotalsSection({ api, onAccessLost }: Props) {
   return (
     <Section id={HEADING.totals} title={t("totalsTitle")} i={1} busy={read.status === "loading"} aside={aside}>
       {read.status === "loading" && <SectionLoading label={t("loadingTotals")} rows={1} tall />}
-      {read.status === "failed" && <SectionProblem title={t("totalsFailedTitle")} failure={read.failure} onRetry={again} />}
+      {read.status === "failed" && (
+        <SectionProblem title={t("totalsFailedTitle")} failure={read.failure} onRetry={again} />
+      )}
       {read.status === "ready" && <TotalsBody totals={read.data} />}
     </Section>
   );
@@ -42,7 +44,9 @@ function TotalsBody({ totals }: Readonly<{ totals: EarningsTotals }>) {
   const many = totals.currencies.length > 1;
   return (
     <div className="grid gap-4 p-5 max-sm:p-4">
-      {totals.currencies.map((row) => <CurrencyRow key={row.currency} row={row} labelled={many} />)}
+      {totals.currencies.map((row) => (
+        <CurrencyRow key={row.currency} row={row} labelled={many} />
+      ))}
     </div>
   );
 }
@@ -52,12 +56,16 @@ function CurrencyRow({ row, labelled }: Readonly<{ row: CurrencyTotals; labelled
   const t = useTranslations("Earnings");
   return (
     <div className="grid gap-2">
-      {labelled && <h3 className="cb-muted text-[12px] font-semibold">{t("inCurrency", { currency: row.currency })}</h3>}
+      {labelled && (
+        <h3 className="cb-muted text-[12px] font-semibold">{t("inCurrency", { currency: row.currency })}</h3>
+      )}
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {TOTALS.map((status) => (
           <div key={status} className="cb-well grid content-start gap-1 rounded-2xl p-4 max-sm:p-3">
             <dt className="text-[12.5px] font-semibold">{t(`status_${status}`)}</dt>
-            <dd className="text-[20px] font-semibold tracking-[-0.02em] max-sm:text-[17px]"><Amount money={row[status]} /></dd>
+            <dd className="text-[20px] font-semibold tracking-[-0.02em] max-sm:text-[17px]">
+              <Amount money={row[status]} />
+            </dd>
             <dd className="cb-muted text-[12px] leading-snug">{t(`meaning_${status}`)}</dd>
           </div>
         ))}
@@ -71,10 +79,22 @@ function Unreconciled({ lastReconciledAt }: Readonly<{ lastReconciledAt: string 
   const t = useTranslations("Earnings");
   const fmt = useDateFormat();
   return (
-    <StatePanel kind="pending" size="compact" headingLevel={3} live className="p-5 max-sm:p-4" title={t("unreconciledTitle")} description={t("unreconciledBody")}
-      detail={lastReconciledAt === null
-        ? t("neverReconciled")
-        : <time dateTime={lastReconciledAt}>{t("lastReconciled", { time: fmt.moment(lastReconciledAt) })}</time>} />
+    <StatePanel
+      kind="pending"
+      size="compact"
+      headingLevel={3}
+      live
+      className="p-5 max-sm:p-4"
+      title={t("unreconciledTitle")}
+      description={t("unreconciledBody")}
+      detail={
+        lastReconciledAt === null ? (
+          t("neverReconciled")
+        ) : (
+          <time dateTime={lastReconciledAt}>{t("lastReconciled", { time: fmt.moment(lastReconciledAt) })}</time>
+        )
+      }
+    />
   );
 }
 
@@ -82,6 +102,13 @@ function Unreconciled({ lastReconciledAt }: Readonly<{ lastReconciledAt: string 
 function NothingYet() {
   const t = useTranslations("Earnings");
   return (
-    <StatePanel kind="empty" size="compact" headingLevel={3} className="max-w-3xl p-5 max-sm:p-4" title={t("noneTitle")} description={t("howAccrues")} />
+    <StatePanel
+      kind="empty"
+      size="compact"
+      headingLevel={3}
+      className="max-w-3xl p-5 max-sm:p-4"
+      title={t("noneTitle")}
+      description={t("howAccrues")}
+    />
   );
 }

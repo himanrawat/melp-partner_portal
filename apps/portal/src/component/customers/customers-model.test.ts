@@ -17,4 +17,3 @@ describe("failureKey", () => {
     expect(failureKey({ kind: "unavailable" })).toBe("failUnavailable");
   });
 });
-

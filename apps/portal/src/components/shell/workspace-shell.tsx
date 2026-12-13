@@ -38,12 +38,18 @@ const ALWAYS = new Set<PageId>(["home", "support", "settings"]);
  *    the same page there (ADR 0012)
  *  - a page outside the role → a clear denial (the API enforces access anyway)
  */
-export async function WorkspaceShell({ current, children }: Readonly<{ current: PageId; children: (ctx: WorkspaceContext) => ReactNode }>) {
+export async function WorkspaceShell({
+  current,
+  children,
+}: Readonly<{ current: PageId; children: (ctx: WorkspaceContext) => ReactNode }>) {
   const account = await requireAccount();
   if (!account) return bare(<WorkspaceUnavailable />);
   const { me } = account;
   const gate = accessGate(me.user);
-  if (gate !== "ready") return bare(<GateScreen gate={gate} person={me.user} joinOrganization={me.joinRequest?.organizationName ?? null} />);
+  if (gate !== "ready")
+    return bare(
+      <GateScreen gate={gate} person={me.user} joinOrganization={me.joinRequest?.organizationName ?? null} />,
+    );
   const frame = await frameOf(account);
 
   if (account.organizations.length === 0) {
@@ -63,7 +69,8 @@ export async function WorkspaceShell({ current, children }: Readonly<{ current: 
   const active = me.activeOrganization;
   if (!active) return redirect({ href: "/select-account", locale: await getLocale() });
   const workspace = await requestWorkspace();
-  if (workspace && workspace.slug !== active.slug) return redirectTo(workspaceUrl(workspace, active.slug, `/${await getLocale()}${HREF[current]}`));
+  if (workspace && workspace.slug !== active.slug)
+    return redirectTo(workspaceUrl(workspace, active.slug, `/${await getLocale()}${HREF[current]}`));
 
   const allowed = ALWAYS.has(current) || (frame?.pages.includes(current) ?? false);
   const tDenied = await getTranslations("Denied");

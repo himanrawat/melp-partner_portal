@@ -13,9 +13,14 @@ export function useDateFormat() {
   const local = useMounted();
   const zone = local ? undefined : "UTC";
   return {
-    day: (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: zone }).format(new Date(iso)),
+    day: (iso: string) =>
+      new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: zone }).format(new Date(iso)),
     /** A calendar day with no time (YYYY-MM-DD), formatted in UTC so no reader's time zone moves it to the day before. */
-    calendarDay: (day: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`)),
-    moment: (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: zone }).format(new Date(iso)),
+    calendarDay: (day: string) =>
+      new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`)),
+    moment: (iso: string) =>
+      new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: zone }).format(
+        new Date(iso),
+      ),
   };
 }

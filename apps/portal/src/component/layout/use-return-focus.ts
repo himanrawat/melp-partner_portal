@@ -9,7 +9,11 @@ import { useCallback, useRef } from "react";
  * over, so focus never moves behind a sheet that is still on screen. With no
  * heading named, the sheet returns focus to the element that opened it.
  */
-export function useReturnFocus(): Readonly<{ focusAfterClose: (id: string) => void; keepFocus: () => void; returnFocusTo: () => string | false | null }> {
+export function useReturnFocus(): Readonly<{
+  focusAfterClose: (id: string) => void;
+  keepFocus: () => void;
+  returnFocusTo: () => string | false | null;
+}> {
   const pending = useRef<string | false | null>(null);
   const focusAfterClose = useCallback((id: string) => {
     pending.current = id;

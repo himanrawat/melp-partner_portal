@@ -1,4 +1,11 @@
-import { BASIC_ROLES, PARTNER_ROLES, type BasicRole, type JoinRequest, type TeamMember, type TeamResponse } from "@melp/contracts";
+import {
+  BASIC_ROLES,
+  PARTNER_ROLES,
+  type BasicRole,
+  type JoinRequest,
+  type TeamMember,
+  type TeamResponse,
+} from "@melp/contracts";
 import type { PartnerRole } from "../../components/shell/nav";
 import type { ApiResult } from "../../lib/api/result";
 
@@ -24,10 +31,18 @@ export type MemberRow = Readonly<{
  */
 export function memberRows(team: TeamResponse | null, me: Me, locale: string): readonly MemberRow[] {
   if (team === null) {
-    return [{ key: me.userId, memberId: null, name: me.name, email: me.email, role: me.role, joinedAt: null, isYou: true }];
+    return [
+      { key: me.userId, memberId: null, name: me.name, email: me.email, role: me.role, joinedAt: null, isYou: true },
+    ];
   }
   const rows = team.members.map((m: TeamMember) => ({
-    key: m.id, memberId: m.id, name: m.name, email: m.email, role: m.role, joinedAt: m.joinedAt, isYou: m.userId === me.userId,
+    key: m.id,
+    memberId: m.id,
+    name: m.name,
+    email: m.email,
+    role: m.role,
+    joinedAt: m.joinedAt,
+    isYou: m.userId === me.userId,
   }));
   // you first, then by name in the reader's language
   const collator = new Intl.Collator(locale);
@@ -62,7 +77,8 @@ export function withoutRequest(team: TeamResponse, requestId: string): TeamRespo
 /** The same address, ignoring case, so adding someone already in the team or asking to join is caught early. */
 export function alreadyInvolved(team: TeamResponse | null, me: Me, email: string): boolean {
   const target = email.trim().toLocaleLowerCase();
-  const emails = team === null ? [me.email] : [...team.members.map((m) => m.email), ...team.joinRequests.map((r) => r.email)];
+  const emails =
+    team === null ? [me.email] : [...team.members.map((m) => m.email), ...team.joinRequests.map((r) => r.email)];
   return emails.some((e) => e.toLocaleLowerCase() === target);
 }
 

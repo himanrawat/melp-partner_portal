@@ -13,7 +13,8 @@ const RUNWAY_MONTHS = 12;
 export function ReturnCard({ index }: Readonly<{ index: number }>) {
   const { series: D, latest, money, period } = useFinance();
   const first = D[0] ?? latest;
-  const inv0 = first.stocks + first.crypto, inv1 = latest.stocks + latest.crypto;
+  const inv0 = first.stocks + first.crypto,
+    inv1 = latest.stocks + latest.crypto;
   const r = ((inv1 - inv0) / (inv0 || 1)) * 100;
   return (
     <FinanceCard label="Portfolio return" className="h2 kpi" gradient="lime" index={index}>
@@ -23,7 +24,14 @@ export function ReturnCard({ index }: Readonly<{ index: number }>) {
       </div>
       <div style={{ position: "absolute", left: 22, bottom: 32, display: "flex", alignItems: "center", gap: 8 }}>
         <svg width="30" height="36" viewBox="0 0 34 40" aria-hidden="true">
-          <path d="M17 37V5M5 17L17 5l12 12" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M17 37V5M5 17L17 5l12 12"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
         <Tween value={r} format={(v) => v.toFixed(1) + "%"} className="big" style={{ fontSize: 52 }} />
       </div>
@@ -62,7 +70,14 @@ export function CashCard({ index }: Readonly<{ index: number }>) {
         major={6}
         ticks={[2, 8, 20]}
         animate="stroke"
-        style={{ position: "absolute", left: 24, right: 24, bottom: 22, width: "calc(100% - 48px)", overflow: "visible" }}
+        style={{
+          position: "absolute",
+          left: 24,
+          right: 24,
+          bottom: 22,
+          width: "calc(100% - 48px)",
+          overflow: "visible",
+        }}
         label={
           <text x="100%" y="0" dy="-4" textAnchor="end" fontSize="10" fill={T3} fontFamily="Geist Mono">
             {RUNWAY_MONTHS} mo
@@ -85,11 +100,37 @@ export function PaymentsCard({ index }: Readonly<{ index: number }>) {
       </div>
       <div style={{ marginTop: 10 }}>
         {data.payments.map((p, i) => (
-          <div key={`${p.name}-${p.date}`} className="row" style={{ height: 34, borderTop: i ? "1px solid rgba(255,255,255,.08)" : undefined }}>
-            <i style={{ width: 24, height: 24, borderRadius: 8, background: "rgba(255,255,255,.1)", display: "grid", placeItems: "center", font: "600 11px Geist", fontStyle: "normal" }}>
+          <div
+            key={`${p.name}-${p.date}`}
+            className="row"
+            style={{ height: 34, borderTop: i ? "1px solid rgba(255,255,255,.08)" : undefined }}
+          >
+            <i
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: 8,
+                background: "rgba(255,255,255,.1)",
+                display: "grid",
+                placeItems: "center",
+                font: "600 11px Geist",
+                fontStyle: "normal",
+              }}
+            >
               {p.name.charAt(0)}
             </i>
-            <span style={{ flex: 1, fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
+            <span
+              style={{
+                flex: 1,
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {p.name}
+            </span>
             <span className="muted mono" style={{ fontSize: 11.5 }}>
               {p.date}
             </span>

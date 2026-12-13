@@ -29,9 +29,10 @@ try {
   const user = await client.query<{ id: string }>("SELECT id FROM auth_user WHERE lower(email) = lower($1)", [email]);
   const userId = user.rows[0]?.id;
   if (!userId) fail(`No user with email ${email}. Sign up first (POST /api/auth/sign-up/email).`);
-  const existing = await client.query<{ id: string }>("SELECT id FROM organization WHERE name = $1 ORDER BY id LIMIT 1", [
-    organizationName,
-  ]);
+  const existing = await client.query<{ id: string }>(
+    "SELECT id FROM organization WHERE name = $1 ORDER BY id LIMIT 1",
+    [organizationName],
+  );
   const organizationId =
     existing.rows[0]?.id ??
     (await client.query<{ id: string }>("INSERT INTO organization (name) VALUES ($1) RETURNING id", [organizationName]))

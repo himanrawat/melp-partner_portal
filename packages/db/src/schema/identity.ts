@@ -40,13 +40,19 @@ export const authUser = pgTable(
     check("auth_user_approval_status_values", sql`${t.approvalStatus} IN ('pending', 'approved', 'rejected')`),
     authFullAccess,
     pgPolicy("auth_user_app_reads_self", { for: "select", to: melpApp, using: sql`${t.id} = ${currentUser}` }),
-    pgPolicy("auth_user_app_reads_active_team", { for: "select", to: melpApp,
+    pgPolicy("auth_user_app_reads_active_team", {
+      for: "select",
+      to: melpApp,
       using: sql`${t.id} IN (SELECT m.user_id FROM organization_membership m
-        WHERE m.organization_id = ${currentOrg} AND m.status = 'active')` }),
+        WHERE m.organization_id = ${currentOrg} AND m.status = 'active')`,
+    }),
     // An organization's admin sees the people asking to join it (ADR 0012).
-    pgPolicy("auth_user_app_admin_reads_requests", { for: "select", to: melpApp,
+    pgPolicy("auth_user_app_admin_reads_requests", {
+      for: "select",
+      to: melpApp,
       using: sql`${isPartnerAdminOf(currentOrg)} AND ${t.id} IN (SELECT m.user_id FROM organization_membership m
-        WHERE m.organization_id = ${currentOrg} AND m.status = 'pending')` }),
+        WHERE m.organization_id = ${currentOrg} AND m.status = 'pending')`,
+    }),
   ],
 ).enableRLS();
 

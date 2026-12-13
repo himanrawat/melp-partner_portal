@@ -18,7 +18,10 @@ export default async function CustomersPage() {
    * failures. The import sits behind the NODE_ENV check so production builds
    * leave the preview and its fixtures out entirely.
    */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/customers/customers-dev-preview")).CustomersDevPreview;
+  const DevPreview =
+    process.env.NODE_ENV === "production"
+      ? null
+      : (await import("../../../../../component/customers/customers-dev-preview")).CustomersDevPreview;
   return (
     <WorkspaceShell current="customers">
       {({ active }) => {
@@ -26,8 +29,18 @@ export default async function CustomersPage() {
         const props = { state: { status: "ready", data: null } } satisfies CustomersViewProps;
         return (
           <>
-            <PageHead title={tNav("customers")} {...sectionTabs(active.role, "customers", (id) => tNav(id), (section) => tNav("sectionLabel", { section }))} />
-            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
+            <PageHead
+              title={tNav("customers")}
+              {...sectionTabs(
+                active.role,
+                "customers",
+                (id) => tNav(id),
+                (section) => tNav("sectionLabel", { section }),
+              )}
+            />
+            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">
+              {t("intro", { org: active.name })}
+            </p>
             {/* keyed by account: switching accounts (router.refresh keeps client state) starts empty, dropping cached records and reads on their way */}
             {DevPreview ? <DevPreview key={active.id} {...props} /> : <CustomersView key={active.id} {...props} />}
           </>

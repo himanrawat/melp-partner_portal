@@ -13,7 +13,12 @@ import type {
 import { ApplicationAnswersSchema, PartnerTrackSchema } from "@melp/contracts";
 import { schema } from "@melp/db";
 import { and, eq } from "drizzle-orm";
-import { Applications, type AgreementRow, type ApplicationRow, type PayoutRow } from "../applications/applications.public.js";
+import {
+  Applications,
+  type AgreementRow,
+  type ApplicationRow,
+  type PayoutRow,
+} from "../applications/applications.public.js";
 import { AuditWriter } from "../audit/audit.public.js";
 import { IdentityService } from "../identity/identity.public.js";
 import type { RequestIdentity } from "../../platform/auth/identity.js";
@@ -24,10 +29,12 @@ import { ApiError } from "../../platform/errors/api-error.js";
 
 const { organizationMembership } = schema;
 
-const notApplicant = () => new ApiError("forbidden", "Only your organization's admin fills in the partner application.");
+const notApplicant = () =>
+  new ApiError("forbidden", "Only your organization's admin fills in the partner application.");
 const alreadySubmitted = () => new ApiError("conflict", "This application was already submitted.");
 const notApprovedYet = () => new ApiError("conflict", "The agreement opens once Melp approves your application.");
-const agreementChanged = () => new ApiError("conflict", "The partner agreement has changed. Read the current version and accept it.");
+const agreementChanged = () =>
+  new ApiError("conflict", "The partner agreement has changed. Read the current version and accept it.");
 const alreadyAccepted = () => new ApiError("conflict", "The partner agreement was already accepted.");
 const agreementFirst = () => new ApiError("conflict", "Accept the partner agreement first.");
 const alreadyAnswered = () => new ApiError("conflict", "Payout details were already sent or put off.");
@@ -81,10 +88,16 @@ export class OnboardingService {
     const { userId } = identity;
     return this.asApplicant(organizationId, userId, async (tx, scope) => {
       // An organization from before applications existed gets its row first.
-      if (!(await this.applications.find(tx, organizationId))) await this.applications.startDraft(tx, organizationId, {});
+      if (!(await this.applications.find(tx, organizationId)))
+        await this.applications.startDraft(tx, organizationId, {});
       const accepted = await this.applications.isAcceptedAdmin(tx, userId, organizationId);
-      if (!(await this.applications.submit(tx, { organizationId, userId, answers, accepted }))) throw alreadySubmitted();
-      await this.audit.write(tx, scope, { action: "application.submitted", targetType: "application", targetId: organizationId });
+      if (!(await this.applications.submit(tx, { organizationId, userId, answers, accepted })))
+        throw alreadySubmitted();
+      await this.audit.write(tx, scope, {
+        action: "application.submitted",
+        targetType: "application",
+        targetId: organizationId,
+      });
       return this.respond(tx, scope);
     });
   }
@@ -97,8 +110,13 @@ export class OnboardingService {
       const accepted = await this.applications.isAcceptedAdmin(tx, identity.userId, organizationId);
       if (application?.status !== "approved" || !accepted) throw notApprovedYet();
       if (acceptance.version !== this.config.onboarding.agreementVersion) throw agreementChanged();
-      if (!(await this.applications.acceptAgreement(tx, { organizationId, userId: identity.userId, acceptance }))) throw alreadyAccepted();
-      await this.audit.write(tx, scope, { action: "agreement.accepted", targetType: "agreement", targetId: organizationId });
+      if (!(await this.applications.acceptAgreement(tx, { organizationId, userId: identity.userId, acceptance })))
+        throw alreadyAccepted();
+      await this.audit.write(tx, scope, {
+        action: "agreement.accepted",
+        targetType: "agreement",
+        targetId: organizationId,
+      });
       return this.respond(tx, scope);
     });
   }
@@ -106,10 +124,19 @@ export class OnboardingService {
   /** An admin (during onboarding or later) or a finance member sends payout details for Melp to verify. */
   async sendPayout(identity: RequestIdentity, details: PayoutDetails): Promise<OnboardingResponse> {
     return this.inScope(identity, async (tx, scope) => {
-      if (!PAYOUT_ROLES.has(scope.role)) throw new ApiError("forbidden", "Only admins and finance members send payout details.");
+      if (!PAYOUT_ROLES.has(scope.role))
+        throw new ApiError("forbidden", "Only admins and finance members send payout details.");
       if (!(await this.applications.agreement(tx, scope.organizationId))) throw agreementFirst();
-      await this.applications.sendPayout(tx, { organizationId: scope.organizationId, userId: identity.userId, details });
-      await this.audit.write(tx, scope, { action: "payout.submitted", targetType: "payout", targetId: scope.organizationId });
+      await this.applications.sendPayout(tx, {
+        organizationId: scope.organizationId,
+        userId: identity.userId,
+        details,
+      });
+      await this.audit.write(tx, scope, {
+        action: "payout.submitted",
+        targetType: "payout",
+        targetId: scope.organizationId,
+      });
       return this.respond(tx, scope);
     });
   }
@@ -130,22 +157,35 @@ export class OnboardingService {
     const organizationId = await this.applicantOrganization(identity);
     if (organizationId) return this.asApplicant(organizationId, identity.userId, fn);
     const context = await this.identity.tenantContext(identity);
-    return this.database.withTenant(context, async (tx) => fn(tx, { ...context, role: await this.roleIn(tx, context.organizationId, context.userId) }));
+    return this.database.withTenant(context, async (tx) =>
+      fn(tx, { ...context, role: await this.roleIn(tx, context.organizationId, context.userId) }),
+    );
   }
 
   private asApplicant<T>(organizationId: string, userId: string, fn: (tx: Tx, scope: Scope) => Promise<T>): Promise<T> {
-    return this.database.withApplicant(organizationId, userId, (tx) => fn(tx, { organizationId, userId, actorKind: "partner_applicant", role: "partner_admin" }));
+    return this.database.withApplicant(organizationId, userId, (tx) =>
+      fn(tx, { organizationId, userId, actorKind: "partner_applicant", role: "partner_admin" }),
+    );
   }
 
   private async roleIn(tx: Tx, organizationId: string, userId: string): Promise<string> {
-    const [row] = await tx.select({ role: organizationMembership.role }).from(organizationMembership)
-      .where(and(eq(organizationMembership.organizationId, organizationId), eq(organizationMembership.userId, userId), eq(organizationMembership.status, "active")));
+    const [row] = await tx
+      .select({ role: organizationMembership.role })
+      .from(organizationMembership)
+      .where(
+        and(
+          eq(organizationMembership.organizationId, organizationId),
+          eq(organizationMembership.userId, userId),
+          eq(organizationMembership.status, "active"),
+        ),
+      );
     return row?.role ?? "";
   }
 
   private applicantOrganization(identity: RequestIdentity): Promise<string | null> {
     return this.database.withUser(identity.userId, (tx) =>
-      this.applications.applicantOrganization(tx, identity.userId, identity.activeOrganizationId ?? null));
+      this.applications.applicantOrganization(tx, identity.userId, identity.activeOrganizationId ?? null),
+    );
   }
 
   private async requireApplicant(identity: RequestIdentity): Promise<string> {
@@ -156,7 +196,8 @@ export class OnboardingService {
 
   private async respond(tx: Tx, scope: Scope): Promise<OnboardingResponse> {
     const row = await this.applications.find(tx, scope.organizationId);
-    const agreement = row?.status === "approved" ? await this.applications.agreement(tx, scope.organizationId) : undefined;
+    const agreement =
+      row?.status === "approved" ? await this.applications.agreement(tx, scope.organizationId) : undefined;
     const showPayout = PAYOUT_ROLES.has(scope.role);
     const payout = showPayout && agreement ? await this.applications.payout(tx, scope.organizationId) : undefined;
     const { agreementVersion, agreementUrl, introVideoUrl } = this.config.onboarding;
@@ -200,7 +241,11 @@ function applicationState(row: ApplicationRow | undefined): ApplicationState {
   }
 }
 
-function agreementState(application: ApplicationRow | undefined, row: AgreementRow | undefined, current: Readonly<{ version: string; documentUrl: string | null }>): AgreementState {
+function agreementState(
+  application: ApplicationRow | undefined,
+  row: AgreementRow | undefined,
+  current: Readonly<{ version: string; documentUrl: string | null }>,
+): AgreementState {
   if (application?.status !== "approved") return { status: "locked" };
   if (!row) return { status: "ready", ...current };
   return {
@@ -235,6 +280,7 @@ function payoutState(agreementAccepted: boolean, row: PayoutRow | undefined): Pa
   };
   const decidedAt = (row.decidedAt ?? row.updatedAt).toISOString();
   if (row.status === "verified") return { status: "verified", ...sent, verifiedAt: decidedAt };
-  if (row.status === "rejected") return { status: "rejected", ...sent, reason: row.reason ?? "", rejectedAt: decidedAt };
+  if (row.status === "rejected")
+    return { status: "rejected", ...sent, reason: row.reason ?? "", rejectedAt: decidedAt };
   return { status: "in_review", ...sent };
 }

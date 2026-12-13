@@ -7,11 +7,13 @@
 ## Context
 
 ADR 0011 made the partner application a modal that gates the workspace. The remaining steps were placeholders on a Settings › Partner setup page: an e-signature agreement, tax and bank verification, and required training. In use this had three problems:
+
 - After Melp approved a partner, the remaining steps were on a separate page, away from the onboarding modal.
 - People typed the same facts again (name, company, address).
 - Training does not belong in onboarding.
 
 The product owner asked for the following:
+
 - Ask only what Melp doesn't already know, and fill in the rest.
 - Continue onboarding in the modal once Melp approves.
 - Allow payout details to be added later.

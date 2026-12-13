@@ -71,7 +71,16 @@ export type HomeFigures = z.infer<typeof HomeFiguresSchema>;
 
 export const EarningsSummarySchema = z.strictObject({
   /** Paid per calendar month, January first, oldest year first; null for a month that has not ended yet. */
-  years: z.array(z.strictObject({ year: z.int().min(2000), months: z.array(MoneySchema.nullable()).length(MONTHS_IN_YEAR), paid: MoneySchema })).min(1).max(MAX_YEARS),
+  years: z
+    .array(
+      z.strictObject({
+        year: z.int().min(2000),
+        months: z.array(MoneySchema.nullable()).length(MONTHS_IN_YEAR),
+        paid: MoneySchema,
+      }),
+    )
+    .min(1)
+    .max(MAX_YEARS),
   eligible: MoneySchema,
   held: MoneySchema,
   /** The next payout run, from the payout policy; null when nothing is eligible. */

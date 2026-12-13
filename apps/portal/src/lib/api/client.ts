@@ -23,10 +23,18 @@ export function requestHeaders(base: Readonly<Record<string, string>>, lang: str
 
 const pageLanguage = () => (typeof document === "undefined" ? null : document.documentElement.lang || null);
 
-async function request<S extends z.ZodType>(path: string, init: RequestInit & { headers: Record<string, string> }, schema: S): Promise<ApiResult<z.infer<S>>> {
+async function request<S extends z.ZodType>(
+  path: string,
+  init: RequestInit & { headers: Record<string, string> },
+  schema: S,
+): Promise<ApiResult<z.infer<S>>> {
   let res: Response;
   try {
-    res = await fetch(`${PUBLIC_API_URL}${path}`, { ...init, headers: requestHeaders(init.headers, pageLanguage()), credentials: "include" });
+    res = await fetch(`${PUBLIC_API_URL}${path}`, {
+      ...init,
+      headers: requestHeaders(init.headers, pageLanguage()),
+      credentials: "include",
+    });
   } catch {
     return { kind: "unavailable" };
   }
@@ -46,11 +54,15 @@ export function apiSend<S extends z.ZodType>(
   body: unknown,
   schema: S,
 ): Promise<ApiResult<z.infer<S>>> {
-  return request(path, {
-    method,
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify(body ?? {}),
-  }, schema);
+  return request(
+    path,
+    {
+      method,
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(body ?? {}),
+    },
+    schema,
+  );
 }
 
 /** A browser read from the API with the session cookie, e.g. a filtered list. */

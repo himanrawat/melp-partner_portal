@@ -39,7 +39,10 @@ type Read =
   | Readonly<{ status: "failed"; failure: FailureKey }>;
 
 /** What the last copy did: announced, and on failure the link offered to copy by hand. */
-type CopyOutcome = Readonly<{ kind: "copied"; link: AffiliateLink }> | Readonly<{ kind: "failed"; link: AffiliateLink }> | Readonly<{ kind: "created"; link: AffiliateLink }>;
+type CopyOutcome =
+  | Readonly<{ kind: "copied"; link: AffiliateLink }>
+  | Readonly<{ kind: "failed"; link: AffiliateLink }>
+  | Readonly<{ kind: "created"; link: AffiliateLink }>;
 
 function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: string) => Promise<boolean> }>) {
   const t = useTranslations("Affiliates");
@@ -105,7 +108,9 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
   const { focusAfterClose, returnFocusTo } = useReturnFocus();
   /** The new link goes first, the sheet closes and the list heading takes focus, with the link ready to copy. */
   const onCreated = (link: AffiliateLink) => {
-    setRead((r) => (r.status === "ready" ? { status: "ready", data: { ...r.data, items: addLink(r.data.items, link) } } : r));
+    setRead((r) =>
+      r.status === "ready" ? { status: "ready", data: { ...r.data, items: addLink(r.data.items, link) } } : r,
+    );
     setCreating(false);
     setOutcome({ kind: "created", link });
     // once the sheet has gone, so the confirmation is read from the list it belongs to
@@ -117,8 +122,15 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
     const kind = read.failure === "failSession" || read.failure === "failDenied" ? "noAccess" : "loadFailed";
     return (
       <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={HEADING.links}>
-        <StatePanel kind={kind} live headingId={HEADING.links} focusableHeading title={t("failedTitle")} description={t(read.failure)}
-          actions={<RetryButton label={tCommon("retry")} onRetry={retry} />} />
+        <StatePanel
+          kind={kind}
+          live
+          headingId={HEADING.links}
+          focusableHeading
+          title={t("failedTitle")}
+          description={t(read.failure)}
+          actions={<RetryButton label={tCommon("retry")} onRetry={retry} />}
+        />
       </Land>
     );
   }
@@ -127,8 +139,16 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
   if (!data.eligibility.eligible) return <Ineligible reason={data.eligibility.reason} />;
   const windowDays = data.attribution?.windowDays ?? null;
   const create = data.canCreate ? (
-    <button type="button" className="m-btn m-btn-primary" onClick={() => { setOutcome(null); setCreating(true); }}>
-      <Plus size={15} aria-hidden="true" />{t("createLink")}
+    <button
+      type="button"
+      className="m-btn m-btn-primary"
+      onClick={() => {
+        setOutcome(null);
+        setCreating(true);
+      }}
+    >
+      <Plus size={15} aria-hidden="true" />
+      {t("createLink")}
     </button>
   ) : null;
 
@@ -140,8 +160,14 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
       <Land i={4} className="cb-pane min-w-0 p-5 max-sm:p-4" aria-labelledby={HEADING.links}>
         {data.items.length === 0 ? (
           <div className="grid gap-6">
-            <StatePanel kind="empty" headingId={HEADING.links} focusableHeading title={t("noLinksTitle")}
-              description={data.canCreate ? t("noLinksBody") : t("noLinksCannotCreate")} actions={create ?? undefined} />
+            <StatePanel
+              kind="empty"
+              headingId={HEADING.links}
+              focusableHeading
+              title={t("noLinksTitle")}
+              description={data.canCreate ? t("noLinksBody") : t("noLinksCannotCreate")}
+              actions={create ?? undefined}
+            />
             <LinkFlow />
           </div>
         ) : (
@@ -149,7 +175,9 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
             <header className="flex flex-wrap items-center justify-between gap-3">
               <div className="grid gap-0.5">
                 {/* tabIndex -1: focus moves here after a link is created or the list is read again; it is not a tab stop */}
-                <h2 id={HEADING.links} tabIndex={-1} className="text-[15px] font-semibold">{t("linksTitle", { count: data.items.length })}</h2>
+                <h2 id={HEADING.links} tabIndex={-1} className="text-[15px] font-semibold">
+                  {t("linksTitle", { count: data.items.length })}
+                </h2>
                 <Freshness at={data.refreshedAt} />
               </div>
               {create}
@@ -158,7 +186,16 @@ function Connected({ api, copy }: Readonly<{ api: AffiliatesApi; copy: (text: st
           </div>
         )}
       </Land>
-      <LinkForm open={creating} destinations={data.destinations} windowDays={windowDays} onSubmit={api.create} onCreated={onCreated} onAccessLost={onAccessLost} onClose={closeForm} returnFocusTo={returnFocusTo} />
+      <LinkForm
+        open={creating}
+        destinations={data.destinations}
+        windowDays={windowDays}
+        onSubmit={api.create}
+        onCreated={onCreated}
+        onAccessLost={onAccessLost}
+        onClose={closeForm}
+        returnFocusTo={returnFocusTo}
+      />
     </div>
   );
 }
@@ -178,7 +215,14 @@ function CopyFeedback({ outcome }: Readonly<{ outcome: CopyOutcome | null }>) {
         <span>{t("copyFailed", { name: outcome.link.name })}</span>
         <label className="grid gap-1">
           <span className="sr-only">{t("linkToCopy", { name: outcome.link.name })}</span>
-          <input ref={field} readOnly className="m-input h-9 text-[13px]" dir="ltr" value={outcome.link.url} onFocus={(e) => e.currentTarget.select()} />
+          <input
+            ref={field}
+            readOnly
+            className="m-input h-9 text-[13px]"
+            dir="ltr"
+            value={outcome.link.url}
+            onFocus={(e) => e.currentTarget.select()}
+          />
         </label>
       </div>
     );
@@ -193,7 +237,11 @@ function CopyFeedback({ outcome }: Readonly<{ outcome: CopyOutcome | null }>) {
 function Attribution({ windowDays }: Readonly<{ windowDays: number | null }>) {
   const t = useTranslations("Affiliates");
   if (windowDays === null) {
-    return <p className="m-alert text-[13px]" data-tone="info">{t("noPolicy")}</p>;
+    return (
+      <p className="m-alert text-[13px]" data-tone="info">
+        {t("noPolicy")}
+      </p>
+    );
   }
   return <p className="cb-muted text-[13px]">{t("policy", { days: windowDays })}</p>;
 }
@@ -207,9 +255,17 @@ function Figures({ items }: Readonly<{ items: readonly AffiliateLink[] }>) {
   const format = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(n));
   const totals = linkTotals(items);
   const measured = totals.counted > 0;
-  const from = totals.counted === totals.total ? t("figure_fromAll") : t("figure_fromSome", { counted: totals.counted, total: totals.total });
+  const from =
+    totals.counted === totals.total
+      ? t("figure_fromAll")
+      : t("figure_fromSome", { counted: totals.counted, total: totals.total });
   const figures: readonly Figure[] = [
-    { id: "active", label: t("figure_active"), meta: t("figure_activeMeta", { total: totals.total }), value: totals.active },
+    {
+      id: "active",
+      label: t("figure_active"),
+      meta: t("figure_activeMeta", { total: totals.total }),
+      value: totals.active,
+    },
     { id: "clicks", label: t("figure_clicks"), meta: from, value: measured ? totals.clicks : null },
     { id: "signUps", label: t("figure_signUps"), meta: from, value: measured ? totals.signUps : null },
     { id: "conversions", label: t("figure_conversions"), meta: from, value: measured ? totals.conversions : null },
@@ -225,10 +281,15 @@ function Figures({ items }: Readonly<{ items: readonly AffiliateLink[] }>) {
           transition={{ duration: 0.9, ease: EXPO, delay: 0.1 + i * 0.07 }}
         >
           <p className="cb-muted text-[12.5px] font-semibold">{f.label}</p>
-          <p className="text-[26px] font-semibold leading-[1.1] tracking-tight max-sm:text-[22px]">
-            {f.value === null
-              ? <><span aria-hidden="true">–</span><span className="sr-only">{t("figureUnavailable")}</span></>
-              : <Count value={f.value} format={format} duration={1.1} delay={0.3} />}
+          <p className="text-[26px] leading-[1.1] font-semibold tracking-tight max-sm:text-[22px]">
+            {f.value === null ? (
+              <>
+                <span aria-hidden="true">–</span>
+                <span className="sr-only">{t("figureUnavailable")}</span>
+              </>
+            ) : (
+              <Count value={f.value} format={format} duration={1.1} delay={0.3} />
+            )}
           </p>
           <p className="cb-faint text-[12.5px] leading-snug">{f.value === null ? t("figure_none") : f.meta}</p>
         </motion.div>
@@ -248,7 +309,13 @@ function Ineligible({ reason }: Readonly<{ reason: AffiliateIneligibleReason }>)
   const t = useTranslations("Affiliates");
   return (
     <Land i={1} className="cb-pane grid max-w-4xl gap-6 p-6 max-sm:p-5" aria-labelledby={HEADING.links}>
-      <StatePanel kind={INELIGIBLE_KIND[reason]} headingId={HEADING.links} focusableHeading title={t("ineligibleTitle")} description={t(`ineligible_${reason}`)} />
+      <StatePanel
+        kind={INELIGIBLE_KIND[reason]}
+        headingId={HEADING.links}
+        focusableHeading
+        title={t("ineligibleTitle")}
+        description={t(`ineligible_${reason}`)}
+      />
       <LinkFlow />
     </Land>
   );

@@ -49,10 +49,25 @@ export function AnalyticsBento({
     <div className={`ab-root w-full text-foreground ${className}`} style={{ fontFamily, ...style }} {...rest}>
       <TooltipProvider mono={monoFamily}>
         <div className="grid grid-cols-12 gap-4">
-          <RevenueCard {...shared} revenue={revenue} colors={c.revenue} className={`col-span-12 lg:col-span-5 ${enter(0)}`} />
-          <SessionsCard mono={monoFamily} sessions={sessions} colors={{ desktop: c.desktop, mobile: c.mobile }} className={`col-span-12 lg:col-span-7 ${enter(1)}`} />
+          <RevenueCard
+            {...shared}
+            revenue={revenue}
+            colors={c.revenue}
+            className={`col-span-12 lg:col-span-5 ${enter(0)}`}
+          />
+          <SessionsCard
+            mono={monoFamily}
+            sessions={sessions}
+            colors={{ desktop: c.desktop, mobile: c.mobile }}
+            className={`col-span-12 lg:col-span-7 ${enter(1)}`}
+          />
           <CategoriesCard {...shared} categories={categories} className={`col-span-12 lg:col-span-7 ${enter(2)}`} />
-          <SeasonalityCard {...shared} seasonality={seasonality} color={c.radar} className={`col-span-12 lg:col-span-5 ${enter(3)}`} />
+          <SeasonalityCard
+            {...shared}
+            seasonality={seasonality}
+            color={c.radar}
+            className={`col-span-12 lg:col-span-5 ${enter(3)}`}
+          />
         </div>
       </TooltipProvider>
 

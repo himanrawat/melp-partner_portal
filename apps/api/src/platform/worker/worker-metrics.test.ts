@@ -7,8 +7,11 @@ const progress: WorkerProgress = {
   heartbeatAgeMs: { relay: 12, repair: null },
   outbox: { dueCount: 3, oldestDueAgeSeconds: 4, blockedCount: 1 },
   receipts: {
-    awaiting: 2, oldestAwaitingAgeSeconds: null, unregisteredAwaiting: 0,
-    consumerBlocked: 0, oldestConsumerBlockedAgeSeconds: null,
+    awaiting: 2,
+    oldestAwaitingAgeSeconds: null,
+    unregisteredAwaiting: 0,
+    consumerBlocked: 0,
+    oldestConsumerBlockedAgeSeconds: null,
   },
   counters: { enqueueFailures: 1, staleOutcomes: 0, repairEnqueued: 2, repairErrors: 0 },
   queues: { ledger: { waiting: 0, active: 0, delayed: 0, failed: 2 }, other: "unavailable" },

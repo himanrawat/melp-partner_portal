@@ -68,8 +68,22 @@ export const FIELDS: Readonly<Record<Section, readonly FieldDef[]>> = {
   ],
   partnership: [
     { key: "track", type: "select", picker: "cards", wide: true },
-    { key: "audienceType", type: "select", options: AudienceTypeSchema.options, affiliateOnly: true, picker: "chips", wide: true },
-    { key: "promotionChannels", type: "select", options: PromotionChannelSchema.options, affiliateOnly: true, picker: "chips", wide: true },
+    {
+      key: "audienceType",
+      type: "select",
+      options: AudienceTypeSchema.options,
+      affiliateOnly: true,
+      picker: "chips",
+      wide: true,
+    },
+    {
+      key: "promotionChannels",
+      type: "select",
+      options: PromotionChannelSchema.options,
+      affiliateOnly: true,
+      picker: "chips",
+      wide: true,
+    },
     { key: "goals", type: "textarea", wide: true, optional: true },
   ],
 };
@@ -144,15 +158,21 @@ export function splitName(name: string): Readonly<{ firstName: string; lastName:
 }
 
 /** Empty answers do not count, so a prefilled value fills them. */
-const withGaps = (known: Readonly<Record<string, string>>, saved: Readonly<Record<string, string>> | undefined) =>
-  ({ ...known, ...Object.fromEntries(Object.entries(saved ?? {}).filter(([, v]) => v.trim() !== "")) });
+const withGaps = (known: Readonly<Record<string, string>>, saved: Readonly<Record<string, string>> | undefined) => ({
+  ...known,
+  ...Object.fromEntries(Object.entries(saved ?? {}).filter(([, v]) => v.trim() !== "")),
+});
 
 /**
  * Starting values: saved progress (the API prefills it from sign-up), with
  * gaps filled from what the portal knows. The work email is always the
  * account's; the only open track is chosen.
  */
-export function initialValues(draft: ApplicationDraft | null, prefill: Prefill, tracks: readonly PartnerTrack[]): Values {
+export function initialValues(
+  draft: ApplicationDraft | null,
+  prefill: Prefill,
+  tracks: readonly PartnerTrack[],
+): Values {
   const onlyTrack = tracks.length === 1 ? tracks[0] : undefined;
   const contact = withGaps(splitName(prefill.name), answered(draft?.contact));
   return {

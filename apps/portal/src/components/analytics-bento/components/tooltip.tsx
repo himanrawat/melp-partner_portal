@@ -34,7 +34,7 @@ export function TooltipProvider({ mono, children }: Readonly<{ mono: string; chi
       <div
         ref={box}
         role="tooltip"
-        className={`pointer-events-none fixed z-50 whitespace-nowrap rounded-xl border border-border bg-popover/95 px-2.5 py-2 text-xs text-popover-foreground shadow-lg backdrop-blur-md transition-opacity duration-150 ${tip ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none fixed z-50 rounded-xl border border-border bg-popover/95 px-2.5 py-2 text-xs whitespace-nowrap text-popover-foreground shadow-lg backdrop-blur-md transition-opacity duration-150 ${tip ? "opacity-100" : "opacity-0"}`}
         style={{ left: pos.l, top: pos.t }}
       >
         {tip && (

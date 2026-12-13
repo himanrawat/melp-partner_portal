@@ -6,7 +6,9 @@ import { useFinance } from "../context";
 import { ASSET_COLOR, easeOutCubic, PERIOD_CHANGE, smoothPath, total } from "../lib";
 import { DotNumber, FinanceCard, useProgress } from "./primitives";
 
-const CHART_H = 226, TOP = 26, BOT = 26;
+const CHART_H = 226,
+  TOP = 26,
+  BOT = 26;
 
 /** Net worth as a stream of the three asset classes, growing out from the centre line. */
 export function NetWorthCard({ index }: Readonly<{ index: number }>) {
@@ -17,15 +19,23 @@ export function NetWorthCard({ index }: Readonly<{ index: number }>) {
   const [hover, setHover] = useState<number | null>(null);
 
   const first = D[0];
-  const a = first ? total(first) : 0, b = total(latest);
+  const a = first ? total(first) : 0,
+    b = total(latest);
   const up = b >= a;
   const n = D.length;
-  const mid = TOP + (CHART_H - TOP - BOT) / 2, half = (CHART_H - TOP - BOT) / 2;
-  const tots = D.map(total), mx = Math.max(...tots), mn = Math.min(...tots), floor = mn - (mx - mn) * 0.9;
+  const mid = TOP + (CHART_H - TOP - BOT) / 2,
+    half = (CHART_H - TOP - BOT) / 2;
+  const tots = D.map(total),
+    mx = Math.max(...tots),
+    mn = Math.min(...tots),
+    floor = mn - (mx - mn) * 0.9;
   const scale = (p: (typeof D)[number]) => (((total(p) - floor) / (mx - floor || 1)) * half * 2) / (total(p) || 1);
   const X = (i: number) => -20 + (i / (n - 1)) * (W + 40);
   const lay = D.map((p) => {
-    const q = (scale(p) * g) / 2, f = p.fiat * q, s = p.stocks * q, c = p.crypto * q;
+    const q = (scale(p) * g) / 2,
+      f = p.fiat * q,
+      s = p.stocks * q,
+      c = p.crypto * q;
     return { f, fs: f + s, fsc: f + s + c };
   });
   const band = (k: "f" | "fs" | "fsc") => {
@@ -40,7 +50,9 @@ export function NetWorthCard({ index }: Readonly<{ index: number }>) {
   ];
 
   const onMove = (e: PointerEvent<SVGRectElement>) => {
-    const r = e.currentTarget.ownerSVGElement!.getBoundingClientRect(), z = r.width / W, x = (e.clientX - r.left) / z;
+    const r = e.currentTarget.ownerSVGElement!.getBoundingClientRect(),
+      z = r.width / W,
+      x = (e.clientX - r.left) / z;
     const i = Math.max(0, Math.min(n - 1, Math.round(((x + 20) / (W + 40)) * (n - 1))));
     const p = D[i]!;
     setHover(i);
@@ -57,9 +69,18 @@ export function NetWorthCard({ index }: Readonly<{ index: number }>) {
       <div className="row hrow" style={{ justifyContent: "space-between" }}>
         <div className="ttl">Net worth</div>
         <div className="legend">
-          <span><i style={{ background: ASSET_COLOR.fiat }} />Fiat</span>
-          <span><i style={{ background: ASSET_COLOR.stocks }} />Stocks</span>
-          <span><i style={{ background: ASSET_COLOR.crypto }} />Crypto</span>
+          <span>
+            <i style={{ background: ASSET_COLOR.fiat }} />
+            Fiat
+          </span>
+          <span>
+            <i style={{ background: ASSET_COLOR.stocks }} />
+            Stocks
+          </span>
+          <span>
+            <i style={{ background: ASSET_COLOR.crypto }} />
+            Crypto
+          </span>
         </div>
       </div>
       <div className="row nrow" style={{ marginTop: 16, alignItems: "flex-end", gap: 16 }}>
@@ -72,7 +93,13 @@ export function NetWorthCard({ index }: Readonly<{ index: number }>) {
         </div>
       </div>
       {W > 0 && n > 1 && (
-        <svg width={W} height={CHART_H} viewBox={`0 0 ${W} ${CHART_H}`} style={{ position: "absolute", left: 0, right: 0, bottom: 0, display: "block" }} aria-hidden="true">
+        <svg
+          width={W}
+          height={CHART_H}
+          viewBox={`0 0 ${W} ${CHART_H}`}
+          style={{ position: "absolute", left: 0, right: 0, bottom: 0, display: "block" }}
+          aria-hidden="true"
+        >
           <defs>
             <linearGradient id={`${uid}f`} x1="0" x2="1">
               <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -95,17 +122,35 @@ export function NetWorthCard({ index }: Readonly<{ index: number }>) {
               <g key={id} style={{ opacity: g > 0.6 ? 1 : 0, transition: `opacity .4s ${k * 0.08}s` }}>
                 <line x1={x} x2={x} y1={TOP - 4} y2={CHART_H - BOT + 4} stroke="rgba(0,0,0,.55)" strokeWidth="1.5" />
                 <rect x={x - 34} y={TOP - 14} width="68" height="22" rx="11" fill="#000" />
-                <text x={x} y={TOP + 1} textAnchor="middle" fontSize="11" fontWeight="600" fill="#fff" fontFamily="Geist Mono">
+                <text
+                  x={x}
+                  y={TOP + 1}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="600"
+                  fill="#fff"
+                  fontFamily="Geist Mono"
+                >
                   {money(total(p), { compact: true })}
                 </text>
                 <rect x={x - 30} y={CHART_H - BOT - 8} width="60" height="22" rx="11" fill="#000" />
-                <text x={x} y={CHART_H - BOT + 7} textAnchor="middle" fontSize="10.5" fontWeight="500" fill="rgba(255,255,255,.7)" fontFamily="Geist Mono">
+                <text
+                  x={x}
+                  y={CHART_H - BOT + 7}
+                  textAnchor="middle"
+                  fontSize="10.5"
+                  fontWeight="500"
+                  fill="rgba(255,255,255,.7)"
+                  fontFamily="Geist Mono"
+                >
                   {p.l}
                 </text>
               </g>
             );
           })}
-          {hover !== null && <line x1={X(hover)} x2={X(hover)} y1={TOP} y2={CHART_H - BOT} stroke="#fff" strokeWidth="1.5" />}
+          {hover !== null && (
+            <line x1={X(hover)} x2={X(hover)} y1={TOP} y2={CHART_H - BOT} stroke="#fff" strokeWidth="1.5" />
+          )}
           <rect
             width={W}
             height={CHART_H}

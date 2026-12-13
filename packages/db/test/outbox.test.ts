@@ -33,9 +33,20 @@ async function asTenant<T>(
   }
 }
 
-const insertEvent = (c: pg.PoolClient, organization: string | "current" | null, overrides: Record<string, unknown> = {}) => {
-  const event = { id: randomUUID(), topic: "deal.accepted", schema_version: 1, payload: { dealId: randomUUID() }, ...overrides };
-  const org = organization === "current" ? "app_current_org()" : organization === null ? "NULL" : `'${organization}'::uuid`;
+const insertEvent = (
+  c: pg.PoolClient,
+  organization: string | "current" | null,
+  overrides: Record<string, unknown> = {},
+) => {
+  const event = {
+    id: randomUUID(),
+    topic: "deal.accepted",
+    schema_version: 1,
+    payload: { dealId: randomUUID() },
+    ...overrides,
+  };
+  const org =
+    organization === "current" ? "app_current_org()" : organization === null ? "NULL" : `'${organization}'::uuid`;
   return c
     .query(
       `INSERT INTO outbox_event (id, topic, schema_version, organization_id, payload) VALUES ($1, $2, $3, ${org}, $4)`,
@@ -91,7 +102,9 @@ describe("the API (melp_app) writing events", () => {
   });
 
   it("can write a global event in a Melp-staff transaction", async () => {
-    const id = await asTenant(db.app, { actorKind: "melp_staff" }, (c) => insertEvent(c, null, { topic: "commercial_rule.approved" }));
+    const id = await asTenant(db.app, { actorKind: "melp_staff" }, (c) =>
+      insertEvent(c, null, { topic: "commercial_rule.approved" }),
+    );
     expect(await exists(id)).toBe(true);
   });
 
@@ -188,13 +201,17 @@ describe("the relay (melp_worker)", () => {
       ),
     ).rejects.toThrow(/permission denied/);
     await expect(db.worker.query("DELETE FROM outbox_event")).rejects.toThrow(/permission denied/);
-    await expect(db.worker.query("UPDATE outbox_event SET topic = 'deal.rejected'")).rejects.toThrow(/permission denied/);
+    await expect(db.worker.query("UPDATE outbox_event SET topic = 'deal.rejected'")).rejects.toThrow(
+      /permission denied/,
+    );
   });
 
   it("reads receipts but cannot write them", async () => {
     await expect(db.worker.query("SELECT event_id, consumer FROM outbox_receipt")).resolves.toBeDefined();
     await expect(
-      db.worker.query("INSERT INTO outbox_receipt (event_id, consumer) VALUES ($1, 'ledger.post_earning')", [randomUUID()]),
+      db.worker.query("INSERT INTO outbox_receipt (event_id, consumer) VALUES ($1, 'ledger.post_earning')", [
+        randomUUID(),
+      ]),
     ).rejects.toThrow(/permission denied/);
   });
 
@@ -219,7 +236,9 @@ describe("a consumer login (melp_ledger)", () => {
 
   it("reads the event it handles, but not the relay's columns", async () => {
     const id = await publishedEvent();
-    const row = await db.ledger.query("SELECT topic, schema_version, organization_id FROM outbox_event WHERE id = $1", [id]);
+    const row = await db.ledger.query("SELECT topic, schema_version, organization_id FROM outbox_event WHERE id = $1", [
+      id,
+    ]);
     expect(row.rows[0]).toEqual({ topic: "deal.accepted", schema_version: 1, organization_id: orgA });
     await expect(db.ledger.query("SELECT claim_token FROM outbox_event")).rejects.toThrow(/permission denied/);
     await expect(db.ledger.query("UPDATE outbox_event SET topic = 'x.y'")).rejects.toThrow(/permission denied/);
@@ -227,7 +246,8 @@ describe("a consumer login (melp_ledger)", () => {
 
   it("writes a ledger.* receipt once: the second insert conflicts and returns nothing", async () => {
     const id = await publishedEvent();
-    const insert = "INSERT INTO outbox_receipt (event_id, consumer) VALUES ($1, 'ledger.test') ON CONFLICT (event_id, consumer) DO NOTHING RETURNING event_id";
+    const insert =
+      "INSERT INTO outbox_receipt (event_id, consumer) VALUES ($1, 'ledger.test') ON CONFLICT (event_id, consumer) DO NOTHING RETURNING event_id";
     expect((await db.ledger.query(insert, [id])).rowCount).toBe(1);
     expect((await db.ledger.query(insert, [id])).rowCount).toBe(0);
   });
@@ -239,22 +259,33 @@ describe("a consumer login (melp_ledger)", () => {
       db.ledger.query("INSERT INTO outbox_receipt (event_id, consumer) VALUES ($1, 'notify.sms')", [id]),
     ).rejects.toThrow(/row-level security/);
     await expect(
-      db.ledger.query("INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'notify.sms', 'Bad')", [id]),
+      db.ledger.query(
+        "INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'notify.sms', 'Bad')",
+        [id],
+      ),
     ).rejects.toThrow(/row-level security/);
     expect((await db.ledger.query("SELECT 1 FROM outbox_receipt WHERE event_id = $1", [id])).rowCount).toBe(0);
   });
 
   it("records a permanent failure, which nobody but the owner can remove", async () => {
     const id = await publishedEvent();
-    await db.ledger.query("INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'ledger.test', 'InvalidPayload')", [id]);
+    await db.ledger.query(
+      "INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'ledger.test', 'InvalidPayload')",
+      [id],
+    );
     await expect(
-      db.ledger.query("INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'ledger.other', 'boom: secret')", [id]),
+      db.ledger.query(
+        "INSERT INTO outbox_consumer_block (event_id, consumer, error_type) VALUES ($1, 'ledger.other', 'boom: secret')",
+        [id],
+      ),
     ).rejects.toThrow(/outbox_consumer_block_error_type_format/);
     for (const pool of [db.ledger, db.worker, db.app]) {
       await expect(pool.query("DELETE FROM outbox_consumer_block")).rejects.toThrow(/permission denied/);
       await expect(pool.query("DELETE FROM outbox_receipt")).rejects.toThrow(/permission denied/);
     }
-    const seen = await db.worker.query("SELECT consumer, error_type FROM outbox_consumer_block WHERE event_id = $1", [id]);
+    const seen = await db.worker.query("SELECT consumer, error_type FROM outbox_consumer_block WHERE event_id = $1", [
+      id,
+    ]);
     expect(seen.rows).toEqual([{ consumer: "ledger.test", error_type: "InvalidPayload" }]);
   });
 
@@ -271,14 +302,34 @@ describe("a consumer login (melp_ledger)", () => {
 const ROLES = ["melp_app", "melp_worker", "melp_ledger"] as const;
 const COLUMNS: Record<string, string[]> = {
   outbox_event: [
-    "id", "topic", "schema_version", "organization_id", "payload", "occurred_at", "status",
-    "published_at", "attempts", "last_error_type", "next_attempt_at", "claimed_until", "claim_token",
-    "receipts_complete_at", "next_receipt_check_at",
+    "id",
+    "topic",
+    "schema_version",
+    "organization_id",
+    "payload",
+    "occurred_at",
+    "status",
+    "published_at",
+    "attempts",
+    "last_error_type",
+    "next_attempt_at",
+    "claimed_until",
+    "claim_token",
+    "receipts_complete_at",
+    "next_receipt_check_at",
   ],
   outbox_receipt: ["event_id", "consumer", "received_at"],
   outbox_consumer_block: ["event_id", "consumer", "error_type", "blocked_at"],
 };
-const RELAY_STATUS = ["status", "published_at", "attempts", "last_error_type", "next_attempt_at", "claimed_until", "claim_token"];
+const RELAY_STATUS = [
+  "status",
+  "published_at",
+  "attempts",
+  "last_error_type",
+  "next_attempt_at",
+  "claimed_until",
+  "claim_token",
+];
 const REPAIR_TRACKING = ["receipts_complete_at", "next_receipt_check_at"];
 const GRANTED: Record<string, Partial<Record<(typeof ROLES)[number], Record<string, string[]>>>> = {
   outbox_event: {
@@ -331,15 +382,23 @@ describe("catalog", () => {
             const expected = GRANTED[table]?.[role]?.[privilege]?.includes(column) ?? false;
             const actual = (
               await db.owner.query<{ ok: boolean }>("SELECT has_column_privilege($1, $2, $3, $4) AS ok", [
-                role, table, column, privilege,
+                role,
+                table,
+                column,
+                privilege,
               ])
             ).rows[0]!.ok;
-            if (actual !== expected) differences.push(`${role} / ${table} / ${column} / ${privilege}: expected ${expected}, got ${actual}`);
+            if (actual !== expected)
+              differences.push(`${role} / ${table} / ${column} / ${privilege}: expected ${expected}, got ${actual}`);
           }
         }
         for (const privilege of ["DELETE", "TRUNCATE"]) {
           const actual = (
-            await db.owner.query<{ ok: boolean }>("SELECT has_table_privilege($1, $2, $3) AS ok", [role, table, privilege])
+            await db.owner.query<{ ok: boolean }>("SELECT has_table_privilege($1, $2, $3) AS ok", [
+              role,
+              table,
+              privilege,
+            ])
           ).rows[0]!.ok;
           if (actual) differences.push(`${role} / ${table} / ${privilege}: expected false, got true`);
         }

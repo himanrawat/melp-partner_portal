@@ -16,6 +16,6 @@ From [PHASES.md](PHASES.md#data-model-1) and [ARCHITECTURE.md §7](ARCHITECTURE.
 
 Finance should confirm whether the model and the Phase 1 rule-kind list cover the expected pricing, commission, discount, refund, payout and rounding decisions. Please record the reviewer, date and any changes needed below. Approval of this **model** does not approve rule values, price books or the Launch gate.
 
-| Reviewer | Date | Decision and requested changes |
-| --- | --- | --- |
-| Awaiting finance reviewer | — | Pending |
+| Reviewer                  | Date | Decision and requested changes |
+| ------------------------- | ---- | ------------------------------ |
+| Awaiting finance reviewer | —    | Pending                        |

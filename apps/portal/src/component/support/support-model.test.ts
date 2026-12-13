@@ -48,7 +48,11 @@ describe("case fields", () => {
 
   it("builds a trimmed request only from a complete draft", () => {
     expect(toRequest(EMPTY_DRAFT)).toBeNull();
-    expect(toRequest({ subject: " Sample ", topic: "earnings", description: " Text " })).toEqual({ subject: "Sample", topic: "earnings", description: "Text" });
+    expect(toRequest({ subject: " Sample ", topic: "earnings", description: " Text " })).toEqual({
+      subject: "Sample",
+      topic: "earnings",
+      description: "Text",
+    });
   });
 
   it("treats whitespace alone as no draft", () => {

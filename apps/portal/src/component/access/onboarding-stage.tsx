@@ -6,7 +6,11 @@ import { AccessBackdrop } from "./access-backdrop";
  * that dims it, and the dialog centred in front. Shared by the gate and its
  * dev preview, so both look the same.
  */
-export function OnboardingStage({ name, email, children }: Readonly<{ name: string; email: string; children: ReactNode }>) {
+export function OnboardingStage({
+  name,
+  email,
+  children,
+}: Readonly<{ name: string; email: string; children: ReactNode }>) {
   return (
     <div className="m relative isolate grid min-h-dvh place-items-center p-4 sm:p-6">
       <AccessBackdrop name={name} email={email} />

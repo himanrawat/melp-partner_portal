@@ -23,7 +23,10 @@ const WorkerEnvSchema = z
     WORKER_DATABASE_CONNECT_TIMEOUT_MS: int(100, 60_000, 5_000),
     REDIS_URL: z.string().url(),
     /** Namespaces every BullMQ key; tests use their own. */
-    QUEUE_PREFIX: z.string().regex(/^[a-z][a-z0-9_-]{0,30}$/).default("melp"),
+    QUEUE_PREFIX: z
+      .string()
+      .regex(/^[a-z][a-z0-9_-]{0,30}$/)
+      .default("melp"),
     OUTBOX_POLL_INTERVAL_MS: int(50, 60_000, 500),
     OUTBOX_BATCH_SIZE: int(1, 500, 20),
     OUTBOX_LEASE_MS: int(1_000, 3_600_000, 60_000),
@@ -48,7 +51,10 @@ const WorkerEnvSchema = z
   })
   .superRefine((e, ctx) => {
     const budget =
-      e.OUTBOX_ENQUEUE_TIMEOUT_MS + e.WORKER_DATABASE_CONNECT_TIMEOUT_MS + e.WORKER_DATABASE_STATEMENT_TIMEOUT_MS + LEASE_MARGIN_MS;
+      e.OUTBOX_ENQUEUE_TIMEOUT_MS +
+      e.WORKER_DATABASE_CONNECT_TIMEOUT_MS +
+      e.WORKER_DATABASE_STATEMENT_TIMEOUT_MS +
+      LEASE_MARGIN_MS;
     if (budget >= e.OUTBOX_LEASE_MS) {
       ctx.addIssue({
         code: "custom",
@@ -59,7 +65,11 @@ const WorkerEnvSchema = z
       });
     }
     if (e.OUTBOX_BACKOFF_MAX_MS < e.OUTBOX_BACKOFF_BASE_MS) {
-      ctx.addIssue({ code: "custom", path: ["OUTBOX_BACKOFF_MAX_MS"], message: "must be at least OUTBOX_BACKOFF_BASE_MS" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["OUTBOX_BACKOFF_MAX_MS"],
+        message: "must be at least OUTBOX_BACKOFF_BASE_MS",
+      });
     }
   });
 

@@ -1,4 +1,10 @@
-import { CustomerDetailSchema, CustomerListResponseSchema, type CustomerDetail, type CustomerListResponse, type CustomerStatus } from "@melp/contracts/draft";
+import {
+  CustomerDetailSchema,
+  CustomerListResponseSchema,
+  type CustomerDetail,
+  type CustomerListResponse,
+  type CustomerStatus,
+} from "@melp/contracts/draft";
 import { apiRead } from "../../lib/api/client";
 import type { ApiResult } from "../../lib/api/result";
 

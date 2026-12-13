@@ -1,7 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PALETTE_COOKIE, THEME_COOKIE, preferenceCookie, themeFrom, type Palette, type Theme } from "../../lib/appearance";
+import {
+  PALETTE_COOKIE,
+  THEME_COOKIE,
+  preferenceCookie,
+  themeFrom,
+  type Palette,
+  type Theme,
+} from "../../lib/appearance";
 
 /*
  * The look on this page, shared by every control that changes it (Settings'
@@ -32,5 +39,9 @@ function subscribe(onChange: () => void) {
  * `initial` is what the server rendered (from the cookie), so hydration matches.
  */
 export function useTheme(initial: Theme): Theme {
-  return useSyncExternalStore(subscribe, () => themeFrom(document.body.dataset.theme), () => initial);
+  return useSyncExternalStore(
+    subscribe,
+    () => themeFrom(document.body.dataset.theme),
+    () => initial,
+  );
 }

@@ -57,25 +57,44 @@ function createDevApi() {
   const api: TeamApi = {
     changeRole: (memberId, role) => respond((t) => withRole(t, memberId, role)),
     declineJoin: (id) => respond((t) => withoutRequest(t, id)),
-    acceptJoin: (id, role) => respond((t) => {
-      const request = t.joinRequests.find((r) => r.id === id);
-      if (!request) return t;
-      const member = { id: request.id, userId: request.userId, name: request.name, email: request.email, role, joinedAt: new Date().toISOString() };
-      return { ...withoutRequest(t, id), members: [...t.members, member] };
-    }),
+    acceptJoin: (id, role) =>
+      respond((t) => {
+        const request = t.joinRequests.find((r) => r.id === id);
+        if (!request) return t;
+        const member = {
+          id: request.id,
+          userId: request.userId,
+          name: request.name,
+          email: request.email,
+          role,
+          joinedAt: new Date().toISOString(),
+        };
+        return { ...withoutRequest(t, id), members: [...t.members, member] };
+      }),
     addMember: ({ name, email, role }) => {
       const result = update((t) => {
         added += 1;
         const id = `7c3d4e5f-6a7b-4c8d-9e0f-${String(100 + added).padStart(12, "0")}`;
-        return { ...t, members: [...t.members, { id, userId: id, name, email, role, joinedAt: new Date().toISOString() }] };
+        return {
+          ...t,
+          members: [...t.members, { id, userId: id, name, email, role, joinedAt: new Date().toISOString() }],
+        };
       });
-      return settle(result.kind === "ok" ? { kind: "ok", data: { team: result.data, temporaryPassword: SAMPLE_TEMPORARY_PASSWORD } } : result);
+      return settle(
+        result.kind === "ok"
+          ? { kind: "ok", data: { team: result.data, temporaryPassword: SAMPLE_TEMPORARY_PASSWORD } }
+          : result,
+      );
     },
   };
   return {
     api,
-    sync: (team: TeamResponse | null) => { current = team; },
-    setFailure: (next: Failure) => { failure = next; },
+    sync: (team: TeamResponse | null) => {
+      current = team;
+    },
+    setFailure: (next: Failure) => {
+      failure = next;
+    },
   };
 }
 
@@ -111,16 +130,41 @@ export function TeamDevPreview(props: TeamViewProps) {
 
   return (
     <div data-dev-fixture={real ? undefined : DEV_FIXTURE_MARKER}>
-      <TeamView key={mode} {...props} state={state} api={real ? props.api : dev.api} onRetry={mode === "error" ? () => setMode("loading") : props.onRetry} />
+      <TeamView
+        key={mode}
+        {...props}
+        state={state}
+        api={real ? props.api : dev.api}
+        onRetry={mode === "error" ? () => setMode("loading") : props.onRetry}
+      />
       <aside
         aria-label="Development preview"
-        className="fixed bottom-23 inset-e-4 z-80 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:bottom-5 lg:inset-e-5"
+        className="fixed inset-e-4 bottom-23 z-80 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:inset-e-5 lg:bottom-5"
       >
         <FlaskConical size={15} strokeWidth={1.6} className="m-faint" aria-hidden="true" />
-        <label htmlFor={ids.mode} className="m-faint text-[11px] font-bold uppercase tracking-[0.12em]">Dev state</label>
-        <SelectMenu id={ids.mode} size="sm" className="w-44" options={MODES.map((m) => ({ value: m.id, label: m.label }))} value={mode} onChange={setMode} />
-        <label htmlFor={ids.failure} className="sr-only">Change outcome</label>
-        <SelectMenu id={ids.failure} size="sm" className="w-40" disabled={real} options={FAILURES.map((f) => ({ value: f.id, label: f.label }))} value={failure} onChange={setFailure} />
+        <label htmlFor={ids.mode} className="m-faint text-[11px] font-bold tracking-[0.12em] uppercase">
+          Dev state
+        </label>
+        <SelectMenu
+          id={ids.mode}
+          size="sm"
+          className="w-44"
+          options={MODES.map((m) => ({ value: m.id, label: m.label }))}
+          value={mode}
+          onChange={setMode}
+        />
+        <label htmlFor={ids.failure} className="sr-only">
+          Change outcome
+        </label>
+        <SelectMenu
+          id={ids.failure}
+          size="sm"
+          className="w-40"
+          disabled={real}
+          options={FAILURES.map((f) => ({ value: f.id, label: f.label }))}
+          value={failure}
+          onChange={setFailure}
+        />
       </aside>
     </div>
   );

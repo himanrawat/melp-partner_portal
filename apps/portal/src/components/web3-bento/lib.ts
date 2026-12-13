@@ -41,7 +41,10 @@ export function useFormatter(locale: string): Fmt {
     const cache: Record<string, Intl.NumberFormat> = {};
     const get = (k: string, o: Intl.NumberFormatOptions) => (cache[k] ??= new Intl.NumberFormat(locale, o));
     return {
-      usd: (v, d = 0) => get(`u${d}`, { style: "currency", currency: "USD", minimumFractionDigits: d, maximumFractionDigits: d }).format(v),
+      usd: (v, d = 0) =>
+        get(`u${d}`, { style: "currency", currency: "USD", minimumFractionDigits: d, maximumFractionDigits: d }).format(
+          v,
+        ),
       num: (v, d = 0) => get(`n${d}`, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v),
     };
   }, [locale]);

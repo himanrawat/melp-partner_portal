@@ -29,5 +29,6 @@ export const brandApi: BrandApi = {
   assets: () => apiRead("/brand-assets", BrandAssetsResponseSchema),
   requests: () => apiRead("/brand-requests", BrandRequestListResponseSchema),
   submit: (request) => apiSend("POST", "/brand-requests", request, BrandRequestSchema),
-  downloadLink: (assetId) => apiSend("POST", `/brand-assets/${encodeURIComponent(assetId)}/download-link`, {}, AssetDownloadLinkSchema),
+  downloadLink: (assetId) =>
+    apiSend("POST", `/brand-assets/${encodeURIComponent(assetId)}/download-link`, {}, AssetDownloadLinkSchema),
 };

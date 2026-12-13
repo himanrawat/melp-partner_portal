@@ -31,7 +31,11 @@ export function defineOutboxEvent<S extends z.ZodType>(definition: OutboxEventDe
   if (!OUTBOX_TOPIC_PATTERN.test(definition.topic)) {
     throw new InvalidOutboxEventDefinitionError(`topic "${definition.topic}" is not "area.event"`);
   }
-  if (!Number.isInteger(definition.schemaVersion) || definition.schemaVersion < 1 || definition.schemaVersion > 32_767) {
+  if (
+    !Number.isInteger(definition.schemaVersion) ||
+    definition.schemaVersion < 1 ||
+    definition.schemaVersion > 32_767
+  ) {
     throw new InvalidOutboxEventDefinitionError(`schemaVersion ${definition.schemaVersion} is not 1..32767`);
   }
   return Object.freeze({ ...definition });
@@ -91,12 +95,17 @@ export function defineOutboxRegistry(registrations: readonly OutboxRegistration[
 export const LedgerJournalRequested = defineOutboxEvent({
   topic: "ledger.journal_requested",
   schemaVersion: 1,
-  payload: z.object({
-    debitAccountId: z.uuid(),
-    creditAccountId: z.uuid(),
-    currency: z.string().regex(/^[A-Z]{3}$/),
-    amountMinor: z.string().regex(/^[1-9][0-9]*$/).refine((v) => BigInt(v) <= 9_223_372_036_854_775_807n),
-  }).refine((v) => v.debitAccountId !== v.creditAccountId),
+  payload: z
+    .object({
+      debitAccountId: z.uuid(),
+      creditAccountId: z.uuid(),
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      amountMinor: z
+        .string()
+        .regex(/^[1-9][0-9]*$/)
+        .refine((v) => BigInt(v) <= 9_223_372_036_854_775_807n),
+    })
+    .refine((v) => v.debitAccountId !== v.creditAccountId),
 });
 
 export const OUTBOX_REGISTRY = defineOutboxRegistry([

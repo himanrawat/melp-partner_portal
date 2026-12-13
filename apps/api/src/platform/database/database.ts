@@ -1,11 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import {
-  Inject,
-  Injectable,
-  Logger,
-  type OnApplicationShutdown,
-  type OnModuleInit,
-} from "@nestjs/common";
+import { Inject, Injectable, Logger, type OnApplicationShutdown, type OnModuleInit } from "@nestjs/common";
 import { schema } from "@melp/db";
 import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -106,7 +100,11 @@ export class Database implements OnModuleInit, OnApplicationShutdown {
   async onModuleInit(): Promise<void> {
     const missing = await missingTable(this.pool, LEDGER_TABLES);
     if (missing) {
-      throw new UnsafeDatabaseLoginError("unknown", `cannot be checked: the database is not migrated (missing ${missing})`, API_LOGIN_REQUIREMENT);
+      throw new UnsafeDatabaseLoginError(
+        "unknown",
+        `cannot be checked: the database is not migrated (missing ${missing})`,
+        API_LOGIN_REQUIREMENT,
+      );
     }
     assertBaselineSafety(await inspectLogin(this.pool), API_LOGIN_REQUIREMENT);
   }
@@ -169,13 +167,15 @@ export class Database implements OnModuleInit, OnApplicationShutdown {
 
   private run<T>(orgId: string, userId: string, actorKind: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
     if (this.inTransaction.getStore()) throw new NestedTransactionError();
-    return this.inTransaction.run(true, () => this.orm.transaction(async (tx) => {
-      await tx.execute(sql`
+    return this.inTransaction.run(true, () =>
+      this.orm.transaction(async (tx) => {
+        await tx.execute(sql`
         SELECT set_config('app.org_id', ${orgId}, true),
                set_config('app.user_id', ${userId}, true),
                set_config('app.actor_kind', ${actorKind}, true)`);
-      return fn(tx);
-    }));
+        return fn(tx);
+      }),
+    );
   }
 
   /** Readiness probe: can this instance run a query right now? */

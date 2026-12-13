@@ -18,7 +18,10 @@ export default async function DealsPage() {
    * outcomes. The import sits behind the NODE_ENV check so production builds
    * leave the preview and its fixtures out entirely.
    */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/deals/deals-dev-preview")).DealsDevPreview;
+  const DevPreview =
+    process.env.NODE_ENV === "production"
+      ? null
+      : (await import("../../../../../component/deals/deals-dev-preview")).DealsDevPreview;
   return (
     <WorkspaceShell current="deals">
       {({ active }) => {
@@ -26,8 +29,18 @@ export default async function DealsPage() {
         const props = { state: { status: "ready", data: null } } satisfies DealsViewProps;
         return (
           <>
-            <PageHead title={tNav("deals")} {...sectionTabs(active.role, "deals", (id) => tNav(id), (section) => tNav("sectionLabel", { section }))} />
-            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
+            <PageHead
+              title={tNav("deals")}
+              {...sectionTabs(
+                active.role,
+                "deals",
+                (id) => tNav(id),
+                (section) => tNav("sectionLabel", { section }),
+              )}
+            />
+            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">
+              {t("intro", { org: active.name })}
+            </p>
             {/* keyed by account: switching accounts (router.refresh keeps client state) starts empty, dropping cached records and reads on their way */}
             {DevPreview ? <DevPreview key={active.id} {...props} /> : <DealsView key={active.id} {...props} />}
           </>

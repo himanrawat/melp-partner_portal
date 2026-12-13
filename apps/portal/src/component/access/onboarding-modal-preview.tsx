@@ -37,29 +37,57 @@ function createPreviewApi() {
   const now = () => new Date().toISOString();
   const api: OnboardingApi = {
     saveDraft: (draft) => respond((d) => ({ ...d, application: { status: "draft", draft, savedAt: now() } })),
-    submitApplication: (answers) => respond((d) => ({
-      ...d,
-      application: { status: "approved", track: answers.partnership.track, answers, decidedAt: now(), reviewer: null },
-      agreement: { status: "ready", version: "2026.2 (sample)", documentUrl: null },
-    })),
-    acceptAgreement: (a) => respond((d) => ({
-      ...d,
-      agreement: {
-        status: "accepted", version: a.version, legalName: a.legalName, address: a.address, city: a.city, postalCode: a.postalCode,
-        signerName: a.signerName, signerTitle: a.signerTitle, documentUrl: null, acceptedAt: now(),
-      },
-      payout: { status: "not_started" },
-    })),
-    sendPayout: (details) => respond((d) => ({
-      ...d,
-      payout: { status: "in_review", holder: details.holder, account: `•••• ${details.account.slice(-4)}`, taxId: `•••• ${details.taxId.slice(-4)}`, bankCode: details.bankCode, submittedAt: now() },
-    })),
+    submitApplication: (answers) =>
+      respond((d) => ({
+        ...d,
+        application: {
+          status: "approved",
+          track: answers.partnership.track,
+          answers,
+          decidedAt: now(),
+          reviewer: null,
+        },
+        agreement: { status: "ready", version: "2026.2 (sample)", documentUrl: null },
+      })),
+    acceptAgreement: (a) =>
+      respond((d) => ({
+        ...d,
+        agreement: {
+          status: "accepted",
+          version: a.version,
+          legalName: a.legalName,
+          address: a.address,
+          city: a.city,
+          postalCode: a.postalCode,
+          signerName: a.signerName,
+          signerTitle: a.signerTitle,
+          documentUrl: null,
+          acceptedAt: now(),
+        },
+        payout: { status: "not_started" },
+      })),
+    sendPayout: (details) =>
+      respond((d) => ({
+        ...d,
+        payout: {
+          status: "in_review",
+          holder: details.holder,
+          account: `•••• ${details.account.slice(-4)}`,
+          taxId: `•••• ${details.taxId.slice(-4)}`,
+          bankCode: details.bankCode,
+          submittedAt: now(),
+        },
+      })),
     deferPayout: () => respond((d) => ({ ...d, payout: { status: "deferred" } })),
   };
   return {
     api,
-    reset: (record: OnboardingResponse) => { current = record; },
-    setFailing: (on: boolean) => { failing = on; },
+    reset: (record: OnboardingResponse) => {
+      current = record;
+    },
+    setFailing: (on: boolean) => {
+      failing = on;
+    },
   };
 }
 
@@ -99,11 +127,23 @@ export function OnboardingModalPreview({ initial }: Readonly<{ initial: PreviewS
         onLeave={async () => restart("Signed out (preview). In the portal this goes to the sign-in page.")}
         onDone={() => restart("Done (preview). In the portal the waiting screen or the workspace opens next.")}
       />
-      <aside aria-label="Development preview" className="fixed bottom-4 inset-e-4 z-80 grid max-w-sm gap-2 rounded-3xl bg-(--m-float) px-4 py-3 text-[12.5px] shadow-(--m-shadow-pop)">
+      <aside
+        aria-label="Development preview"
+        className="fixed inset-e-4 bottom-4 z-80 grid max-w-sm gap-2 rounded-3xl bg-(--m-float) px-4 py-3 text-[12.5px] shadow-(--m-shadow-pop)"
+      >
         <div className="flex flex-wrap items-center gap-2">
           <FlaskConical size={15} strokeWidth={1.6} className="m-faint" aria-hidden="true" />
           {SAMPLES.map((s) => (
-            <button key={s.id} type="button" aria-pressed={s.id === id} className={s.id === id ? "m-btn m-btn-ink h-8 px-3" : "m-btn h-8 px-3"} onClick={() => { setId(s.id); restart(""); }}>
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={s.id === id}
+              className={s.id === id ? "m-btn m-btn-ink h-8 px-3" : "m-btn h-8 px-3"}
+              onClick={() => {
+                setId(s.id);
+                restart("");
+              }}
+            >
               {s.label}
             </button>
           ))}
@@ -112,7 +152,9 @@ export function OnboardingModalPreview({ initial }: Readonly<{ initial: PreviewS
             Saves fail
           </label>
         </div>
-        <p role="status" className="m-faint">{note}</p>
+        <p role="status" className="m-faint">
+          {note}
+        </p>
       </aside>
     </div>
   );

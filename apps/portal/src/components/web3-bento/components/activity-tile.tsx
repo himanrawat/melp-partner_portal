@@ -6,16 +6,54 @@ import type { Web3Activity } from "../types";
 import { Tile } from "./tile";
 
 function KindIcon({ kind }: Readonly<{ kind: Web3Activity["kind"] }>) {
-  const p = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
-  if (kind === "swap") return <svg {...p}><path d="M7 7h12l-3-3M17 17H5l3 3" /></svg>;
-  if (kind === "bridge") return <svg {...p}><path d="M3 17c3-6 15-6 18 0M7 13v4M17 13v4M12 11.5V17" /></svg>;
-  if (kind === "stake") return <svg {...p}><path d="M12 3 4 7l8 4 8-4-8-4ZM4 12l8 4 8-4M4 17l8 4 8-4" /></svg>;
-  if (kind === "mint") return <svg {...p}><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18" /></svg>;
-  return <svg {...p}><path d="M12 5v14m0 0-6-6m6 6 6-6" /></svg>;
+  const p = {
+    width: 16,
+    height: 16,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.9,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  if (kind === "swap")
+    return (
+      <svg {...p}>
+        <path d="M7 7h12l-3-3M17 17H5l3 3" />
+      </svg>
+    );
+  if (kind === "bridge")
+    return (
+      <svg {...p}>
+        <path d="M3 17c3-6 15-6 18 0M7 13v4M17 13v4M12 11.5V17" />
+      </svg>
+    );
+  if (kind === "stake")
+    return (
+      <svg {...p}>
+        <path d="M12 3 4 7l8 4 8-4-8-4ZM4 12l8 4 8-4M4 17l8 4 8-4" />
+      </svg>
+    );
+  if (kind === "mint")
+    return (
+      <svg {...p}>
+        <path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18" />
+      </svg>
+    );
+  return (
+    <svg {...p}>
+      <path d="M12 5v14m0 0-6-6m6 6 6-6" />
+    </svg>
+  );
 }
 
 /** The four most recent onchain actions with their status. */
-export function ActivityTile({ activity, accent, accent2 }: Readonly<{ activity: readonly Web3Activity[]; accent: string; accent2: string }>) {
+export function ActivityTile({
+  activity,
+  accent,
+  accent2,
+}: Readonly<{ activity: readonly Web3Activity[]; accent: string; accent2: string }>) {
   const mounted = useMounted();
   const statusColor = { pending: accent, failed: accent2, confirmed: "var(--muted-foreground)" };
   return (
@@ -47,9 +85,29 @@ export function ActivityTile({ activity, accent, accent2 }: Readonly<{ activity:
                 style={{ color: statusColor[a.status] }}
               >
                 {a.status === "pending" && (
-                  <svg width="10" height="10" viewBox="0 0 24 24" className="animate-spin motion-reduce:animate-none" aria-hidden>
-                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="3" />
-                    <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    className="animate-spin motion-reduce:animate-none"
+                    aria-hidden
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeOpacity="0.3"
+                      strokeWidth="3"
+                    />
+                    <path
+                      d="M21 12a9 9 0 0 0-9-9"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
                   </svg>
                 )}
                 {a.status}

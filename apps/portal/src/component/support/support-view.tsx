@@ -90,7 +90,9 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
   const closeCase = useCallback(() => setOpenId(null), []);
   /** The new case goes first, the draft is cleared, and the list heading takes focus with the confirmation. */
   const onCreated = (item: SupportCase) => {
-    setRead((r) => (r.status === "ready" ? { status: "ready", data: { ...r.data, items: addCase(r.data.items, item) } } : r));
+    setRead((r) =>
+      r.status === "ready" ? { status: "ready", data: { ...r.data, items: addCase(r.data.items, item) } } : r,
+    );
     setDraft(EMPTY_DRAFT);
     setComposing(false);
     setSent(item);
@@ -103,8 +105,15 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
     const kind = read.failure === "failSession" || read.failure === "failDenied" ? "noAccess" : "loadFailed";
     return (
       <Land immediate className="cb-pane grid max-w-3xl gap-4 p-6 max-sm:p-5" aria-labelledby={HEADING.cases}>
-        <StatePanel kind={kind} live headingId={HEADING.cases} focusableHeading title={t("failedTitle")} description={t(read.failure)}
-          actions={<RetryButton label={tCommon("retry")} onRetry={retry} />} />
+        <StatePanel
+          kind={kind}
+          live
+          headingId={HEADING.cases}
+          focusableHeading
+          title={t("failedTitle")}
+          description={t(read.failure)}
+          actions={<RetryButton label={tCommon("retry")} onRetry={retry} />}
+        />
         <p className="cb-muted text-[13px] leading-relaxed">{t("failedContact")}</p>
       </Land>
     );
@@ -113,8 +122,16 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
   const data = read.data;
   const drafting = hasDraft(draft);
   const create = data.canCreate ? (
-    <button type="button" className="m-btn m-btn-primary" onClick={() => { setSent(null); setComposing(true); }}>
-      <Plus size={15} aria-hidden="true" />{drafting ? t("continueDraft") : t("newCase")}
+    <button
+      type="button"
+      className="m-btn m-btn-primary"
+      onClick={() => {
+        setSent(null);
+        setComposing(true);
+      }}
+    >
+      <Plus size={15} aria-hidden="true" />
+      {drafting ? t("continueDraft") : t("newCase")}
     </button>
   ) : null;
   const openCase = data.items.find((c) => c.id === openId) ?? null;
@@ -128,14 +145,22 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
       <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
         <Land i={4} className="cb-pane min-w-0 p-5 max-sm:p-4" aria-labelledby={HEADING.cases}>
           {data.items.length === 0 ? (
-            <StatePanel kind="empty" headingId={HEADING.cases} focusableHeading title={t("noCasesTitle")}
-              description={data.canCreate ? t("noCasesBody") : t("noCasesCannotCreate")} actions={create ?? undefined} />
+            <StatePanel
+              kind="empty"
+              headingId={HEADING.cases}
+              focusableHeading
+              title={t("noCasesTitle")}
+              description={data.canCreate ? t("noCasesBody") : t("noCasesCannotCreate")}
+              actions={create ?? undefined}
+            />
           ) : (
             <div className="grid gap-3">
               <header className="flex flex-wrap items-center justify-between gap-3">
                 <div className="grid gap-0.5">
                   {/* tabIndex -1: focus moves here after a case is sent or the list is read again; it is not a tab stop */}
-                  <h2 id={HEADING.cases} tabIndex={-1} className="text-[15px] font-semibold">{t("casesTitle", { count: data.items.length })}</h2>
+                  <h2 id={HEADING.cases} tabIndex={-1} className="text-[15px] font-semibold">
+                    {t("casesTitle", { count: data.items.length })}
+                  </h2>
                   <Freshness at={data.refreshedAt} />
                 </div>
                 {create}
@@ -150,7 +175,17 @@ function Connected({ api }: Readonly<{ api: SupportApi }>) {
         </Land>
       </div>
       <CaseSheet item={openCase} contact={data.contact} onClose={closeCase} />
-      <CaseForm open={composing} draft={draft} onDraftChange={setDraft} contact={data.contact} onSubmit={api.create} onCreated={onCreated} onAccessLost={onAccessLost} onClose={closeForm} returnFocusTo={returnFocusTo} />
+      <CaseForm
+        open={composing}
+        draft={draft}
+        onDraftChange={setDraft}
+        contact={data.contact}
+        onSubmit={api.create}
+        onCreated={onCreated}
+        onAccessLost={onAccessLost}
+        onClose={closeForm}
+        returnFocusTo={returnFocusTo}
+      />
     </div>
   );
 }
@@ -167,7 +202,12 @@ function Figures({ items, contact }: Readonly<{ items: readonly SupportCase[]; c
     { id: "withMelp", label: t("figure_withMelp"), meta: t("figure_withMelpMeta"), value: totals.withMelp },
     { id: "waiting", label: t("figure_waiting"), meta: t("figure_waitingMeta"), value: totals.waiting },
     { id: "done", label: t("figure_done"), meta: t("figure_doneMeta", { total: items.length }), value: totals.done },
-    { id: "firstReply", label: t("figure_firstReply"), meta: contact.firstReplyHours === null ? t("firstReplyNone") : t("figure_firstReplyMeta"), value: contact.firstReplyHours },
+    {
+      id: "firstReply",
+      label: t("figure_firstReply"),
+      meta: contact.firstReplyHours === null ? t("firstReplyNone") : t("figure_firstReplyMeta"),
+      value: contact.firstReplyHours,
+    },
   ];
   return (
     <section aria-label={t("figuresLabel")} className="grid grid-cols-2 gap-4 max-sm:gap-2.5 xl:grid-cols-4">
@@ -180,10 +220,15 @@ function Figures({ items, contact }: Readonly<{ items: readonly SupportCase[]; c
           transition={{ duration: 0.9, ease: EXPO, delay: 0.1 + i * 0.07 }}
         >
           <p className="cb-muted text-[12.5px] font-semibold">{f.label}</p>
-          <p className="text-[26px] font-semibold leading-[1.1] tracking-tight max-sm:text-[22px]">
-            {f.value === null
-              ? <><span aria-hidden="true">–</span><span className="sr-only">{t("figureUnavailable")}</span></>
-              : <Count value={f.value} format={format} duration={1.1} delay={0.3} />}
+          <p className="text-[26px] leading-[1.1] font-semibold tracking-tight max-sm:text-[22px]">
+            {f.value === null ? (
+              <>
+                <span aria-hidden="true">–</span>
+                <span className="sr-only">{t("figureUnavailable")}</span>
+              </>
+            ) : (
+              <Count value={f.value} format={format} duration={1.1} delay={0.3} />
+            )}
           </p>
           <p className="cb-faint text-[12.5px] leading-snug">{f.meta}</p>
         </motion.div>

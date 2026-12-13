@@ -6,7 +6,13 @@ import type { Fmt, Web3Liquidity } from "../types";
 import { Tile } from "./tile";
 
 /** Liquidity-pool price range with a live price marker. */
-export function LiquidityTile({ lp, fmt, accent, accent2, reduced }: Readonly<{ lp: Web3Liquidity; fmt: Fmt; accent: string; accent2: string; reduced: boolean }>) {
+export function LiquidityTile({
+  lp,
+  fmt,
+  accent,
+  accent2,
+  reduced,
+}: Readonly<{ lp: Web3Liquidity; fmt: Fmt; accent: string; accent2: string; reduced: boolean }>) {
   const [price, setPrice] = useState(lp.price);
   useEffect(() => {
     if (reduced) return;
@@ -24,7 +30,10 @@ export function LiquidityTile({ lp, fmt, accent, accent2, reduced }: Readonly<{ 
       title={`${lp.pair} · ${lp.fee}`}
       className="lg:col-start-3 lg:row-start-3"
       action={
-        <span className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold" style={{ background: `color-mix(in oklch, ${tone} 18%, transparent)`, color: tone }}>
+        <span
+          className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
+          style={{ background: `color-mix(in oklch, ${tone} 18%, transparent)`, color: tone }}
+        >
           {inRange ? "In range" : "Out of range"}
         </span>
       }
@@ -32,7 +41,11 @@ export function LiquidityTile({ lp, fmt, accent, accent2, reduced }: Readonly<{ 
       <p className="font-mono text-[22px] font-semibold tabular-nums">{fmt.usd(price, 2)}</p>
       <p className="font-mono text-[11px] text-muted-foreground">current price</p>
 
-      <div className="relative mt-6 h-10" role="img" aria-label={`Range ${fmt.usd(lp.min)} to ${fmt.usd(lp.max)}, price ${fmt.usd(price, 2)}`}>
+      <div
+        className="relative mt-6 h-10"
+        role="img"
+        aria-label={`Range ${fmt.usd(lp.min)} to ${fmt.usd(lp.max)}, price ${fmt.usd(price, 2)}`}
+      >
         <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-muted" />
         <div
           className="absolute top-1/2 h-10 -translate-y-1/2 rounded-[10px]"
@@ -48,12 +61,12 @@ export function LiquidityTile({ lp, fmt, accent, accent2, reduced }: Readonly<{ 
           style={{ left: `${Math.max(2, Math.min(98, pos(price)))}%`, transition: `left 900ms ${EASE}` }}
         />
       </div>
-      <div className="mt-2 flex justify-between font-mono text-[11px] tabular-nums text-muted-foreground">
+      <div className="mt-2 flex justify-between font-mono text-[11px] text-muted-foreground tabular-nums">
         <span style={{ marginLeft: `${pos(lp.min) - 6}%` }}>{fmt.num(lp.min)}</span>
         <span style={{ marginRight: `${100 - pos(lp.max) - 6}%` }}>{fmt.num(lp.max)}</span>
       </div>
       <p className="mt-auto pt-4 text-[12px] text-muted-foreground">
-        Fees earned <span className="font-mono font-semibold tabular-nums text-foreground">{fmt.usd(lp.fees, 2)}</span>
+        Fees earned <span className="font-mono font-semibold text-foreground tabular-nums">{fmt.usd(lp.fees, 2)}</span>
       </p>
     </Tile>
   );

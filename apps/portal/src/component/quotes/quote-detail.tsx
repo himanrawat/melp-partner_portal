@@ -50,7 +50,20 @@ function controlShown(quote: QuoteDetail, action: DetailAction): boolean {
   }
 }
 
-export function QuoteDetailView({ quote, busy, problem, stale, checking, onRefresh, onBack, onReply, onWithdraw, onRetryDocument, replyDraft, onReplyDraft }: DetailProps) {
+export function QuoteDetailView({
+  quote,
+  busy,
+  problem,
+  stale,
+  checking,
+  onRefresh,
+  onBack,
+  onReply,
+  onWithdraw,
+  onRetryDocument,
+  replyDraft,
+  onReplyDraft,
+}: DetailProps) {
   const t = useTranslations("Quotes");
   const fmt = useDateFormat();
   const [replySent, setReplySent] = useState(false);
@@ -93,21 +106,50 @@ export function QuoteDetailView({ quote, busy, problem, stale, checking, onRefre
       <BackButton onBack={onBack} />
       {stale && <StaleNote onRefresh={onRefresh} />}
       {orphan && <Problem failure={orphan} change />}
-      <Land immediate className="cb-pane grid gap-3 p-5 sm:p-6" aria-labelledby={DETAIL_HEADING} aria-busy={checking || undefined}>
+      <Land
+        immediate
+        className="cb-pane grid gap-3 p-5 sm:p-6"
+        aria-labelledby={DETAIL_HEADING}
+        aria-busy={checking || undefined}
+      >
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid min-w-0 gap-1">
-            <p className="cb-faint text-[12px] font-semibold" dir="auto">{quote.reference}</p>
+            <p className="cb-faint text-[12px] font-semibold" dir="auto">
+              {quote.reference}
+            </p>
             {/* tabIndex -1: focus moves here when the quote opens; it is not a tab stop */}
-            <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[20px] font-semibold tracking-[-0.02em]" dir="auto">{quote.customer}</h2>
-            <p className="cb-muted text-[12.5px]">{t("requestedBy", { name: quote.requestedBy, time: fmt.moment(quote.requestedAt) })}</p>
+            <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[20px] font-semibold tracking-[-0.02em]" dir="auto">
+              {quote.customer}
+            </h2>
+            <p className="cb-muted text-[12.5px]">
+              {t("requestedBy", { name: quote.requestedBy, time: fmt.moment(quote.requestedAt) })}
+            </p>
           </div>
           <StatusBadge status={quote.status} />
         </header>
         <DecisionNote quote={quote} />
         <NextStep quote={quote} />
-        {quote.actions.reply && <ReplyForm busy={busy === "reply"} blocked={blocked} failure={problemFor("reply")} note={replyDraft} onNote={onReplyDraft} onSend={reply} />}
-        <p role="status" className="sr-only">{replySent ? t("replySent") : ""}</p>
-        <Progress quote={quote} busy={busy === "retryDocument"} blocked={blocked} stale={unconfirmed} failure={problemFor("retryDocument")} onRetryDocument={idle(onRetryDocument)} />
+        {quote.actions.reply && (
+          <ReplyForm
+            busy={busy === "reply"}
+            blocked={blocked}
+            failure={problemFor("reply")}
+            note={replyDraft}
+            onNote={onReplyDraft}
+            onSend={reply}
+          />
+        )}
+        <p role="status" className="sr-only">
+          {replySent ? t("replySent") : ""}
+        </p>
+        <Progress
+          quote={quote}
+          busy={busy === "retryDocument"}
+          blocked={blocked}
+          stale={unconfirmed}
+          failure={problemFor("retryDocument")}
+          onRetryDocument={idle(onRetryDocument)}
+        />
       </Land>
 
       <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -117,7 +159,14 @@ export function QuoteDetailView({ quote, busy, problem, stale, checking, onRefre
         </div>
         <div className="grid gap-4 max-sm:gap-3">
           <Details quote={quote} />
-          {quote.actions.withdraw && <Withdraw busy={busy === "withdraw"} blocked={blocked} failure={problemFor("withdraw")} onWithdraw={idle(onWithdraw)} />}
+          {quote.actions.withdraw && (
+            <Withdraw
+              busy={busy === "withdraw"}
+              blocked={blocked}
+              failure={problemFor("withdraw")}
+              onWithdraw={idle(onWithdraw)}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -133,7 +182,8 @@ function StaleNote({ onRefresh }: Readonly<{ onRefresh: () => void }>) {
       <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
       <span className="min-w-0 flex-1">{t("staleDetail")}</span>
       <button type="button" className="m-btn w-fit" onClick={onRefresh}>
-        <RotateCw size={14} aria-hidden="true" />{tCommon("retry")}
+        <RotateCw size={14} aria-hidden="true" />
+        {tCommon("retry")}
       </button>
     </div>
   );
@@ -145,13 +195,22 @@ function DecisionNote({ quote }: Readonly<{ quote: QuoteDetail }>) {
   const fmt = useDateFormat();
   const { decision } = quote;
   if (decision.state === "failed") {
-    return <p className="m-alert text-[13px]" data-tone="error"><CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" /><span>{t("decisionFailedNote")}</span></p>;
+    return (
+      <p className="m-alert text-[13px]" data-tone="error">
+        <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
+        <span>{t("decisionFailedNote")}</span>
+      </p>
+    );
   }
   if (decision.state !== "changes_requested" && decision.state !== "rejected") return null;
   return (
     <div className="grid gap-1 rounded-2xl bg-(--cb-surface-2) p-3.5 text-[13px]">
-      <p className="font-semibold">{t(`reasonTitle_${decision.state}`, { name: decision.by, time: fmt.moment(decision.at) })}</p>
-      <p className="cb-muted whitespace-pre-line" dir="auto">{decision.reason}</p>
+      <p className="font-semibold">
+        {t(`reasonTitle_${decision.state}`, { name: decision.by, time: fmt.moment(decision.at) })}
+      </p>
+      <p className="cb-muted whitespace-pre-line" dir="auto">
+        {decision.reason}
+      </p>
     </div>
   );
 }
@@ -161,10 +220,20 @@ function NextStep({ quote }: Readonly<{ quote: QuoteDetail }>) {
   const t = useTranslations("Quotes");
   const next = nextAction(quote);
   if (next === "none") return null;
-  return <p className="text-[13px]"><span className="font-semibold">{t("nextLabel")}</span> {t(`next_${next}`)}</p>;
+  return (
+    <p className="text-[13px]">
+      <span className="font-semibold">{t("nextLabel")}</span> {t(`next_${next}`)}
+    </p>
+  );
 }
 
-const STEP_ICON: Readonly<Record<StepState, typeof Check>> = { done: Check, current: Clock3, waiting: Minus, blocked: X, stopped: Minus };
+const STEP_ICON: Readonly<Record<StepState, typeof Check>> = {
+  done: Check,
+  current: Clock3,
+  waiting: Minus,
+  blocked: X,
+  stopped: Minus,
+};
 
 type ProgressProps = Readonly<{
   quote: QuoteDetail;
@@ -183,10 +252,22 @@ function Progress({ quote, busy, blocked, stale, failure, onRetryDocument }: Pro
       <h3 className="text-[14px] font-semibold">{t("progressTitle")}</h3>
       <ol className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
         {progressSteps(quote).map((step) => (
-          <li key={step.id} className="grid content-start gap-1.5 rounded-2xl p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]">
+          <li
+            key={step.id}
+            className="grid content-start gap-1.5 rounded-2xl p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]"
+          >
             <StepHead step={step} />
             <StepDetail step={step} quote={quote} />
-            {step.id === "document" && <DocumentControl quote={quote} busy={busy} blocked={blocked} stale={stale} failure={failure} onRetry={onRetryDocument} />}
+            {step.id === "document" && (
+              <DocumentControl
+                quote={quote}
+                busy={busy}
+                blocked={blocked}
+                stale={stale}
+                failure={failure}
+                onRetry={onRetryDocument}
+              />
+            )}
           </li>
         ))}
       </ol>
@@ -197,11 +278,14 @@ function Progress({ quote, busy, blocked, stale, failure, onRetryDocument }: Pro
 function StepHead({ step }: Readonly<{ step: Step }>) {
   const t = useTranslations("Quotes");
   const Icon = STEP_ICON[step.state];
-  const mark = step.state === "done" ? "bg-(--cb-pill) text-(--cb-on-pill)" : "shadow-[inset_0_0_0_1.5px_var(--cb-line-2)]";
+  const mark =
+    step.state === "done" ? "bg-(--cb-pill) text-(--cb-on-pill)" : "shadow-[inset_0_0_0_1.5px_var(--cb-line-2)]";
   const blocked = step.state === "blocked" ? "text-(--m-red-700) shadow-[inset_0_0_0_1.5px_var(--m-red-700)]" : "";
   return (
     <p className="flex items-center gap-2 text-[13px] font-semibold">
-      <span className={`grid h-6 w-6 flex-none place-items-center rounded-full ${mark} ${blocked}`}><Icon size={13} strokeWidth={2} aria-hidden="true" /></span>
+      <span className={`grid h-6 w-6 flex-none place-items-center rounded-full ${mark} ${blocked}`}>
+        <Icon size={13} strokeWidth={2} aria-hidden="true" />
+      </span>
       {t(`step_${step.id}`)}
       <span className="sr-only">: {t(`stepState_${step.state}`)}</span>
     </p>
@@ -225,7 +309,11 @@ function StepDetail({ step, quote }: Readonly<{ step: Step; quote: QuoteDetail }
         return orderText(quote, t, fmt);
     }
   })();
-  return <p className="cb-muted text-[12.5px]" dir="auto">{text}</p>;
+  return (
+    <p className="cb-muted text-[12.5px]" dir="auto">
+      {text}
+    </p>
+  );
 }
 
 type T = ReturnType<typeof useTranslations<"Quotes">>;
@@ -235,7 +323,9 @@ function decisionText(quote: QuoteDetail, t: T, fmt: Fmt): string {
   const { decision } = quote;
   switch (decision.state) {
     case "waiting":
-      return decision.dueBy === null ? t("decision_waiting") : t("decision_waiting_due", { due: fmt.day(decision.dueBy) });
+      return decision.dueBy === null
+        ? t("decision_waiting")
+        : t("decision_waiting_due", { due: fmt.day(decision.dueBy) });
     case "failed":
       return t("decision_failed");
     default:
@@ -258,7 +348,14 @@ function orderText(quote: QuoteDetail, t: T, fmt: Fmt): string {
 }
 
 /** The quote document: a download once ready; when it failed, the request stays and Melp can be asked to make it again. */
-function DocumentControl({ quote, busy, blocked, stale, failure, onRetry }: Omit<ProgressProps, "onRetryDocument"> & Readonly<{ onRetry: () => void }>) {
+function DocumentControl({
+  quote,
+  busy,
+  blocked,
+  stale,
+  failure,
+  onRetry,
+}: Omit<ProgressProps, "onRetryDocument"> & Readonly<{ onRetry: () => void }>) {
   const t = useTranslations("Quotes");
   const { document: doc } = quote;
   // an out-of-date copy may link a document that was replaced or withdrawn
@@ -266,15 +363,24 @@ function DocumentControl({ quote, busy, blocked, stale, failure, onRetry }: Omit
   if (doc.state === "ready") {
     return (
       <a href={doc.url} target="_blank" rel="noopener noreferrer" className="m-btn mt-1 w-fit">
-        <Download size={14} aria-hidden="true" />{t("downloadDocument", { version: doc.version })}<span className="sr-only">{t("opensNewTab")}</span>
+        <Download size={14} aria-hidden="true" />
+        {t("downloadDocument", { version: doc.version })}
+        <span className="sr-only">{t("opensNewTab")}</span>
       </a>
     );
   }
   return (
     <>
       {quote.actions.retryDocument && (
-        <button type="button" className="m-btn mt-1 w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={blocked || undefined} aria-busy={busy || undefined} onClick={onRetry}>
-          <RotateCw size={14} aria-hidden="true" />{t(busy ? "retryingDocument" : "retryDocument")}
+        <button
+          type="button"
+          className="m-btn mt-1 w-fit aria-disabled:cursor-progress aria-disabled:opacity-60"
+          aria-disabled={blocked || undefined}
+          aria-busy={busy || undefined}
+          onClick={onRetry}
+        >
+          <RotateCw size={14} aria-hidden="true" />
+          {t(busy ? "retryingDocument" : "retryDocument")}
         </button>
       )}
       {failure && <Problem failure={failure} change />}
@@ -293,7 +399,9 @@ function Lines({ quote }: Readonly<{ quote: QuoteDetail }>) {
   return (
     <section className="cb-pane overflow-hidden" aria-labelledby="quote-lines">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-(--cb-line) px-5 py-3 max-sm:px-4">
-        <h3 id="quote-lines" className="text-[14px] font-semibold">{t("linesTitle")}</h3>
+        <h3 id="quote-lines" className="text-[14px] font-semibold">
+          {t("linesTitle")}
+        </h3>
         {!priced && <p className="cb-faint text-[12px]">{t("pricedOnApproval")}</p>}
       </div>
       <ScrollRegion labelledBy="quote-lines">
@@ -301,31 +409,69 @@ function Lines({ quote }: Readonly<{ quote: QuoteDetail }>) {
           <caption className="sr-only">{t("linesTitle")}</caption>
           <thead>
             <tr className="cb-muted bg-(--cb-surface-2) text-xs">
-              <th scope="col" className={`${th} ps-5 max-sm:ps-4`}>{t("colProduct")}</th>
-              <th scope="col" className={num}>{t("colQuantity")}</th>
-              <th scope="col" className={th}>{t("colTerm")}</th>
-              {priced && <th scope="col" className={num}>{t("colUnitPrice")}</th>}
-              {priced && <th scope="col" className={num}>{t("colDiscount")}</th>}
-              {priced && <th scope="col" className={`${num} pe-5`}>{t("colLineTotal")}</th>}
+              <th scope="col" className={`${th} ps-5 max-sm:ps-4`}>
+                {t("colProduct")}
+              </th>
+              <th scope="col" className={num}>
+                {t("colQuantity")}
+              </th>
+              <th scope="col" className={th}>
+                {t("colTerm")}
+              </th>
+              {priced && (
+                <th scope="col" className={num}>
+                  {t("colUnitPrice")}
+                </th>
+              )}
+              {priced && (
+                <th scope="col" className={num}>
+                  {t("colDiscount")}
+                </th>
+              )}
+              {priced && (
+                <th scope="col" className={`${num} pe-5`}>
+                  {t("colLineTotal")}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
             {quote.lines.map((line) => (
               <tr key={line.id} className="border-b border-(--cb-line) last:border-b-0">
-                <td className="py-2 ps-5 pe-3.5 font-semibold max-sm:ps-4" dir="auto">{line.product}</td>
+                <td className="py-2 ps-5 pe-3.5 font-semibold max-sm:ps-4" dir="auto">
+                  {line.product}
+                </td>
                 <td className="px-3.5 py-2 text-end tabular-nums">{line.quantity}</td>
-                <td className="cb-muted whitespace-nowrap px-3.5 py-2">{t("termMonths", { count: line.termMonths })}</td>
-                {priced && <td className="whitespace-nowrap px-3.5 py-2 text-end">{line.unitPrice && <Amount money={line.unitPrice} />}</td>}
-                {priced && <td className="whitespace-nowrap px-3.5 py-2 text-end tabular-nums">{line.discountBps !== null && <Discount bps={line.discountBps} />}</td>}
-                {priced && <td className="whitespace-nowrap py-2 ps-3.5 pe-5 text-end font-semibold">{line.total && <Amount money={line.total} />}</td>}
+                <td className="cb-muted px-3.5 py-2 whitespace-nowrap">
+                  {t("termMonths", { count: line.termMonths })}
+                </td>
+                {priced && (
+                  <td className="px-3.5 py-2 text-end whitespace-nowrap">
+                    {line.unitPrice && <Amount money={line.unitPrice} />}
+                  </td>
+                )}
+                {priced && (
+                  <td className="px-3.5 py-2 text-end whitespace-nowrap tabular-nums">
+                    {line.discountBps !== null && <Discount bps={line.discountBps} />}
+                  </td>
+                )}
+                {priced && (
+                  <td className="py-2 ps-3.5 pe-5 text-end font-semibold whitespace-nowrap">
+                    {line.total && <Amount money={line.total} />}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
           {priced && quote.total && (
             <tfoot>
               <tr className="border-t border-(--cb-line)">
-                <th scope="row" colSpan={5} className="py-2.5 ps-5 pe-3.5 text-end font-semibold max-sm:ps-4">{t("quoteTotal")}</th>
-                <td className="whitespace-nowrap py-2.5 ps-3.5 pe-5 text-end text-[14px] font-semibold"><Amount money={quote.total} /></td>
+                <th scope="row" colSpan={5} className="py-2.5 ps-5 pe-3.5 text-end font-semibold max-sm:ps-4">
+                  {t("quoteTotal")}
+                </th>
+                <td className="py-2.5 ps-3.5 pe-5 text-end text-[14px] font-semibold whitespace-nowrap">
+                  <Amount money={quote.total} />
+                </td>
               </tr>
             </tfoot>
           )}
@@ -346,14 +492,25 @@ function Details({ quote }: Readonly<{ quote: QuoteDetail }>) {
   const fmt = useDateFormat();
   return (
     <section className="cb-pane grid gap-1 p-5" aria-labelledby="quote-details">
-      <h3 id="quote-details" className="mb-1 text-[14px] font-semibold">{t("detailsTitle")}</h3>
+      <h3 id="quote-details" className="mb-1 text-[14px] font-semibold">
+        {t("detailsTitle")}
+      </h3>
       <dl>
         <Fact label={t("field_startOn")}>{fmt.calendarDay(quote.startOn)}</Fact>
-        <Fact label={t("field_validUntil")}>{quote.validUntil === null ? t("afterApproval") : fmt.calendarDay(quote.validUntil)}</Fact>
+        <Fact label={t("field_validUntil")}>
+          {quote.validUntil === null ? t("afterApproval") : fmt.calendarDay(quote.validUntil)}
+        </Fact>
         <Fact label={t("field_deal")}>
-          {quote.dealId === null
-            ? t("notLinked")
-            : <Link href={{ pathname: "/deals", query: { deal: quote.dealId } }} className="underline underline-offset-[3px]">{t("openDeal")}</Link>}
+          {quote.dealId === null ? (
+            t("notLinked")
+          ) : (
+            <Link
+              href={{ pathname: "/deals", query: { deal: quote.dealId } }}
+              className="underline underline-offset-[3px]"
+            >
+              {t("openDeal")}
+            </Link>
+          )}
         </Fact>
         <Fact label={t("field_note")}>{quote.note ?? t("notGiven")}</Fact>
       </dl>
@@ -367,19 +524,26 @@ function ActivityCard({ quote }: Readonly<{ quote: QuoteDetail }>) {
   return (
     <section className="cb-pane grid gap-2 p-5" aria-labelledby={ACTIVITY_HEADING}>
       {/* tabIndex -1: focus moves here after a reply is sent; it is not a tab stop */}
-      <h3 id={ACTIVITY_HEADING} tabIndex={-1} className="text-[14px] font-semibold">{t("activityTitle")}</h3>
-      {quote.activity.length === 0
-        ? <p className="cb-muted text-[13px]">{t("noActivity")}</p>
-        : (
-          <ol className="grid gap-3">
-            {quote.activity.map((a) => (
-              <li key={a.id} className="grid gap-0.5 border-s-2 border-(--cb-line) ps-3 text-[13px]">
-                <p className="cb-faint text-[12px]"><span dir="auto">{a.who}</span> · {t(`actor_${a.actor}`)} · <time dateTime={a.at}>{fmt.moment(a.at)}</time></p>
-                <p className="whitespace-pre-line" dir="auto">{a.text}</p>
-              </li>
-            ))}
-          </ol>
-        )}
+      <h3 id={ACTIVITY_HEADING} tabIndex={-1} className="text-[14px] font-semibold">
+        {t("activityTitle")}
+      </h3>
+      {quote.activity.length === 0 ? (
+        <p className="cb-muted text-[13px]">{t("noActivity")}</p>
+      ) : (
+        <ol className="grid gap-3">
+          {quote.activity.map((a) => (
+            <li key={a.id} className="grid gap-0.5 border-s-2 border-(--cb-line) ps-3 text-[13px]">
+              <p className="cb-faint text-[12px]">
+                <span dir="auto">{a.who}</span> · {t(`actor_${a.actor}`)} ·{" "}
+                <time dateTime={a.at}>{fmt.moment(a.at)}</time>
+              </p>
+              <p className="whitespace-pre-line" dir="auto">
+                {a.text}
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }
@@ -417,9 +581,18 @@ function ReplyForm({ busy, blocked, failure, note, onNote, onSend }: ReplyFormPr
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-2 rounded-2xl p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]" aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`} className="text-[14px] font-semibold">{t("replyTitle")}</h3>
-      <label htmlFor={id} className="text-[13px] font-semibold">{t("replyLabel")}</label>
+    <form
+      onSubmit={(e) => void submit(e)}
+      noValidate
+      className="grid gap-2 rounded-2xl p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]"
+      aria-labelledby={`${id}-title`}
+    >
+      <h3 id={`${id}-title`} className="text-[14px] font-semibold">
+        {t("replyTitle")}
+      </h3>
+      <label htmlFor={id} className="text-[13px] font-semibold">
+        {t("replyLabel")}
+      </label>
       <textarea
         id={id}
         className="m-input h-auto min-h-24 py-3"
@@ -434,9 +607,18 @@ function ReplyForm({ busy, blocked, failure, note, onNote, onSend }: ReplyFormPr
           if (error) setError(null);
         }}
       />
-      {error && <span id={errorId} className="text-[12px] font-semibold text-(--m-red-700)">{t(error === "required" ? "errorRequired" : "errorInvalid_note")}</span>}
+      {error && (
+        <span id={errorId} className="text-[12px] font-semibold text-(--m-red-700)">
+          {t(error === "required" ? "errorRequired" : "errorInvalid_note")}
+        </span>
+      )}
       {failure && <Problem failure={failure} kept="keptValues" change />}
-      <button type="submit" className="m-btn m-btn-primary w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={blocked || undefined} aria-busy={busy || undefined}>
+      <button
+        type="submit"
+        className="m-btn m-btn-primary w-fit aria-disabled:cursor-progress aria-disabled:opacity-60"
+        aria-disabled={blocked || undefined}
+        aria-busy={busy || undefined}
+      >
         {t(busy ? "replySending" : "replySubmit")}
       </button>
     </form>
@@ -444,7 +626,12 @@ function ReplyForm({ busy, blocked, failure, note, onNote, onSend }: ReplyFormPr
 }
 
 /** Withdrawing asks once more in place, so a single press never ends a request. */
-function Withdraw({ busy, blocked, failure, onWithdraw }: Readonly<{ busy: boolean; blocked: boolean; failure: FailureKey | null; onWithdraw: () => void }>) {
+function Withdraw({
+  busy,
+  blocked,
+  failure,
+  onWithdraw,
+}: Readonly<{ busy: boolean; blocked: boolean; failure: FailureKey | null; onWithdraw: () => void }>) {
   const t = useTranslations("Quotes");
   const [asking, setAsking] = useState(false);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -456,20 +643,40 @@ function Withdraw({ busy, blocked, failure, onWithdraw }: Readonly<{ busy: boole
   };
   return (
     <section className="cb-pane grid gap-2 p-5" aria-labelledby="quote-withdraw">
-      <h3 id="quote-withdraw" className="text-[14px] font-semibold">{t("withdrawTitle")}</h3>
+      <h3 id="quote-withdraw" className="text-[14px] font-semibold">
+        {t("withdrawTitle")}
+      </h3>
       <p className="cb-muted text-[12.5px] leading-relaxed">{t("withdrawBody")}</p>
-      {asking
-        ? (
-          <div className="flex flex-wrap gap-2">
-            {/* ink, not Melp Red: the reply stays the one primary action of the view */}
-            <button ref={confirmRef} type="button" className="m-btn m-btn-ink w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={blocked || undefined} aria-busy={busy || undefined} onClick={onWithdraw}>
-              {t(busy ? "withdrawing" : "withdrawConfirm")}
-            </button>
-            {/* the withdrawal cannot be called back once sent: Keep waits for its answer (stays focusable) */}
-            <button type="button" className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} onClick={() => { if (!busy) ask(false); }}>{t("withdrawKeep")}</button>
-          </div>
-        )
-        : <button ref={startRef} type="button" className="m-btn w-fit" onClick={() => ask(true)}>{t("withdraw")}</button>}
+      {asking ? (
+        <div className="flex flex-wrap gap-2">
+          {/* ink, not Melp Red: the reply stays the one primary action of the view */}
+          <button
+            ref={confirmRef}
+            type="button"
+            className="m-btn m-btn-ink w-fit aria-disabled:cursor-progress aria-disabled:opacity-60"
+            aria-disabled={blocked || undefined}
+            aria-busy={busy || undefined}
+            onClick={onWithdraw}
+          >
+            {t(busy ? "withdrawing" : "withdrawConfirm")}
+          </button>
+          {/* the withdrawal cannot be called back once sent: Keep waits for its answer (stays focusable) */}
+          <button
+            type="button"
+            className="m-btn w-fit aria-disabled:cursor-progress aria-disabled:opacity-60"
+            aria-disabled={busy || undefined}
+            onClick={() => {
+              if (!busy) ask(false);
+            }}
+          >
+            {t("withdrawKeep")}
+          </button>
+        </div>
+      ) : (
+        <button ref={startRef} type="button" className="m-btn w-fit" onClick={() => ask(true)}>
+          {t("withdraw")}
+        </button>
+      )}
       {failure && <Problem failure={failure} change />}
     </section>
   );

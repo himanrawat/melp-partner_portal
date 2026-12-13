@@ -4,7 +4,17 @@ import { HREF, MAX_NAV_TABS, SETTINGS_TABS, hasOnboarding, navFor, navTabsFor, s
 
 describe("navFor", () => {
   it("gives each role its own pages, Home first", () => {
-    expect(navFor("partner_admin")).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand", "affiliates", "team"]);
+    expect(navFor("partner_admin")).toEqual([
+      "home",
+      "deals",
+      "customers",
+      "quotes",
+      "earnings",
+      "enablement",
+      "brand",
+      "affiliates",
+      "team",
+    ]);
     expect(navFor("partner_sales")).toEqual(["home", "deals", "customers", "quotes", "enablement"]);
     expect(navFor("partner_finance")).toEqual(["home", "earnings", "enablement"]);
     expect(navFor("partner_marketing")).toEqual(["home", "enablement", "brand", "affiliates"]);
@@ -68,7 +78,16 @@ describe("navFor", () => {
   });
 
   it("hides the optional Team preview when its flag is off", () => {
-    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual(["home", "deals", "customers", "quotes", "earnings", "enablement", "brand", "affiliates"]);
+    expect(navFor("partner_admin", { teamPreviewEnabled: false })).toEqual([
+      "home",
+      "deals",
+      "customers",
+      "quotes",
+      "earnings",
+      "enablement",
+      "brand",
+      "affiliates",
+    ]);
     expect(navFor("partner_admin", { teamPreviewEnabled: true })).toContain("team");
   });
 });

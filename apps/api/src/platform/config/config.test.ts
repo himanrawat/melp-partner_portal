@@ -23,7 +23,12 @@ describe("loadConfig", () => {
         portalBaseDomain: null,
         staffApiToken: null,
       },
-      onboarding: { tracks: PartnerTrackSchema.options, agreementVersion: "1", agreementUrl: null, introVideoUrl: null },
+      onboarding: {
+        tracks: PartnerTrackSchema.options,
+        agreementVersion: "1",
+        agreementUrl: null,
+        introVideoUrl: null,
+      },
     });
   });
 
@@ -63,7 +68,10 @@ describe("loadConfig", () => {
   });
 
   it("reads the open partner tracks, refusing unknown ones", () => {
-    expect(loadConfig({ ...REQUIRED, ONBOARDING_TRACKS: "referral, reseller,referral" }).onboarding.tracks).toEqual(["referral", "reseller"]);
+    expect(loadConfig({ ...REQUIRED, ONBOARDING_TRACKS: "referral, reseller,referral" }).onboarding.tracks).toEqual([
+      "referral",
+      "reseller",
+    ]);
     expect(() => loadConfig({ ...REQUIRED, ONBOARDING_TRACKS: "referral,franchise" })).toThrow(/ONBOARDING_TRACKS/);
     expect(() => loadConfig({ ...REQUIRED, ONBOARDING_TRACKS: " , " })).toThrow(/ONBOARDING_TRACKS/);
   });

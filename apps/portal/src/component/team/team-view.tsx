@@ -13,7 +13,22 @@ import { AddMemberCard } from "./add-member-card";
 import { JoinRequestsCard, REQUESTS_HEADING_ID, acceptButtonId } from "./join-requests-card";
 import { MEMBERS_HEADING_ID, MembersCard } from "./members-card";
 import { teamApi, type TeamApi } from "./team-api";
-import { PARTNER_ROLES, adminNames, alreadyInvolved, canManage, failureKey, memberRows, savingMembers, withPending, withProblem, type FailureKey, type Me, type MemberRow, type PendingChange, type Problems } from "./team-model";
+import {
+  PARTNER_ROLES,
+  adminNames,
+  alreadyInvolved,
+  canManage,
+  failureKey,
+  memberRows,
+  savingMembers,
+  withPending,
+  withProblem,
+  type FailureKey,
+  type Me,
+  type MemberRow,
+  type PendingChange,
+  type Problems,
+} from "./team-model";
 
 /**
  * What the Team page shows. `ready` with `data: null` means there is no team
@@ -44,7 +59,9 @@ const PENDING_PREFIX = "pending-";
 
 /** Focus after a decided request leaves the list: the list's heading, or the members heading once it is empty. */
 function focusAfterDecision(remaining: number) {
-  requestAnimationFrame(() => document.getElementById(remaining > 0 ? REQUESTS_HEADING_ID : MEMBERS_HEADING_ID)?.focus());
+  requestAnimationFrame(() =>
+    document.getElementById(remaining > 0 ? REQUESTS_HEADING_ID : MEMBERS_HEADING_ID)?.focus(),
+  );
 }
 
 function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me: Me; api: TeamApi }>) {
@@ -133,7 +150,9 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
 
   return (
     <div className="@container">
-      <p role="status" className="sr-only">{notice}</p>
+      <p role="status" className="sr-only">
+        {notice}
+      </p>
       <div className="grid grid-cols-12 items-start gap-4 max-sm:gap-3">
         <div className="col-span-12 grid gap-4 max-sm:gap-3 @[1100px]:col-span-8">
           <JoinRequestsCard
@@ -144,11 +163,25 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
             onAccept={(request, role) => void decide(request, true, () => api.acceptJoin(request.id, role))}
             onDecline={(request) => void decide(request, false, () => api.declineJoin(request.id))}
           />
-          <MembersCard rows={rows} manage={manage} saving={savingMembers(pending)} problems={rowProblems} admins={admins} connected={team !== null} onRole={(row, role) => void changeRole(row, role)} />
+          <MembersCard
+            rows={rows}
+            manage={manage}
+            saving={savingMembers(pending)}
+            problems={rowProblems}
+            admins={admins}
+            connected={team !== null}
+            onRole={(row, role) => void changeRole(row, role)}
+          />
         </div>
         <div className="col-span-12 grid gap-4 max-sm:gap-3 @[1100px]:col-span-4">
           <SidePanel manage={manage} allowMembers={allowMembers} connected={team !== null} admins={admins}>
-            <AddMemberCard busy={adding} failure={addFailure} admins={admins} isTaken={(email) => alreadyInvolved(team, me, email)} onAdd={add} />
+            <AddMemberCard
+              busy={adding}
+              failure={addFailure}
+              admins={admins}
+              isTaken={(email) => alreadyInvolved(team, me, email)}
+              onAdd={add}
+            />
           </SidePanel>
           <RoleGuide />
           {confirmed !== null && <Freshness at={confirmed.refreshedAt} />}
@@ -158,7 +191,13 @@ function Team({ initial, me, api }: Readonly<{ initial: TeamResponse | null; me:
   );
 }
 
-type SidePanelProps = Readonly<{ manage: boolean; allowMembers: boolean; connected: boolean; admins: readonly string[]; children: ReactNode }>;
+type SidePanelProps = Readonly<{
+  manage: boolean;
+  allowMembers: boolean;
+  connected: boolean;
+  admins: readonly string[];
+  children: ReactNode;
+}>;
 
 /** The add-member form for an admin of an organization Melp allows members; otherwise who can add people. */
 function SidePanel({ manage, allowMembers, connected, admins, children }: SidePanelProps) {
@@ -180,7 +219,9 @@ function ReadOnlyNote({ admins }: Readonly<{ admins: readonly string[] }>) {
   return (
     <Land i={1} className="cb-pane p-5 text-[13px] leading-relaxed">
       <p className="font-semibold">{t("readOnlyTitle")}</p>
-      <p className="cb-muted mt-1">{admins.length > 0 ? t("whoCanAct", { names: list.format(admins) }) : t("whoCanActUnknown")}</p>
+      <p className="cb-muted mt-1">
+        {admins.length > 0 ? t("whoCanAct", { names: list.format(admins) }) : t("whoCanActUnknown")}
+      </p>
     </Land>
   );
 }
@@ -193,12 +234,16 @@ function RoleGuide() {
   const list = new Intl.ListFormat(useLocale(), { type: "conjunction" });
   return (
     <Land i={3} className="cb-pane p-5 max-sm:p-4" aria-labelledby="team-roles">
-      <h2 id="team-roles" className="text-[15px] font-semibold">{t("rolesTitle")}</h2>
+      <h2 id="team-roles" className="text-[15px] font-semibold">
+        {t("rolesTitle")}
+      </h2>
       <dl className="mt-1">
         {PARTNER_ROLES.map((role) => (
           <div key={role} className="border-t border-(--cb-line) py-2.5 text-[13px] first:border-t-0">
             <dt className="font-semibold">{tRoles(role)}</dt>
-            <dd className="cb-muted mt-0.5">{t("roleOpens", { pages: list.format(navFor(role).map((page) => tNav(page))) })}</dd>
+            <dd className="cb-muted mt-0.5">
+              {t("roleOpens", { pages: list.format(navFor(role).map((page) => tNav(page))) })}
+            </dd>
           </div>
         ))}
       </dl>
@@ -210,7 +255,11 @@ function RoleGuide() {
 function Freshness({ at }: Readonly<{ at: string }>) {
   const t = useTranslations("Team");
   const fmt = useDateFormat();
-  return <p className="cb-faint px-1 text-[12px]"><time dateTime={at}>{t("refreshed", { time: fmt.moment(at) })}</time></p>;
+  return (
+    <p className="cb-faint px-1 text-[12px]">
+      <time dateTime={at}>{t("refreshed", { time: fmt.moment(at) })}</time>
+    </p>
+  );
 }
 
 function Skeleton() {
@@ -220,7 +269,9 @@ function Skeleton() {
       <div className="grid grid-cols-12 gap-4 max-sm:gap-3" aria-hidden="true">
         <div className="cb-pane col-span-12 grid gap-3 p-5 @[1100px]:col-span-8">
           <div className="cb-well h-5 w-36 animate-pulse rounded-full" />
-          {["a", "b", "c"].map((k) => <div key={k} className="cb-well h-14 animate-pulse rounded-2xl" />)}
+          {["a", "b", "c"].map((k) => (
+            <div key={k} className="cb-well h-14 animate-pulse rounded-2xl" />
+          ))}
         </div>
         <div className="cb-pane cb-hatch col-span-12 h-64 rounded-[22px] @[1100px]:col-span-4" />
       </div>
@@ -236,14 +287,18 @@ function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: s
     <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5">
       <StatePanel
         kind="loadFailed"
-       
+
         live
         title={t("errorTitle")}
         description={t("errorBody")}
         actions={onRetry ? <RetryButton label={tCommon("retry")} onRetry={onRetry} /> : undefined}
-        detail={lastRefreshedAt === null
-          ? t("neverRefreshed")
-          : <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>}
+        detail={
+          lastRefreshedAt === null ? (
+            t("neverRefreshed")
+          ) : (
+            <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>
+          )
+        }
       />
     </Land>
   );

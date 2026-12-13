@@ -78,7 +78,9 @@ describe.skipIf(!url)("Drizzle: filtered vector search", () => {
         .limit(2);
       const statement = sent.at(-1)!;
       const plan = await tx.execute(
-        sql.raw(`EXPLAIN (ANALYZE, BUFFERS) ${statement.text.replace(/\$(\d+)/g, (_, i) => `'${String(statement.values[Number(i) - 1])}'`)}`),
+        sql.raw(
+          `EXPLAIN (ANALYZE, BUFFERS) ${statement.text.replace(/\$(\d+)/g, (_, i) => `'${String(statement.values[Number(i) - 1])}'`)}`,
+        ),
       );
       return { rows, plan: plan.rows.map((r) => Object.values(r)[0]).join("\n") };
     });

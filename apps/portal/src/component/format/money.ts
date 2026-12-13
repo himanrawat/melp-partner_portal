@@ -25,7 +25,12 @@ export function toDecimal(amountMinor: string, digits: number): string {
  */
 export function formatMoney(locale: string, money: Money | SignedMoney): string {
   const digits = minorDigits(money.currency);
-  const format = new Intl.NumberFormat(locale, { style: "currency", currency: money.currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const format = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: money.currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
   const negative = money.amountMinor.startsWith("-");
   const magnitude = toDecimal(negative ? money.amountMinor.slice(1) : money.amountMinor, digits);
   /*
@@ -43,6 +48,12 @@ export function formatMoney(locale: string, money: Money | SignedMoney): string 
  * JavaScript number, which is fine: the compact form is rounded on purpose.
  */
 export function formatMoneyCompact(locale: string, money: Money): string {
-  const format = new Intl.NumberFormat(locale, { style: "currency", currency: money.currency, notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 });
+  const format = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: money.currency,
+    notation: "compact",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  });
   return format.format(Number(toDecimal(money.amountMinor, minorDigits(money.currency))));
 }

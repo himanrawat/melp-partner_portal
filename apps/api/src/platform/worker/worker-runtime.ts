@@ -58,8 +58,18 @@ export class WorkerRuntime {
     signals.relayHeartbeat = Date.now();
     signals.repairHeartbeat = Date.now();
     this.loops.push(
-      this.loop("relay", config.relay.pollIntervalMs, () => relay.runOnce(), () => (signals.relayHeartbeat = Date.now())),
-      this.loop("repair", config.repair.intervalMs, () => repair.runOnce(), () => (signals.repairHeartbeat = Date.now())),
+      this.loop(
+        "relay",
+        config.relay.pollIntervalMs,
+        () => relay.runOnce(),
+        () => (signals.relayHeartbeat = Date.now()),
+      ),
+      this.loop(
+        "repair",
+        config.repair.intervalMs,
+        () => repair.runOnce(),
+        () => (signals.repairHeartbeat = Date.now()),
+      ),
     );
     consumers.start();
     this.server = createWorkerHealthServer({
@@ -138,7 +148,10 @@ export class WorkerRuntime {
     try {
       const policy = await evictionPolicy(producer);
       if (policy !== "noeviction") {
-        this.logger.warn({ msg: "Redis maxmemory-policy should be noeviction for BullMQ", policy: policy ?? "unknown" });
+        this.logger.warn({
+          msg: "Redis maxmemory-policy should be noeviction for BullMQ",
+          policy: policy ?? "unknown",
+        });
       }
     } catch (error) {
       this.logger.warn({ msg: "could not read the Redis eviction policy", errorType: errorType(error) });

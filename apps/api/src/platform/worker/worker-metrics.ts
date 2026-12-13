@@ -18,7 +18,10 @@ export function renderWorkerMetrics(progress: WorkerProgress): string {
     ["melp_outbox_repair_enqueued_total", progress.counters.repairEnqueued],
     ["melp_outbox_repair_errors_total", progress.counters.repairErrors],
     ["melp_worker_queue_unavailable", Object.values(progress.queues).filter((queue) => queue === "unavailable").length],
-    ["melp_worker_queue_failed_jobs", Object.values(progress.queues).reduce((sum, queue) => sum + (queue === "unavailable" ? 0 : queue.failed), 0)],
+    [
+      "melp_worker_queue_failed_jobs",
+      Object.values(progress.queues).reduce((sum, queue) => sum + (queue === "unavailable" ? 0 : queue.failed), 0),
+    ],
   ];
   return samples
     .filter((sample): sample is [string, number] => sample[1] !== null && Number.isFinite(sample[1]))

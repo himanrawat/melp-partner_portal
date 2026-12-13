@@ -64,7 +64,10 @@ export class OutboxRepair {
       (row) => !this.registry[outboxEventKey({ topic: row.topic, schemaVersion: row.schema_version })],
     ).length;
 
-    const pairs = await this.pairs(declared.map((d) => d.row.id), declared.map((d) => d.consumer));
+    const pairs = await this.pairs(
+      declared.map((d) => d.row.id),
+      declared.map((d) => d.consumer),
+    );
     const byEvent = new Map<string, PairRow[]>();
     for (const pair of pairs) byEvent.set(pair.id, [...(byEvent.get(pair.id) ?? []), pair]);
 

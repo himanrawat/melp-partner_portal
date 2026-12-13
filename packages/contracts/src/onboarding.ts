@@ -19,10 +19,14 @@ const Timestamp = z.iso.datetime({ offset: true });
 
 /** Melp's eight public partner tracks (docs/PRODUCT.md, four motions). Which are open comes from the API. */
 export const PartnerTrackSchema = z.enum([
-  "affiliate", "referral",
-  "reseller", "distributor", "service_provider",
+  "affiliate",
+  "referral",
+  "reseller",
+  "distributor",
+  "service_provider",
   "services_partner",
-  "technology_alliance", "platform_developer",
+  "technology_alliance",
+  "platform_developer",
 ]);
 export type PartnerTrack = z.infer<typeof PartnerTrackSchema>;
 
@@ -31,16 +35,39 @@ export type PartnerTrack = z.infer<typeof PartnerTrackSchema>;
  * applications started there and here share one vocabulary.
  */
 export const CountryRegionSchema = z.enum([
-  "india", "united-states", "canada", "united-kingdom", "europe",
-  "middle-east-africa", "asia-pacific", "latin-america", "other",
+  "india",
+  "united-states",
+  "canada",
+  "united-kingdom",
+  "europe",
+  "middle-east-africa",
+  "asia-pacific",
+  "latin-america",
+  "other",
 ]);
 export const CompanyVerticalSchema = z.enum([
-  "technology", "telecom", "it-services", "consulting", "education",
-  "healthcare", "financial-services", "manufacturing", "government", "other",
+  "technology",
+  "telecom",
+  "it-services",
+  "consulting",
+  "education",
+  "healthcare",
+  "financial-services",
+  "manufacturing",
+  "government",
+  "other",
 ]);
 export const CompanySizeSchema = z.enum(["1-10", "11-50", "51-200", "201-500", "501-1000", "1001-5000", "5001+"]);
 export const AudienceTypeSchema = z.enum(["smb", "enterprise", "it-leaders", "founders", "creators", "other"]);
-export const PromotionChannelSchema = z.enum(["website", "newsletter", "social", "community", "paid-campaigns", "events", "other"]);
+export const PromotionChannelSchema = z.enum([
+  "website",
+  "newsletter",
+  "social",
+  "community",
+  "paid-campaigns",
+  "events",
+  "other",
+]);
 
 /**
  * Longest answer kept: room for the free-text goals, while a draft or an
@@ -59,10 +86,14 @@ export const ContactAnswersSchema = z.object({
   lastName: Text,
   workEmail: z.email(),
   /** International format: "+", country code and number (ITU-T E.164 allows at most 15 digits). */
-  phone: z.string().trim().regex(/^\+\d[\d\s().-]*$/).refine((value) => {
-    const digits = value.replaceAll(/\D/g, "").length;
-    return digits >= PHONE_DIGITS.min && digits <= PHONE_DIGITS.max;
-  }),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+\d[\d\s().-]*$/)
+    .refine((value) => {
+      const digits = value.replaceAll(/\D/g, "").length;
+      return digits >= PHONE_DIGITS.min && digits <= PHONE_DIGITS.max;
+    }),
   jobTitle: Text,
 });
 
@@ -76,19 +107,25 @@ export const CompanyAnswersSchema = z.object({
 });
 
 /** Step 2. Audience and promotion channels are asked of affiliates only, as on melp.us; goals are optional. */
-export const PartnershipAnswersSchema = z.object({
-  track: PartnerTrackSchema,
-  audienceType: AudienceTypeSchema.nullable(),
-  promotionChannels: PromotionChannelSchema.nullable(),
-  goals: Text.nullable(),
-}).superRefine((answers, ctx) => {
-  // Affiliates answer both; every other track answers neither.
-  const affiliate = answers.track === "affiliate";
-  for (const key of ["audienceType", "promotionChannels"] as const) {
-    if (affiliate === (answers[key] !== null)) continue;
-    ctx.addIssue({ code: "custom", path: [key], message: affiliate ? "Required for affiliates" : "Asked of affiliates only" });
-  }
-});
+export const PartnershipAnswersSchema = z
+  .object({
+    track: PartnerTrackSchema,
+    audienceType: AudienceTypeSchema.nullable(),
+    promotionChannels: PromotionChannelSchema.nullable(),
+    goals: Text.nullable(),
+  })
+  .superRefine((answers, ctx) => {
+    // Affiliates answer both; every other track answers neither.
+    const affiliate = answers.track === "affiliate";
+    for (const key of ["audienceType", "promotionChannels"] as const) {
+      if (affiliate === (answers[key] !== null)) continue;
+      ctx.addIssue({
+        code: "custom",
+        path: [key],
+        message: affiliate ? "Required for affiliates" : "Asked of affiliates only",
+      });
+    }
+  });
 
 export const ApplicationAnswersSchema = z.object({
   contact: ContactAnswersSchema,
@@ -119,11 +156,35 @@ const Reviewer = z.string().min(1).nullable();
 export const ApplicationStateSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("not_started") }),
   z.object({ status: z.literal("draft"), draft: ApplicationDraftSchema, savedAt: Timestamp }),
-  z.object({ status: z.literal("submitted"), track: PartnerTrackSchema, answers: ApplicationAnswersSchema, submittedAt: Timestamp, reviewer: Reviewer, expectedBy: Timestamp.nullable() }),
+  z.object({
+    status: z.literal("submitted"),
+    track: PartnerTrackSchema,
+    answers: ApplicationAnswersSchema,
+    submittedAt: Timestamp,
+    reviewer: Reviewer,
+    expectedBy: Timestamp.nullable(),
+  }),
   /** Melp asked for changes: the partner edits the saved answers and submits again. */
-  z.object({ status: z.literal("changes_requested"), draft: ApplicationDraftSchema, note: z.string().min(1), reviewer: Reviewer, requestedAt: Timestamp }),
-  z.object({ status: z.literal("approved"), track: PartnerTrackSchema, answers: ApplicationAnswersSchema, decidedAt: Timestamp, reviewer: Reviewer }),
-  z.object({ status: z.literal("rejected"), track: PartnerTrackSchema, decidedAt: Timestamp, reason: z.string().min(1).nullable() }),
+  z.object({
+    status: z.literal("changes_requested"),
+    draft: ApplicationDraftSchema,
+    note: z.string().min(1),
+    reviewer: Reviewer,
+    requestedAt: Timestamp,
+  }),
+  z.object({
+    status: z.literal("approved"),
+    track: PartnerTrackSchema,
+    answers: ApplicationAnswersSchema,
+    decidedAt: Timestamp,
+    reviewer: Reviewer,
+  }),
+  z.object({
+    status: z.literal("rejected"),
+    track: PartnerTrackSchema,
+    decidedAt: Timestamp,
+    reason: z.string().min(1).nullable(),
+  }),
 ]);
 export type ApplicationState = z.infer<typeof ApplicationStateSchema>;
 
@@ -165,10 +226,13 @@ export const MaskedValueSchema = z.string().regex(/^[•*]{2,}\s?[0-9A-Za-z]{0,4
 
 /** Longest IBAN (ISO 13616) and the shortest account number accepted, after spaces and hyphens are removed. */
 const ACCOUNT_CHARS = { min: 4, max: 34 } as const;
-const Account = z.string().trim().refine((value) => {
-  const compact = value.replaceAll(/[\s-]/g, "");
-  return /^[A-Za-z0-9]+$/.test(compact) && compact.length >= ACCOUNT_CHARS.min && compact.length <= ACCOUNT_CHARS.max;
-});
+const Account = z
+  .string()
+  .trim()
+  .refine((value) => {
+    const compact = value.replaceAll(/[\s-]/g, "");
+    return /^[A-Za-z0-9]+$/.test(compact) && compact.length >= ACCOUNT_CHARS.min && compact.length <= ACCOUNT_CHARS.max;
+  });
 
 /** PUT /onboarding/payout: where Melp pays the partner. Melp verifies it. */
 export const PayoutDetailsSchema = z.object({

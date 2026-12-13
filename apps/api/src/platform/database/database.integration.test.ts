@@ -50,7 +50,9 @@ afterAll(async () => {
  */
 async function startupWith(setup: string, options: { inherit?: boolean } = {}): Promise<string> {
   const role = `api_check_${randomUUID().replaceAll("-", "").slice(0, 8)}`;
-  await db.owner.query(`CREATE ROLE ${role} LOGIN PASSWORD 'x' NOSUPERUSER ${options.inherit === false ? "NOINHERIT" : "INHERIT"}`);
+  await db.owner.query(
+    `CREATE ROLE ${role} LOGIN PASSWORD 'x' NOSUPERUSER ${options.inherit === false ? "NOINHERIT" : "INHERIT"}`,
+  );
   const helper = `${role}_helper`;
   try {
     await db.owner.query(setup.replaceAll("{role}", role).replaceAll("{helper}", helper));
@@ -130,7 +132,9 @@ describe("startup check", () => {
 
   it("refuses a login that owns a table in another schema", async () => {
     expect(
-      await startupWith("CREATE SCHEMA {role}_s AUTHORIZATION {role}; CREATE TABLE {role}_s.t (id int); ALTER TABLE {role}_s.t OWNER TO {role}"),
+      await startupWith(
+        "CREATE SCHEMA {role}_s AUTHORIZATION {role}; CREATE TABLE {role}_s.t (id int); ALTER TABLE {role}_s.t OWNER TO {role}",
+      ),
     ).toMatch(/owns tables/);
   });
 

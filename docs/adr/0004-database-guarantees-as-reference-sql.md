@@ -27,12 +27,12 @@ As this ADR planned, the acceptance tests now run against `packages/db`'s own Dr
 
 Codex CLI reviewed this code in read-only mode over four rounds (5 December 2026). Each finding was reproduced against the original schema before any change. The fixes were agreed with evidence first, then implemented, and the original attacks were rerun to confirm each one now fails:
 
-| Finding | Fix |
-| --- | --- |
-| A temporary table named `posting` could stand in for the real one in the balance check | `pg_temp` last on the search path; schema-qualified tables |
-| An empty journal committed | Balance check also fires for new journals |
-| A version could be inserted already approved and backdated | Versions start as drafts; the database sets the approval time with `clock_timestamp()` |
-| A submitted version could return to draft and be edited | `in_review → rejected` is final; changes go into a new draft |
-| The API could claim to be the posting service | Separate `melp_ledger` login; the API has no ledger write grants |
-| Organizations were visible across partners | RLS on `organization` |
-| Logs could contain tokens and secrets | Route template only; no message or stack outside development; allow-listed error types |
+| Finding                                                                                | Fix                                                                                    |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| A temporary table named `posting` could stand in for the real one in the balance check | `pg_temp` last on the search path; schema-qualified tables                             |
+| An empty journal committed                                                             | Balance check also fires for new journals                                              |
+| A version could be inserted already approved and backdated                             | Versions start as drafts; the database sets the approval time with `clock_timestamp()` |
+| A submitted version could return to draft and be edited                                | `in_review → rejected` is final; changes go into a new draft                           |
+| The API could claim to be the posting service                                          | Separate `melp_ledger` login; the API has no ledger write grants                       |
+| Organizations were visible across partners                                             | RLS on `organization`                                                                  |
+| Logs could contain tokens and secrets                                                  | Route template only; no message or stack outside development; allow-listed error types |

@@ -104,7 +104,11 @@ function Connected({ api }: Readonly<{ api: EarningsApi }>) {
 }
 
 /** Access ended part way: why, that nothing is shown, and Try again. Its heading takes focus, as the section that had it is gone. */
-function AccessLost({ loss, checking, onRetry }: Readonly<{ loss: AccessLoss; checking: boolean; onRetry: () => void }>) {
+function AccessLost({
+  loss,
+  checking,
+  onRetry,
+}: Readonly<{ loss: AccessLoss; checking: boolean; onRetry: () => void }>) {
   const t = useTranslations("Earnings");
   const tCommon = useTranslations("Common");
   useEffect(() => {
@@ -113,9 +117,17 @@ function AccessLost({ loss, checking, onRetry }: Readonly<{ loss: AccessLoss; ch
   return (
     <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5" aria-labelledby={HEADING.lost}>
       {/* focus moves to the heading when the sections are removed */}
-      <StatePanel kind="noAccess" live headingId={HEADING.lost} focusableHeading title={t("lostTitle")}
+      <StatePanel
+        kind="noAccess"
+        live
+        headingId={HEADING.lost}
+        focusableHeading
+        title={t("lostTitle")}
         description={`${t(loss)} ${t("noAmountShown")}`}
-        actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} busy={checking} busyLabel={t("checkingAccess")} />} />
+        actions={
+          <RetryButton label={tCommon("retry")} onRetry={onRetry} busy={checking} busyLabel={t("checkingAccess")} />
+        }
+      />
     </Land>
   );
 }
@@ -132,16 +144,25 @@ function NotConnected({ payoutReminder }: Readonly<{ payoutReminder: "deferred" 
   const stages = ["accrued", "eligible", "held", "paid"] as const;
   const action = payoutReminder && (
     <Link href={PAYOUT_DETAILS_HREF} className="m-btn m-btn-ink">
-      {tOnboarding(`homePayout_${payoutReminder}`)}<ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+      {tOnboarding(`homePayout_${payoutReminder}`)}
+      <ChevronRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
     </Link>
   );
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-10 py-6">
       <Land i={1} aria-labelledby={HEADING.totals}>
-        <StatePanel kind="empty" headingId={HEADING.totals} title={t("noneTitle")} description={t("notConnectedBody")} actions={action || undefined} />
+        <StatePanel
+          kind="empty"
+          headingId={HEADING.totals}
+          title={t("noneTitle")}
+          description={t("notConnectedBody")}
+          actions={action || undefined}
+        />
       </Land>
       <Land i={2} className="grid gap-3" aria-labelledby={EXPLAINER_ID}>
-        <h2 id={EXPLAINER_ID} className="text-[15px] font-semibold">{t("notConnectedTitle")}</h2>
+        <h2 id={EXPLAINER_ID} className="text-[15px] font-semibold">
+          {t("notConnectedTitle")}
+        </h2>
         <p className="cb-muted text-[13px] leading-relaxed">{t("howAccrues")}</p>
         <dl className="grid gap-2 sm:grid-cols-2">
           {stages.map((status) => (

@@ -5,7 +5,9 @@ import { useFinance } from "../context";
 import { ACCENT, T3 } from "../lib";
 import { FinanceCard, Tween } from "./primitives";
 
-const CHART_H = 160, PAD_B = 18, BAR_W = 22;
+const CHART_H = 160,
+  PAD_B = 18,
+  BAR_W = 22;
 /* Tooltip split of each day's volume into bought and sold. */
 const BOUGHT_SHARE = 0.64;
 
@@ -36,7 +38,9 @@ function Columns({ width: W }: Readonly<{ width: number }>) {
   const max = Math.max(5, Math.ceil(Math.max(...values, 0)));
   const gap = (W - 24 - BAR_W * values.length) / Math.max(1, values.length - 1);
   const Y = (x: number) => (CHART_H - PAD_B) * (1 - x / max);
-  const labels = [0, Math.round(max / 2 / 2) * 2, Math.floor((max - 1) / 2) * 2].filter((v, i, a) => a.indexOf(v) === i);
+  const labels = [0, Math.round(max / 2 / 2) * 2, Math.floor((max - 1) / 2) * 2].filter(
+    (v, i, a) => a.indexOf(v) === i,
+  );
   return (
     <svg width={W} height={CHART_H} style={{ position: "absolute", left: 18, bottom: 14 }} aria-hidden="true">
       {labels.map((t) => (
@@ -50,7 +54,14 @@ function Columns({ width: W }: Readonly<{ width: number }>) {
         const day = days[i] ?? "";
         return (
           <g key={day || i}>
-            <rect x={left} y={Y(max)} width={BAR_W} height={CHART_H - PAD_B - Y(max)} rx={BAR_W / 2} fill="rgba(0,0,0,.28)" />
+            <rect
+              x={left}
+              y={Y(max)}
+              width={BAR_W}
+              height={CHART_H - PAD_B - Y(max)}
+              rx={BAR_W / 2}
+              fill="rgba(0,0,0,.28)"
+            />
             <rect
               x={left}
               y={grown ? Y(x) : CHART_H - PAD_B}
@@ -60,7 +71,14 @@ function Columns({ width: W }: Readonly<{ width: number }>) {
               fill={today ? ACCENT : "#fff"}
               style={{ transition: `y .8s var(--ease) ${i * 70}ms, height .8s var(--ease) ${i * 70}ms` }}
             />
-            <text x={left + BAR_W / 2} y={CHART_H - 3} textAnchor="middle" fontSize="10" fill={today ? "#fff" : T3} fontFamily="Geist Mono">
+            <text
+              x={left + BAR_W / 2}
+              y={CHART_H - 3}
+              textAnchor="middle"
+              fontSize="10"
+              fill={today ? "#fff" : T3}
+              fontFamily="Geist Mono"
+            >
               {day}
             </text>
             <rect

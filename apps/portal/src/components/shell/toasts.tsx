@@ -21,7 +21,11 @@ export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="pointer-events-none fixed inset-x-3 bottom-23 z-90 grid justify-items-center gap-2 lg:bottom-4.5" role="status" aria-live="polite">
+      <div
+        className="pointer-events-none fixed inset-x-3 bottom-23 z-90 grid justify-items-center gap-2 lg:bottom-4.5"
+        role="status"
+        aria-live="polite"
+      >
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
@@ -34,7 +38,11 @@ export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
               transition={{ duration: 0.45, ease: CALM }}
             >
               <span className="grid h-6.5 w-6.5 flex-none place-items-center rounded-full bg-(--m-on-ink) text-(--m-ink)">
-                {t.tone === "error" ? <CircleAlert size={15} strokeWidth={2.2} aria-hidden="true" /> : <Check size={14} strokeWidth={2.4} aria-hidden="true" />}
+                {t.tone === "error" ? (
+                  <CircleAlert size={15} strokeWidth={2.2} aria-hidden="true" />
+                ) : (
+                  <Check size={14} strokeWidth={2.4} aria-hidden="true" />
+                )}
               </span>
               {t.text}
             </motion.div>

@@ -41,7 +41,10 @@ const EnvSchema = z.object({
    * cookie is then shared across its subdomains and each one is a trusted
    * portal origin. Unset (local development): the portal has one address.
    */
-  PORTAL_BASE_DOMAIN: z.string().regex(/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, "a lower-case domain such as melppartner.com").optional(),
+  PORTAL_BASE_DOMAIN: z
+    .string()
+    .regex(/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, "a lower-case domain such as melppartner.com")
+    .optional(),
   /** This API's public base URL, used by Better Auth for its routes and cookies. */
   API_PUBLIC_URL: z.string().url().optional(),
   /**
@@ -56,7 +59,12 @@ const EnvSchema = z.object({
    */
   ONBOARDING_TRACKS: z
     .string()
-    .transform((value) => value.split(",").map((track) => track.trim()).filter((track) => track !== ""))
+    .transform((value) =>
+      value
+        .split(",")
+        .map((track) => track.trim())
+        .filter((track) => track !== ""),
+    )
     .pipe(z.array(PartnerTrackSchema).min(1))
     .optional(),
   /** The partner agreement version partners accept (ADR 0013); change it when the agreement changes. */

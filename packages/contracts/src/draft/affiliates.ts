@@ -58,22 +58,24 @@ export const AttributionPolicySchema = z.strictObject({
 export type AttributionPolicy = z.infer<typeof AttributionPolicySchema>;
 
 /** Counts only: never who clicked or signed up. */
-export const LinkPerformanceSchema = z.discriminatedUnion("state", [
-  /** No attribution data collected yet for this link. */
-  z.strictObject({ state: z.literal("pending") }),
-  z.strictObject({
-    state: z.literal("ready"),
-    clicks: z.int().min(0),
-    signUps: z.int().min(0),
-    /** Sign-ups that became paying customers and reach Earnings. */
-    conversions: z.int().min(0),
-    refreshedAt: Timestamp,
-  }),
-  /** Attribution could not be computed; Melp is retrying. No figure is shown. */
-  z.strictObject({ state: z.literal("failed") }),
-]).refine((p) => p.state !== "ready" || (p.signUps <= p.clicks && p.conversions <= p.signUps), {
-  message: "each stage counts no more than the one before",
-});
+export const LinkPerformanceSchema = z
+  .discriminatedUnion("state", [
+    /** No attribution data collected yet for this link. */
+    z.strictObject({ state: z.literal("pending") }),
+    z.strictObject({
+      state: z.literal("ready"),
+      clicks: z.int().min(0),
+      signUps: z.int().min(0),
+      /** Sign-ups that became paying customers and reach Earnings. */
+      conversions: z.int().min(0),
+      refreshedAt: Timestamp,
+    }),
+    /** Attribution could not be computed; Melp is retrying. No figure is shown. */
+    z.strictObject({ state: z.literal("failed") }),
+  ])
+  .refine((p) => p.state !== "ready" || (p.signUps <= p.clicks && p.conversions <= p.signUps), {
+    message: "each stage counts no more than the one before",
+  });
 export type LinkPerformance = z.infer<typeof LinkPerformanceSchema>;
 
 export const AffiliateLinkStatusSchema = z.enum(["active", "paused"]);
@@ -82,7 +84,10 @@ export type AffiliateLinkStatus = z.infer<typeof AffiliateLinkStatusSchema>;
 export const AffiliateLinkSchema = z.strictObject({
   id: z.uuid(),
   /** The partner's own name for the link, e.g. the campaign it is for. */
-  name: z.string().min(1).refine((text) => characterCount(text) <= NAME_MAX, { message: `at most ${NAME_MAX} characters` }),
+  name: z
+    .string()
+    .min(1)
+    .refine((text) => characterCount(text) <= NAME_MAX, { message: `at most ${NAME_MAX} characters` }),
   destination: AffiliateDestinationSchema,
   /** The tracking link to share; HTTPS only. */
   url: HttpsUrl,
@@ -94,20 +99,23 @@ export const AffiliateLinkSchema = z.strictObject({
 export type AffiliateLink = z.infer<typeof AffiliateLinkSchema>;
 
 /** GET /affiliate-links — eligibility, the organization's links and what a new link can point to. */
-export const AffiliateLinksResponseSchema = z.strictObject({
-  eligibility: AffiliateEligibilitySchema,
-  /** The API's decision: this member may create a link now. */
-  canCreate: z.boolean(),
-  destinations: z.array(AffiliateDestinationSchema).refine(uniqueIds, { message: "each destination once" }),
-  /** null while no approved attribution policy is in force. */
-  attribution: AttributionPolicySchema.nullable(),
-  items: z.array(AffiliateLinkSchema).refine(uniqueIds, { message: "each link once" }),
-  refreshedAt: Timestamp,
-}).refine((r) => r.eligibility.eligible || (r.items.length === 0 && !r.canCreate), {
-  message: "an ineligible organization has no links and cannot create one",
-}).refine((r) => !r.canCreate || r.destinations.length > 0, {
-  message: "a link can be created only when there is somewhere to point it",
-});
+export const AffiliateLinksResponseSchema = z
+  .strictObject({
+    eligibility: AffiliateEligibilitySchema,
+    /** The API's decision: this member may create a link now. */
+    canCreate: z.boolean(),
+    destinations: z.array(AffiliateDestinationSchema).refine(uniqueIds, { message: "each destination once" }),
+    /** null while no approved attribution policy is in force. */
+    attribution: AttributionPolicySchema.nullable(),
+    items: z.array(AffiliateLinkSchema).refine(uniqueIds, { message: "each link once" }),
+    refreshedAt: Timestamp,
+  })
+  .refine((r) => r.eligibility.eligible || (r.items.length === 0 && !r.canCreate), {
+    message: "an ineligible organization has no links and cannot create one",
+  })
+  .refine((r) => !r.canCreate || r.destinations.length > 0, {
+    message: "a link can be created only when there is somewhere to point it",
+  });
 export type AffiliateLinksResponse = z.infer<typeof AffiliateLinksResponseSchema>;
 
 /** Field rules the portal checks before sending, and the API checks again. */

@@ -29,7 +29,8 @@ async function call(path: string, init: { method?: string; body?: unknown; cooki
   if (init.body !== undefined) headers["content-type"] = "application/json";
   if (init.cookie) headers.cookie = init.cookie;
   const res = await fetch(`${base}${path}`, {
-    method: init.method ?? "GET", headers,
+    method: init.method ?? "GET",
+    headers,
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const text = await res.text();
@@ -74,7 +75,11 @@ beforeAll(async () => {
   salesCookie = teammate.cookie;
   otherCookie = other.cookie;
   noOrgCookie = noOrg.cookie;
-  for (const [cookie, organizationId] of [[adminCookie, orgA], [salesCookie, orgA], [otherCookie, orgB]]) {
+  for (const [cookie, organizationId] of [
+    [adminCookie, orgA],
+    [salesCookie, orgA],
+    [otherCookie, orgB],
+  ]) {
     const switched = await call("/me/active-organization", { method: "PUT", body: { organizationId }, cookie });
     expect(switched.res.status).toBe(200);
   }
@@ -127,21 +132,38 @@ describe("GET /team", () => {
 
   it("acts for an admin's only organization when the session has not chosen one", async () => {
     const { res } = await call("/api/auth/sign-in/email", {
-      method: "POST", body: { email: "admin@northwind.example", password: PASSWORD },
+      method: "POST",
+      body: { email: "admin@northwind.example", password: PASSWORD },
     });
     expect(res.status).toBe(200);
-    const cookie = res.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+    const cookie = res.headers
+      .getSetCookie()
+      .map((value) => value.split(";")[0])
+      .join("; ");
     expect((await call("/me", { cookie })).body.activeOrganization).toMatchObject({ name: expect.any(String) });
     expect((await call("/team", { cookie })).res.status).toBe(200);
   });
 
   it("asks someone in two organizations to choose first", async () => {
-    const other = (await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Second Partner Co') RETURNING id")).rows[0]!.id;
-    const user = (await db.owner.query<{ user_id: string }>("SELECT user_id FROM organization_membership WHERE id = $1", [adminId])).rows[0]!.user_id;
-    await db.owner.query("INSERT INTO organization_membership (organization_id, user_id, role) VALUES ($1, $2, 'partner_sales')", [other, user]);
+    const other = (
+      await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Second Partner Co') RETURNING id")
+    ).rows[0]!.id;
+    const user = (
+      await db.owner.query<{ user_id: string }>("SELECT user_id FROM organization_membership WHERE id = $1", [adminId])
+    ).rows[0]!.user_id;
+    await db.owner.query(
+      "INSERT INTO organization_membership (organization_id, user_id, role) VALUES ($1, $2, 'partner_sales')",
+      [other, user],
+    );
     try {
-      const { res } = await call("/api/auth/sign-in/email", { method: "POST", body: { email: "admin@northwind.example", password: PASSWORD } });
-      const cookie = res.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+      const { res } = await call("/api/auth/sign-in/email", {
+        method: "POST",
+        body: { email: "admin@northwind.example", password: PASSWORD },
+      });
+      const cookie = res.headers
+        .getSetCookie()
+        .map((value) => value.split(";")[0])
+        .join("; ");
       expect((await call("/me", { cookie })).body.activeOrganization).toBeNull();
       const team = await call("/team", { cookie });
       expect(team.res.status).toBe(403);

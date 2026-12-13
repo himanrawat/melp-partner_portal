@@ -152,14 +152,19 @@ export const StaffMemberSchema = z.object({
 export type StaffMember = z.infer<typeof StaffMemberSchema>;
 
 /** GET /staff/organizations/:organizationId/members. */
-export const StaffMembersResponseSchema = z.object({ organization: StaffOrganizationSchema, members: z.array(StaffMemberSchema) });
+export const StaffMembersResponseSchema = z.object({
+  organization: StaffOrganizationSchema,
+  members: z.array(StaffMemberSchema),
+});
 export type StaffMembersResponse = z.infer<typeof StaffMembersResponseSchema>;
 
 /** PATCH /staff/organizations/:organizationId: whether it may have more members, and its subdomain. */
-export const UpdateOrganizationRequestSchema = z.object({
-  allowMembers: z.boolean().optional(),
-  slug: SlugSchema.optional(),
-}).refine((body) => body.allowMembers !== undefined || body.slug !== undefined, { message: "Nothing to change." });
+export const UpdateOrganizationRequestSchema = z
+  .object({
+    allowMembers: z.boolean().optional(),
+    slug: SlugSchema.optional(),
+  })
+  .refine((body) => body.allowMembers !== undefined || body.slug !== undefined, { message: "Nothing to change." });
 export type UpdateOrganizationRequest = z.infer<typeof UpdateOrganizationRequestSchema>;
 
 /** PATCH /staff/organizations/:organizationId/members/:userId: Melp changes any member's role, admin included. */
@@ -172,26 +177,30 @@ export type UpdateMembershipRequest = z.infer<typeof UpdateMembershipRequestSche
  * partners only ever see masked numbers.
  */
 export const StaffSetupResponseSchema = z.object({
-  agreement: z.object({
-    version: z.string(),
-    legalName: z.string(),
-    address: z.string(),
-    city: z.string(),
-    postalCode: z.string(),
-    signerName: z.string(),
-    signerTitle: z.string(),
-    acceptedAt: z.iso.datetime(),
-  }).nullable(),
-  payout: z.object({
-    status: z.enum(["deferred", "in_review", "verified", "rejected"]),
-    taxId: z.string().nullable(),
-    holder: z.string().nullable(),
-    account: z.string().nullable(),
-    bankCode: z.string().nullable(),
-    submittedAt: z.iso.datetime().nullable(),
-    decidedAt: z.iso.datetime().nullable(),
-    reason: z.string().nullable(),
-  }).nullable(),
+  agreement: z
+    .object({
+      version: z.string(),
+      legalName: z.string(),
+      address: z.string(),
+      city: z.string(),
+      postalCode: z.string(),
+      signerName: z.string(),
+      signerTitle: z.string(),
+      acceptedAt: z.iso.datetime(),
+    })
+    .nullable(),
+  payout: z
+    .object({
+      status: z.enum(["deferred", "in_review", "verified", "rejected"]),
+      taxId: z.string().nullable(),
+      holder: z.string().nullable(),
+      account: z.string().nullable(),
+      bankCode: z.string().nullable(),
+      submittedAt: z.iso.datetime().nullable(),
+      decidedAt: z.iso.datetime().nullable(),
+      reason: z.string().nullable(),
+    })
+    .nullable(),
 });
 export type StaffSetupResponse = z.infer<typeof StaffSetupResponseSchema>;
 

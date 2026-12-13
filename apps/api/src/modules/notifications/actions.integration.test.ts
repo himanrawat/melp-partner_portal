@@ -25,7 +25,9 @@ async function get(path: string, cookie?: string) {
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  const orgs = await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Northwind') RETURNING id");
+  const orgs = await db.owner.query<{ id: string }>(
+    "INSERT INTO organization (name) VALUES ('Northwind') RETURNING id",
+  );
   const orgId = orgs.rows[0]!.id;
   process.env.NODE_ENV = "test";
   process.env.DATABASE_URL = db.urls.app;

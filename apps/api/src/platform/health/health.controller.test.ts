@@ -4,7 +4,13 @@ import { HealthController } from "./health.controller.js";
 import type { ShutdownState } from "./shutdown-state.js";
 
 const response = () => {
-  const res = { statusCode: 200, status(code: number) { res.statusCode = code; return res; } };
+  const res = {
+    statusCode: 200,
+    status(code: number) {
+      res.statusCode = code;
+      return res;
+    },
+  };
   return res;
 };
 const controller = (draining: boolean, databaseUp: boolean) =>
@@ -33,7 +39,11 @@ describe("readiness", () => {
     const res = response();
     const draining = new HealthController(
       { isDraining: true } as ShutdownState,
-      { ping: async () => { throw new Error("must not be called"); } } as unknown as Database,
+      {
+        ping: async () => {
+          throw new Error("must not be called");
+        },
+      } as unknown as Database,
     );
     expect(await draining.ready(res as never)).toEqual({ status: "unavailable", checks: { shutdown: "unavailable" } });
     expect(res.statusCode).toBe(503);

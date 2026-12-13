@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { toSwitchOutcome } from "./switch-account";
 
-const org = { id: "3b2f1c9e-8d7a-4e6b-9c5d-1a2b3c4d5e6f", name: "Fictional Partner A", slug: "fictional-partner-a", role: "partner_admin" as const };
+const org = {
+  id: "3b2f1c9e-8d7a-4e6b-9c5d-1a2b3c4d5e6f",
+  name: "Fictional Partner A",
+  slug: "fictional-partner-a",
+  role: "partner_admin" as const,
+};
 
 describe("toSwitchOutcome", () => {
   it("switches on success", () => {

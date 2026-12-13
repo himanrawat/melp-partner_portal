@@ -4,7 +4,8 @@ import type { ApiResult } from "./result";
  * Why a request did not go through, as a message key. Each feature's message
  * namespace defines these keys with its own wording.
  */
-export type FailureKey = "failSession" | "failDenied" | "failConflict" | "failInvalid" | "failNotFound" | "failUnavailable";
+export type FailureKey =
+  "failSession" | "failDenied" | "failConflict" | "failInvalid" | "failNotFound" | "failUnavailable";
 
 export function failureKey(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): FailureKey {
   if (result.kind === "unauthenticated") return "failSession";

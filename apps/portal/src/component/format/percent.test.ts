@@ -11,7 +11,9 @@ describe("formatBasisPoints", () => {
   });
   it("follows the reader's locale", () => {
     // German separates the sign with a no-break space; 0.125 is exact in binary, so Intl's own output is the reference
-    expect(formatBasisPoints("de", 1250)).toBe(new Intl.NumberFormat("de", { style: "percent", maximumFractionDigits: 2 }).format(0.125));
+    expect(formatBasisPoints("de", 1250)).toBe(
+      new Intl.NumberFormat("de", { style: "percent", maximumFractionDigits: 2 }).format(0.125),
+    );
     expect(formatBasisPoints("de", 1250)).toContain("12,5");
   });
 });

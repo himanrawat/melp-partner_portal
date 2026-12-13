@@ -32,7 +32,11 @@ describe("describeError", () => {
   });
 
   it("never logs a DrizzleQueryError's stack, which holds the SQL and its parameters", () => {
-    const error = new DrizzleQueryError("insert into deal_registration ...", ["secret-customer@example.com"], new Error("boom"));
+    const error = new DrizzleQueryError(
+      "insert into deal_registration ...",
+      ["secret-customer@example.com"],
+      new Error("boom"),
+    );
     const described = JSON.stringify(describeError(error, { logStacks: true }));
     expect(error.stack).toContain("secret-customer@example.com");
     expect(described).not.toContain("secret-customer@example.com");

@@ -13,7 +13,15 @@ import { useToast } from "./toasts";
 import { useDismiss } from "./use-dismiss";
 
 /** The partner account in the top bar; opens a menu to switch to another membership. */
-export function AccountSwitcher({ active, organizations, workspace }: Readonly<{ active: MemberOrganization; organizations: readonly MemberOrganization[]; workspace: WorkspaceHost | null }>) {
+export function AccountSwitcher({
+  active,
+  organizations,
+  workspace,
+}: Readonly<{
+  active: MemberOrganization;
+  organizations: readonly MemberOrganization[];
+  workspace: WorkspaceHost | null;
+}>) {
   const t = useTranslations("Switcher");
   const tSelect = useTranslations("SelectAccount");
   const tRoles = useTranslations("Roles");
@@ -66,13 +74,18 @@ export function AccountSwitcher({ active, organizations, workspace }: Readonly<{
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-                aria-controls={open ? "m-account-menu" : undefined}
+        aria-controls={open ? "m-account-menu" : undefined}
         aria-busy={pending}
         className="inline-flex min-w-0 items-center gap-2 rounded-[14px] py-1 pe-2 transition-colors hover:bg-(--m-well)"
       >
         {face}
         <span className="sr-only">{t("label")}</span>
-        <ChevronDown size={16} strokeWidth={2} aria-hidden="true" className={`flex-none transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          size={16}
+          strokeWidth={2}
+          aria-hidden="true"
+          className={`flex-none transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
       <AnimatePresence>
         {open && (
@@ -86,11 +99,18 @@ export function AccountSwitcher({ active, organizations, workspace }: Readonly<{
             exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }}
             transition={{ duration: 0.3, ease: CALM }}
           >
-            <p className="m-faint px-3 pb-1 pt-1.5 text-[12.5px] font-semibold">{t("heading")}</p>
+            <p className="m-faint px-3 pt-1.5 pb-1 text-[12.5px] font-semibold">{t("heading")}</p>
             {organizations.map((org) => {
               const on = org.id === active.id;
               return (
-                <button key={org.id} type="button" data-menu-item="" aria-current={on ? "true" : undefined} onClick={() => choose(org)} className="m-menu-item">
+                <button
+                  key={org.id}
+                  type="button"
+                  data-menu-item=""
+                  aria-current={on ? "true" : undefined}
+                  onClick={() => choose(org)}
+                  className="m-menu-item"
+                >
                   <span className="grid min-w-0 flex-1 leading-tight">
                     <span className="truncate">{org.name}</span>
                     <small className="m-muted text-xs font-medium">{tRoles(org.role)}</small>

@@ -1,9 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { fieldsFor, initialValues, sectionOf, sizeBounds, splitName, toAnswers, validateScreen, validateSection, type Values } from "./application-fields";
+import {
+  fieldsFor,
+  initialValues,
+  sectionOf,
+  sizeBounds,
+  splitName,
+  toAnswers,
+  validateScreen,
+  validateSection,
+  type Values,
+} from "./application-fields";
 
 const complete: Values = {
-  contact: { firstName: "Ana", lastName: "Silva", workEmail: "ana@example.com", phone: "+351 21 000 0000", jobTitle: "Partnerships lead" },
-  company: { companyName: "Example Ltd", companyWebsite: "https://example.com", countryRegion: "europe", companyVertical: "it-services", companySize: "11-50" },
+  contact: {
+    firstName: "Ana",
+    lastName: "Silva",
+    workEmail: "ana@example.com",
+    phone: "+351 21 000 0000",
+    jobTitle: "Partnerships lead",
+  },
+  company: {
+    companyName: "Example Ltd",
+    companyWebsite: "https://example.com",
+    countryRegion: "europe",
+    companyVertical: "it-services",
+    companySize: "11-50",
+  },
   partnership: { track: "referral", goals: "Refer our customers." },
 };
 
@@ -16,7 +38,10 @@ describe("validateSection", () => {
   it("asks affiliates for audience and channels, and no one else", () => {
     expect(validateSection("partnership", complete)).toEqual({});
     const affiliate: Values = { ...complete, partnership: { track: "affiliate", goals: "Write about Melp." } };
-    expect(validateSection("partnership", affiliate)).toEqual({ audienceType: "required", promotionChannels: "required" });
+    expect(validateSection("partnership", affiliate)).toEqual({
+      audienceType: "required",
+      promotionChannels: "required",
+    });
     expect(fieldsFor("partnership", "referral").map((f) => f.key)).toEqual(["track", "goals"]);
   });
 
@@ -30,7 +55,12 @@ describe("validateSection", () => {
 describe("toAnswers", () => {
   it("builds the contract's answers and drops affiliate-only fields for other tracks", () => {
     const values: Values = { ...complete, partnership: { ...complete.partnership, audienceType: "smb" } };
-    expect(toAnswers(values)?.partnership).toEqual({ track: "referral", goals: "Refer our customers.", audienceType: null, promotionChannels: null });
+    expect(toAnswers(values)?.partnership).toEqual({
+      track: "referral",
+      goals: "Refer our customers.",
+      audienceType: null,
+      promotionChannels: null,
+    });
   });
 
   it("returns null while a step is incomplete", () => {
@@ -54,7 +84,9 @@ describe("initialValues", () => {
   });
 
   it("always shows the account's email, whatever was saved", () => {
-    expect(initialValues({ contact: { workEmail: "old@example.com" } }, person, ["referral"]).contact.workEmail).toBe("ana@example.com");
+    expect(initialValues({ contact: { workEmail: "old@example.com" } }, person, ["referral"]).contact.workEmail).toBe(
+      "ana@example.com",
+    );
   });
 });
 
@@ -68,8 +100,13 @@ describe("splitName", () => {
 describe("validateScreen", () => {
   it("checks you and your company together on the first screen", () => {
     expect(validateScreen("about", complete)).toEqual({});
-    expect(validateScreen("about", { ...complete, contact: { ...complete.contact, phone: "" }, company: { ...complete.company, companySize: "" } }))
-      .toEqual({ phone: "required", companySize: "required" });
+    expect(
+      validateScreen("about", {
+        ...complete,
+        contact: { ...complete.contact, phone: "" },
+        company: { ...complete.company, companySize: "" },
+      }),
+    ).toEqual({ phone: "required", companySize: "required" });
   });
 
   it("finds the section a field of a screen belongs to", () => {

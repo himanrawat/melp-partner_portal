@@ -6,14 +6,20 @@ type ViewTransitionDocument = Document & { startViewTransition?: (cb: () => void
  * Switches the theme with a circular wipe from `origin` where the browser
  * supports view transitions; otherwise (or with reduced motion) at once.
  */
-export function switchThemeWithWipe(next: CorbelTheme, apply: (t: CorbelTheme) => void, origin: HTMLElement | null | undefined, reduce: boolean) {
+export function switchThemeWithWipe(
+  next: CorbelTheme,
+  apply: (t: CorbelTheme) => void,
+  origin: HTMLElement | null | undefined,
+  reduce: boolean,
+) {
   const doc = document as ViewTransitionDocument;
   if (!doc.startViewTransition || reduce || !origin) {
     apply(next);
     return;
   }
   const r = origin.getBoundingClientRect();
-  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const x = r.left + r.width / 2,
+    y = r.top + r.height / 2;
   const end = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
   doc
     .startViewTransition(() => apply(next))

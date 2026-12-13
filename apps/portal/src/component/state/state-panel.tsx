@@ -27,7 +27,6 @@ export type StatePanelProps = Readonly<{
   className?: string;
 }>;
 
-
 const TYPE = {
   regular: { title: "text-[17px]", body: "text-[13px]" },
   compact: { title: "text-[14.5px]", body: "text-[12.5px]" },
@@ -43,16 +42,39 @@ const HEADING = { 1: "h1", 2: "h2", 3: "h3" } as const;
  * Read docs/STATES.md before adding a state or a new kind.
  */
 export function StatePanel(props: StatePanelProps) {
-  const { kind, title, description, actions, detail, headingLevel = 2, size = "regular", live = false, headingId, focusableHeading = false, className = "" } = props;
+  const {
+    kind,
+    title,
+    description,
+    actions,
+    detail,
+    headingLevel = 2,
+    size = "regular",
+    live = false,
+    headingId,
+    focusableHeading = false,
+    className = "",
+  } = props;
   const Heading = HEADING[headingLevel];
   const type = TYPE[size];
   return (
-    <div role={live ? "status" : undefined} className={`flex flex-col items-center gap-4 py-2 text-center ${className}`}>
+    <div
+      role={live ? "status" : undefined}
+      className={`flex flex-col items-center gap-4 py-2 text-center ${className}`}
+    >
       <StateIllustration kind={kind} size={size} className="mx-auto" />
       <div className="flex min-w-0 flex-col items-center gap-2">
-        <Heading id={headingId} tabIndex={focusableHeading ? -1 : undefined} className={`${type.title} font-semibold leading-snug tracking-[-0.015em]`}>{title}</Heading>
-        {description ? <div className={`cb-muted grid max-w-md gap-2 ${type.body} leading-relaxed`}>{description}</div> : null}
-        {actions ? <div className={`mt-2 flex flex-wrap items-center gap-2.5 justify-center`}>{actions}</div> : null}
+        <Heading
+          id={headingId}
+          tabIndex={focusableHeading ? -1 : undefined}
+          className={`${type.title} leading-snug font-semibold tracking-[-0.015em]`}
+        >
+          {title}
+        </Heading>
+        {description ? (
+          <div className={`cb-muted grid max-w-md gap-2 ${type.body} leading-relaxed`}>{description}</div>
+        ) : null}
+        {actions ? <div className={`mt-2 flex flex-wrap items-center justify-center gap-2.5`}>{actions}</div> : null}
         {detail ? <div className="cb-faint text-[12px]">{detail}</div> : null}
       </div>
     </div>

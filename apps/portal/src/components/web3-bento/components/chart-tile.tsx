@@ -16,14 +16,21 @@ const AXIS: Record<Range, string[]> = {
 };
 
 /** Portfolio line against a dashed benchmark, with a range switch and hover readout. */
-export function ChartTile({ history, benchmark, fmt, accent, reduced }: Readonly<{ history: readonly number[]; benchmark: readonly number[]; fmt: Fmt; accent: string; reduced: boolean }>) {
+export function ChartTile({
+  history,
+  benchmark,
+  fmt,
+  accent,
+  reduced,
+}: Readonly<{ history: readonly number[]; benchmark: readonly number[]; fmt: Fmt; accent: string; reduced: boolean }>) {
   const uid = useId().replaceAll(":", "");
   const [range, setRange] = useState<Range>("1Y");
   const [hover, setHover] = useState<number | null>(null);
   const mounted = useMounted();
   const take = { "1W": 8, "1M": 31, "1Y": history.length }[range];
   const step = range === "1Y" ? 7 : 1;
-  const pick = (arr: readonly number[]) => arr.slice(-take).filter((_, i, all) => i % step === 0 || i === all.length - 1);
+  const pick = (arr: readonly number[]) =>
+    arr.slice(-take).filter((_, i, all) => i % step === 0 || i === all.length - 1);
   const a = pick(history);
   const b = pick(benchmark);
   if (a.length < 2 || b.length < 2) return null;
@@ -35,9 +42,11 @@ export function ChartTile({ history, benchmark, fmt, accent, reduced }: Readonly
   const la = smoothPath(pa);
   const lb = smoothPath(pb);
   const idx = Math.min(hover ?? a.length - 1, a.length - 1);
-  const aLast = a.at(-1)!, bLast = b.at(-1)!;
+  const aLast = a.at(-1)!,
+    bLast = b.at(-1)!;
   const lead = (aLast / a[0]! - 1 - (bLast / b[0]! - 1)) * 100;
-  const pA = pa[idx]!, pB = pb[Math.min(idx, pb.length - 1)]!;
+  const pA = pa[idx]!,
+    pB = pb[Math.min(idx, pb.length - 1)]!;
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -64,7 +73,9 @@ export function ChartTile({ history, benchmark, fmt, accent, reduced }: Readonly
             <span className="h-0 w-4 border-t-2 border-dashed border-muted-foreground" aria-hidden />
             <span>Holding ETH only</span>
           </p>
-          <p className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-muted-foreground">{fmt.usd(b[Math.min(idx, b.length - 1)]!)}</p>
+          <p className="mt-1 font-mono text-[22px] font-semibold text-muted-foreground tabular-nums">
+            {fmt.usd(b[Math.min(idx, b.length - 1)]!)}
+          </p>
         </div>
         <span
           className="ml-auto rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums"
@@ -83,7 +94,12 @@ export function ChartTile({ history, benchmark, fmt, accent, reduced }: Readonly
         role="img"
         aria-label={`Portfolio ${fmt.usd(aLast)} versus ETH-only ${fmt.usd(bLast)} over ${range}`}
       >
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full"
+          aria-hidden
+        >
           <defs>
             <linearGradient id={`${uid}-f`} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" style={{ stopColor: accent, stopOpacity: 0.28 }} />
@@ -91,10 +107,30 @@ export function ChartTile({ history, benchmark, fmt, accent, reduced }: Readonly
             </linearGradient>
           </defs>
           {[0.25, 0.5, 0.75].map((f) => (
-            <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} vectorEffect="non-scaling-stroke" strokeDasharray="1 5" style={{ stroke: "var(--border)" }} />
+            <line
+              key={f}
+              x1={0}
+              x2={W}
+              y1={H * f}
+              y2={H * f}
+              vectorEffect="non-scaling-stroke"
+              strokeDasharray="1 5"
+              style={{ stroke: "var(--border)" }}
+            />
           ))}
-          <path d={`${la} L ${W} ${H} L 0 ${H} Z`} fill={`url(#${uid}-f)`} style={{ opacity: mounted ? 1 : 0, transition: "opacity 900ms ease 400ms" }} />
-          <path d={lb} fill="none" strokeWidth={1.5} strokeDasharray="4 5" vectorEffect="non-scaling-stroke" style={{ stroke: "var(--muted-foreground)" }} />
+          <path
+            d={`${la} L ${W} ${H} L 0 ${H} Z`}
+            fill={`url(#${uid}-f)`}
+            style={{ opacity: mounted ? 1 : 0, transition: "opacity 900ms ease 400ms" }}
+          />
+          <path
+            d={lb}
+            fill="none"
+            strokeWidth={1.5}
+            strokeDasharray="4 5"
+            vectorEffect="non-scaling-stroke"
+            style={{ stroke: "var(--muted-foreground)" }}
+          />
           <path
             key={range}
             d={la}
@@ -103,10 +139,19 @@ export function ChartTile({ history, benchmark, fmt, accent, reduced }: Readonly
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
             pathLength={1}
-            style={{ stroke: accent, strokeDasharray: 1, strokeDashoffset: mounted || reduced ? 0 : 1, transition: reduced ? "none" : `stroke-dashoffset 1300ms ${EASE}` }}
+            style={{
+              stroke: accent,
+              strokeDasharray: 1,
+              strokeDashoffset: mounted || reduced ? 0 : 1,
+              transition: reduced ? "none" : `stroke-dashoffset 1300ms ${EASE}`,
+            }}
           />
         </svg>
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-border" style={{ left, opacity: hover !== null ? 1 : 0 }} />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-border"
+          style={{ left, opacity: hover !== null ? 1 : 0 }}
+        />
         <span
           aria-hidden
           className="pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card"

@@ -62,9 +62,19 @@ export function OnboardingModal({ name, email, onboarding, api = onboardingApi, 
   const steps = setupSteps(data);
   const progressAt = (id: ModalStep): StepProgress => ({
     labels: steps.map((s) => tOnboarding(`setupStep_${s}`)),
-    current: Math.max(0, steps.findIndex((s) => s === id)),
+    current: Math.max(
+      0,
+      steps.findIndex((s) => s === id),
+    ),
   });
-  const common = { data, api, titleId: TITLE_ID, onLeave: () => void leave(), leaving: signingOut, onSaved: saved } as const;
+  const common = {
+    data,
+    api,
+    titleId: TITLE_ID,
+    onLeave: () => void leave(),
+    leaving: signingOut,
+    onSaved: saved,
+  } as const;
 
   const content = () => {
     switch (step) {
@@ -88,7 +98,11 @@ export function OnboardingModal({ name, email, onboarding, api = onboardingApi, 
       case "payout":
         return <PayoutStep key="payout" {...common} progress={progressAt("payout")} />;
       case "intro":
-        return data.introVideoUrl && <IntroVideoStep url={data.introVideoUrl} titleId={TITLE_ID} progress={progressAt("intro")} onDone={done} />;
+        return (
+          data.introVideoUrl && (
+            <IntroVideoStep url={data.introVideoUrl} titleId={TITLE_ID} progress={progressAt("intro")} onDone={done} />
+          )
+        );
       case "done":
         return null;
     }

@@ -42,15 +42,21 @@ async function ProfilePanel({ account, active }: Readonly<WorkspaceContext>) {
   return (
     <SetCard i={0} title={t("profile")} sub={t("profileSub")}>
       <div className="flex items-center gap-3.5">
-        <span className="m-av h-14 w-14 text-[15px]" aria-hidden="true">{initialsOf(user.name, locale) || "?"}</span>
+        <span className="m-av h-14 w-14 text-[15px]" aria-hidden="true">
+          {initialsOf(user.name, locale) || "?"}
+        </span>
         <span className="grid min-w-0">
           <b className="truncate text-[16px] font-semibold">{user.name}</b>
-          <small className="cb-faint truncate text-[12.5px]">{tRoles(active.role)} · {active.name}</small>
+          <small className="cb-faint truncate text-[12.5px]">
+            {tRoles(active.role)} · {active.name}
+          </small>
         </span>
       </div>
       <dl className="grid gap-3.5 sm:grid-cols-2">
         <ReadOnlyField label={t("name")}>{user.name}</ReadOnlyField>
-        <ReadOnlyField label={t("email")} ltr>{user.email}</ReadOnlyField>
+        <ReadOnlyField label={t("email")} ltr>
+          {user.email}
+        </ReadOnlyField>
         <ReadOnlyField label={t("status")}>{t(STATUS_KEY[user.approvalStatus])}</ReadOnlyField>
       </dl>
       <p className="cb-faint text-[12px]">{t("profileHint")}</p>
@@ -87,7 +93,11 @@ async function PreferencesPanel() {
   return (
     <>
       <SetCard i={0} title={t("language")} sub={t("languageSub")} action={<LanguageSetting />} />
-      <AppearanceSetting i={1} initialTheme={themeFrom(saved.get(THEME_COOKIE)?.value)} initialPalette={paletteFrom(saved.get(PALETTE_COOKIE)?.value)} />
+      <AppearanceSetting
+        i={1}
+        initialTheme={themeFrom(saved.get(THEME_COOKIE)?.value)}
+        initialPalette={paletteFrom(saved.get(PALETTE_COOKIE)?.value)}
+      />
       <SetCard i={2} title={t("session")} sub={t("signOutBody")} action={<SignOutButton />} />
     </>
   );
@@ -98,7 +108,8 @@ async function partnerRecord() {
   const state = await loadOnboarding();
   const data = state.status === "ready" ? state.data : null;
   const application = data?.application;
-  const answers = application?.status === "submitted" || application?.status === "approved" ? application.answers : null;
+  const answers =
+    application?.status === "submitted" || application?.status === "approved" ? application.answers : null;
   const agreement = data?.agreement.status === "accepted" ? data.agreement : null;
   return { answers, agreement };
 }
@@ -108,7 +119,9 @@ async function WorkspacePanel({ active }: Readonly<WorkspaceContext>) {
   const t = await getTranslations("Settings");
   const tRoles = await getTranslations("Roles");
   const tNav = await getTranslations("Nav");
-  const showTeam = navFor(active.role, { teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED) }).includes("team");
+  const showTeam = navFor(active.role, {
+    teamPreviewEnabled: teamPreviewEnabled(process.env.TEAM_PREVIEW_ENABLED),
+  }).includes("team");
   const { answers, agreement } = await partnerRecord();
   return (
     <>
@@ -127,7 +140,8 @@ async function WorkspacePanel({ active }: Readonly<WorkspaceContext>) {
           sub={t("manageTeamBody")}
           action={
             <Link href={HREF.team} className="m-btn">
-              {t("manageTeam")}<ArrowUpRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+              {t("manageTeam")}
+              <ArrowUpRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
             </Link>
           }
         />

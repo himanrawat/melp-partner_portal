@@ -4,8 +4,20 @@ import { canAct, currentStage, payoutReminder, stagesOf } from "./stages";
 
 const AT = "2026-12-11T09:00:00Z";
 const ANSWERS = {
-  contact: { firstName: "Ana", lastName: "Silva", workEmail: "ana@example.com", phone: "+351 21 000 0000", jobTitle: "Partnerships lead" },
-  company: { companyName: "Example Ltd", companyWebsite: "https://example.com", countryRegion: "europe", companyVertical: "it-services", companySize: "11-50" },
+  contact: {
+    firstName: "Ana",
+    lastName: "Silva",
+    workEmail: "ana@example.com",
+    phone: "+351 21 000 0000",
+    jobTitle: "Partnerships lead",
+  },
+  company: {
+    companyName: "Example Ltd",
+    companyWebsite: "https://example.com",
+    countryRegion: "europe",
+    companyVertical: "it-services",
+    companySize: "11-50",
+  },
   partnership: { track: "referral", audienceType: null, promotionChannels: null, goals: null },
 } as const;
 const fresh: OnboardingResponse = {
@@ -22,8 +34,16 @@ const approved: OnboardingResponse = {
   agreement: { status: "ready", version: "1", documentUrl: null },
 };
 const accepted: OnboardingResponse["agreement"] = {
-  status: "accepted", version: "1", documentUrl: null, legalName: "Example Ltd", address: "1 Road", city: "Lisbon", postalCode: "1000-001",
-  signerName: "Ana Silva", signerTitle: "Partnerships lead", acceptedAt: AT,
+  status: "accepted",
+  version: "1",
+  documentUrl: null,
+  legalName: "Example Ltd",
+  address: "1 Road",
+  city: "Lisbon",
+  postalCode: "1000-001",
+  signerName: "Ana Silva",
+  signerTitle: "Partnerships lead",
+  acceptedAt: AT,
 };
 
 const statuses = (data: OnboardingResponse | null) => stagesOf(data).map((s) => s.status);
@@ -38,7 +58,17 @@ describe("stagesOf", () => {
   });
 
   it("shows the wait for Melp after submission", () => {
-    const data: OnboardingResponse = { ...fresh, application: { status: "submitted", track: "referral", answers: ANSWERS, submittedAt: AT, reviewer: null, expectedBy: null } };
+    const data: OnboardingResponse = {
+      ...fresh,
+      application: {
+        status: "submitted",
+        track: "referral",
+        answers: ANSWERS,
+        submittedAt: AT,
+        reviewer: null,
+        expectedBy: null,
+      },
+    };
     expect(statuses(data).slice(0, 2)).toEqual(["done", "waiting"]);
     expect(currentStage(stagesOf(data))).toBe("approval");
   });
@@ -51,8 +81,17 @@ describe("stagesOf", () => {
 
   it("is done once Melp verified the payout details", () => {
     const verified: OnboardingResponse = {
-      ...approved, agreement: accepted,
-      payout: { status: "verified", holder: "Example Ltd", account: "•••• 1234", taxId: "•••• 0001", bankCode: "EXAMPT01", submittedAt: AT, verifiedAt: AT },
+      ...approved,
+      agreement: accepted,
+      payout: {
+        status: "verified",
+        holder: "Example Ltd",
+        account: "•••• 1234",
+        taxId: "•••• 0001",
+        bankCode: "EXAMPT01",
+        submittedAt: AT,
+        verifiedAt: AT,
+      },
     };
     expect(statuses(verified).every((s) => s === "done")).toBe(true);
   });

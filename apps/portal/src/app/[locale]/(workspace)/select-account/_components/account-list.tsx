@@ -17,7 +17,11 @@ export function AccountList({
   organizations,
   activeId,
   workspace,
-}: Readonly<{ organizations: readonly Readonly<MemberOrganization>[]; activeId: string | null; workspace: WorkspaceHost | null }>) {
+}: Readonly<{
+  organizations: readonly Readonly<MemberOrganization>[];
+  activeId: string | null;
+  workspace: WorkspaceHost | null;
+}>) {
   const t = useTranslations("SelectAccount");
   const tRoles = useTranslations("Roles");
   const router = useRouter();
@@ -62,7 +66,11 @@ export function AccountList({
       <ul className="grid gap-2">
         {organizations.map((org) => (
           <li key={org.id}>
-            <Land as="div" immediate className="cb-pane transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--cb-text)]">
+            <Land
+              as="div"
+              immediate
+              className="cb-pane transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--cb-text)]"
+            >
               <button
                 type="button"
                 onClick={() => choose(org)}

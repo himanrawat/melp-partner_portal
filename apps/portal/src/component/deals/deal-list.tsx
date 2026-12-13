@@ -3,7 +3,15 @@
 import { useId } from "react";
 import { Search, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { DealStatusSchema, type DealKind, type DealListResponse, type DealStatus, type DealSummary, type DealTab, type Eligibility } from "@melp/contracts/draft";
+import {
+  DealStatusSchema,
+  type DealKind,
+  type DealListResponse,
+  type DealStatus,
+  type DealSummary,
+  type DealTab,
+  type Eligibility,
+} from "@melp/contracts/draft";
 import { Land } from "../../components/corbel/components/land";
 import { Segmented, segmentTabId } from "../../components/corbel/components/segmented";
 import { SelectMenu } from "../form/select-menu";
@@ -42,23 +50,53 @@ export type ListProps = Readonly<{
 
 export function DealList(props: ListProps) {
   const { list } = props;
-  if (list === null) return <NotConnected failure={props.failure} loading={props.loading} onRegister={props.onRegister} onRetry={props.onRetry} />;
+  if (list === null)
+    return (
+      <NotConnected
+        failure={props.failure}
+        loading={props.loading}
+        onRegister={props.onRegister}
+        onRetry={props.onRetry}
+      />
+    );
   return <Connected {...props} list={list} />;
 }
 
-function Connected({ list, query, onQuery, loading, failure, rowBusy, favoriteProblem, onOpen, onRegister, onFavorite }: ListProps & Readonly<{ list: DealListResponse }>) {
+function Connected({
+  list,
+  query,
+  onQuery,
+  loading,
+  failure,
+  rowBusy,
+  favoriteProblem,
+  onOpen,
+  onRegister,
+  onFavorite,
+}: ListProps & Readonly<{ list: DealListResponse }>) {
   const t = useTranslations("Deals");
   const ids = { status: useId(), search: useId(), panel: useId() };
   const filtered = query.status !== null || query.q.trim() !== "";
   const nothingYet = list.counts.inbound + list.counts.outbound === 0;
-  const statusOptions = STATUS_CHOICES.map((s) => ({ value: s, label: s === ALL ? t("allStatuses") : t(`status_${s}`) }));
+  const statusOptions = STATUS_CHOICES.map((s) => ({
+    value: s,
+    label: s === ALL ? t("allStatuses") : t(`status_${s}`),
+  }));
   const hideRows = failure !== null && HIDES_ROWS.has(failure);
 
   return (
     <div className="grid gap-4 max-sm:gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="cb-noscroll -m-0.75 max-w-full overflow-x-auto p-0.75">
-          <Segmented tabs panelId={ids.panel} label={t("tabsLabel")} items={TABS.map((id) => ({ id, label: t(`tab_${id}`) }))} value={query.tab} counts={hideRows ? undefined : list.counts} onChange={(tab) => onQuery({ tab })} />
+          <Segmented
+            tabs
+            panelId={ids.panel}
+            label={t("tabsLabel")}
+            items={TABS.map((id) => ({ id, label: t(`tab_${id}`) }))}
+            value={query.tab}
+            counts={hideRows ? undefined : list.counts}
+            onChange={(tab) => onQuery({ tab })}
+          />
         </div>
         {/* after a denial the cached eligibility is not current, so no registration is offered from it */}
         {!hideRows && <RegisterButtons eligibility={list.eligibility} onRegister={onRegister} />}
@@ -66,47 +104,110 @@ function Connected({ list, query, onQuery, loading, failure, rowBusy, favoritePr
 
       <search className="flex flex-wrap items-end gap-2.5" aria-label={t("filtersLabel")}>
         <div className="grid min-w-0 gap-1">
-          <label htmlFor={ids.status} className="cb-muted text-[12px] font-semibold">{t("statusFilter")}</label>
-          <SelectMenu<StatusChoice> id={ids.status} size="sm" className="w-48" options={statusOptions} value={query.status ?? ALL} onChange={(s) => onQuery({ status: s === ALL ? null : s })} />
+          <label htmlFor={ids.status} className="cb-muted text-[12px] font-semibold">
+            {t("statusFilter")}
+          </label>
+          <SelectMenu<StatusChoice>
+            id={ids.status}
+            size="sm"
+            className="w-48"
+            options={statusOptions}
+            value={query.status ?? ALL}
+            onChange={(s) => onQuery({ status: s === ALL ? null : s })}
+          />
         </div>
         <div className="grid min-w-0 flex-[1_1_220px] gap-1 sm:max-w-[340px]">
-          <label htmlFor={ids.search} className="cb-muted text-[12px] font-semibold">{t("search")}</label>
+          <label htmlFor={ids.search} className="cb-muted text-[12px] font-semibold">
+            {t("search")}
+          </label>
           <span className="relative">
-            <Search size={15} className="cb-faint pointer-events-none absolute inset-s-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-            <input id={ids.search} type="search" className="m-input h-9 rounded-full ps-9 max-md:text-base" placeholder={t("searchPlaceholder")} value={query.q} onChange={(e) => onQuery({ q: e.target.value })} dir="auto" />
+            <Search
+              size={15}
+              className="cb-faint pointer-events-none absolute inset-s-3 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+            />
+            <input
+              id={ids.search}
+              type="search"
+              className="m-input h-9 rounded-full ps-9 max-md:text-base"
+              placeholder={t("searchPlaceholder")}
+              value={query.q}
+              onChange={(e) => onQuery({ q: e.target.value })}
+              dir="auto"
+            />
           </span>
         </div>
       </search>
 
       {failure && <Problem failure={failure} kept={hideRows ? "noRowsShown" : "keptFilters"} />}
 
-      <Land i={2} id={ids.panel} role="tabpanel" className="cb-pane overflow-hidden" aria-labelledby={`${segmentTabId(ids.panel, query.tab)} ${LIST_HEADING}`} aria-busy={loading}>
+      <Land
+        i={2}
+        id={ids.panel}
+        role="tabpanel"
+        className="cb-pane overflow-hidden"
+        aria-labelledby={`${segmentTabId(ids.panel, query.tab)} ${LIST_HEADING}`}
+        aria-busy={loading}
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-(--cb-line) px-5 py-3 max-sm:px-4">
           {/* tabIndex -1: focus returns here from a detail or the form; it is not a tab stop */}
-          <h2 id={LIST_HEADING} tabIndex={-1} className="text-[14px] font-semibold" aria-live="polite">{hideRows ? t("errorTitle") : t("total", { count: list.total })}</h2>
+          <h2 id={LIST_HEADING} tabIndex={-1} className="text-[14px] font-semibold" aria-live="polite">
+            {hideRows ? t("errorTitle") : t("total", { count: list.total })}
+          </h2>
           {!hideRows && <Freshness at={list.refreshedAt} />}
         </div>
-        {!hideRows && list.items.length > 0 && <Table items={list.items} busy={rowBusy} problem={favoriteProblem} onOpen={onOpen} onFavorite={onFavorite} />}
-        {!hideRows && list.items.length === 0 && <EmptyList filtered={filtered} nothingYet={nothingYet} tab={query.tab} list={list} onClear={() => onQuery({ status: null, q: "" })} />}
+        {!hideRows && list.items.length > 0 && (
+          <Table items={list.items} busy={rowBusy} problem={favoriteProblem} onOpen={onOpen} onFavorite={onFavorite} />
+        )}
+        {!hideRows && list.items.length === 0 && (
+          <EmptyList
+            filtered={filtered}
+            nothingYet={nothingYet}
+            tab={query.tab}
+            list={list}
+            onClear={() => onQuery({ status: null, q: "" })}
+          />
+        )}
       </Land>
     </div>
   );
 }
 
-function RegisterButtons({ eligibility, onRegister }: Readonly<{ eligibility: DealListResponse["eligibility"] | null; onRegister: (kind: DealKind) => void }>) {
+function RegisterButtons({
+  eligibility,
+  onRegister,
+}: Readonly<{ eligibility: DealListResponse["eligibility"] | null; onRegister: (kind: DealKind) => void }>) {
   const t = useTranslations("Deals");
   const deal = eligibility === null || eligibility.deal.allowed;
   const referral = eligibility === null || eligibility.referral.allowed;
   return (
     <div className="flex flex-wrap gap-2">
-      {referral && <button type="button" className={`m-btn ${deal ? "" : "m-btn-primary"}`} onClick={() => onRegister("referral")}>{t("registerReferral")}</button>}
-      {deal && <button type="button" className="m-btn m-btn-primary" onClick={() => onRegister("deal")}>{t("registerDeal")}</button>}
+      {referral && (
+        <button type="button" className={`m-btn ${deal ? "" : "m-btn-primary"}`} onClick={() => onRegister("referral")}>
+          {t("registerReferral")}
+        </button>
+      )}
+      {deal && (
+        <button type="button" className="m-btn m-btn-primary" onClick={() => onRegister("deal")}>
+          {t("registerDeal")}
+        </button>
+      )}
     </div>
   );
 }
 
-function Table({ items, busy, problem, onOpen, onFavorite }: Readonly<{
-  items: readonly DealSummary[]; busy: ReadonlySet<string>; problem: ListProps["favoriteProblem"]; onOpen: (id: string) => void; onFavorite: (item: DealSummary) => void;
+function Table({
+  items,
+  busy,
+  problem,
+  onOpen,
+  onFavorite,
+}: Readonly<{
+  items: readonly DealSummary[];
+  busy: ReadonlySet<string>;
+  problem: ListProps["favoriteProblem"];
+  onOpen: (id: string) => void;
+  onFavorite: (item: DealSummary) => void;
 }>) {
   const t = useTranslations("Deals");
   const fmt = useDateFormat();
@@ -117,13 +218,27 @@ function Table({ items, busy, problem, onOpen, onFavorite }: Readonly<{
         <caption className="sr-only">{t("tableCaption")}</caption>
         <thead>
           <tr className="cb-muted bg-(--cb-surface-2) text-xs">
-            <th scope="col" className={`${th} w-10 ps-5 max-sm:ps-4`}><span className="sr-only">{t("favoriteColumn")}</span></th>
-            <th scope="col" className={th}>{t("colCompany")}</th>
-            <th scope="col" className={`${th} max-md:hidden`}>{t("colKind")}</th>
-            <th scope="col" className={th}>{t("colStatus")}</th>
-            <th scope="col" className={`${th} max-lg:hidden`}>{t("colProtection")}</th>
-            <th scope="col" className={`${th} max-lg:hidden`}>{t("colOwner")}</th>
-            <th scope="col" className={`${th} pe-5 max-sm:hidden`}>{t("colUpdated")}</th>
+            <th scope="col" className={`${th} w-10 ps-5 max-sm:ps-4`}>
+              <span className="sr-only">{t("favoriteColumn")}</span>
+            </th>
+            <th scope="col" className={th}>
+              {t("colCompany")}
+            </th>
+            <th scope="col" className={`${th} max-md:hidden`}>
+              {t("colKind")}
+            </th>
+            <th scope="col" className={th}>
+              {t("colStatus")}
+            </th>
+            <th scope="col" className={`${th} max-lg:hidden`}>
+              {t("colProtection")}
+            </th>
+            <th scope="col" className={`${th} max-lg:hidden`}>
+              {t("colOwner")}
+            </th>
+            <th scope="col" className={`${th} pe-5 max-sm:hidden`}>
+              {t("colUpdated")}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -147,19 +262,39 @@ function Table({ items, busy, problem, onOpen, onFavorite }: Readonly<{
                 </button>
               </td>
               <td className="min-w-48 px-3.5 py-2">
-                <button type="button" onClick={() => onOpen(d.id)} className="grid text-start leading-[1.3] underline-offset-[3px] hover:underline">
-                  <b className="font-semibold" dir="auto">{d.company}</b>
-                  {d.title && <small className="cb-faint text-xs" dir="auto">{d.title}</small>}
+                <button
+                  type="button"
+                  onClick={() => onOpen(d.id)}
+                  className="grid text-start leading-[1.3] underline-offset-[3px] hover:underline"
+                >
+                  <b className="font-semibold" dir="auto">
+                    {d.company}
+                  </b>
+                  {d.title && (
+                    <small className="cb-faint text-xs" dir="auto">
+                      {d.title}
+                    </small>
+                  )}
                 </button>
                 <FavoriteProblem id={`fav-${d.id}`} failure={problem[d.id]} />
               </td>
-              <td className="cb-muted whitespace-nowrap px-3.5 py-2 max-md:hidden">{t(`kind_${d.kind}`)}</td>
-              <td className="whitespace-nowrap px-3.5 py-2"><StatusBadge status={d.status} /></td>
-              <td className="cb-muted whitespace-nowrap px-3.5 py-2 max-lg:hidden">
-                {d.protectionEndsAt ? <time dateTime={d.protectionEndsAt}>{fmt.day(d.protectionEndsAt)}</time> : <span aria-label={t("noProtection")}>—</span>}
+              <td className="cb-muted px-3.5 py-2 whitespace-nowrap max-md:hidden">{t(`kind_${d.kind}`)}</td>
+              <td className="px-3.5 py-2 whitespace-nowrap">
+                <StatusBadge status={d.status} />
               </td>
-              <td className="cb-muted whitespace-nowrap px-3.5 py-2 max-lg:hidden" dir="auto">{d.owner}</td>
-              <td className="cb-muted whitespace-nowrap py-2 ps-3.5 pe-5 max-sm:hidden"><time dateTime={d.updatedAt}>{fmt.day(d.updatedAt)}</time></td>
+              <td className="cb-muted px-3.5 py-2 whitespace-nowrap max-lg:hidden">
+                {d.protectionEndsAt ? (
+                  <time dateTime={d.protectionEndsAt}>{fmt.day(d.protectionEndsAt)}</time>
+                ) : (
+                  <span aria-label={t("noProtection")}>—</span>
+                )}
+              </td>
+              <td className="cb-muted px-3.5 py-2 whitespace-nowrap max-lg:hidden" dir="auto">
+                {d.owner}
+              </td>
+              <td className="cb-muted py-2 ps-3.5 pe-5 whitespace-nowrap max-sm:hidden">
+                <time dateTime={d.updatedAt}>{fmt.day(d.updatedAt)}</time>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -174,22 +309,53 @@ function FavoriteProblem({ id, failure }: Readonly<{ id: string; failure: Failur
   if (failure === undefined) return null;
   // an outage may follow a star that was saved: the outcome is unknown until the list is read again
   const text = failure === "failUnavailable" ? t("changeUnconfirmed") : `${t(failure)} ${t("kept")}`;
-  return <p id={id} role="alert" className="mt-1 text-[12px] font-semibold text-(--m-red-700)">{text}</p>;
+  return (
+    <p id={id} role="alert" className="mt-1 text-[12px] font-semibold text-(--m-red-700)">
+      {text}
+    </p>
+  );
 }
 
-function EmptyList({ filtered, nothingYet, tab, list, onClear }: Readonly<{ filtered: boolean; nothingYet: boolean; tab: DealTab; list: DealListResponse; onClear: () => void }>) {
+function EmptyList({
+  filtered,
+  nothingYet,
+  tab,
+  list,
+  onClear,
+}: Readonly<{ filtered: boolean; nothingYet: boolean; tab: DealTab; list: DealListResponse; onClear: () => void }>) {
   const t = useTranslations("Deals");
   const pane = "px-5 py-10 max-sm:px-4";
   if (filtered) {
     return (
-      <StatePanel kind="noResults" headingLevel={3} className={pane} title={t("noMatchTitle")} description={t("noMatchBody")}
-        actions={<button type="button" className="m-btn m-btn-ink" onClick={onClear}>{t("clearFilters")}</button>} />
+      <StatePanel
+        kind="noResults"
+        headingLevel={3}
+        className={pane}
+        title={t("noMatchTitle")}
+        description={t("noMatchBody")}
+        actions={
+          <button type="button" className="m-btn m-btn-ink" onClick={onClear}>
+            {t("clearFilters")}
+          </button>
+        }
+      />
     );
   }
-  if (!nothingYet) return <StatePanel kind="empty" size="compact" headingLevel={3} className={pane} title={t(`emptyTab_${tab}`)} />;
+  if (!nothingYet)
+    return <StatePanel kind="empty" size="compact" headingLevel={3} className={pane} title={t(`emptyTab_${tab}`)} />;
   return (
-    <StatePanel kind="empty" headingLevel={3} className={pane} title={t("emptyTitle")}
-      description={<><p>{t("emptyBody")}</p><Eligibilities list={list} /></>} />
+    <StatePanel
+      kind="empty"
+      headingLevel={3}
+      className={pane}
+      title={t("emptyTitle")}
+      description={
+        <>
+          <p>{t("emptyBody")}</p>
+          <Eligibilities list={list} />
+        </>
+      }
+    />
   );
 }
 
@@ -198,13 +364,18 @@ function Eligibilities({ list }: Readonly<{ list: DealListResponse }>) {
   const t = useTranslations("Deals");
   const tTracks = useTranslations("Tracks");
   const line = (kind: DealKind, e: Eligibility) => {
-    if (e.allowed) return list.track === null ? t(`canRegister_${kind}`) : t(`canRegisterTrack_${kind}`, { track: tTracks(list.track) });
+    if (e.allowed)
+      return list.track === null
+        ? t(`canRegister_${kind}`)
+        : t(`canRegisterTrack_${kind}`, { track: tTracks(list.track) });
     return t(`cannot_${e.reason}`, { kind: t(`kind_${kind}`) });
   };
   return (
     <ul className="grid max-w-2xl gap-1.5 text-[13px]">
       {(["deal", "referral"] as const).map((kind) => (
-        <li key={kind} className="cb-well rounded-xl px-3.5 py-2.5">{line(kind, list.eligibility[kind])}</li>
+        <li key={kind} className="cb-well rounded-xl px-3.5 py-2.5">
+          {line(kind, list.eligibility[kind])}
+        </li>
       ))}
     </ul>
   );
@@ -231,18 +402,33 @@ function NotConnected({ failure, loading, onRegister, onRetry }: NotConnectedPro
     return (
       <Land i={1} className="mx-auto w-full max-w-3xl py-6" aria-labelledby={LIST_HEADING} aria-busy={loading}>
         {/* focus moves to the heading when the list view opens; it is not a tab stop */}
-        <StatePanel kind="loadFailed" headingId={LIST_HEADING} focusableHeading title={t("errorTitle")}
+        <StatePanel
+          kind="loadFailed"
+          headingId={LIST_HEADING}
+          focusableHeading
+          title={t("errorTitle")}
           description={<Problem failure={failure} kept="registrationClosed" />}
-          actions={<RetryButton label={tCommon("retry")} busyLabel={t("loading")} busy={loading} onRetry={onRetry} />} />
+          actions={<RetryButton label={tCommon("retry")} busyLabel={t("loading")} busy={loading} onRetry={onRetry} />}
+        />
       </Land>
     );
   }
   return (
     <Land i={1} className="mx-auto w-full max-w-3xl py-6" aria-labelledby={LIST_HEADING}>
-      <StatePanel kind="empty" headingId={LIST_HEADING} focusableHeading title={t("emptyTitle")}
-        description={<><p>{t("emptyBody")}</p><p>{t("eligibilityUnknown")}</p></>}
+      <StatePanel
+        kind="empty"
+        headingId={LIST_HEADING}
+        focusableHeading
+        title={t("emptyTitle")}
+        description={
+          <>
+            <p>{t("emptyBody")}</p>
+            <p>{t("eligibilityUnknown")}</p>
+          </>
+        }
         detail={t("notConnected")}
-        actions={<RegisterButtons eligibility={null} onRegister={onRegister} />} />
+        actions={<RegisterButtons eligibility={null} onRegister={onRegister} />}
+      />
     </Land>
   );
 }

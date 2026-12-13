@@ -32,7 +32,10 @@ describe("apiRead", () => {
 
 describe("requestHeaders", () => {
   it("asks the API for the portal's language, so display text comes back in it", () => {
-    expect(requestHeaders({ accept: "application/json" }, "ar")).toEqual({ accept: "application/json", "accept-language": "ar" });
+    expect(requestHeaders({ accept: "application/json" }, "ar")).toEqual({
+      accept: "application/json",
+      "accept-language": "ar",
+    });
   });
 
   it("leaves the browser's default when the page has no language", () => {

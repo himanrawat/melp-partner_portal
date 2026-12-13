@@ -89,7 +89,8 @@ export async function withDeadline<T>(deadline: number, fn: () => Promise<T>): P
     return await Promise.race([
       fn().catch((error: unknown) => {
         // ioredis's commandTimeout rejects with a plain Error of this message.
-        const timedOut = error instanceof EnqueueTimeoutError || (error instanceof Error && error.message === "Command timed out");
+        const timedOut =
+          error instanceof EnqueueTimeoutError || (error instanceof Error && error.message === "Command timed out");
         throw timedOut ? new EnqueueTimeoutError() : new EnqueueFailedError();
       }),
       new Promise<never>((_, reject) => {

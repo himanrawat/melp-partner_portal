@@ -30,7 +30,7 @@ const STATUS_DOT: Readonly<Record<BrandRequestStatus, string>> = {
 export function StatusDot({ status }: Readonly<{ status: BrandRequestStatus }>) {
   const t = useTranslations("Brand");
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium">
+    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium whitespace-nowrap">
       <span className="h-2 w-2 flex-none rounded-full" style={{ background: STATUS_DOT[status] }} aria-hidden="true" />
       {t(`status_${status}`)}
     </span>
@@ -40,11 +40,19 @@ export function StatusDot({ status }: Readonly<{ status: BrandRequestStatus }>) 
 export function Freshness({ at }: Readonly<{ at: string }>) {
   const t = useTranslations("Brand");
   const fmt = useDateFormat();
-  return <time dateTime={at} className="cb-faint text-[12px]">{t("refreshed", { time: fmt.moment(at) })}</time>;
+  return (
+    <time dateTime={at} className="cb-faint text-[12px]">
+      {t("refreshed", { time: fmt.moment(at) })}
+    </time>
+  );
 }
 
 /** A failed call: why, and what stayed as it was. */
-export function Problem({ failure, kept, id }: Readonly<{ failure: FailureKey | "failConflictForm"; kept?: "keptValues"; id?: string }>) {
+export function Problem({
+  failure,
+  kept,
+  id,
+}: Readonly<{ failure: FailureKey | "failConflictForm"; kept?: "keptValues"; id?: string }>) {
   const t = useTranslations("Brand");
   const text = kept === undefined ? t(failure) : `${t(failure)} ${t(kept)}`;
   return (
@@ -56,11 +64,17 @@ export function Problem({ failure, kept, id }: Readonly<{ failure: FailureKey | 
 }
 
 /** Placeholders in the shape of what is loading, announced once. */
-export function Placeholder({ label, rows = 3, tall = false }: Readonly<{ label: string; rows?: number; tall?: boolean }>) {
+export function Placeholder({
+  label,
+  rows = 3,
+  tall = false,
+}: Readonly<{ label: string; rows?: number; tall?: boolean }>) {
   const keys = Array.from({ length: rows }, (_, n) => `row-${n}`);
   return (
     <div role="status" aria-label={label} className={tall ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-3"}>
-      {keys.map((key) => <div key={key} aria-hidden="true" className={`cb-well animate-pulse rounded-2xl ${tall ? "h-44" : "h-12"}`} />)}
+      {keys.map((key) => (
+        <div key={key} aria-hidden="true" className={`cb-well animate-pulse rounded-2xl ${tall ? "h-44" : "h-12"}`} />
+      ))}
     </div>
   );
 }
@@ -70,7 +84,9 @@ export function Fact({ label, children }: Readonly<{ label: string; children: Re
   return (
     <div className="grid gap-0.5 border-t border-(--cb-line) py-2.5 text-[13px] first:border-t-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
       <dt className="cb-muted">{label}</dt>
-      <dd className="min-w-0 wrap-break-word font-medium" dir="auto">{children}</dd>
+      <dd className="min-w-0 font-medium wrap-break-word" dir="auto">
+        {children}
+      </dd>
     </div>
   );
 }

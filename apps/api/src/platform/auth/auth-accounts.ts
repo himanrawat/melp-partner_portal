@@ -14,7 +14,13 @@ export type NewCredentialUser = Readonly<{
 
 export type PendingUser = Readonly<{ id: string; name: string; email: string; createdAt: Date }>;
 
-export type UserProfile = Readonly<{ id: string; name: string; email: string; approvalStatus: ApprovalStatus; mustChangePassword: boolean }>;
+export type UserProfile = Readonly<{
+  id: string;
+  name: string;
+  email: string;
+  approvalStatus: ApprovalStatus;
+  mustChangePassword: boolean;
+}>;
 
 /**
  * The identity-table work partner access needs (ADR 0010), through Better
@@ -24,7 +30,10 @@ export type UserProfile = Readonly<{ id: string; name: string; email: string; ap
  */
 @Injectable()
 export class AuthAccounts {
-  constructor(@Inject(AUTH) private readonly auth: Auth, @Inject(AUTH_POOL) private readonly pool: pg.Pool) {}
+  constructor(
+    @Inject(AUTH) private readonly auth: Auth,
+    @Inject(AUTH_POOL) private readonly pool: pg.Pool,
+  ) {}
 
   async userIdByEmail(email: string): Promise<string | null> {
     const row = await this.pool.query<{ id: string }>("SELECT id FROM auth_user WHERE email = $1", [email]);
@@ -35,15 +44,23 @@ export class AuthAccounts {
   async createCredentialUser(input: NewCredentialUser): Promise<string> {
     const ctx = await this.auth.$context;
     const hash = await ctx.password.hash(input.password);
-    const user = await ctx.internalAdapter.createUser({
-      email: input.email,
-      name: input.name,
-      emailVerified: false,
-      approvalStatus: input.approvalStatus,
-      mustChangePassword: input.mustChangePassword,
-    }, { method: "melp-access" });
+    const user = await ctx.internalAdapter.createUser(
+      {
+        email: input.email,
+        name: input.name,
+        emailVerified: false,
+        approvalStatus: input.approvalStatus,
+        mustChangePassword: input.mustChangePassword,
+      },
+      { method: "melp-access" },
+    );
     try {
-      await ctx.internalAdapter.linkAccount({ providerId: "credential", accountId: user.id, userId: user.id, password: hash });
+      await ctx.internalAdapter.linkAccount({
+        providerId: "credential",
+        accountId: user.id,
+        userId: user.id,
+        password: hash,
+      });
     } catch (error) {
       await this.deleteUser(user.id);
       throw error;
@@ -66,20 +83,37 @@ export class AuthAccounts {
   /** Names, emails and access flags for Melp's staff views (ADR 0010); staff transactions cannot read auth_user. */
   async profiles(userIds: readonly string[]): Promise<readonly UserProfile[]> {
     if (userIds.length === 0) return [];
-    const rows = await this.pool.query<{ id: string; name: string; email: string; approval_status: ApprovalStatus; must_change_password: boolean }>(
-      "SELECT id, name, email, approval_status, must_change_password FROM auth_user WHERE id = ANY($1::uuid[])",
-      [[...userIds]],
-    );
-    return rows.rows.map((r) => ({ id: r.id, name: r.name, email: r.email, approvalStatus: r.approval_status, mustChangePassword: r.must_change_password }));
+    const rows = await this.pool.query<{
+      id: string;
+      name: string;
+      email: string;
+      approval_status: ApprovalStatus;
+      must_change_password: boolean;
+    }>("SELECT id, name, email, approval_status, must_change_password FROM auth_user WHERE id = ANY($1::uuid[])", [
+      [...userIds],
+    ]);
+    return rows.rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      approvalStatus: r.approval_status,
+      mustChangePassword: r.must_change_password,
+    }));
   }
 
   async approvalStatus(userId: string): Promise<ApprovalStatus | null> {
-    const row = await this.pool.query<{ approval_status: ApprovalStatus }>("SELECT approval_status FROM auth_user WHERE id = $1", [userId]);
+    const row = await this.pool.query<{ approval_status: ApprovalStatus }>(
+      "SELECT approval_status FROM auth_user WHERE id = $1",
+      [userId],
+    );
     return row.rows[0]?.approval_status ?? null;
   }
 
   async setApproval(userId: string, status: ApprovalStatus): Promise<void> {
-    await this.pool.query("UPDATE auth_user SET approval_status = $2, updated_at = now() WHERE id = $1", [userId, status]);
+    await this.pool.query("UPDATE auth_user SET approval_status = $2, updated_at = now() WHERE id = $1", [
+      userId,
+      status,
+    ]);
   }
 
   /** Signs the person out everywhere (a declined account). */
@@ -88,7 +122,9 @@ export class AuthAccounts {
   }
 
   async clearTemporaryPassword(userId: string): Promise<void> {
-    await this.pool.query("UPDATE auth_user SET must_change_password = false, updated_at = now() WHERE id = $1", [userId]);
+    await this.pool.query("UPDATE auth_user SET must_change_password = false, updated_at = now() WHERE id = $1", [
+      userId,
+    ]);
   }
 
   /** Better Auth's sign-in; the response carries the session cookie to pass on. */

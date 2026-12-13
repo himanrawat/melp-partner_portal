@@ -27,13 +27,13 @@ The worker (outbox relay, repair, consumers) is a separate process from the same
 
 ## Checks
 
-| Command | What it runs |
-| --- | --- |
-| `pnpm check` | Type checks, lint, import boundaries, unit tests, production builds. CI runs the same. |
-| `pnpm test` | Unit and API tests (Vitest). |
-| `pnpm boundaries` | Import rules from CODE_STRUCTURE.md, via dependency-cruiser. |
-| `pnpm --filter @melp/db test:integration` | Database guarantees against real PostgreSQL (needs `docker compose up -d postgres`). CI runs it in a separate job. |
-| `pnpm --filter @melp/api test:integration` | API database platform against real PostgreSQL (build first: `pnpm turbo run build --filter=@melp/api^...`). |
+| Command                                    | What it runs                                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `pnpm check`                               | Type checks, lint, import boundaries, unit tests, production builds. CI runs the same.                             |
+| `pnpm test`                                | Unit and API tests (Vitest).                                                                                       |
+| `pnpm boundaries`                          | Import rules from CODE_STRUCTURE.md, via dependency-cruiser.                                                       |
+| `pnpm --filter @melp/db test:integration`  | Database guarantees against real PostgreSQL (needs `docker compose up -d postgres`). CI runs it in a separate job. |
+| `pnpm --filter @melp/api test:integration` | API database platform against real PostgreSQL (build first: `pnpm turbo run build --filter=@melp/api^...`).        |
 
 ## Database migrations
 

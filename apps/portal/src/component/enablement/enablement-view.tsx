@@ -14,7 +14,14 @@ import { CertificationsSection, type CertificationsRead } from "./certifications
 import { CourseDetail, type Completion, type ContentRead } from "./course-detail";
 import { CourseList } from "./course-list";
 import type { EnablementApi } from "./enablement-api";
-import { confirmsCompletion, failureKey, listFailureKey, replaceCourse, sessionEnded, type FailureKey } from "./enablement-model";
+import {
+  confirmsCompletion,
+  failureKey,
+  listFailureKey,
+  replaceCourse,
+  sessionEnded,
+  type FailureKey,
+} from "./enablement-model";
 import { BackButton, HEADING, Placeholder, StaleNotice } from "./enablement-parts";
 
 export type EnablementViewProps = Readonly<{
@@ -47,7 +54,11 @@ const REFRESH_GAP_MS = 2000;
 function useOpenCourse(): [string | null, (id: string | null) => void] {
   const id = useSearchParams().get("course");
   const open = (next: string | null) => {
-    window.history.pushState(null, "", next === null ? window.location.pathname : `?${new URLSearchParams({ course: next }).toString()}`);
+    window.history.pushState(
+      null,
+      "",
+      next === null ? window.location.pathname : `?${new URLSearchParams({ course: next }).toString()}`,
+    );
   };
   return [id === "" ? null : id, open];
 }
@@ -68,7 +79,10 @@ function contentFailure(id: string, result: ApiResult<CourseContent>): FailureKe
  * stays, marked stale so the page says the refresh failed; a loading read
  * shows the failure.
  */
-type StaleableRead = Readonly<{ status: "loading" }> | Readonly<{ status: "ready"; stale?: FailureKey }> | Readonly<{ status: "failed"; failure: FailureKey }>;
+type StaleableRead =
+  | Readonly<{ status: "loading" }>
+  | Readonly<{ status: "ready"; stale?: FailureKey }>
+  | Readonly<{ status: "failed"; failure: FailureKey }>;
 
 function afterFailure<R extends StaleableRead>(current: R, failure: FailureKey): R {
   // both results are members of R's union: the same ready read with a stale mark, or its failed variant
@@ -84,7 +98,10 @@ function Connected({ api }: Readonly<{ api: EnablementApi }>) {
   const [content, setContent] = useState<OpenContent | null>(null);
   /** Each course's completion on its own, so a reply for one course never changes another's saving state. */
   const [completions, setCompletions] = useState<Readonly<Record<string, Completion>>>({});
-  const setCompletion = useCallback((id: string, state: Completion) => setCompletions((all) => ({ ...all, [id]: state })), []);
+  const setCompletion = useCallback(
+    (id: string, state: Completion) => setCompletions((all) => ({ ...all, [id]: state })),
+    [],
+  );
   /** Set when any read or change finds the session ended or access withdrawn: nothing else is shown until Try again. */
   const [lost, setLost] = useState<FailureKey | null>(null);
 
@@ -141,31 +158,43 @@ function Connected({ api }: Readonly<{ api: EnablementApi }>) {
     });
   }, [api, loseAccess]);
 
-  const readContent = useCallback((id: string) => {
-    const gen = generation.current;
-    const seq = ++latest.current.content;
-    void api.content(id).then((result) => {
-      if (gen !== generation.current) return;
-      const failure = contentFailure(id, result);
-      if (failure !== null && sessionEnded(failure)) {
-        loseAccess(failure);
-        return;
-      }
-      if (seq !== latest.current.content || openRef.current !== id) return;
-      if (failure === null && result.kind === "ok") {
-        setContent({ id, read: { status: "ready", content: result.data } });
-        return;
-      }
-      if (failure === null) return;
-      // a denial removes lessons already shown, as access to them has ended; any other failure keeps them, marked stale
-      setContent((current) => ({ id, read: current?.id === id && failure !== "failDenied" ? afterFailure(current.read, failure) : { status: "failed", failure } }));
-    });
-  }, [api, loseAccess]);
+  const readContent = useCallback(
+    (id: string) => {
+      const gen = generation.current;
+      const seq = ++latest.current.content;
+      void api.content(id).then((result) => {
+        if (gen !== generation.current) return;
+        const failure = contentFailure(id, result);
+        if (failure !== null && sessionEnded(failure)) {
+          loseAccess(failure);
+          return;
+        }
+        if (seq !== latest.current.content || openRef.current !== id) return;
+        if (failure === null && result.kind === "ok") {
+          setContent({ id, read: { status: "ready", content: result.data } });
+          return;
+        }
+        if (failure === null) return;
+        // a denial removes lessons already shown, as access to them has ended; any other failure keeps them, marked stale
+        setContent((current) => ({
+          id,
+          read:
+            current?.id === id && failure !== "failDenied"
+              ? afterFailure(current.read, failure)
+              : { status: "failed", failure },
+        }));
+      });
+    },
+    [api, loseAccess],
+  );
 
   /* after a completion: the lessons are read again only if that course is still the one open, so another course's read is not superseded */
-  const readOpenContent = useCallback((id: string) => {
-    if (openRef.current === id) readContent(id);
-  }, [readContent]);
+  const readOpenContent = useCallback(
+    (id: string) => {
+      if (openRef.current === id) readContent(id);
+    },
+    [readContent],
+  );
 
   useEffect(() => {
     readCourses();
@@ -270,7 +299,11 @@ function Connected({ api }: Readonly<{ api: EnablementApi }>) {
       readOpenContent(id);
       return;
     }
-    setCourses((read) => (read.status === "ready" ? { status: "ready", list: { ...read.list, items: replaceCourse(read.list.items, result.data) } } : read));
+    setCourses((read) =>
+      read.status === "ready"
+        ? { status: "ready", list: { ...read.list, items: replaceCourse(read.list.items, result.data) } }
+        : read,
+    );
     setCompletion(id, { status: "done" });
     // a list read sent before the completion would bring the old status back: a new read supersedes it
     readCourses();
@@ -281,8 +314,15 @@ function Connected({ api }: Readonly<{ api: EnablementApi }>) {
   if (lost !== null) {
     return (
       <Land immediate className="cb-pane grid max-w-3xl gap-4 p-6 max-sm:p-5" aria-labelledby={HEADING.access}>
-        <StatePanel kind="noAccess" live headingId={HEADING.access} focusableHeading title={t("accessLostTitle")} description={t(lost)}
-          actions={<RetryButton label={tCommon("retry")} onRetry={retryAccess} />} />
+        <StatePanel
+          kind="noAccess"
+          live
+          headingId={HEADING.access}
+          focusableHeading
+          title={t("accessLostTitle")}
+          description={t(lost)}
+          actions={<RetryButton label={tCommon("retry")} onRetry={retryAccess} />}
+        />
       </Land>
     );
   }
@@ -304,7 +344,11 @@ function Connected({ api }: Readonly<{ api: EnablementApi }>) {
         course={course}
         content={content?.id === openId ? content.read : { status: "loading" }}
         onRetryContent={retryContent}
-        stale={(content?.id === openId && content.read.status === "ready" ? content.read.stale : undefined) ?? courses.stale ?? null}
+        stale={
+          (content?.id === openId && content.read.status === "ready" ? content.read.stale : undefined) ??
+          courses.stale ??
+          null
+        }
         onRetryStale={retryStale}
         completion={state}
         onComplete={() => void complete(openId)}
@@ -318,18 +362,29 @@ function Connected({ api }: Readonly<{ api: EnablementApi }>) {
       {courses.status === "loading" && (
         <Land i={1} className="cb-pane grid gap-4 p-5" aria-labelledby={HEADING.courses} aria-busy="true">
           {/* tabIndex -1: focus returns here from a course; it is not a tab stop */}
-          <h2 id={HEADING.courses} tabIndex={-1} className="text-[15px] font-semibold">{t("coursesTitle")}</h2>
+          <h2 id={HEADING.courses} tabIndex={-1} className="text-[15px] font-semibold">
+            {t("coursesTitle")}
+          </h2>
           <Placeholder label={t("loadingCourses")} tall />
         </Land>
       )}
       {courses.status === "failed" && (
         <Land i={1} className="cb-pane p-6 max-sm:p-5" aria-labelledby={HEADING.courses}>
-          <StatePanel kind="loadFailed" live headingId={HEADING.courses} focusableHeading title={t("coursesFailedTitle")} description={t(courses.failure)}
-            actions={<RetryButton label={tCommon("retry")} onRetry={retryCourses} />} />
+          <StatePanel
+            kind="loadFailed"
+            live
+            headingId={HEADING.courses}
+            focusableHeading
+            title={t("coursesFailedTitle")}
+            description={t(courses.failure)}
+            actions={<RetryButton label={tCommon("retry")} onRetry={retryCourses} />}
+          />
         </Land>
       )}
       {courses.status === "ready" && courses.stale !== undefined && (
-        <Land immediate className="cb-pane p-5 max-sm:p-4"><StaleNotice failure={courses.stale} onRetry={retryStale} /></Land>
+        <Land immediate className="cb-pane p-5 max-sm:p-4">
+          <StaleNotice failure={courses.stale} onRetry={retryStale} />
+        </Land>
       )}
       {courses.status === "ready" && <CourseList list={courses.list} onOpen={open} />}
       <CertificationsSection read={certifications} onRetry={retryCertifications} onRetryStale={retryStale} />
@@ -345,7 +400,9 @@ function CourseUnavailable({ read, onRetry }: Readonly<{ read: CoursesRead; onRe
     return (
       <>
         {/* tabIndex -1: focus moves here when the course opens; it is not a tab stop */}
-        <h2 id={HEADING.course} tabIndex={-1} className="text-[17px] font-semibold">{t("loadingCourse")}</h2>
+        <h2 id={HEADING.course} tabIndex={-1} className="text-[17px] font-semibold">
+          {t("loadingCourse")}
+        </h2>
         <Placeholder label={t("loadingCourse")} tall />
       </>
     );
@@ -353,14 +410,27 @@ function CourseUnavailable({ read, onRetry }: Readonly<{ read: CoursesRead; onRe
   if (read.status === "failed") {
     return (
       <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={HEADING.course}>
-        <StatePanel kind="loadFailed" live headingId={HEADING.course} focusableHeading title={t("courseFailedTitle")} description={t(read.failure)}
-          actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />} />
+        <StatePanel
+          kind="loadFailed"
+          live
+          headingId={HEADING.course}
+          focusableHeading
+          title={t("courseFailedTitle")}
+          description={t(read.failure)}
+          actions={<RetryButton label={tCommon("retry")} onRetry={onRetry} />}
+        />
       </Land>
     );
   }
   return (
     <Land immediate className="cb-pane p-6 max-sm:p-5" aria-labelledby={HEADING.course}>
-      <StatePanel kind="notFound" headingId={HEADING.course} focusableHeading title={t("courseFailedTitle")} description={t("failNotFound")} />
+      <StatePanel
+        kind="notFound"
+        headingId={HEADING.course}
+        focusableHeading
+        title={t("courseFailedTitle")}
+        description={t("failNotFound")}
+      />
     </Land>
   );
 }
@@ -370,7 +440,12 @@ function NotConnected() {
   const t = useTranslations("Enablement");
   return (
     <Land i={1} className="mx-auto grid w-full max-w-3xl gap-4 py-6" aria-labelledby={HEADING.courses}>
-      <StatePanel kind="empty" headingId={HEADING.courses} title={t("notConnectedTitle")} description={t("whatItHolds")} />
+      <StatePanel
+        kind="empty"
+        headingId={HEADING.courses}
+        title={t("notConnectedTitle")}
+        description={t("whatItHolds")}
+      />
       <p className="text-center text-[13.5px] leading-relaxed">{t("notConnectedBody")}</p>
     </Land>
   );

@@ -1,6 +1,15 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type WheelEvent } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type WheelEvent,
+} from "react";
 import { AnimatePresence, MotionConfig, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import type { MemberOrganization } from "@melp/contracts";
@@ -74,7 +83,9 @@ export function ShellFrame({ initial, children }: Readonly<{ initial: FrameData;
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
-        <SetFrame.Provider value={setSynced}>{frame ? <Chrome frame={frame}>{children}</Chrome> : children}</SetFrame.Provider>
+        <SetFrame.Provider value={setSynced}>
+          {frame ? <Chrome frame={frame}>{children}</Chrome> : children}
+        </SetFrame.Provider>
       </ToastProvider>
     </MotionConfig>
   );
@@ -100,7 +111,13 @@ function Chrome({ frame, children }: Readonly<{ frame: NonNullable<FrameData>; c
   const tabs = navTabsFor(pages);
   const currentTab = tabOf(tabs, current)?.id ?? null;
   const tools = active ? TOOLS.filter((id) => id !== "team" || pages.includes("team")) : [];
-  const item = (id: PageId, lit = id === current): DockItem => ({ id, label: tNav(id), icon: PAGE_ICON[id], href: HREF[id], current: lit });
+  const item = (id: PageId, lit = id === current): DockItem => ({
+    id,
+    label: tNav(id),
+    icon: PAGE_ICON[id],
+    href: HREF[id],
+    current: lit,
+  });
   const phoneTabs = tabs.slice(0, PHONE_TABS);
   const sheetTabs = tabs.slice(PHONE_TABS);
   const inSheet = current !== null && !phoneTabs.some((tab) => tab.pages.includes(current));
@@ -117,7 +134,10 @@ function Chrome({ frame, children }: Readonly<{ frame: NonNullable<FrameData>; c
   };
 
   return (
-    <div onWheel={forwardWheel} className="m relative isolate w-full min-w-0 overflow-x-clip lg:h-dvh lg:overflow-hidden">
+    <div
+      onWheel={forwardWheel}
+      className="m relative isolate w-full min-w-0 overflow-x-clip lg:h-dvh lg:overflow-hidden"
+    >
       <div className="cb-mesh pointer-events-none fixed inset-0 -z-10 overflow-hidden lg:absolute" aria-hidden="true">
         <i />
         <i />
@@ -131,7 +151,11 @@ function Chrome({ frame, children }: Readonly<{ frame: NonNullable<FrameData>; c
                 {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, shown as supplied */}
                 <img src="/brand/melp-app-mark.svg" alt="" width={40} height={40} className="h-10 w-10" />
               </Link>
-              {active ? <AccountSwitcher active={active} organizations={organizations} workspace={workspace} /> : <b className="truncate text-[17px] font-bold tracking-[-0.02em]">{tCommon("appName")}</b>}
+              {active ? (
+                <AccountSwitcher active={active} organizations={organizations} workspace={workspace} />
+              ) : (
+                <b className="truncate text-[17px] font-bold tracking-[-0.02em]">{tCommon("appName")}</b>
+              )}
             </div>
           }
           tabs={tabs.map(({ id }) => ({ id, label: tNav(id), icon: PAGE_ICON[id], href: HREF[id] }))}
@@ -141,7 +165,11 @@ function Chrome({ frame, children }: Readonly<{ frame: NonNullable<FrameData>; c
           moreShowing={(label) => tNav("moreShowing", { page: label })}
           end={<UserMenu name={user.name} email={user.email} showSettings={active !== null} />}
         />
-        <main id="main" ref={mainRef} className="cb-scroll min-w-0 flex-1 px-4 pb-30 sm:px-6 lg:overflow-y-auto lg:pb-10 lg:pe-7 lg:ps-26">
+        <main
+          id="main"
+          ref={mainRef}
+          className="cb-scroll min-w-0 flex-1 px-4 pb-30 sm:px-6 lg:overflow-y-auto lg:ps-26 lg:pe-7 lg:pb-10"
+        >
           {children}
         </main>
         {/* after the page in the DOM: keyboard order is top bar, page, then the dock (placed by CSS) */}
@@ -152,13 +180,29 @@ function Chrome({ frame, children }: Readonly<{ frame: NonNullable<FrameData>; c
             railItems={tools.map((id) => item(id))}
             more={
               sheetTabs.length > 0 || tools.length > 0
-                ? { label: tNav("more"), expanded: moreOpen, on: inSheet, onToggle: () => setMoreOpen((o) => !o), buttonRef: moreRef, controls: MORE_SHEET_ID }
+                ? {
+                    label: tNav("more"),
+                    expanded: moreOpen,
+                    on: inSheet,
+                    onToggle: () => setMoreOpen((o) => !o),
+                    buttonRef: moreRef,
+                    controls: MORE_SHEET_ID,
+                  }
                 : undefined
             }
             notifications={{
               label: tNav("notifications"),
               title: tNav("notifications"),
-              empty: <StatePanel kind="empty" size="compact" headingLevel={3} className="px-4 py-5" title={tNav("notificationsEmptyTitle")} description={tNav("notificationsEmptyBody")} />,
+              empty: (
+                <StatePanel
+                  kind="empty"
+                  size="compact"
+                  headingLevel={3}
+                  className="px-4 py-5"
+                  title={tNav("notificationsEmptyTitle")}
+                  description={tNav("notificationsEmptyBody")}
+                />
+              ),
             }}
             theme={{
               value: theme,

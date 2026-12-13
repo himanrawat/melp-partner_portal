@@ -3,7 +3,14 @@ import { MeResponseSchema } from "@melp/contracts";
 import { toApiResult } from "./result";
 
 const me = {
-  user: { id: "7f9c2b1e-4a7d-4c55-9b0e-2f7c9d1a3b44", email: "priya@northwind.example", name: "Priya", approvalStatus: "pending", mustChangePassword: false, onboardingRequired: false },
+  user: {
+    id: "7f9c2b1e-4a7d-4c55-9b0e-2f7c9d1a3b44",
+    email: "priya@northwind.example",
+    name: "Priya",
+    approvalStatus: "pending",
+    mustChangePassword: false,
+    onboardingRequired: false,
+  },
   activeOrganization: null,
   joinRequest: null,
 };

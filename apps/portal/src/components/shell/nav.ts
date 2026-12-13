@@ -1,6 +1,17 @@
 import type { MemberOrganization } from "@melp/contracts";
 
-export type PageId = "home" | "deals" | "customers" | "quotes" | "earnings" | "enablement" | "brand" | "affiliates" | "team" | "support" | "settings";
+export type PageId =
+  | "home"
+  | "deals"
+  | "customers"
+  | "quotes"
+  | "earnings"
+  | "enablement"
+  | "brand"
+  | "affiliates"
+  | "team"
+  | "support"
+  | "settings";
 export type PartnerRole = MemberOrganization["role"];
 
 /** Route of each workspace page (locale prefix added by next-intl's Link). */
@@ -83,7 +94,11 @@ export function sectionTabs(
 ): { subs?: { id: PageId; label: string; href: string }[]; subValue?: PageId; subLabel?: string } {
   const tab = tabOf(navTabsFor(navFor(role)), current);
   if (!tab || tab.pages.length < 2) return {};
-  return { subs: tab.pages.map((id) => ({ id, label: label(id), href: HREF[id] })), subValue: current, subLabel: sectionLabel(label(tab.id)) };
+  return {
+    subs: tab.pages.map((id) => ({ id, label: label(id), href: HREF[id] })),
+    subValue: current,
+    subLabel: sectionLabel(label(tab.id)),
+  };
 }
 
 /**
@@ -116,4 +131,8 @@ export function settingsHref(tab: SettingsTab) {
 }
 
 /** Where payout details are sent and their status shown: the Payouts tab of Settings. */
-export const PAYOUT_DETAILS_HREF = { pathname: HREF.settings, query: { tab: "payout" }, hash: "payout-details" } as const;
+export const PAYOUT_DETAILS_HREF = {
+  pathname: HREF.settings,
+  query: { tab: "payout" },
+  hash: "payout-details",
+} as const;

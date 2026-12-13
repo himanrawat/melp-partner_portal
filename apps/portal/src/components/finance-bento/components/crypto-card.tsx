@@ -13,11 +13,15 @@ function Sparkline({ ohlc }: Readonly<{ ohlc: readonly number[][] }>) {
   const gid = useId().replaceAll(":", "");
   const closes = ohlc.map((x) => x[3] ?? 0);
   if (closes.length < 2) return null;
-  const W = 96, H = 30;
-  const lo = Math.min(...closes), hi = Math.max(...closes), pad = (hi - lo) * 0.15 || 1;
+  const W = 96,
+    H = 30;
+  const lo = Math.min(...closes),
+    hi = Math.max(...closes),
+    pad = (hi - lo) * 0.15 || 1;
   const Y = (v: number) => H - 3 - ((v - lo + pad) / (hi - lo + 2 * pad)) * (H - 6);
   const P = closes.map((v, i) => [2 + (i / (closes.length - 1)) * (W - 6), Y(v)] as [number, number]);
-  const first = P[0]!, end = P.at(-1)!;
+  const first = P[0]!,
+    end = P.at(-1)!;
   const up = closes.at(-1)! >= closes[0]!;
   const line = smoothPath(P);
   return (
@@ -55,7 +59,11 @@ export function CryptoCard({ index }: Readonly<{ index: number }>) {
       <SplitBar key={`${period}-${currency.code}`} assets={data.crypto} />
       <div style={{ position: "absolute", left: 24, right: 24, bottom: 14 }}>
         {data.crypto.map((a, i) => (
-          <div key={a.symbol} className="row" style={{ height: 50, borderTop: i ? "1px solid rgba(255,255,255,.1)" : undefined }}>
+          <div
+            key={a.symbol}
+            className="row"
+            style={{ height: 50, borderTop: i ? "1px solid rgba(255,255,255,.1)" : undefined }}
+          >
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 13.5, fontWeight: 600 }}>{a.name}</div>
               <div className="mono muted" style={{ fontSize: 11 }}>
@@ -100,7 +108,11 @@ function SplitBar({ assets }: Readonly<{ assets: readonly { symbol: string; shar
       </div>
       <div style={{ display: "flex", gap: 3, marginTop: 7 }}>
         {assets.map((a) => (
-          <span key={a.symbol} className="mono muted" style={{ flex: `0 0 calc(${a.share * 100}% - 2px)`, fontSize: 11, whiteSpace: "nowrap" }}>
+          <span
+            key={a.symbol}
+            className="mono muted"
+            style={{ flex: `0 0 calc(${a.share * 100}% - 2px)`, fontSize: 11, whiteSpace: "nowrap" }}
+          >
             {a.symbol} {Math.round(a.share * 100)}%
           </span>
         ))}

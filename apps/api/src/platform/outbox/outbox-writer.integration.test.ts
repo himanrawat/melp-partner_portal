@@ -25,7 +25,9 @@ const dealId = () => crypto.randomUUID();
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  orgA = (await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Fictional Partner A') RETURNING id")).rows[0]!.id;
+  orgA = (
+    await db.owner.query<{ id: string }>("INSERT INTO organization (name) VALUES ('Fictional Partner A') RETURNING id")
+  ).rows[0]!.id;
   database = new Database(createPool({ url: db.urls.app, ...settings }));
   await database.onModuleInit();
 });
@@ -42,8 +44,17 @@ describe("OutboxWriter with real PostgreSQL", () => {
       await tx.insert(schema.dealRegistration).values({ organizationId: orgA, customerName: "Customer of A" });
       return writer.write(tx, dealAccepted, payload);
     });
-    const row = await db.owner.query("SELECT topic, schema_version, organization_id, payload, status FROM outbox_event WHERE id = $1", [id]);
-    expect(row.rows[0]).toEqual({ topic: "deal.accepted", schema_version: 1, organization_id: orgA, payload, status: "pending" });
+    const row = await db.owner.query(
+      "SELECT topic, schema_version, organization_id, payload, status FROM outbox_event WHERE id = $1",
+      [id],
+    );
+    expect(row.rows[0]).toEqual({
+      topic: "deal.accepted",
+      schema_version: 1,
+      organization_id: orgA,
+      payload,
+      status: "pending",
+    });
   });
 
   it("loses the event when the business transaction fails", async () => {
@@ -62,9 +73,11 @@ describe("OutboxWriter with real PostgreSQL", () => {
     try {
       const orm = (await import("drizzle-orm/node-postgres")).drizzle(pool, { schema });
       // 42501 is shared by "permission denied" and RLS refusals: check the RLS message too.
-      await expect(orm.transaction((tx) => writer.write(tx, dealAccepted, { dealId: dealId() }))).rejects.toMatchObject({
-        cause: { code: "42501", message: expect.stringMatching(/row-level security/) },
-      });
+      await expect(orm.transaction((tx) => writer.write(tx, dealAccepted, { dealId: dealId() }))).rejects.toMatchObject(
+        {
+          cause: { code: "42501", message: expect.stringMatching(/row-level security/) },
+        },
+      );
     } finally {
       await pool.end();
     }

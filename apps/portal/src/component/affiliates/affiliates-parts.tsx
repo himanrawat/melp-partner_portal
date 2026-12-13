@@ -14,7 +14,11 @@ export const HEADING = {
 export function Freshness({ at }: Readonly<{ at: string }>) {
   const t = useTranslations("Affiliates");
   const fmt = useDateFormat();
-  return <time dateTime={at} className="cb-faint text-[12px]">{t("refreshed", { time: fmt.moment(at) })}</time>;
+  return (
+    <time dateTime={at} className="cb-faint text-[12px]">
+      {t("refreshed", { time: fmt.moment(at) })}
+    </time>
+  );
 }
 
 /** A failed call: why, and what stayed as it was. */
@@ -38,10 +42,14 @@ export function Placeholder({ label }: Readonly<{ label: string }>) {
   return (
     <div id={HEADING.links} tabIndex={-1} role="status" aria-label={label} className="grid gap-4 rounded-[22px]">
       <div aria-hidden="true" className="grid grid-cols-2 gap-4 max-sm:gap-2.5 xl:grid-cols-4">
-        {["a", "b", "c", "d"].map((k) => <div key={k} className="cb-well h-24 animate-pulse rounded-[22px]" />)}
+        {["a", "b", "c", "d"].map((k) => (
+          <div key={k} className="cb-well h-24 animate-pulse rounded-[22px]" />
+        ))}
       </div>
       <div aria-hidden="true" className="cb-pane grid gap-3 p-5">
-        {["a", "b", "c"].map((k) => <div key={k} className="cb-well h-12 animate-pulse rounded-2xl" />)}
+        {["a", "b", "c"].map((k) => (
+          <div key={k} className="cb-well h-12 animate-pulse rounded-2xl" />
+        ))}
       </div>
     </div>
   );

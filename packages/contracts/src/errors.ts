@@ -27,9 +27,7 @@ export const ErrorResponseSchema = z.object({
     /** Safe, human-readable summary. Never contains stack traces or SQL. */
     message: z.string(),
     /** Field-level problems, for validation_failed. */
-    details: z
-      .array(z.object({ path: z.string(), message: z.string() }))
-      .optional(),
+    details: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
     /** Quote this when contacting support. */
     requestId: z.string(),
   }),

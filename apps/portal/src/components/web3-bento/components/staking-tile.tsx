@@ -13,7 +13,12 @@ const DETAILS: [string, string][] = [
 ];
 
 /** Solid accent tile: APY, next-payout countdown and rewards that accrue in real time. */
-export function StakingTile({ staking, fmt, accent, reduced }: Readonly<{ staking: Web3Staking; fmt: Fmt; accent: string; reduced: boolean }>) {
+export function StakingTile({
+  staking,
+  fmt,
+  accent,
+  reduced,
+}: Readonly<{ staking: Web3Staking; fmt: Fmt; accent: string; reduced: boolean }>) {
   const [rewards, setRewards] = useState(staking.rewards);
   const perSecond = (staking.staked * staking.apy) / 100 / (365 * 24 * 3600);
   useEffect(() => {
@@ -33,16 +38,22 @@ export function StakingTile({ staking, fmt, accent, reduced }: Readonly<{ stakin
   const payoutPct = (elapsed / EPOCH_SECONDS) * 100;
 
   return (
-    <section className="relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 lg:col-start-4 lg:row-span-2 lg:row-start-2" style={{ background: accent, color: INK }}>
+    <section
+      className="relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 lg:col-start-4 lg:row-span-2 lg:row-start-2"
+      style={{ background: accent, color: INK }}
+    >
       <header className="flex items-center justify-between">
         <h3 className="text-[13px] font-semibold opacity-75">Staking</h3>
-        <span className="flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold" style={{ background: "oklch(0.24 0.06 135 / 0.12)" }}>
+        <span
+          className="flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
+          style={{ background: "oklch(0.24 0.06 135 / 0.12)" }}
+        >
           <span className="size-1.5 rounded-full" style={{ background: INK }} aria-hidden />
           <span>Earning</span>
         </span>
       </header>
 
-      <p className="mt-5 font-mono text-[52px] font-semibold leading-none tracking-tighter tabular-nums">
+      <p className="mt-5 font-mono text-[52px] leading-none font-semibold tracking-tighter tabular-nums">
         {staking.apy.toFixed(2)}
         <span className="text-[22px]">%</span>
       </p>
@@ -56,7 +67,10 @@ export function StakingTile({ staking, fmt, accent, reduced }: Readonly<{ stakin
           <span className="font-mono tabular-nums">{payoutLeft}</span>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ background: "oklch(0.24 0.06 135 / 0.14)" }}>
-          <div className="h-full rounded-full" style={{ width: `${payoutPct}%`, background: INK, transition: "width 1s linear" }} />
+          <div
+            className="h-full rounded-full"
+            style={{ width: `${payoutPct}%`, background: INK, transition: "width 1s linear" }}
+          />
         </div>
       </div>
       <dl className="mt-3 space-y-1.5 text-[12px]">
@@ -77,7 +91,11 @@ export function StakingTile({ staking, fmt, accent, reduced }: Readonly<{ stakin
 
         <div className="mt-5 flex h-12 items-end gap-1" aria-hidden>
           {EPOCHS.map((e, i) => (
-            <span key={i} className="flex-1 rounded-sm" style={{ height: `${e * 100}%`, background: INK, opacity: 0.12 + (i / EPOCHS.length) * 0.5 }} />
+            <span
+              key={i}
+              className="flex-1 rounded-sm"
+              style={{ height: `${e * 100}%`, background: INK, opacity: 0.12 + (i / EPOCHS.length) * 0.5 }}
+            />
           ))}
         </div>
         <p className="mt-1.5 font-mono text-[10px] opacity-60">Last 10 epochs</p>
@@ -86,7 +104,7 @@ export function StakingTile({ staking, fmt, accent, reduced }: Readonly<{ stakin
           type="button"
           onClick={() => setClaimed(true)}
           disabled={claimed}
-          className="mt-4 w-full rounded-2xl py-3 text-sm font-semibold transition-transform active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="mt-4 w-full rounded-2xl py-3 text-sm font-semibold transition-transform focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]"
           style={{ background: INK, color: accent, opacity: claimed ? 0.6 : 1 }}
         >
           {claimed ? "Claim submitted" : "Claim rewards"}

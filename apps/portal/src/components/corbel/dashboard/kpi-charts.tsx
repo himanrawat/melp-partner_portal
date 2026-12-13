@@ -30,7 +30,8 @@ export function Spark({ scope, delay }: Readonly<{ scope: Scope; delay: number }
   const id = useId().replaceAll(":", "");
   const r = revenue(scope, "cur");
   const pts = Array.from({ length: 8 }, (_, i) => r[(MONTH - 7 + i + 12) % 12] ?? 0);
-  const lo = Math.min(...pts) * 0.9, hi = Math.max(...pts);
+  const lo = Math.min(...pts) * 0.9,
+    hi = Math.max(...pts);
   const xy = pts.map((v, i) => [4 + i * (76 / 7), 34 - ((v - lo) / (hi - lo)) * 28] as const);
   const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
   const end = xy.at(-1) ?? [80, 20];
@@ -42,9 +43,35 @@ export function Spark({ scope, delay }: Readonly<{ scope: Scope; delay: number }
           <stop offset="1" style={{ stopColor: "var(--cb-c1)", stopOpacity: 0 }} />
         </linearGradient>
       </defs>
-      <motion.path d={`${line} L80 40 L4 40 Z`} fill={`url(#${id}g)`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: delay + 0.6 }} />
-      <motion.path d={line} fill="none" stroke="var(--cb-c1)" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.3, ease: IN_OUT, delay }} />
-      <motion.circle cx={end[0]} cy={end[1]} r={3.2} fill="var(--cb-surface)" stroke="var(--cb-c1)" strokeWidth={2.2} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ duration: 0.5, ease: BACK, delay: delay + 1.15 }} />
+      <motion.path
+        d={`${line} L80 40 L4 40 Z`}
+        fill={`url(#${id}g)`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, delay: delay + 0.6 }}
+      />
+      <motion.path
+        d={line}
+        fill="none"
+        stroke="var(--cb-c1)"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 1.3, ease: IN_OUT, delay }}
+      />
+      <motion.circle
+        cx={end[0]}
+        cy={end[1]}
+        r={3.2}
+        fill="var(--cb-surface)"
+        stroke="var(--cb-c1)"
+        strokeWidth={2.2}
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 0.5, ease: BACK, delay: delay + 1.15 }}
+      />
     </svg>
   );
 }

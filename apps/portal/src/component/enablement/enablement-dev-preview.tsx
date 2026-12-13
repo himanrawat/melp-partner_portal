@@ -61,15 +61,22 @@ function createDevApi(data: EnablementSample, failure: Failure, loading: boolean
     courses: () => answer("courses", () => ({ ...data.list, items, refreshedAt: new Date().toISOString() })),
     certifications: () => answer("certifications", () => data.certifications),
     content: (id) => answer("content", () => contents[id] ?? null),
-    complete: (id) => answer("complete", () => {
-      const course = items.find((c) => c.id === id);
-      if (course === undefined) return null;
-      const done: CourseSummary = { ...course, status: "completed", lessonsDone: course.lessonsTotal, dueOn: null, completedAt: new Date().toISOString() };
-      items = items.map((c) => (c.id === id ? done : c));
-      const content = contents[id];
-      if (content !== undefined) contents = { ...contents, [id]: { ...content, canComplete: false } };
-      return done;
-    }),
+    complete: (id) =>
+      answer("complete", () => {
+        const course = items.find((c) => c.id === id);
+        if (course === undefined) return null;
+        const done: CourseSummary = {
+          ...course,
+          status: "completed",
+          lessonsDone: course.lessonsTotal,
+          dueOn: null,
+          completedAt: new Date().toISOString(),
+        };
+        items = items.map((c) => (c.id === id ? done : c));
+        const content = contents[id];
+        if (content !== undefined) contents = { ...contents, [id]: { ...content, canComplete: false } };
+        return done;
+      }),
   };
 }
 
@@ -98,13 +105,32 @@ export function EnablementDevPreview(props: EnablementViewProps) {
       <EnablementView key={`${mode}-${failure}`} {...props} api={api} />
       <aside
         aria-label="Development preview"
-        className="fixed bottom-23 inset-e-4 z-80 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:bottom-5 lg:inset-e-5"
+        className="fixed inset-e-4 bottom-23 z-80 flex flex-wrap items-center gap-2 rounded-3xl bg-(--m-float) px-3 py-2 shadow-[var(--m-shadow-pop),inset_0_0_0_1px_var(--m-line)] lg:inset-e-5 lg:bottom-5"
       >
         <FlaskConical size={15} strokeWidth={1.6} className="m-faint" aria-hidden="true" />
-        <label htmlFor={ids.mode} className="m-faint text-[11px] font-bold uppercase tracking-[0.12em]">Dev state</label>
-        <SelectMenu id={ids.mode} size="sm" className="w-48" options={MODES.map((m) => ({ value: m.id, label: m.label }))} value={mode} onChange={setMode} />
-        <label htmlFor={ids.failure} className="sr-only">Call outcome</label>
-        <SelectMenu id={ids.failure} size="sm" className="w-48" disabled={real} options={FAILURES.map((f) => ({ value: f.id, label: f.label }))} value={failure} onChange={setFailure} />
+        <label htmlFor={ids.mode} className="m-faint text-[11px] font-bold tracking-[0.12em] uppercase">
+          Dev state
+        </label>
+        <SelectMenu
+          id={ids.mode}
+          size="sm"
+          className="w-48"
+          options={MODES.map((m) => ({ value: m.id, label: m.label }))}
+          value={mode}
+          onChange={setMode}
+        />
+        <label htmlFor={ids.failure} className="sr-only">
+          Call outcome
+        </label>
+        <SelectMenu
+          id={ids.failure}
+          size="sm"
+          className="w-48"
+          disabled={real}
+          options={FAILURES.map((f) => ({ value: f.id, label: f.label }))}
+          value={failure}
+          onChange={setFailure}
+        />
       </aside>
     </div>
   );

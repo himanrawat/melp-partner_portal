@@ -17,6 +17,19 @@ import { OpenApiModule } from "./platform/openapi/openapi.module.js";
  * they are built; see docs/CODE_STRUCTURE.md §3.
  */
 @Module({
-  imports: [ConfigModule, DatabaseModule, AuthModule, OutboxModule, HealthModule, OpenApiModule, IdentityModule, AccessModule, OnboardingModule, OrganizationsModule, AuditModule, NotificationsModule],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    AuthModule,
+    OutboxModule,
+    HealthModule,
+    OpenApiModule,
+    IdentityModule,
+    AccessModule,
+    OnboardingModule,
+    OrganizationsModule,
+    AuditModule,
+    NotificationsModule,
+  ],
 })
 export class AppModule {}

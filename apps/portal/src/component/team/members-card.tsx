@@ -31,16 +31,32 @@ export function MembersCard({ rows, manage, saving, problems, admins, connected,
       <header className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <div>
           {/* tabIndex -1: focus lands here when the last join request is decided; it is not a tab stop. The shared focus-visible outline shows it. */}
-          <h2 id={MEMBERS_HEADING_ID} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">{t("membersTitle")}</h2>
-          <p className="cb-faint text-[12.5px]">{connected ? t("memberCount", { count: rows.length }) : t("membersNotConnected")}</p>
+          <h2 id={MEMBERS_HEADING_ID} tabIndex={-1} className="text-[17px] font-semibold tracking-[-0.015em]">
+            {t("membersTitle")}
+          </h2>
+          <p className="cb-faint text-[12.5px]">
+            {connected ? t("memberCount", { count: rows.length }) : t("membersNotConnected")}
+          </p>
         </div>
       </header>
       <ul className="grid">
         {rows.map((row) => (
-          <Member key={row.key} row={row} manage={manage} saving={saving.has(row.key)} problem={problems.get(row.key) ?? null} admins={admins} onRole={onRole} />
+          <Member
+            key={row.key}
+            row={row}
+            manage={manage}
+            saving={saving.has(row.key)}
+            problem={problems.get(row.key) ?? null}
+            admins={admins}
+            onRole={onRole}
+          />
         ))}
       </ul>
-      {connected && rows.length === 1 && <p className="cb-muted mt-2 border-t border-(--cb-line) pt-3 text-[13px] leading-relaxed">{t(manage ? "onlyYouAdmin" : "onlyYou")}</p>}
+      {connected && rows.length === 1 && (
+        <p className="cb-muted mt-2 border-t border-(--cb-line) pt-3 text-[13px] leading-relaxed">
+          {t(manage ? "onlyYouAdmin" : "onlyYou")}
+        </p>
+      )}
     </Land>
   );
 }
@@ -66,18 +82,29 @@ function Member({ row, manage, saving, problem, admins, onRole }: MemberProps) {
 
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-t border-(--cb-line) py-3.5 first:border-t-0 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-      <span className="m-av h-10 w-10 text-[13px]" aria-hidden="true">{initialsOf(row.name, locale)}</span>
+      <span className="m-av h-10 w-10 text-[13px]" aria-hidden="true">
+        {initialsOf(row.name, locale)}
+      </span>
       <div className="min-w-0">
         <p className="truncate text-[14px] font-semibold" dir="auto">
-          {row.name}{row.isYou && <span className="cb-faint font-medium"> · {t("you")}</span>}
+          {row.name}
+          {row.isYou && <span className="cb-faint font-medium"> · {t("you")}</span>}
         </p>
-        <p className="cb-muted truncate text-[12.5px]" dir="auto">{row.email}</p>
-        {row.joinedAt && <p className="cb-faint text-[12px]"><time dateTime={row.joinedAt}>{t("joined", { date: fmt.day(row.joinedAt) })}</time></p>}
+        <p className="cb-muted truncate text-[12.5px]" dir="auto">
+          {row.email}
+        </p>
+        {row.joinedAt && (
+          <p className="cb-faint text-[12px]">
+            <time dateTime={row.joinedAt}>{t("joined", { date: fmt.day(row.joinedAt) })}</time>
+          </p>
+        )}
       </div>
       <div className="col-span-2 grid justify-items-start gap-1 sm:col-span-1 sm:justify-items-end">
         {editable ? (
           <>
-            <label htmlFor={selectId} className="sr-only">{t("roleFor", { name: row.name })}</label>
+            <label htmlFor={selectId} className="sr-only">
+              {t("roleFor", { name: row.name })}
+            </label>
             <SelectMenu
               id={selectId}
               size="sm"
@@ -92,7 +119,9 @@ function Member({ row, manage, saving, problem, admins, onRole }: MemberProps) {
         ) : (
           <span className="cb-well rounded-full px-3 py-1 text-[12.5px] font-semibold">{tRoles(row.role)}</span>
         )}
-        <span role="status" className="cb-faint text-[12px]">{saving ? t("saving") : ""}</span>
+        <span role="status" className="cb-faint text-[12px]">
+          {saving ? t("saving") : ""}
+        </span>
       </div>
       {problem && <RowAlert id={problemId} failure={problem} admins={admins} />}
     </li>
@@ -100,14 +129,24 @@ function Member({ row, manage, saving, problem, admins, onRole }: MemberProps) {
 }
 
 /** A failed change: why, that the previous state is back, and who can act when it was denied. */
-export function RowAlert({ id, failure, admins }: Readonly<{ id: string; failure: FailureKey; admins: readonly string[] }>) {
+export function RowAlert({
+  id,
+  failure,
+  admins,
+}: Readonly<{ id: string; failure: FailureKey; admins: readonly string[] }>) {
   const t = useTranslations("Team");
   const list = new Intl.ListFormat(useLocale(), { type: "conjunction" });
-  const who = failure === "failDenied" ? ` ${admins.length > 0 ? t("whoCanAct", { names: list.format(admins) }) : t("whoCanActUnknown")}` : "";
+  const who =
+    failure === "failDenied"
+      ? ` ${admins.length > 0 ? t("whoCanAct", { names: list.format(admins) }) : t("whoCanActUnknown")}`
+      : "";
   return (
     <p role="alert" id={id} className="m-alert col-span-full text-[13px]">
       <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
-      <span>{t(failure)} {t("restored")}{who}</span>
+      <span>
+        {t(failure)} {t("restored")}
+        {who}
+      </span>
     </p>
   );
 }

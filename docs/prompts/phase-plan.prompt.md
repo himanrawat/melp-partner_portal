@@ -18,6 +18,7 @@ Read each one before writing. Where they conflict, the newer decision wins; the 
 ## 2. Decisions already made (do not reopen them)
 
 **Program**
+
 - Melp's 8 public partner tracks are grouped into 4 motions:
   - **Refer:** affiliate, referral.
   - **Sell:** reseller, distributor, service provider.
@@ -38,6 +39,7 @@ Read each one before writing. Where they conflict, the newer decision wins; the 
 - **Named partners:** Redington and Tata Tele get manual accounts in Phase 1, pending contract and operating-model verification.
 
 **Phases already agreed** (expand them; do not change their order or gates)
+
 - **Launch gate (before Phase 1):** signed track schedules, a finance-approved price book, and named owners for CRM, billing, brand approval and access review.
 - **Phase 1 (MVP):** Refer, Deliver and a pilot reseller cohort. Workspaces:
   - Home;
@@ -71,6 +73,7 @@ Read each one before writing. Where they conflict, the newer decision wins; the 
   - an AI assistant over partner data.
 
 **Stack** (verified by two independent reviews)
+
 - One TypeScript monorepo (Turborepo + pnpm). Apps: `apps/portal` (Next.js App Router), `apps/admin` (Next.js) and `apps/api` (NestJS). Packages: `packages/ui` (Tailwind CSS v4 with Melp tokens), `packages/contracts` (Zod) and `packages/db`.
 - PostgreSQL. The ORM is Drizzle or Prisma 8, chosen by a 2–3 day spike. BullMQ + Redis for jobs. Astryx is **not** used.
 - Sign-in through Better Auth (Google/Microsoft), plus WorkOS only if partners need enterprise SSO. next-intl for 8 locales, including right-to-left Arabic.

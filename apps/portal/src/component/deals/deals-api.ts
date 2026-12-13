@@ -1,4 +1,13 @@
-import { DealDetailSchema, DealListResponseSchema, type AddInfoRequest, type DealDetail, type DealListResponse, type DealStatus, type DealTab, type RegisterRequest } from "@melp/contracts/draft";
+import {
+  DealDetailSchema,
+  DealListResponseSchema,
+  type AddInfoRequest,
+  type DealDetail,
+  type DealListResponse,
+  type DealStatus,
+  type DealTab,
+  type RegisterRequest,
+} from "@melp/contracts/draft";
 import { apiRead, apiSend } from "../../lib/api/client";
 import type { ApiResult } from "../../lib/api/result";
 

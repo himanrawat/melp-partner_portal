@@ -17,7 +17,13 @@ const NEEDS_PARTNER: ReadonlySet<DealStatus> = new Set(["info_requested", "confl
 export function StatusBadge({ status }: Readonly<{ status: DealStatus }>) {
   const t = useTranslations("Deals");
   const tone = NEEDS_PARTNER.has(status) ? "bg-(--cb-pill) text-(--cb-on-pill)" : "cb-well cb-muted";
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${tone}`}>{t(`status_${status}`)}</span>;
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap ${tone}`}
+    >
+      {t(`status_${status}`)}
+    </span>
+  );
 }
 
 type ProblemKept = "kept" | "keptValues" | "keptFilters" | "noRowsShown" | "registrationClosed";
@@ -27,7 +33,12 @@ type ProblemKept = "kept" | "keptValues" | "keptFilters" | "noRowsShown" | "regi
  * nothing is known to have stayed). `change`: the failed request was a
  * change to a record, so an outage leaves its outcome unknown.
  */
-export function Problem({ id, failure, kept, change = false }: Readonly<{ id?: string; failure: FailureKey; kept?: ProblemKept; change?: boolean }>) {
+export function Problem({
+  id,
+  failure,
+  kept,
+  change = false,
+}: Readonly<{ id?: string; failure: FailureKey; kept?: ProblemKept; change?: boolean }>) {
   const t = useTranslations("Deals");
   return (
     <p role="alert" id={id} className="m-alert text-[13px]" data-tone="error">
@@ -37,7 +48,12 @@ export function Problem({ id, failure, kept, change = false }: Readonly<{ id?: s
   );
 }
 
-type ProblemTextOptions = Readonly<{ t: (key: "changeUnconfirmed" | FailureKey | ProblemKept) => string; failure: FailureKey; kept: ProblemKept | undefined; change: boolean }>;
+type ProblemTextOptions = Readonly<{
+  t: (key: "changeUnconfirmed" | FailureKey | ProblemKept) => string;
+  failure: FailureKey;
+  kept: ProblemKept | undefined;
+  change: boolean;
+}>;
 
 /**
  * A change whose answer never arrived (an outage) may have gone through, so
@@ -45,14 +61,19 @@ type ProblemTextOptions = Readonly<{ t: (key: "changeUnconfirmed" | FailureKey |
  * checked (the record is read again). What was typed is still kept.
  */
 export function problemText({ t, failure, kept, change }: ProblemTextOptions): string {
-  if (change && failure === "failUnavailable") return kept === "keptValues" ? `${t("changeUnconfirmed")} ${t("keptValues")}` : t("changeUnconfirmed");
+  if (change && failure === "failUnavailable")
+    return kept === "keptValues" ? `${t("changeUnconfirmed")} ${t("keptValues")}` : t("changeUnconfirmed");
   return kept === undefined ? t(failure) : `${t(failure)} ${t(kept)}`;
 }
 
 export function Freshness({ at }: Readonly<{ at: string }>) {
   const t = useTranslations("Deals");
   const fmt = useDateFormat();
-  return <time dateTime={at} className="cb-faint text-[12px]">{t("refreshed", { time: fmt.moment(at) })}</time>;
+  return (
+    <time dateTime={at} className="cb-faint text-[12px]">
+      {t("refreshed", { time: fmt.moment(at) })}
+    </time>
+  );
 }
 
 /** A labelled fact row. */
@@ -60,7 +81,9 @@ export function Fact({ label, children }: Readonly<{ label: string; children: Re
   return (
     <div className="grid gap-0.5 border-t border-(--cb-line) py-2.5 text-[13px] first:border-t-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
       <dt className="cb-muted">{label}</dt>
-      <dd className="min-w-0 wrap-break-word font-medium" dir="auto">{children}</dd>
+      <dd className="min-w-0 font-medium wrap-break-word" dir="auto">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -75,14 +98,19 @@ export function Skeleton() {
           <div className="cb-well h-9 w-40 animate-pulse rounded-full" />
         </div>
         <div className="cb-pane grid gap-3 p-5">
-          {["a", "b", "c", "d"].map((k) => <div key={k} className="cb-well h-12 animate-pulse rounded-2xl" />)}
+          {["a", "b", "c", "d"].map((k) => (
+            <div key={k} className="cb-well h-12 animate-pulse rounded-2xl" />
+          ))}
         </div>
       </div>
     </output>
   );
 }
 
-export function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefreshedAt: string | null; onRetry?: () => void }>) {
+export function Unavailable({
+  lastRefreshedAt,
+  onRetry,
+}: Readonly<{ lastRefreshedAt: string | null; onRetry?: () => void }>) {
   const t = useTranslations("Deals");
   const tCommon = useTranslations("Common");
   const fmt = useDateFormat();
@@ -90,14 +118,18 @@ export function Unavailable({ lastRefreshedAt, onRetry }: Readonly<{ lastRefresh
     <Land immediate className="cb-pane max-w-3xl p-6 max-sm:p-5">
       <StatePanel
         kind="loadFailed"
-       
+
         live
         title={t("errorTitle")}
         description={t("errorBody")}
         actions={onRetry ? <RetryButton label={tCommon("retry")} onRetry={onRetry} /> : undefined}
-        detail={lastRefreshedAt === null
-          ? t("neverRefreshed")
-          : <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>}
+        detail={
+          lastRefreshedAt === null ? (
+            t("neverRefreshed")
+          ) : (
+            <time dateTime={lastRefreshedAt}>{t("lastRefresh", { time: fmt.moment(lastRefreshedAt) })}</time>
+          )
+        }
       />
     </Land>
   );

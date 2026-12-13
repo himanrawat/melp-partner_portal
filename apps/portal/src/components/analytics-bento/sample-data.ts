@@ -3,7 +3,9 @@ import type { AnalyticsBentoProps } from "./types";
 /* Placeholder figures for previewing the template. Replace with API data. */
 
 const hourly = (peak: number, phase: number, scale: number) =>
-  Array.from({ length: 24 }, (_, h) => Math.round(scale * (0.25 + 0.75 * Math.max(0, Math.sin(((h - 6 + phase) / 24) * Math.PI * 2)) ** 1.4) * peak));
+  Array.from({ length: 24 }, (_, h) =>
+    Math.round(scale * (0.25 + 0.75 * Math.max(0, Math.sin(((h - 6 + phase) / 24) * Math.PI * 2)) ** 1.4) * peak),
+  );
 
 export const analyticsSample: Pick<AnalyticsBentoProps, "revenue" | "sessions" | "categories" | "seasonality"> = {
   revenue: {
@@ -12,7 +14,10 @@ export const analyticsSample: Pick<AnalyticsBentoProps, "revenue" | "sessions" |
     delta: "12.4%",
     note: "vs last 30 days",
     caption: "Last 12 weeks",
-    series: [118, 124, 121, 133, 139, 136, 148, 152, 149, 163, 171, 185].map((v, i) => ({ label: `Week ${i + 1}`, value: v * 1000 })),
+    series: [118, 124, 121, 133, 139, 136, 148, 152, 149, 163, 171, 185].map((v, i) => ({
+      label: `Week ${i + 1}`,
+      value: v * 1000,
+    })),
   },
   sessions: {
     label: "Sessions",

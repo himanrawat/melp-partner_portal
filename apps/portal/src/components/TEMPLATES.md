@@ -2,13 +2,13 @@
 
 Four dashboard references from the 21st.dev registry live alongside product components under `src/components/`. Their demo data and whole dashboards remain preview-only. Product screens use Corbel's `Land` card component and `cb-pane`, `cb-ocean`, and `cb-tile` surfaces, plus the adapted shell in `shell/`.
 
-| Folder | Source | What it is |
-| --- | --- | --- |
-| `corbel/` | codeandchill/corbel-sales-dashboard | Full app shell: dock, tabs, dashboard, orders, settings |
-| `analytics-bento/` | romanvasnev/analytics-bento | Revenue, sessions, category treemap, seasonality radar |
-| `finance-bento/` | romanvasnev/finance-bento | Net worth, allocation, KPIs, cash flow, crypto, stocks |
-| `web3-bento/` | romanvasnev/web3-bento | Dark portfolio tiles |
-| `shared/` | — | Hooks (`useMediaQuery`, `useMounted`, `useElementSize`), `cn`, the vasnev.art credit badge |
+| Folder             | Source                              | What it is                                                                                 |
+| ------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `corbel/`          | codeandchill/corbel-sales-dashboard | Full app shell: dock, tabs, dashboard, orders, settings                                    |
+| `analytics-bento/` | romanvasnev/analytics-bento         | Revenue, sessions, category treemap, seasonality radar                                     |
+| `finance-bento/`   | romanvasnev/finance-bento           | Net worth, allocation, KPIs, cash flow, crypto, stocks                                     |
+| `web3-bento/`      | romanvasnev/web3-bento              | Dark portfolio tiles                                                                       |
+| `shared/`          | —                                   | Hooks (`useMediaQuery`, `useMounted`, `useElementSize`), `cn`, the vasnev.art credit badge |
 
 `theme.css` holds the shadcn-style tokens the bentos use, scoped to `.tpl-theme` (add `.dark` on an ancestor for dark). It is imported once in `app/globals.css`.
 

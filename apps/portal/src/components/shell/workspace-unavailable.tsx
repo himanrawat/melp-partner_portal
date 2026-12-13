@@ -21,8 +21,13 @@ export function WorkspaceUnavailable({ reset }: Readonly<{ reset?: () => void }>
   return (
     <main className="m grid min-h-dvh place-items-center p-6">
       <Land immediate role="alert" className="cb-pane w-full max-w-md p-8 max-sm:p-6">
-        <StatePanel kind="loadFailed" headingLevel={1} title={t("errorTitle")} description={t("errorBody")}
-          actions={<RetryButton label={tCommon("retry")} onRetry={retry} />} />
+        <StatePanel
+          kind="loadFailed"
+          headingLevel={1}
+          title={t("errorTitle")}
+          description={t("errorBody")}
+          actions={<RetryButton label={tCommon("retry")} onRetry={retry} />}
+        />
       </Land>
     </main>
   );

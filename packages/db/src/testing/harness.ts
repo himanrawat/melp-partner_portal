@@ -10,8 +10,7 @@ import { runMigrations } from "../migrate.js";
  * Exported as `@melp/db/testing` for integration tests anywhere in the repo.
  * Test-only: never import it from application code.
  */
-export const ADMIN_URL =
-  process.env.DATABASE_ADMIN_URL ?? "postgresql://melp:melp@localhost:5432/melp_partner_portal";
+export const ADMIN_URL = process.env.DATABASE_ADMIN_URL ?? "postgresql://melp:melp@localhost:5432/melp_partner_portal";
 export const APP_ROLE = "melp_app";
 export const APP_PASSWORD = process.env.DATABASE_APP_TEST_PASSWORD ?? "melp_app_test";
 export const LEDGER_ROLE = "melp_ledger";

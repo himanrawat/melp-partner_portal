@@ -1,4 +1,10 @@
-import { StaffApplicationResponseSchema, StaffMembersResponseSchema, StaffSetupResponseSchema, type StaffMember, type StaffSetupResponse } from "@melp/contracts";
+import {
+  StaffApplicationResponseSchema,
+  StaffMembersResponseSchema,
+  StaffSetupResponseSchema,
+  type StaffMember,
+  type StaffSetupResponse,
+} from "@melp/contracts";
 import { staffCall } from "../../../lib/staff-api";
 import { ActionForm } from "../../action-form";
 import { rejectPayout, updateMember, updateOrganization, verifyPayout } from "../../actions";
@@ -21,7 +27,8 @@ export default async function OrganizationPage({ params }: Readonly<{ params: Pr
       <section aria-labelledby="org">
         <h1 id="org">{org.name}</h1>
         <p className="muted">
-          Subdomain <b>{org.slug}</b> · domain {org.emailDomain ?? "public"} · members {org.allowMembers ? "allowed" : "not allowed"} · id {org.id}
+          Subdomain <b>{org.slug}</b> · domain {org.emailDomain ?? "public"} · members{" "}
+          {org.allowMembers ? "allowed" : "not allowed"} · id {org.id}
         </p>
         <ActionForm action={updateOrganization} submit="Save" hidden={{ organizationId: org.id }}>
           <AllowMembersSelect keep="unchanged" />
@@ -75,7 +82,11 @@ export default async function OrganizationPage({ params }: Readonly<{ params: Pr
 
       <section aria-labelledby="application">
         <h2 id="application">Partner application</h2>
-        {application.ok ? <pre>{JSON.stringify(application.data, null, 2)}</pre> : <p className="muted">{application.message}</p>}
+        {application.ok ? (
+          <pre>{JSON.stringify(application.data, null, 2)}</pre>
+        ) : (
+          <p className="muted">{application.message}</p>
+        )}
       </section>
     </>
   );
@@ -91,36 +102,65 @@ function Setup({ setup, organizationId }: Readonly<{ setup: StaffSetupResponse; 
       <h3>Agreement</h3>
       {agreement ? (
         <dl>
-          <dt>Version</dt><dd>{agreement.version}</dd>
-          <dt>Legal name</dt><dd>{agreement.legalName}</dd>
-          <dt>Registered address</dt><dd>{agreement.address}, {agreement.city} {agreement.postalCode}</dd>
-          <dt>Accepted by</dt><dd>{agreement.signerName}, {agreement.signerTitle}</dd>
-          <dt>Accepted</dt><dd>{when(agreement.acceptedAt)}</dd>
+          <dt>Version</dt>
+          <dd>{agreement.version}</dd>
+          <dt>Legal name</dt>
+          <dd>{agreement.legalName}</dd>
+          <dt>Registered address</dt>
+          <dd>
+            {agreement.address}, {agreement.city} {agreement.postalCode}
+          </dd>
+          <dt>Accepted by</dt>
+          <dd>
+            {agreement.signerName}, {agreement.signerTitle}
+          </dd>
+          <dt>Accepted</dt>
+          <dd>{when(agreement.acceptedAt)}</dd>
         </dl>
-      ) : <p className="muted">Not accepted yet. The admin accepts it in the onboarding modal once the application is approved.</p>}
+      ) : (
+        <p className="muted">
+          Not accepted yet. The admin accepts it in the onboarding modal once the application is approved.
+        </p>
+      )}
 
       <h3>Payout details</h3>
       {payout ? (
         <>
           <dl>
-            <dt>Status</dt><dd><b>{payout.status}</b>{payout.reason && <span className="muted"> · {payout.reason}</span>}</dd>
-            <dt>Account holder</dt><dd>{payout.holder ?? "—"}</dd>
-            <dt>Tax ID</dt><dd>{payout.taxId ?? "—"}</dd>
-            <dt>Account</dt><dd>{payout.account ?? "—"}</dd>
-            <dt>Bank code</dt><dd>{payout.bankCode ?? "—"}</dd>
-            <dt>Sent</dt><dd>{when(payout.submittedAt)}</dd>
-            <dt>Decided</dt><dd>{when(payout.decidedAt)}</dd>
+            <dt>Status</dt>
+            <dd>
+              <b>{payout.status}</b>
+              {payout.reason && <span className="muted"> · {payout.reason}</span>}
+            </dd>
+            <dt>Account holder</dt>
+            <dd>{payout.holder ?? "—"}</dd>
+            <dt>Tax ID</dt>
+            <dd>{payout.taxId ?? "—"}</dd>
+            <dt>Account</dt>
+            <dd>{payout.account ?? "—"}</dd>
+            <dt>Bank code</dt>
+            <dd>{payout.bankCode ?? "—"}</dd>
+            <dt>Sent</dt>
+            <dd>{when(payout.submittedAt)}</dd>
+            <dt>Decided</dt>
+            <dd>{when(payout.decidedAt)}</dd>
           </dl>
           <PayoutDecision status={payout.status} organizationId={organizationId} />
         </>
-      ) : <p className="muted">Nothing yet. The admin sends details or chooses “Add later” after the agreement.</p>}
+      ) : (
+        <p className="muted">Nothing yet. The admin sends details or chooses “Add later” after the agreement.</p>
+      )}
     </>
   );
 }
 
 /** Verify or reject sent details; "deferred" has nothing to decide on. */
-function PayoutDecision({ status, organizationId }: Readonly<{ status: NonNullable<StaffSetupResponse["payout"]>["status"]; organizationId: string }>) {
-  if (status === "deferred") return <p className="muted">Put off (“Add later”): the partner adds details on the Earnings page.</p>;
+function PayoutDecision({
+  status,
+  organizationId,
+}: Readonly<{ status: NonNullable<StaffSetupResponse["payout"]>["status"]; organizationId: string }>) {
+  if (status === "deferred")
+    return <p className="muted">Put off (“Add later”): the partner adds details on the Earnings page.</p>;
   return (
     <div className="row">
       <ActionForm action={verifyPayout} submit="Verify" hidden={{ organizationId }} />
@@ -135,7 +175,8 @@ function PayoutDecision({ status, organizationId }: Readonly<{ status: NonNullab
 
 /** Active members change role here; a pending person is decided on the requests list; a removed one was declined. */
 function MemberAction({ member, organizationId }: Readonly<{ member: StaffMember; organizationId: string }>) {
-  if (member.status === "pending") return <span className="muted">Waiting: accept or decline on the requests list.</span>;
+  if (member.status === "pending")
+    return <span className="muted">Waiting: accept or decline on the requests list.</span>;
   if (member.status === "removed") return <span className="muted">Declined.</span>;
   return (
     <ActionForm action={updateMember} submit="Change" hidden={{ organizationId, userId: member.userId }}>

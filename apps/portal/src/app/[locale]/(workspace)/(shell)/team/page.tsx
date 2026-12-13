@@ -18,20 +18,30 @@ export default async function TeamPage() {
    * failure outcomes. The import sits behind the NODE_ENV check so production
    * builds leave the preview and its fixtures out entirely.
    */
-  const DevPreview = process.env.NODE_ENV === "production" ? null : (await import("../../../../../component/team/team-dev-preview")).TeamDevPreview;
+  const DevPreview =
+    process.env.NODE_ENV === "production"
+      ? null
+      : (await import("../../../../../component/team/team-dev-preview")).TeamDevPreview;
   const state = await loadTeam();
   return (
     <WorkspaceShell current="team">
       {({ account, active }) => {
         const props = {
-          me: { userId: account.me.user.id, name: account.me.user.name, email: account.me.user.email, role: active.role },
+          me: {
+            userId: account.me.user.id,
+            name: account.me.user.name,
+            email: account.me.user.email,
+            role: active.role,
+          },
           // GET /team (team-source.ts); without it (a role that cannot read the team) the list shows you, from the account record.
           state,
         } satisfies TeamViewProps;
         return (
           <>
             <PageHead title={tNav("team")} />
-            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">{t("intro", { org: active.name })}</p>
+            <p className="m-muted -mt-3 mb-5 max-w-2xl text-[14px] sm:text-[15px]">
+              {t("intro", { org: active.name })}
+            </p>
             {DevPreview ? <DevPreview {...props} /> : <TeamView {...props} />}
           </>
         );

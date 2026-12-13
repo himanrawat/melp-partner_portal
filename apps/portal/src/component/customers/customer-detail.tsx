@@ -13,8 +13,13 @@ import { ScrollRegion } from "../layout/scroll-region";
 export function BackButton({ onBack }: Readonly<{ onBack: () => void }>) {
   const t = useTranslations("Customers");
   return (
-    <button type="button" onClick={onBack} className="cb-muted inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold hover:text-(--cb-text)">
-      <ArrowLeft size={15} aria-hidden="true" className="rtl:-scale-x-100" />{t("back")}
+    <button
+      type="button"
+      onClick={onBack}
+      className="cb-muted inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold hover:text-(--cb-text)"
+    >
+      <ArrowLeft size={15} aria-hidden="true" className="rtl:-scale-x-100" />
+      {t("back")}
     </button>
   );
 }
@@ -29,20 +34,28 @@ export function DetailLoading({ onBack }: Readonly<{ onBack: () => void }>) {
     <div className="grid gap-4">
       <BackButton onBack={onBack} />
       {/* tabIndex -1: focus moves here when the detail opens; it is not a tab stop */}
-      <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[17px] font-semibold">{t("loadingCustomer")}</h2>
+      <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[17px] font-semibold">
+        {t("loadingCustomer")}
+      </h2>
       <Skeleton />
     </div>
   );
 }
 
 /** A customer that could not be read: why, with no customer data, and a way back or to try again. */
-export function DetailFailed({ failure, onBack, onRetry }: Readonly<{ failure: FailureKey; onBack: () => void; onRetry: () => void }>) {
+export function DetailFailed({
+  failure,
+  onBack,
+  onRetry,
+}: Readonly<{ failure: FailureKey; onBack: () => void; onRetry: () => void }>) {
   const t = useTranslations("Customers");
   return (
     <div className="grid max-w-3xl gap-3">
       <BackButton onBack={onBack} />
       {/* tabIndex -1: focus moves here when the failed detail shows; it is not a tab stop */}
-      <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[17px] font-semibold">{t("detailFailedTitle")}</h2>
+      <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[17px] font-semibold">
+        {t("detailFailedTitle")}
+      </h2>
       <ReadProblem failure={failure} onRetry={onRetry} />
     </div>
   );
@@ -63,7 +76,9 @@ export function CustomerDetailView({ customer, onBack }: Readonly<{ customer: Cu
           <div className="grid min-w-0 gap-1">
             <p className="cb-faint text-[12px] font-semibold">{t("readOnly")}</p>
             {/* tabIndex -1: focus moves here when the detail opens; it is not a tab stop */}
-            <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[20px] font-semibold tracking-[-0.02em]" dir="auto">{customer.name}</h2>
+            <h2 id={DETAIL_HEADING} tabIndex={-1} className="text-[20px] font-semibold tracking-[-0.02em]" dir="auto">
+              {customer.name}
+            </h2>
           </div>
           <StatusBadge status={customer.status} />
         </header>
@@ -73,10 +88,21 @@ export function CustomerDetailView({ customer, onBack }: Readonly<{ customer: Cu
           <Fact label={t("colRenews")}>{customer.renewsOn === null ? none : fmt.calendarDay(customer.renewsOn)}</Fact>
           <Fact label={t("colUsers")}>{customer.users === null ? none : number.format(customer.users)}</Fact>
           <Fact label={t("field_website")}>{customer.website ?? none}</Fact>
-          <Fact label={t("field_contact")}>{customer.contact === null ? none : `${customer.contact.name} · ${customer.contact.email}`}</Fact>
+          <Fact label={t("field_contact")}>
+            {customer.contact === null ? none : `${customer.contact.name} · ${customer.contact.email}`}
+          </Fact>
           <Fact label={t("field_owner")}>{customer.owner ?? none}</Fact>
           <Fact label={t("field_deal")}>
-            {customer.dealId === null ? none : <Link href={{ pathname: "/deals", query: { deal: customer.dealId } }} className="underline underline-offset-[3px]">{t("openDeal")}</Link>}
+            {customer.dealId === null ? (
+              none
+            ) : (
+              <Link
+                href={{ pathname: "/deals", query: { deal: customer.dealId } }}
+                className="underline underline-offset-[3px]"
+              >
+                {t("openDeal")}
+              </Link>
+            )}
           </Fact>
         </dl>
       </Land>
@@ -92,36 +118,56 @@ function Subscriptions({ items }: Readonly<{ items: readonly Subscription[] }>) 
   const th = "whitespace-nowrap border-b border-(--cb-line) px-3.5 py-2.5 text-start font-semibold";
   return (
     <Land i={1} className="cb-pane overflow-hidden" aria-labelledby="customer-subscriptions">
-      <h3 id="customer-subscriptions" className="px-5 pb-2 pt-4 text-[15px] font-semibold max-sm:px-4">{t("subscriptionsTitle")}</h3>
-      {items.length === 0
-        ? <p className="cb-muted px-5 pb-5 text-[13px] max-sm:px-4">{t("noSubscriptions")}</p>
-        : (
-          <ScrollRegion labelledBy="customer-subscriptions">
-            <table className="w-full border-collapse text-[13.5px]">
-              <caption className="sr-only">{t("subscriptionsTitle")}</caption>
-              <thead>
-                <tr className="cb-muted bg-(--cb-surface-2) text-xs">
-                  <th scope="col" className={`${th} ps-5 max-sm:ps-4`}>{t("colProduct")}</th>
-                  <th scope="col" className={th}>{t("colStatus")}</th>
-                  <th scope="col" className={th}>{t("colUsers")}</th>
-                  <th scope="col" className={`${th} max-md:hidden`}>{t("colStarted")}</th>
-                  <th scope="col" className={`${th} pe-5`}>{t("colRenews")}</th>
+      <h3 id="customer-subscriptions" className="px-5 pt-4 pb-2 text-[15px] font-semibold max-sm:px-4">
+        {t("subscriptionsTitle")}
+      </h3>
+      {items.length === 0 ? (
+        <p className="cb-muted px-5 pb-5 text-[13px] max-sm:px-4">{t("noSubscriptions")}</p>
+      ) : (
+        <ScrollRegion labelledBy="customer-subscriptions">
+          <table className="w-full border-collapse text-[13.5px]">
+            <caption className="sr-only">{t("subscriptionsTitle")}</caption>
+            <thead>
+              <tr className="cb-muted bg-(--cb-surface-2) text-xs">
+                <th scope="col" className={`${th} ps-5 max-sm:ps-4`}>
+                  {t("colProduct")}
+                </th>
+                <th scope="col" className={th}>
+                  {t("colStatus")}
+                </th>
+                <th scope="col" className={th}>
+                  {t("colUsers")}
+                </th>
+                <th scope="col" className={`${th} max-md:hidden`}>
+                  {t("colStarted")}
+                </th>
+                <th scope="col" className={`${th} pe-5`}>
+                  {t("colRenews")}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((s) => (
+                <tr key={s.id} className="border-t border-(--cb-line)">
+                  <td className="py-2.5 ps-5 pe-3.5 font-semibold max-sm:ps-4" dir="auto">
+                    {s.product}
+                  </td>
+                  <td className="px-3.5 py-2.5 whitespace-nowrap">
+                    <StatusBadge status={s.status} />
+                  </td>
+                  <td className="cb-muted px-3.5 py-2.5 whitespace-nowrap">{number.format(s.users)}</td>
+                  <td className="cb-muted px-3.5 py-2.5 whitespace-nowrap max-md:hidden">
+                    {fmt.calendarDay(s.startedOn)}
+                  </td>
+                  <td className="cb-muted py-2.5 ps-3.5 pe-5 whitespace-nowrap">
+                    {s.renewsOn === null ? "—" : fmt.calendarDay(s.renewsOn)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {items.map((s) => (
-                  <tr key={s.id} className="border-t border-(--cb-line)">
-                    <td className="py-2.5 ps-5 pe-3.5 font-semibold max-sm:ps-4" dir="auto">{s.product}</td>
-                    <td className="whitespace-nowrap px-3.5 py-2.5"><StatusBadge status={s.status} /></td>
-                    <td className="cb-muted whitespace-nowrap px-3.5 py-2.5">{number.format(s.users)}</td>
-                    <td className="cb-muted whitespace-nowrap px-3.5 py-2.5 max-md:hidden">{fmt.calendarDay(s.startedOn)}</td>
-                    <td className="cb-muted whitespace-nowrap py-2.5 ps-3.5 pe-5">{s.renewsOn === null ? "—" : fmt.calendarDay(s.renewsOn)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </ScrollRegion>
-        )}
+              ))}
+            </tbody>
+          </table>
+        </ScrollRegion>
+      )}
     </Land>
   );
 }

@@ -9,8 +9,17 @@ import { failureKey, type FailureKey, type OnboardingApi } from "./onboarding-ap
 import { Problem } from "./onboarding-parts";
 import { PayoutFields } from "./payout-fields";
 import {
-  AGREEMENT_KEYS, agreementPrefill, payoutPrefill, toAcceptance, toPayoutDetails, validateAgreement, validatePayout,
-  type AgreementKey, type FormErrors, type FormValues, type PayoutKey,
+  AGREEMENT_KEYS,
+  agreementPrefill,
+  payoutPrefill,
+  toAcceptance,
+  toPayoutDetails,
+  validateAgreement,
+  validatePayout,
+  type AgreementKey,
+  type FormErrors,
+  type FormValues,
+  type PayoutKey,
 } from "./setup-fields";
 import { StepFrame, TextField, type StepProgress } from "./step-frame";
 
@@ -48,7 +57,11 @@ function useSend(onSaved: (data: OnboardingResponse) => void) {
 }
 
 /** Focuses the first field with an error; true when there is one. */
-function focusFirstError<K extends string>(errors: FormErrors<K>, idOf: (key: K) => string, keys: readonly K[]): boolean {
+function focusFirstError<K extends string>(
+  errors: FormErrors<K>,
+  idOf: (key: K) => string,
+  keys: readonly K[],
+): boolean {
   const first = keys.find((k) => errors[k]);
   if (first === undefined) return false;
   document.getElementById(idOf(first))?.focus();
@@ -66,10 +79,20 @@ function ErrorSummary({ count }: Readonly<{ count: number }>) {
   );
 }
 
-function SignOut({ onLeave, leaving, disabled }: Readonly<{ onLeave: () => void; leaving: boolean; disabled: boolean }>) {
+function SignOut({
+  onLeave,
+  leaving,
+  disabled,
+}: Readonly<{ onLeave: () => void; leaving: boolean; disabled: boolean }>) {
   const tCommon = useTranslations("Common");
   return (
-    <button type="button" className="m-btn m-btn-quiet" onClick={onLeave} disabled={disabled || leaving} aria-busy={leaving}>
+    <button
+      type="button"
+      className="m-btn m-btn-quiet"
+      onClick={onLeave}
+      disabled={disabled || leaving}
+      aria-busy={leaving}
+    >
       <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
       {tCommon("signOut")}
     </button>
@@ -130,13 +153,23 @@ export function AgreementStep({ data, api, titleId, progress, onLeave, leaving, 
       title={t("agreementTitle")}
       intro={t("agreementIntro")}
       leave={<SignOut onLeave={onLeave} leaving={leaving} disabled={busy !== null} />}
-      footer={<button type="submit" disabled={busy !== null} aria-busy={busy !== null} className="m-btn m-btn-primary ms-auto px-6">{t(busy ? "accepting" : "acceptAgreement")}</button>}
+      footer={
+        <button
+          type="submit"
+          disabled={busy !== null}
+          aria-busy={busy !== null}
+          className="m-btn m-btn-primary ms-auto px-6"
+        >
+          {t(busy ? "accepting" : "acceptAgreement")}
+        </button>
+      }
       onSubmit={submit}
     >
       <ErrorSummary count={errorCount} />
       {documentUrl && (
         <a href={documentUrl} target="_blank" rel="noreferrer" className="m-btn w-fit">
-          {t("readAgreement", { version })}<ArrowUpRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
+          {t("readAgreement", { version })}
+          <ArrowUpRight size={15} className="rtl:-scale-x-100" aria-hidden="true" />
           <span className="sr-only">{t("opensNewTab")}</span>
         </a>
       )}
@@ -171,7 +204,11 @@ export function AgreementStep({ data, api, titleId, progress, onLeave, leaving, 
           />
           <span>{t("acceptLabel", { version, company: values.legalName.trim() || t("yourCompany") })}</span>
         </label>
-        {unticked && !accepted && <span id={`${AGREEMENT_FORM}-accept-error`} className="text-[12px] font-semibold text-(--m-red-700)">{t("errorAccept")}</span>}
+        {unticked && !accepted && (
+          <span id={`${AGREEMENT_FORM}-accept-error`} className="text-[12px] font-semibold text-(--m-red-700)">
+            {t("errorAccept")}
+          </span>
+        )}
       </div>
       {failure && <Problem id={`${AGREEMENT_FORM}-problem`} failure={failure} />}
     </StepFrame>
@@ -205,10 +242,23 @@ export function PayoutStep({ data, api, titleId, progress, onLeave, leaving, onS
   };
   const footer = (
     <>
-      <button type="button" className="m-btn" disabled={busy !== null} aria-busy={busy === "later"} onClick={() => void send("later", api.deferPayout)}>
+      <button
+        type="button"
+        className="m-btn"
+        disabled={busy !== null}
+        aria-busy={busy === "later"}
+        onClick={() => void send("later", api.deferPayout)}
+      >
         {t("addLater")}
       </button>
-      <button type="submit" disabled={busy !== null} aria-busy={busy === "save"} className="m-btn m-btn-primary ms-auto px-6">{t(busy === "save" ? "sending" : "savePayout")}</button>
+      <button
+        type="submit"
+        disabled={busy !== null}
+        aria-busy={busy === "save"}
+        className="m-btn m-btn-primary ms-auto px-6"
+      >
+        {t(busy === "save" ? "sending" : "savePayout")}
+      </button>
     </>
   );
 
@@ -232,7 +282,12 @@ export function PayoutStep({ data, api, titleId, progress, onLeave, leaving, onS
 }
 
 /** A short introduction to Melp, when one is configured; the one way on is the dashboard. */
-export function IntroVideoStep({ url, titleId, progress, onDone }: Readonly<{ url: string; titleId: string; progress: StepProgress; onDone: () => void }>) {
+export function IntroVideoStep({
+  url,
+  titleId,
+  progress,
+  onDone,
+}: Readonly<{ url: string; titleId: string; progress: StepProgress; onDone: () => void }>) {
   const t = useTranslations("Onboarding");
   const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -245,7 +300,11 @@ export function IntroVideoStep({ url, titleId, progress, onDone }: Readonly<{ ur
       progress={progress}
       title={t("introTitle")}
       intro={t("introBody")}
-      footer={<button type="submit" className="m-btn m-btn-primary ms-auto px-6">{t("goToDashboard")}</button>}
+      footer={
+        <button type="submit" className="m-btn m-btn-primary ms-auto px-6">
+          {t("goToDashboard")}
+        </button>
+      }
       onSubmit={submit}
     >
       <VideoFrame url={url} title={t("introTitle")} />
@@ -255,6 +314,12 @@ export function IntroVideoStep({ url, titleId, progress, onDone }: Readonly<{ ur
 
 function VideoFrame({ url, title }: Readonly<{ url: string; title: string }>): ReactNode {
   return (
-    <video controls preload="metadata" src={url} aria-label={title} className="aspect-video w-full rounded-2xl bg-(--m-well)" />
+    <video
+      controls
+      preload="metadata"
+      src={url}
+      aria-label={title}
+      className="aspect-video w-full rounded-2xl bg-(--m-well)"
+    />
   );
 }

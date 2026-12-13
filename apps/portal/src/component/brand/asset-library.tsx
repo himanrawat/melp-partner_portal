@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, CircleAlert, Download, Handshake, Image as ImageIcon, LayoutTemplate, Shapes, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  CircleAlert,
+  Download,
+  Handshake,
+  Image as ImageIcon,
+  LayoutTemplate,
+  Shapes,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { BrandAsset, BrandAssetKind, BrandAssetsResponse, NoAssetsReason } from "@melp/contracts/draft";
 import { useDateFormat } from "../format/use-date-format";
@@ -36,11 +45,15 @@ export function AssetLibrary({ list, ...actions }: LibraryProps) {
     <div className="grid gap-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
         {/* tabIndex -1: focus moves here when the tab opens by script; it is not a tab stop */}
-        <h2 id={HEADING.library} tabIndex={-1} className="text-[15px] font-semibold">{t("libraryTitle", { count: list.items.length })}</h2>
+        <h2 id={HEADING.library} tabIndex={-1} className="text-[15px] font-semibold">
+          {t("libraryTitle", { count: list.items.length })}
+        </h2>
         <Freshness at={list.refreshedAt} />
       </header>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {list.items.map((asset) => <AssetCard key={asset.id} asset={asset} {...actions} />)}
+        {list.items.map((asset) => (
+          <AssetCard key={asset.id} asset={asset} {...actions} />
+        ))}
       </ul>
     </div>
   );
@@ -57,15 +70,24 @@ function AssetCard({ asset, onRequest, downloadLink, onAccessLost }: Readonly<{ 
           <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
         </span>
         <div className="grid min-w-0 gap-0.5">
-          <h3 className="text-[14px] font-semibold leading-snug" dir="auto">{asset.name}</h3>
+          <h3 className="text-[14px] leading-snug font-semibold" dir="auto">
+            {asset.name}
+          </h3>
           <p className="cb-faint text-[12px]">{t(`kind_${asset.kind}`)}</p>
         </div>
       </div>
-      <p className="cb-muted text-[12.5px] leading-relaxed" dir="auto">{asset.summary}</p>
+      <p className="cb-muted text-[12.5px] leading-relaxed" dir="auto">
+        {asset.summary}
+      </p>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="sr-only">{t("formats")}</span>
         {asset.formats.map((format) => (
-          <span key={format} className="rounded-full bg-(--cb-surface) px-2 py-0.5 text-[11px] font-semibold shadow-[inset_0_0_0_1px_var(--cb-line)]">{format}</span>
+          <span
+            key={format}
+            className="rounded-full bg-(--cb-surface) px-2 py-0.5 text-[11px] font-semibold shadow-[inset_0_0_0_1px_var(--cb-line)]"
+          >
+            {format}
+          </span>
         ))}
         <span className="cb-faint ms-auto text-[12px]">{t("updatedOn", { date: fmt.day(asset.updatedAt) })}</span>
       </div>
@@ -73,7 +95,8 @@ function AssetCard({ asset, onRequest, downloadLink, onAccessLost }: Readonly<{ 
         <DownloadControl asset={asset} downloadLink={downloadLink} onAccessLost={onAccessLost} />
         {asset.canRequest && (
           <button type="button" className="m-btn m-btn-ink" onClick={() => onRequest(asset.id)}>
-            {t("requestUse")}<span className="sr-only">: {asset.name}</span>
+            {t("requestUse")}
+            <span className="sr-only">: {asset.name}</span>
           </button>
         )}
       </div>
@@ -86,11 +109,20 @@ function AssetCard({ asset, onRequest, downloadLink, onAccessLost }: Readonly<{ 
  * The signed link is made on click, so a page left open never offers an
  * expired one; a link that can't be made says so, with Try again.
  */
-function DownloadControl({ asset, downloadLink, onAccessLost }: Readonly<{ asset: BrandAsset; downloadLink: BrandApi["downloadLink"]; onAccessLost: (failure: FailureKey) => void }>) {
+function DownloadControl({
+  asset,
+  downloadLink,
+  onAccessLost,
+}: Readonly<{
+  asset: BrandAsset;
+  downloadLink: BrandApi["downloadLink"];
+  onAccessLost: (failure: FailureKey) => void;
+}>) {
   const t = useTranslations("Brand");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<FailureKey | null>(null);
-  if (asset.download.state === "partnership_only") return <p className="cb-muted text-[12.5px] leading-snug">{t("partnershipOnly")}</p>;
+  if (asset.download.state === "partnership_only")
+    return <p className="cb-muted text-[12.5px] leading-snug">{t("partnershipOnly")}</p>;
   if (asset.download.state === "failed") return <p className="text-[12.5px] leading-snug">{t("downloadFailed")}</p>;
 
   const download = async () => {
@@ -114,13 +146,25 @@ function DownloadControl({ asset, downloadLink, onAccessLost }: Readonly<{ asset
   };
   return (
     <>
-      <button type="button" className="m-btn aria-disabled:cursor-progress aria-disabled:opacity-60" aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={() => void download()}>
-        <Download size={14} aria-hidden="true" />{busy ? t("downloadPreparing") : t("download")}<span className="sr-only">: {asset.name}, {t("opensInNewTab")}</span>
+      <button
+        type="button"
+        className="m-btn aria-disabled:cursor-progress aria-disabled:opacity-60"
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
+        onClick={() => void download()}
+      >
+        <Download size={14} aria-hidden="true" />
+        {busy ? t("downloadPreparing") : t("download")}
+        <span className="sr-only">
+          : {asset.name}, {t("opensInNewTab")}
+        </span>
       </button>
       {failure && (
         <p role="alert" className="m-alert basis-full text-[12.5px]" data-tone="error">
           <CircleAlert size={16} strokeWidth={1.8} aria-hidden="true" className="mt-px flex-none text-(--m-red-700)" />
-          <span>{t("downloadLinkFailed", { name: asset.name })} {t(failure)}</span>
+          <span>
+            {t("downloadLinkFailed", { name: asset.name })} {t(failure)}
+          </span>
         </p>
       )}
     </>
@@ -138,7 +182,13 @@ function NoAssets({ reason }: Readonly<{ reason: NoAssetsReason }>) {
   const t = useTranslations("Brand");
   return (
     <div className="grid gap-6">
-      <StatePanel kind={NO_ASSETS_KIND[reason]} headingId={HEADING.library} focusableHeading title={t("noAssetsTitle")} description={t(`noAssets_${reason}`)} />
+      <StatePanel
+        kind={NO_ASSETS_KIND[reason]}
+        headingId={HEADING.library}
+        focusableHeading
+        title={t("noAssetsTitle")}
+        description={t(`noAssets_${reason}`)}
+      />
       <RequestFlow />
     </div>
   );

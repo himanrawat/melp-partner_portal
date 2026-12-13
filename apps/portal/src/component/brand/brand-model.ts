@@ -28,7 +28,9 @@ export type StopUse = Readonly<{ kind: "due"; daysLeft: number }> | Readonly<{ k
 
 /** Whole calendar days from `today` to the stop-use day; the day itself counts as due (0 days left). */
 export function stopUseState(revocation: BrandRevocation, today: string): StopUse {
-  const days = Math.round((Date.parse(`${revocation.stopUseBy}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS);
+  const days = Math.round(
+    (Date.parse(`${revocation.stopUseBy}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS,
+  );
   return days < 0 ? { kind: "passed" } : { kind: "due", daysLeft: days };
 }
 

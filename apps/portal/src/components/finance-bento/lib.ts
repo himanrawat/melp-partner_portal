@@ -24,12 +24,25 @@ export const DEFAULT_CURRENCIES: Currency[] = [
 ];
 
 export const PERIODS: Period[] = ["1M", "3M", "1Y", "All"];
-export const PERIOD_CHANGE: Record<Period, string> = { "1M": "this month", "3M": "in 3 months", "1Y": "this year", All: "in 3 years" };
-export const PERIOD_SPAN: Record<Period, string> = { "1M": "last month", "3M": "last 3 months", "1Y": "last 12 months", All: "last 3 years" };
+export const PERIOD_CHANGE: Record<Period, string> = {
+  "1M": "this month",
+  "3M": "in 3 months",
+  "1Y": "this year",
+  All: "in 3 years",
+};
+export const PERIOD_SPAN: Record<Period, string> = {
+  "1M": "last month",
+  "3M": "last 3 months",
+  "1Y": "last 12 months",
+  All: "last 3 years",
+};
 
 export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 export const total = (p: { fiat: number; stocks: number; crypto: number }) => p.fiat + p.stocks + p.crypto;
-export const polar = (r: number, deg: number): [number, number] => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)];
+export const polar = (r: number, deg: number): [number, number] => [
+  r * Math.cos((deg * Math.PI) / 180),
+  r * Math.sin((deg * Math.PI) / 180),
+];
 
 export type MoneyFormat = (v: number, opts?: { dec?: number; compact?: boolean }) => string;
 
@@ -38,7 +51,11 @@ export function moneyFormatter(c: Currency): MoneyFormat {
   return (v, { dec = 0, compact = false } = {}) => {
     const x = v * c.rate;
     if (compact && Math.abs(x) >= 1000) return c.symbol + (x / 1000).toFixed(Math.abs(x) >= 10000 ? 0 : 1) + "K";
-    return (x < 0 ? "−" : "") + c.symbol + Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return (
+      (x < 0 ? "−" : "") +
+      c.symbol +
+      Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })
+    );
   };
 }
 
@@ -48,7 +65,11 @@ export function smoothPath(P: [number, number][], move = true): string {
   if (!first) return "";
   let d = (move ? "M" : "L") + `${first[0]},${first[1]}`;
   for (let i = 0; i < P.length - 1; i++) {
-    const p1 = P[i]!, p2 = P[i + 1]!, p0 = P[i - 1] ?? p1, p3 = P[i + 2] ?? p2, k = 0.17;
+    const p1 = P[i]!,
+      p2 = P[i + 1]!,
+      p0 = P[i - 1] ?? p1,
+      p3 = P[i + 2] ?? p2,
+      k = 0.17;
     d += `C${p1[0] + (p2[0] - p0[0]) * k},${p1[1] + (p2[1] - p0[1]) * k} ${p2[0] - (p3[0] - p1[0]) * k},${p2[1] - (p3[1] - p1[1]) * k} ${p2[0]},${p2[1]}`;
   }
   return d;
@@ -60,8 +81,10 @@ export function smoothPath(P: [number, number][], move = true): string {
  */
 export function buildSeries(history: FinanceBentoData["history"], period: Period): SeriesPoint[] {
   const H = history.map((h) => ({ d: new Date(h.date), fiat: h.fiat, stocks: h.stocks, crypto: h.crypto }));
-  if (period === "All") return H.map((h) => ({ ...h, l: h.d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }) }));
-  if (period === "1Y") return H.slice(-12).map((h) => ({ ...h, l: h.d.toLocaleDateString("en-US", { month: "short" }) }));
+  if (period === "All")
+    return H.map((h) => ({ ...h, l: h.d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }) }));
+  if (period === "1Y")
+    return H.slice(-12).map((h) => ({ ...h, l: h.d.toLocaleDateString("en-US", { month: "short" }) }));
   const last = H[H.length - 1];
   if (!last || H.length < 2) return [];
   const n = period === "3M" ? 13 : 5;
@@ -70,7 +93,10 @@ export function buildSeries(history: FinanceBentoData["history"], period: Period
   for (let k = 0; k < n; k++) {
     const f = (k / (n - 1)) * (src.length - 1);
     const i = Math.min(src.length - 2, Math.floor(f));
-    const t = f - i, a = src[i]!, b = src[i + 1]!, w = Math.sin(k * 1.7) * 0.012;
+    const t = f - i,
+      a = src[i]!,
+      b = src[i + 1]!,
+      w = Math.sin(k * 1.7) * 0.012;
     const d = new Date(last.d.getTime() - (n - 1 - k) * 7 * 864e5);
     out.push({
       d,

@@ -1,4 +1,3 @@
-
 export const STYLE = `
 .cb{
   --cb-bg:#e6ecef;--cb-mesh-a:#bcd9f2;--cb-mesh-b:#bfe6d6;--cb-mesh-c:#f6cfc7;

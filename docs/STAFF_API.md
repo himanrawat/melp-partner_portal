@@ -24,37 +24,48 @@ Local base URL: `http://localhost:3002`. In the examples, `$API` is the base URL
 Every non-2xx response has the same body:
 
 ```json
-{ "error": { "code": "not_found", "message": "There is no pending partner request for this person.", "requestId": "…", "details": [{ "path": "slug", "message": "…" }] } }
+{
+  "error": {
+    "code": "not_found",
+    "message": "There is no pending partner request for this person.",
+    "requestId": "…",
+    "details": [{ "path": "slug", "message": "…" }]
+  }
+}
 ```
 
 `details` is present only for field problems. Show `message`; branch on `code`.
 
-| Status | `code` | When |
-|---|---|---|
-| 400 | `validation_failed` | Body or path parameter invalid; `details` names the field. |
-| 401 | `unauthenticated` | Missing or wrong staff token. |
-| 404 | `not_found` | No such request, organization, membership or application, or no payout details to decide on. |
-| 409 | `conflict` | Email already has an account (`path: email`), or the subdomain belongs to another organization (`path: slug`). |
-| 409 | `company_has_account` | Creating a partner whose company email domain already has an organization. |
+| Status | `code`                | When                                                                                                           |
+| ------ | --------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 400    | `validation_failed`   | Body or path parameter invalid; `details` names the field.                                                     |
+| 401    | `unauthenticated`     | Missing or wrong staff token.                                                                                  |
+| 404    | `not_found`           | No such request, organization, membership or application, or no payout details to decide on.                   |
+| 409    | `conflict`            | Email already has an account (`path: email`), or the subdomain belongs to another organization (`path: slug`). |
+| 409    | `company_has_account` | Creating a partner whose company email domain already has an organization.                                     |
 
 ## The flows, step by step
 
 **A partner signs up in the portal (flow 2).**
+
 1. The person signs up; they appear in `GET /staff/partner-requests` with `kind: "partner"`. They can fill in the partner application meanwhile (`applicationStatus` goes `draft` → `submitted`).
 2. Read the application: `GET /staff/organizations/{organizationId}/application`.
 3. Accept with `allowMembers` (required) and optionally a role, or decline. Declining closes the account and signs the person out.
 4. On their next visit the admin accepts the partner agreement and sends payout details, or chooses "Add later" (ADR 0013). Then the workspace opens.
 
 **Melp creates the partner (website form, flow 1; outreach, flow 3).**
+
 1. `POST /staff/partners` returns a temporary password once. Send it to the person yourself; the API sends no emails yet.
 2. They sign in, choose their own password and fill in the application, which is approved as they submit it. Then they accept the agreement and send payout details or choose "Add later", and the workspace opens.
 
 **Payout details.**
+
 1. `GET /staff/organizations` shows `payoutStatus`: `deferred` (put off), `in_review` (waiting for you), `verified`, `rejected`.
 2. Read the details in full: `GET /staff/organizations/{organizationId}/setup`.
 3. Verify, or reject with a reason the partner sees on their Earnings page. A partner can send new details at any time; they go back to `in_review`.
 
 **A colleague signs up with the same company domain.**
+
 - Members allowed: a join request (`kind: "join"`). The organization's admin accepts or declines it on their Team page, or you do it here with the same accept and decline endpoints.
 - Members not allowed: the sign-up is refused with "your company already has an account, contact Melp". To let them in, set `allowMembers: true` on the organization and ask them to sign up again.
 
@@ -71,11 +82,21 @@ curl -s "$API/staff/partner-requests" -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
-{ "requests": [{
-  "userId": "…", "name": "Raj Patel", "email": "raj@brightpath.com",
-  "organizationId": "…", "organizationName": "Brightpath Systems", "emailDomain": "brightpath.com",
-  "requestedAt": "2026-12-13T09:00:00.000Z", "applicationStatus": "submitted", "kind": "partner"
-}] }
+{
+  "requests": [
+    {
+      "userId": "…",
+      "name": "Raj Patel",
+      "email": "raj@brightpath.com",
+      "organizationId": "…",
+      "organizationName": "Brightpath Systems",
+      "emailDomain": "brightpath.com",
+      "requestedAt": "2026-12-13T09:00:00.000Z",
+      "applicationStatus": "submitted",
+      "kind": "partner"
+    }
+  ]
+}
 ```
 
 `kind`: `partner` (a new organization's first person) or `join` (asking to join an existing one). `emailDomain` is null for a public email domain. `applicationStatus` is null for a join request's organization only if it predates applications.
@@ -87,10 +108,10 @@ curl -s -X POST "$API/staff/partner-requests/$USER_ID/accept" -H "Authorization:
   -H "content-type: application/json" -d '{"allowMembers": true, "role": "partner_admin"}'
 ```
 
-| Field | Partner request | Join request |
-|---|---|---|
-| `allowMembers` | **Required.** May the organization have more members? | Ignored. |
-| `role` | Optional; default `partner_admin`. | Optional; default `partner_sales`. |
+| Field          | Partner request                                       | Join request                       |
+| -------------- | ----------------------------------------------------- | ---------------------------------- |
+| `allowMembers` | **Required.** May the organization have more members? | Ignored.                           |
+| `role`         | Optional; default `partner_admin`.                    | Optional; default `partner_sales`. |
 
 Roles: `partner_admin`, `partner_sales`, `partner_finance`, `partner_marketing`. Accepting a partner also approves its submitted application. Errors: `400` (no `allowMembers` for a partner), `404` (no pending request for this person).
 
@@ -118,11 +139,23 @@ curl -s -X POST "$API/staff/partners" -H "Authorization: Bearer $TOKEN" -H "cont
 Every organization, newest first.
 
 ```json
-{ "organizations": [{
-  "id": "…", "name": "Brightpath Systems", "slug": "brightpath-systems", "emailDomain": "brightpath.com",
-  "allowMembers": true, "createdAt": "…", "memberCount": 3, "pendingCount": 1, "applicationStatus": "approved",
-  "agreementAccepted": true, "payoutStatus": "in_review"
-}] }
+{
+  "organizations": [
+    {
+      "id": "…",
+      "name": "Brightpath Systems",
+      "slug": "brightpath-systems",
+      "emailDomain": "brightpath.com",
+      "allowMembers": true,
+      "createdAt": "…",
+      "memberCount": 3,
+      "pendingCount": 1,
+      "applicationStatus": "approved",
+      "agreementAccepted": true,
+      "payoutStatus": "in_review"
+    }
+  ]
+}
 ```
 
 `memberCount` counts active members; `pendingCount` counts pending memberships (a new partner's request or join requests). `payoutStatus` is null until the admin sends details or chooses "Add later".
@@ -133,11 +166,26 @@ The organization and everyone with a membership, oldest first, pending and remov
 
 ```json
 {
-  "organization": { "id": "…", "name": "Brightpath Systems", "slug": "brightpath-systems", "emailDomain": "brightpath.com", "allowMembers": true },
-  "members": [{
-    "membershipId": "…", "userId": "…", "name": "Lee Hart", "email": "lee@brightpath.com",
-    "role": "partner_marketing", "status": "active", "approvalStatus": "approved", "mustChangePassword": true, "createdAt": "…"
-  }]
+  "organization": {
+    "id": "…",
+    "name": "Brightpath Systems",
+    "slug": "brightpath-systems",
+    "emailDomain": "brightpath.com",
+    "allowMembers": true
+  },
+  "members": [
+    {
+      "membershipId": "…",
+      "userId": "…",
+      "name": "Lee Hart",
+      "email": "lee@brightpath.com",
+      "role": "partner_marketing",
+      "status": "active",
+      "approvalStatus": "approved",
+      "mustChangePassword": true,
+      "createdAt": "…"
+    }
+  ]
 }
 ```
 
@@ -153,10 +201,26 @@ The accepted partner agreement and the payout details in full. Each is null unti
 
 ```json
 {
-  "agreement": { "version": "2026.1", "legalName": "Brightpath Systems Ltd", "address": "1 Market Street", "city": "London", "postalCode": "N1 1AA",
-    "signerName": "Raj Patel", "signerTitle": "Head of partnerships", "acceptedAt": "…" },
-  "payout": { "status": "in_review", "taxId": "GB123456789", "holder": "Brightpath Systems Ltd", "account": "GB29NWBK60161331926819",
-    "bankCode": "NWBKGB2L", "submittedAt": "…", "decidedAt": null, "reason": null }
+  "agreement": {
+    "version": "2026.1",
+    "legalName": "Brightpath Systems Ltd",
+    "address": "1 Market Street",
+    "city": "London",
+    "postalCode": "N1 1AA",
+    "signerName": "Raj Patel",
+    "signerTitle": "Head of partnerships",
+    "acceptedAt": "…"
+  },
+  "payout": {
+    "status": "in_review",
+    "taxId": "GB123456789",
+    "holder": "Brightpath Systems Ltd",
+    "account": "GB29NWBK60161331926819",
+    "bankCode": "NWBKGB2L",
+    "submittedAt": "…",
+    "decidedAt": null,
+    "reason": null
+  }
 }
 ```
 
