@@ -14,3 +14,27 @@ partner-center.pdf
 
 # Playwright MCP browser snapshots (may contain third-party account data)
 .playwright-mcp/
+
+# Local agent prompts for the Phase 1B pairs (kept on each machine, not shared)
+docs/prompts/phase-1b-*.prompt.md
+
+# Local tool state: agent settings, design-tool caches, agent reports
+.claude/settings.local.json
+.claude/worktrees/
+.impeccable/
+.codex-*.md
+
+# Test and coverage output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Logs, editor folders and private keys
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.idea/
+*.pem
+*.key
+*.p12
