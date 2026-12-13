@@ -222,7 +222,7 @@ function Connected({ api }: Readonly<{ api: BrandApi }>) {
         </div>
       </motion.div>
 
-      <p role="status" className="text-[13px] font-semibold empty:hidden">{sent === null || lost !== null ? "" : t("sentNow", { ref: sent })}</p>
+      <output className="text-[13px] font-semibold empty:hidden">{sent === null || lost !== null ? "" : t("sentNow", { ref: sent })}</output>
 
       <Land i={4} id={TAB_PANEL} role="tabpanel" aria-labelledby={segmentTabId(TAB_PANEL, tab)} className="cb-pane min-w-0 p-5 max-sm:p-4">
         {tab === "library" && <LibraryPanel read={assets} onRetry={retryAssets} onRequest={startRequest} downloadLink={api.downloadLink} onAccessLost={onAccessLost} />}

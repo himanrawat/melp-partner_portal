@@ -186,7 +186,7 @@ function CopyFeedback({ outcome }: Readonly<{ outcome: CopyOutcome | null }>) {
   let text = "";
   if (outcome?.kind === "copied") text = t("copied", { name: outcome.link.name });
   if (outcome?.kind === "created") text = t("createdNow", { name: outcome.link.name });
-  return <p role="status" className="text-[13px] font-semibold empty:hidden">{text}</p>;
+  return <output className="text-[13px] font-semibold empty:hidden">{text}</output>;
 }
 
 /** The attribution window in force, or that none is yet: then clicks are recorded but nothing is credited. */

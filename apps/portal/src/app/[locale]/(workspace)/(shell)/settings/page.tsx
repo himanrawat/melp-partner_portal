@@ -34,34 +34,32 @@ function tabFrom(value: unknown, tabs: readonly SettingsTab[]): SettingsTab {
   return tabs.find((tab) => tab === value) ?? tabs[0] ?? "profile";
 }
 
-async function ProfilePanel({ account, active }: WorkspaceContext) {
+async function ProfilePanel({ account, active }: Readonly<WorkspaceContext>) {
   const t = await getTranslations("Settings");
   const tRoles = await getTranslations("Roles");
   const locale = await getLocale();
   const { user } = account.me;
   return (
-    <>
-      <SetCard i={0} title={t("profile")} sub={t("profileSub")}>
-        <div className="flex items-center gap-3.5">
-          <span className="m-av h-14 w-14 text-[15px]" aria-hidden="true">{initialsOf(user.name, locale) || "?"}</span>
-          <span className="grid min-w-0">
-            <b className="truncate text-[16px] font-semibold">{user.name}</b>
-            <small className="cb-faint truncate text-[12.5px]">{tRoles(active.role)} · {active.name}</small>
-          </span>
-        </div>
-        <dl className="grid gap-3.5 sm:grid-cols-2">
-          <ReadOnlyField label={t("name")}>{user.name}</ReadOnlyField>
-          <ReadOnlyField label={t("email")} ltr>{user.email}</ReadOnlyField>
-          <ReadOnlyField label={t("status")}>{t(STATUS_KEY[user.approvalStatus])}</ReadOnlyField>
-        </dl>
-        <p className="cb-faint text-[12px]">{t("profileHint")}</p>
-      </SetCard>
-    </>
+    <SetCard i={0} title={t("profile")} sub={t("profileSub")}>
+      <div className="flex items-center gap-3.5">
+        <span className="m-av h-14 w-14 text-[15px]" aria-hidden="true">{initialsOf(user.name, locale) || "?"}</span>
+        <span className="grid min-w-0">
+          <b className="truncate text-[16px] font-semibold">{user.name}</b>
+          <small className="cb-faint truncate text-[12.5px]">{tRoles(active.role)} · {active.name}</small>
+        </span>
+      </div>
+      <dl className="grid gap-3.5 sm:grid-cols-2">
+        <ReadOnlyField label={t("name")}>{user.name}</ReadOnlyField>
+        <ReadOnlyField label={t("email")} ltr>{user.email}</ReadOnlyField>
+        <ReadOnlyField label={t("status")}>{t(STATUS_KEY[user.approvalStatus])}</ReadOnlyField>
+      </dl>
+      <p className="cb-faint text-[12px]">{t("profileHint")}</p>
+    </SetCard>
   );
 }
 
 /** Payout details (ADR 0013): only rendered for roles whose tab list includes it (settingsTabsFor). */
-async function PayoutPanel({ active }: WorkspaceContext) {
+async function PayoutPanel({ active }: Readonly<WorkspaceContext>) {
   const t = await getTranslations("Earnings");
   // The API sends payout details only to roles that manage them (null otherwise).
   const onboarding = await loadOnboarding();
@@ -106,7 +104,7 @@ async function partnerRecord() {
 }
 
 /** The partner account, the company as Melp knows it and the accepted agreement (ADR 0013), then Team. */
-async function WorkspacePanel({ active }: WorkspaceContext) {
+async function WorkspacePanel({ active }: Readonly<WorkspaceContext>) {
   const t = await getTranslations("Settings");
   const tRoles = await getTranslations("Roles");
   const tNav = await getTranslations("Nav");
