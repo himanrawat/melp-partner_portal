@@ -4,9 +4,7 @@ const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
 
 /** User-perceived characters (grapheme clusters), not UTF-16 code units: an emoji or an accented letter counts once. */
 export function characterCount(text: string): number {
-  let count = 0;
-  for (const _ of graphemes.segment(text)) count += 1;
-  return count;
+  return Array.from(graphemes.segment(text)).length;
 }
 
 /**

@@ -43,6 +43,6 @@ export function formatMoney(locale: string, money: Money | SignedMoney): string 
  * JavaScript number, which is fine: the compact form is rounded on purpose.
  */
 export function formatMoneyCompact(locale: string, money: Money): string {
-  const format = new Intl.NumberFormat(locale, { style: "currency", currency: money.currency, notation: "compact", maximumFractionDigits: 1 });
+  const format = new Intl.NumberFormat(locale, { style: "currency", currency: money.currency, notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 });
   return format.format(Number(toDecimal(money.amountMinor, minorDigits(money.currency))));
 }
